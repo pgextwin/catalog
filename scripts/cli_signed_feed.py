@@ -48,7 +48,10 @@ def source_bytes(root, relative):
 def get_repo_json(repo, route, token=None):
     if not re.fullmatch(r"pgextwin/[a-z][a-z0-9_]*", repo):
         raise ValueError("Unexpected repository")
-    if route and not re.fullmatch(r"/releases/tags/[A-Za-z0-9][A-Za-z0-9._-]*", route):
+    if route and not re.fullmatch(
+        r"/releases/tags/(?:[A-Za-z0-9][A-Za-z0-9._-]*|[a-z][a-z0-9_]*%2F[A-Za-z0-9][A-Za-z0-9._-]*)",
+        route,
+    ):
         raise ValueError("Unexpected Release route")
     return get_api_json("https://api.github.com/repos/" + repo + route, token)
 
@@ -201,19 +204,29 @@ def catalog_names(root, directory):
     return names
 
 
-def verify_ledger_admission(name, repository_id, release, load_admission):
+def verify_ledger_admission(name, repository_id, release, load_admission, *, repository=None):
+    expected_repo = repository if repository is not None else release.get("repository", "pgextwin/" + name)
+    is_central = expected_repo == ledger.CENTRAL_REPOSITORY
     commit = release["admission"]["catalogCommit"]
     admitted = load_admission(commit, name)
     if admitted.get("schemaVersion") == 1:
+        ledger.validate_ledger_semantics(admitted, expected_name=name)
         original = ledger.current_release(admitted)
+        original_src = ledger.resolve_release_source(admitted, original)
         recorded = {row["pgMajor"]: row for row in original["packages"]}
         if (admitted["name"] != name or admitted["repository"] != "pgextwin/" + name or
-                admitted["repositoryId"] != repository_id or
+                original_src.repository != expected_repo or
+                original_src.repository_id != repository_id or
                 original["releaseId"] != release["releaseId"] or
                 original["releaseTag"] != release["releaseTag"] or
                 any(recorded.get(row["pgMajor"]) != row for row in release["packages"])):
             raise ValueError(f"{name}: historical package differs from protected Catalog admission")
     else:
+        if is_central:
+            raise ledger.LedgerTripleError(
+                "C1_CROSS_ROUTE_FALLBACK_FORBIDDEN",
+                f"{name}: central release row must not fall back to legacy v2 Catalog admission",
+            )
         verify_history_admission(name, release, load_admission)
         ledger.verify_legacy_inventory(name, release, load_admission)
 
@@ -236,6 +249,7 @@ def build_feed(root, commit, load=None, *, load_admission=None):
     allowed = set(majors) | ({optional} if optional else set())
     extensions = []
     for name, record, current in zip(names, records, latest, strict=True):
+        ledger.validate_ledger_semantics(record, expected_name=name)
         repository_id = record["repositoryId"]
         if (record["schemaVersion"] != 1 or record["name"] != name or
                 record["repository"] != "pgextwin/" + name or record["architecture"] != "x64" or
@@ -244,15 +258,22 @@ def build_feed(root, commit, load=None, *, load_admission=None):
         signed = []
         tags, release_ids, asset_ids, versions = set(), set(), set(), set()
         for release in sorted(record["releases"], key=lambda row: row["releaseTag"]):
+            src = ledger.resolve_release_source(record, release)
             tag, release_id = release["releaseTag"], release["releaseId"]
-            if (not ASSET.fullmatch(tag) or tag in tags or type(release_id) is not int or
+            if (tag in tags or type(release_id) is not int or
                     release_id <= 0 or release_id in release_ids or not release["packages"]):
                 raise ValueError(f"{name}: invalid or duplicate Catalog Release identity")
             tags.add(tag)
             release_ids.add(release_id)
             current_release = release is current
             if not current_release:
-                verify_ledger_admission(name, repository_id, release, load_admission)
+                verify_ledger_admission(
+                    name,
+                    src.repository_id,
+                    release,
+                    load_admission,
+                    repository=src.repository,
+                )
 
             packages = []
             release_majors = set()
@@ -277,8 +298,22 @@ def build_feed(root, commit, load=None, *, load_admission=None):
                 raise ValueError(f"{name}: incomplete or unexpected latest signed-feed cohort")
             if packages:
                 admission = {"catalogCommit": commit} if current_release else release["admission"]
-                signed.append({"releaseTag": tag, "releaseId": release_id, "admission": admission,
-                               "packages": packages})
+                if src.route == "central":
+                    signed.append({
+                        "releaseTag": tag,
+                        "releaseId": release_id,
+                        "repository": src.repository,
+                        "repositoryId": src.repository_id,
+                        "admission": admission,
+                        "packages": packages,
+                    })
+                else:
+                    signed.append({
+                        "releaseTag": tag,
+                        "releaseId": release_id,
+                        "admission": admission,
+                        "packages": packages,
+                    })
         extensions.append({"extension": name, "repositoryId": repository_id,
                            "latestReleaseTag": current["releaseTag"], "releases": signed})
 
