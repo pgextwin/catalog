@@ -10,6 +10,12 @@ public sealed record ReleasePins(string Extension, string PgMajor, string Tag,
     string AssetName, string AssetSha256, long RepositoryId, long ReleaseId,
     IReadOnlyDictionary<string, long> AssetIds, string CatalogCommit)
 {
+    private readonly string? repository;
+    public string Repository
+    {
+        get => repository ?? "pgextwin/" + Extension;
+        init => repository = value;
+    }
     public string? Version { get; init; }
     public ReleasePackageLicense? License { get; init; }
 }
@@ -18,8 +24,14 @@ public sealed record ReleasePackageLicense(string Name, IReadOnlyList<string> Ev
 
 public static class PinnedReleaseSelector
 {
+    public const string CentralRepository = "pgextwin/build";
+    public const long CentralRepositoryId = 1405931353;
     private static readonly Regex Hex64 = new(@"\A[0-9a-f]{64}\z", RegexOptions.CultureInvariant);
     private static readonly Regex Hex40 = new(@"\A[0-9a-f]{40}\z", RegexOptions.CultureInvariant);
+    private static readonly Regex ExtensionName = new(@"\A[a-z][a-z0-9_]{0,63}\z", RegexOptions.CultureInvariant);
+    private static readonly Regex CentralTagSuffix = new(
+        @"\Av[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]{8})?-windows\.[1-9][0-9]*\z",
+        RegexOptions.CultureInvariant);
 
     public static ReleasePins FromLocalFiles(string catalogDirectory, string policyFile,
         string independentlyAuthenticatedPolicySha256, string extension, string pgMajor)
@@ -125,4 +137,27 @@ public static class PinnedReleaseSelector
                  "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4",
                  "LPT5", "LPT6", "LPT7", "LPT8", "LPT9" }
           .Contains(name.Split('.')[0], StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsAllowedRepository(string repository, string expectedExtension) =>
+        ExtensionName.IsMatch(expectedExtension) &&
+        (repository == CentralRepository || repository == "pgextwin/" + expectedExtension);
+
+    public static bool SafeCentralReleaseTag(string tag, string expectedExtension)
+    {
+        if (string.IsNullOrEmpty(tag) || tag.Length > 225 || !ExtensionName.IsMatch(expectedExtension))
+            return false;
+        var slash = tag.IndexOf('/');
+        if (slash <= 0 || slash != tag.LastIndexOf('/') || slash == tag.Length - 1)
+            return false;
+        var prefix = tag[..slash];
+        var suffix = tag[(slash + 1)..];
+        return prefix == expectedExtension &&
+               SafeAssetName(suffix) &&
+               CentralTagSuffix.IsMatch(suffix);
+    }
+
+    public static bool SafeReleaseTag(string tag, string repository, string expectedExtension) =>
+        repository == CentralRepository
+            ? SafeCentralReleaseTag(tag, expectedExtension)
+            : repository == "pgextwin/" + expectedExtension && SafeAssetName(tag);
 }

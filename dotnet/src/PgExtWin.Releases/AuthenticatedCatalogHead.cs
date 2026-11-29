@@ -228,7 +228,9 @@ public static class AuthenticatedCatalogHead
             !intake.TryGetProperty("distributionAllowed", out var allowed) ||
             allowed.ValueKind != JsonValueKind.True ||
             !root.TryGetProperty("distribution", out var dist) || dist.ValueKind != JsonValueKind.Object ||
-            !dist.TryGetProperty("repository", out var repo) || repo.GetString() != "pgextwin/" + expectedName ||
+            !dist.TryGetProperty("repository", out var repo) ||
+            repo.ValueKind != JsonValueKind.String ||
+            !PinnedReleaseSelector.IsAllowedRepository(repo.GetString() ?? "", expectedName) ||
             !dist.TryGetProperty("ledgerPath", out var ledger) || ledger.GetString() != "packages/" + expectedName + ".json")
             throw new InvalidDataException("Invalid or unauthorized Catalog identity: " + expectedName);
     }

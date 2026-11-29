@@ -153,6 +153,144 @@ internal static class SignedPublicCatalogFeedTests
         Reject("missing latest pointer target fails closed");
 
         await CheckZipDigestAsync(exactOld, check);
+        CheckCentralSlashTagAndRowRepository(check);
+    }
+
+    private static void CheckCentralSlashTagAndRowRepository(Action<bool, string> check)
+    {
+        const string centralTag = "hypopg/v1.4.6-windows.1";
+        const long centralRepoId = PinnedReleaseSelector.CentralRepositoryId;
+
+        JsonObject BuildMixedFeed(string? hypopgLatestTag = centralTag,
+            string? hypopgRowRepo = PinnedReleaseSelector.CentralRepository,
+            long? hypopgRowRepoId = centralRepoId,
+            bool omitRowRepo = false,
+            bool omitRowRepoId = false)
+        {
+            var hypopgLatest = Release(hypopgLatestTag ?? centralTag, 500001, Commit,
+                Required.Select(major => (JsonNode?)Package("hypopg", major, "1.4.6",
+                    500100 + int.Parse(major), CurrentDigest, Commit)).ToArray());
+            if (!omitRowRepo && hypopgRowRepo is not null)
+                hypopgLatest["repository"] = hypopgRowRepo;
+            if (!omitRowRepoId && hypopgRowRepoId is not null)
+                hypopgLatest["repositoryId"] = hypopgRowRepoId.Value;
+
+            var hypopgLegacyHistory = Release(OlderHypopg, 424739121,
+                "edb355a78558aa0e848861de04ba6dd406117b18",
+                [Package("hypopg", "15", "1.4.4", 679393427, OldDigest,
+                    "771ef1c84db382d070b22d03c22be142f24c7fee")]);
+
+            var extensions = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["extension"] = "hypopg",
+                    ["repositoryId"] = 10L,
+                    ["latestReleaseTag"] = hypopgLatestTag ?? centralTag,
+                    ["releases"] = new JsonArray { hypopgLegacyHistory, hypopgLatest }
+                },
+                new JsonObject
+                {
+                    ["extension"] = "wal2json",
+                    ["repositoryId"] = 20L,
+                    ["latestReleaseTag"] = "v1",
+                    ["releases"] = new JsonArray
+                    {
+                        Release("v1", 200001, Commit,
+                            Required.Select(major => (JsonNode?)Package("wal2json", major, "1.0",
+                                200100 + int.Parse(major), new string('b', 64), Commit)).ToArray())
+                    }
+                }
+            };
+            return new JsonObject
+            {
+                ["schemaVersion"] = "pgextwin-signed-catalog-zip-feed/v3",
+                ["catalogCommit"] = Commit,
+                ["repository"] = "pgextwin/catalog",
+                ["verificationLevel"] = "CATALOG_FEED_SIGNED_CLAIM_ONLY",
+                ["extensionSignatureVerified"] = false,
+                ["publicationAuthorized"] = false,
+                ["installAuthorized"] = false,
+                ["postgresqlMajors"] = JsonSerializer.SerializeToNode(Required),
+                ["extensions"] = extensions
+            };
+        }
+
+        IReadOnlyList<ReleasePins> SelectFrom(JsonObject obj, string major, string? ext = null, string? ver = null)
+        {
+            var root = JsonSerializer.SerializeToElement(obj);
+            return SignedPublicCatalogFeed.SelectPins(root, PostgresqlFeedCohort.Parse(root), major, ext, ver);
+        }
+
+        void RejectFeed(JsonObject obj, string label)
+        {
+            var denied = false;
+            try { SelectFrom(obj, "all"); }
+            catch (InvalidDataException) { denied = true; }
+            check(denied, label);
+        }
+
+        // B-1 + B-2: mixed feed with central row (OD-01 slash tag + pgextwin/build) and legacy rows
+        var mixed = BuildMixedFeed();
+        var bulk = SelectFrom(mixed, "all");
+        var centralPins = bulk.Where(p => p.Extension == "hypopg").ToArray();
+        var legacyPins = bulk.Where(p => p.Extension == "wal2json").ToArray();
+        check(centralPins.Length == 4 &&
+              centralPins.All(p => p.Tag == centralTag &&
+                                   p.Repository == PinnedReleaseSelector.CentralRepository &&
+                                   p.RepositoryId == centralRepoId),
+            "B-1/B-2: mixed feed selects central OD-01 slash tag row from pgextwin/build");
+        check(legacyPins.Length == 4 &&
+              legacyPins.All(p => p.Tag == "v1" &&
+                                  p.Repository == "pgextwin/wal2json" &&
+                                  p.RepositoryId == 20L),
+            "B-2: mixed feed retains legacy row repository pgextwin/<name> when row repository is absent");
+
+        // Mixed history on same extension: legacy history row uses top-level repo while latest uses pgextwin/build
+        var histPin = SelectFrom(mixed, "15", "hypopg", "1.4.4").Single();
+        check(histPin.Tag == OlderHypopg &&
+              histPin.Repository == "pgextwin/hypopg" &&
+              histPin.RepositoryId == 10L,
+            "B-2: legacy historical row on central-migrated extension keeps top-level repository");
+
+        // B-1: reject unsafe / traversal / malformed / mismatched slash tags
+        foreach (var badTag in new[]
+        {
+            "hypopg/../v1.4.6-windows.1",
+            "../v1.4.6-windows.1",
+            "hypopg/..",
+            "hypopg/.",
+            "hypopg/a/v1.4.6-windows.1",
+            "wal2json/v1.4.6-windows.1",
+            "hypopg/CON",
+            "hypopg/v1.4.6-windows.0",
+            "hypopg/not-od01",
+            "v1.4.6-windows.1",
+            "/v1.4.6-windows.1",
+            "hypopg/"
+        })
+        {
+            RejectFeed(BuildMixedFeed(hypopgLatestTag: badTag),
+                "B-1: central row rejects unsafe or non-OD-01 tag: " + badTag);
+        }
+
+        // B-1/B-2: legacy row must reject slash tags
+        RejectFeed(BuildMixedFeed(hypopgLatestTag: centralTag, omitRowRepo: true, omitRowRepoId: true),
+            "B-1/B-2: legacy row without repository rejects OD-01 slash tag");
+        RejectFeed(BuildMixedFeed(hypopgLatestTag: centralTag, hypopgRowRepo: "pgextwin/hypopg", hypopgRowRepoId: 10L),
+            "B-1/B-2: explicit legacy row rejects OD-01 slash tag");
+
+        // B-2: reject incomplete or mismatched repository/repositoryId pairs
+        RejectFeed(BuildMixedFeed(omitRowRepoId: true),
+            "B-2: release row with repository but missing repositoryId fails closed");
+        RejectFeed(BuildMixedFeed(omitRowRepo: true),
+            "B-2: release row with repositoryId but missing repository fails closed");
+        RejectFeed(BuildMixedFeed(hypopgRowRepoId: 999999L),
+            "B-2: central repository with wrong repositoryId fails closed");
+        RejectFeed(BuildMixedFeed(hypopgRowRepo: "evil/build", hypopgRowRepoId: centralRepoId),
+            "B-2: unauthorized row repository fails closed");
+        RejectFeed(BuildMixedFeed(hypopgRowRepo: "pgextwin/other", hypopgRowRepoId: 10L),
+            "B-2: foreign pgextwin/<other> row repository fails closed");
     }
 
     private static async Task CheckFeedFetchAsync(byte[] complete, byte[] optional,
@@ -238,6 +376,14 @@ internal static class SignedPublicCatalogFeedTests
         try { await SignedPublicCatalogFeed.AcquireAsync("18", handler: handler); }
         catch (InvalidDataException ex) when (ex.Message.Contains("schema", StringComparison.Ordinal)) { denied = true; }
         check(denied && handler.Remaining == 0, "a v2 feed is rejected");
+
+        var unknownFutureSchema = JsonNode.Parse(complete)!.AsObject();
+        unknownFutureSchema["schemaVersion"] = "pgextwin-signed-catalog-zip-feed/v4";
+        QueuePair(JsonSerializer.SerializeToUtf8Bytes(unknownFutureSchema));
+        denied = false;
+        try { await SignedPublicCatalogFeed.AcquireAsync("18", handler: handler); }
+        catch (InvalidDataException ex) when (ex.Message.Contains("schema", StringComparison.Ordinal)) { denied = true; }
+        check(denied && handler.Remaining == 0, "an unknown v4 feed schemaVersion fails closed");
 
         QueuePair(optional);
         denied = false;
@@ -392,7 +538,7 @@ internal static class SignedPublicCatalogFeedTests
     private static async Task CheckCliAsync(Action<bool, string> check)
     {
         var version = await InvokeCliAsync("--version");
-        check(version.ExitCode == 0 && version.Output.Trim() == "0.6.1", "CLI reports 0.6.1");
+        check(version.ExitCode == 0 && version.Output.Trim() == "0.7.0", "CLI reports 0.7.0");
         var help = await InvokeCliAsync("download", "--help");
         check(help.ExitCode == 0 && help.Error.Contains("--source pgextwin --pg MAJOR [--version EXACT]", StringComparison.Ordinal),
             "named internal help documents exact download");

@@ -87,6 +87,52 @@ internal static class PinnedBrowserDownloadTests
                 new string('a', 40));
             await TryDownload("Pinned public browser transport accepts the PG19 major cohort", Scenario.Success, pin19);
 
+            // B-1/B-2: central repository (pgextwin/build) + OD-01 slash tag download & API fallback
+            var centralPin = new ReleasePins("pg_cron", "18", "pg_cron/v1.6.4-windows.1", name,
+                sha, PinnedReleaseSelector.CentralRepositoryId, 200002,
+                new Dictionary<string, long> { [name] = 200003 }, new string('a', 40))
+            {
+                Repository = PinnedReleaseSelector.CentralRepository
+            };
+            {
+                var centralDir = Path.Combine(root, "case-central-browser");
+                Directory.CreateDirectory(centralDir);
+                using var centralClient = new PinnedBrowserDownloader(new CentralFakeHandler(bytes, apiFallback: false));
+                var centralReceipt = await centralClient.DownloadAsync(centralPin, centralDir);
+                check(centralReceipt.RepositoryId == PinnedReleaseSelector.CentralRepositoryId &&
+                      centralReceipt.ReleaseId == 200002 && centralReceipt.AssetId == 200003 &&
+                      centralReceipt.Sha256 == sha &&
+                      File.ReadAllBytes(centralReceipt.FilePath).SequenceEqual(bytes),
+                    "B-1/B-2: pinned browser transport downloads central pgextwin/build OD-01 slash-tag ZIP");
+
+                var centralApiDir = Path.Combine(root, "case-central-api");
+                Directory.CreateDirectory(centralApiDir);
+                using var centralApiClient = new PinnedBrowserDownloader(new CentralFakeHandler(bytes, apiFallback: true));
+                var centralApiReceipt = await centralApiClient.DownloadAsync(centralPin, centralApiDir);
+                check(centralApiReceipt.RepositoryId == PinnedReleaseSelector.CentralRepositoryId &&
+                      centralApiReceipt.AssetId == 200003 &&
+                      File.ReadAllBytes(centralApiReceipt.FilePath).SequenceEqual(bytes),
+                    "B-2: API asset-ID fallback targets pgextwin/build for central pins");
+
+                foreach (var badPin in new[]
+                {
+                    centralPin with { Tag = "pg_cron/../v1.6.4-windows.1" },
+                    centralPin with { Tag = "v1.6.4-windows.1" },
+                    centralPin with { RepositoryId = 100001 },
+                    pin with { Tag = "pg_cron/v1.6.4-windows.1" }
+                })
+                {
+                    var rejectDir = Path.Combine(root, "case-central-reject-" + Guid.NewGuid().ToString("N"));
+                    Directory.CreateDirectory(rejectDir);
+                    using var rejectClient = new PinnedBrowserDownloader(new CentralFakeHandler(bytes, apiFallback: false));
+                    var denied = false;
+                    try { await rejectClient.DownloadAsync(badPin, rejectDir); }
+                    catch (InvalidDataException) { denied = true; }
+                    check(denied && Directory.GetFiles(rejectDir).Length == 0,
+                        "B-1/B-2: browser downloader rejects mismatched central/legacy pin triple");
+                }
+            }
+
             var dest = Path.Combine(root, "final-batch");
             Directory.CreateDirectory(dest);
             using var browser = new PinnedBrowserDownloader(new FakeHandler(bytes, Scenario.Success));
@@ -104,6 +150,41 @@ internal static class PinnedBrowserDownloadTests
                 "API-free manifest does not misrepresent live REST ID verification or original signatures");
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, recursive: true); }
+    }
+
+    private sealed class CentralFakeHandler(byte[] expected, bool apiFallback) : HttpMessageHandler
+    {
+        private static readonly Uri CdnTarget = new("https://release-assets.githubusercontent.com/synthetic/central.zip");
+        private static readonly Uri ApiAsset = new("https://api.github.com/repos/pgextwin/build/releases/assets/200003");
+        private static readonly Uri ApiTarget = new("https://release-assets.githubusercontent.com/synthetic/central-api.zip");
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken token)
+        {
+            var url = req.RequestUri!;
+            if (url.Host == "github.com")
+            {
+                if (url.AbsolutePath != "/pgextwin/build/releases/download/pg_cron/v1.6.4-windows.1/pg_cron-v1-pg18-windows-x64.zip")
+                    throw new InvalidDataException("Unexpected central browser URL: " + url.AbsolutePath);
+                var redirect = new HttpResponseMessage(HttpStatusCode.Redirect);
+                redirect.Headers.Location = CdnTarget;
+                return Task.FromResult(redirect);
+            }
+            if (url == CdnTarget)
+            {
+                if (apiFallback)
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.GatewayTimeout));
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(expected) });
+            }
+            if (url == ApiAsset)
+            {
+                var redirect = new HttpResponseMessage(HttpStatusCode.Redirect);
+                redirect.Headers.Location = ApiTarget;
+                return Task.FromResult(redirect);
+            }
+            if (url == ApiTarget)
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(expected) });
+            throw new InvalidDataException("Unexpected central URL: " + url);
+        }
     }
 
     private enum Scenario { Success, Corrupt, EvilRedirect, JsonBody, Deny, Loop, TransientGateway, PersistentGateway, ApiRecover, ApiJson, ApiEvilRedirect }

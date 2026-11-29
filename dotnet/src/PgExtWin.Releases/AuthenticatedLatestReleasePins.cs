@@ -49,18 +49,19 @@ public static class AuthenticatedLatestReleasePins
         {
             var recordFile = Path.Combine(snapshot.CatalogPath, "packages", extension.Name + ".json");
             using var recordDoc = StrictJson.Parse(File.ReadAllBytes(recordFile));
-            var (tag, packagesByMajor) = ReadLatestLedgerPackages(recordDoc.RootElement, extension.Name);
-            if (!PinnedReleaseSelector.SafeAssetName(tag))
+            var (tag, targetRepo, targetRepoId, packagesByMajor) = ReadLatestLedgerPackages(recordDoc.RootElement, extension.Name);
+            if (!PinnedReleaseSelector.SafeReleaseTag(tag, targetRepo, extension.Name))
                 throw new InvalidDataException("Unsafe Catalog-selected release tag");
 
-            using var repo = await ApiAsync(http, extension.Name, "", cancellationToken);
+            using var repo = await ApiAsync(http, targetRepo, "", cancellationToken);
             var repoRoot = repo.RootElement;
             var repoId = repoRoot.GetProperty("id").GetInt64();
-            if (repoRoot.GetProperty("full_name").GetString() != "pgextwin/" + extension.Name || repoId <= 0)
+            if (repoRoot.GetProperty("full_name").GetString() != targetRepo || repoId <= 0 || repoId != targetRepoId)
                 throw new InvalidDataException("Wrong published extension repository identity");
 
-            using var release = await ApiAsync(http, extension.Name,
-                "/releases/tags/" + tag, cancellationToken);
+            var apiTag = tag.Replace("/", "%2F", StringComparison.Ordinal);
+            using var release = await ApiAsync(http, targetRepo,
+                "/releases/tags/" + apiTag, cancellationToken);
             var info = release.RootElement;
             if (info.GetProperty("tag_name").GetString() != tag ||
                 info.GetProperty("draft").GetBoolean() ||
@@ -78,7 +79,7 @@ public static class AuthenticatedLatestReleasePins
             {
                 var name = item.GetProperty("name").GetString() ?? "";
                 var id = item.GetProperty("id").GetInt64();
-                var expectedUrl = "https://github.com/pgextwin/" + extension.Name +
+                var expectedUrl = "https://github.com/" + targetRepo +
                     "/releases/download/" + tag + "/" + name;
                 if (!PinnedReleaseSelector.SafeAssetName(name) || id <= 0 ||
                     !usedIds.Add(id) ||
@@ -109,7 +110,10 @@ public static class AuthenticatedLatestReleasePins
                     {
                         [asset] = item.Id,
                         ["SHA256SUMS.txt"] = assets["SHA256SUMS.txt"].Id
-                    }, snapshot.Commit));
+                    }, snapshot.Commit)
+                {
+                    Repository = targetRepo
+                });
             }
         }
         if (result.Count != names.Count * majors.Length ||
@@ -118,14 +122,17 @@ public static class AuthenticatedLatestReleasePins
         return result;
     }
 
-    private static (string Tag, Dictionary<string, (string Asset, string Sha256)> Packages)
+    private static (string Tag, string Repository, long RepositoryId, Dictionary<string, (string Asset, string Sha256)> Packages)
         ReadLatestLedgerPackages(JsonElement record, string expectedName)
     {
+        var legacyRepo = "pgextwin/" + expectedName;
         if (record.ValueKind != JsonValueKind.Object ||
             !record.TryGetProperty("schemaVersion", out var schema) ||
             schema.ValueKind != JsonValueKind.Number || !schema.TryGetInt32(out var ver) || ver != 1 ||
             !record.TryGetProperty("name", out var nameEl) || nameEl.GetString() != expectedName ||
-            !record.TryGetProperty("repository", out var repoEl) || repoEl.GetString() != "pgextwin/" + expectedName ||
+            !record.TryGetProperty("repository", out var repoEl) || repoEl.GetString() != legacyRepo ||
+            !record.TryGetProperty("repositoryId", out var topRepoIdEl) ||
+            topRepoIdEl.ValueKind != JsonValueKind.Number || !topRepoIdEl.TryGetInt64(out var topRepoId) || topRepoId <= 0 ||
             !record.TryGetProperty("latestReleaseId", out var latestIdEl) ||
             latestIdEl.ValueKind != JsonValueKind.Number || !latestIdEl.TryGetInt64(out var latestId) || latestId <= 0 ||
             !record.TryGetProperty("unavailableMajors", out var unavailEl) || unavailEl.ValueKind != JsonValueKind.Array ||
@@ -164,6 +171,47 @@ public static class AuthenticatedLatestReleasePins
             throw new InvalidDataException("Invalid latest release in Catalog ledger: " + expectedName);
 
         var tag = tagEl.GetString() ?? "";
+        var hasRowRepo = latest.TryGetProperty("repository", out var rowRepoEl);
+        var hasRowRepoId = latest.TryGetProperty("repositoryId", out var rowRepoIdEl);
+        if (hasRowRepo != hasRowRepoId)
+            throw new InvalidDataException("Ledger release must specify both repository and repositoryId or neither: " + expectedName);
+        string targetRepo;
+        long targetRepoId;
+        if (!hasRowRepo)
+        {
+            if (!PinnedReleaseSelector.SafeAssetName(tag))
+                throw new InvalidDataException("Legacy Catalog release tag cannot contain slash: " + expectedName);
+            targetRepo = legacyRepo;
+            targetRepoId = topRepoId;
+        }
+        else
+        {
+            if (rowRepoEl.ValueKind != JsonValueKind.String ||
+                rowRepoIdEl.ValueKind != JsonValueKind.Number ||
+                !rowRepoIdEl.TryGetInt64(out var rowRepoId) || rowRepoId <= 0)
+                throw new InvalidDataException("Invalid ledger release repository identity: " + expectedName);
+            var rowRepo = rowRepoEl.GetString() ?? "";
+            if (rowRepo == PinnedReleaseSelector.CentralRepository)
+            {
+                if (rowRepoId != PinnedReleaseSelector.CentralRepositoryId ||
+                    !PinnedReleaseSelector.SafeCentralReleaseTag(tag, expectedName))
+                    throw new InvalidDataException("Invalid central ledger release repository or tag: " + expectedName);
+                targetRepo = PinnedReleaseSelector.CentralRepository;
+                targetRepoId = PinnedReleaseSelector.CentralRepositoryId;
+            }
+            else if (rowRepo == legacyRepo)
+            {
+                if (rowRepoId != topRepoId || !PinnedReleaseSelector.SafeAssetName(tag))
+                    throw new InvalidDataException("Invalid explicit legacy ledger release repository or tag: " + expectedName);
+                targetRepo = legacyRepo;
+                targetRepoId = topRepoId;
+            }
+            else
+            {
+                throw new InvalidDataException("Unsupported ledger release repository: " + rowRepo);
+            }
+        }
+
         var packages = new Dictionary<string, (string Asset, string Sha256)>(StringComparer.Ordinal);
         foreach (var pkg in pkgsEl.EnumerateArray())
         {
@@ -177,17 +225,17 @@ public static class AuthenticatedLatestReleasePins
                 !packages.TryAdd(major, (assetEl.GetString() ?? "", shaEl.GetString() ?? "")))
                 throw new InvalidDataException("Conflicting or duplicate package major in Catalog ledger: " + expectedName);
         }
-        return (tag, packages);
+        return (tag, targetRepo, targetRepoId, packages);
     }
 
     private static async Task<JsonDocument> ApiAsync(
-        HttpClient http, string extension, string subpath, CancellationToken token)
+        HttpClient http, string repository, string subpath, CancellationToken token)
     {
-        if (!Regex.IsMatch(extension, @"\A[a-z][a-z0-9_]*\z") ||
+        if (!Regex.IsMatch(repository, @"\Apgextwin/[a-z][a-z0-9_]*\z") ||
             subpath != "" && !Regex.IsMatch(subpath,
-                @"\A/releases/tags/[A-Za-z0-9][A-Za-z0-9._-]*\z"))
+                @"\A/releases/tags/(?:[A-Za-z0-9][A-Za-z0-9._-]*|[a-z][a-z0-9_]*%2F[A-Za-z0-9][A-Za-z0-9._-]*)\z"))
             throw new InvalidDataException("Unsafe GitHub Release API URI");
-        var url = new Uri("https://api.github.com/repos/pgextwin/" + extension + subpath);
+        var url = new Uri("https://api.github.com/repos/" + repository + subpath);
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
         req.Headers.Accept.ParseAdd("application/vnd.github+json");
         using var resp = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, token);
