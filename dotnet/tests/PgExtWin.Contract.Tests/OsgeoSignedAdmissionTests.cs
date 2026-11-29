@@ -129,12 +129,12 @@ internal static class OsgeoSignedAdmissionTests
 
         var expectedPins = new (string Major, string File, long Bytes, string Sha256)[]
         {
-            ("16", "postgis-bundle-pg16-3.7.0x64.zip", 84_037_123L,
-                "9fd299d661a049833a84584afd2aaea955e189a4d107b9bf579b56ce154d9eb0"),
-            ("17", "postgis-bundle-pg17-3.7.0x64.zip", 84_044_726L,
-                "eceb7ed45276db6c9f8757e65ccf8d0ceedaebdcd0c401d442371ce8def61450"),
-            ("18", "postgis-bundle-pg18-3.7.0x64.zip", 83_739_256L,
-                "ac9e9486b3f9161ad86aea948c99b34ca67438f59263f91d2bcb961b51c7a419")
+            ("16", "postgis-bundle-pg16-3.7.0x64.zip", 83_902_932L,
+                "d7e6f505f44e8ae1668a87b79104713fe39fe8ef3dbb4cee5ece9b32874a654a"),
+            ("17", "postgis-bundle-pg17-3.7.0x64.zip", 83_936_374L,
+                "719f633cb69fc847edb8caed5bf2e90e6c2c5f41dad198272ab9e1f4aadaeb76"),
+            ("18", "postgis-bundle-pg18-3.7.0x64.zip", 83_605_951L,
+                "c24d2407b4a5b8a7511d8e6f400de0bac8c214d93323b409516eab89bb474077")
         };
         check(OsgeoSignedAdmission.PinnedCandidateBundles.Count == 3,
             "Pinned OSGeo candidate cohort covers exactly PG16, PG17 and PG18");
@@ -149,8 +149,8 @@ internal static class OsgeoSignedAdmissionTests
                   pin.Limits.MaxExpandedBytes == bytes * OsgeoSignedAdmission.ExpandedLimitMultiplier &&
                   pin.Limits.MaxOriginalBytes > ExternalOriginalZipIntegrity.MaxOriginalBytes &&
                   pin.ExtensionVersions["postgis"] == "3.7.0" &&
-                  pin.ExtensionVersions["pgrouting"] == "4.0.1",
-                $"OSGeo PG{major} pin carries exact byte/SHA256, per-original limits, and 3.7.0/4.0.1 versions");
+                  pin.ExtensionVersions["pgrouting"] == "4.0.3",
+                $"OSGeo PG{major} pin carries exact byte/SHA256, per-original limits, and 3.7.0/4.0.3 versions");
         }
 
         // 2. Parse synthetic OSGeo admission and verify CANDIDATE_ONLY / GET_DENY + dedup.
@@ -176,25 +176,25 @@ internal static class OsgeoSignedAdmissionTests
             check(ReferenceEquals(postgis.Bundle, bundle) &&
                   ReferenceEquals(pgrouting.Bundle, bundle) &&
                   postgis.ExtensionVersion == "3.7.0" &&
-                  pgrouting.ExtensionVersion == "4.0.1",
-                $"PG{major} postgis (3.7.0) and pgrouting (4.0.1) reference one physical bundle instance");
+                  pgrouting.ExtensionVersion == "4.0.3",
+                $"PG{major} postgis (3.7.0) and pgrouting (4.0.3) reference one physical bundle instance");
         }
 
         var pg18Unique = OsgeoSignedAdmission.SelectUniqueOriginals(admission, "18");
-        check(pg18Unique.Count == 1 && pg18Unique[0].OriginalBytes == 83_739_256L,
+        check(pg18Unique.Count == 1 && pg18Unique[0].OriginalBytes == 83_605_951L,
             "Selecting PG18 without extension filter deduplicates PostGIS+pgRouting to 1 physical original");
         var allUnique = OsgeoSignedAdmission.SelectUniqueOriginals(admission, "all");
         check(allUnique.Count == 3 &&
               allUnique.Select(x => x.PgMajor).SequenceEqual(new[] { "16", "17", "18" }),
             "Selecting all majors deduplicates 6 extension rows to 3 physical originals");
         var pgroutingByVersion = OsgeoSignedAdmission.SelectUniqueOriginals(
-            admission, "18", "pgrouting", "4.0.1");
+            admission, "18", "pgrouting", "4.0.3");
         var postgisByVersion = OsgeoSignedAdmission.SelectUniqueOriginals(
             admission, "18", "postgis", "3.7.0");
         check(pgroutingByVersion.Count == 1 &&
               postgisByVersion.Count == 1 &&
               ReferenceEquals(pgroutingByVersion[0], postgisByVersion[0]),
-            "Selecting pgrouting 4.0.1 and postgis 3.7.0 on PG18 resolves to the same physical original");
+            "Selecting pgrouting 4.0.3 and postgis 3.7.0 on PG18 resolves to the same physical original");
 
         // Reject pgRouting 4.0.2 (website description) and 3.7.0 (bundle version).
         check(Denied(() => OsgeoSignedAdmission.SelectUniqueOriginals(admission, "18", "pgrouting", "4.0.2")),
