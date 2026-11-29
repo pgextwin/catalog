@@ -148,12 +148,12 @@ public static class OsgeoSignedAdmission
     {
         var specs = new (string Major, string FileName, long Bytes, string Sha256)[]
         {
-            ("16", "postgis-bundle-pg16-3.7.0x64.zip", 84_037_123L,
-                "9fd299d661a049833a84584afd2aaea955e189a4d107b9bf579b56ce154d9eb0"),
-            ("17", "postgis-bundle-pg17-3.7.0x64.zip", 84_044_726L,
-                "eceb7ed45276db6c9f8757e65ccf8d0ceedaebdcd0c401d442371ce8def61450"),
-            ("18", "postgis-bundle-pg18-3.7.0x64.zip", 83_739_256L,
-                "ac9e9486b3f9161ad86aea948c99b34ca67438f59263f91d2bcb961b51c7a419")
+            ("16", "postgis-bundle-pg16-3.7.0x64.zip", 83_902_932L,
+                "d7e6f505f44e8ae1668a87b79104713fe39fe8ef3dbb4cee5ece9b32874a654a"),
+            ("17", "postgis-bundle-pg17-3.7.0x64.zip", 83_936_374L,
+                "719f633cb69fc847edb8caed5bf2e90e6c2c5f41dad198272ab9e1f4aadaeb76"),
+            ("18", "postgis-bundle-pg18-3.7.0x64.zip", 83_605_951L,
+                "c24d2407b4a5b8a7511d8e6f400de0bac8c214d93323b409516eab89bb474077")
         };
         var map = new Dictionary<string, OsgeoBundleOriginal>(StringComparer.Ordinal);
         foreach (var (major, fileName, bytes, sha256) in specs)
@@ -162,7 +162,7 @@ public static class OsgeoSignedAdmission
                 new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     ["postgis"] = "3.7.0",
-                    ["pgrouting"] = "4.0.1"
+                    ["pgrouting"] = "4.0.3"
                 });
             var bundle = new OsgeoBundleOriginal(
                 BundleId: $"osgeo-postgis-bundle-pg{major}-3.7.0",
