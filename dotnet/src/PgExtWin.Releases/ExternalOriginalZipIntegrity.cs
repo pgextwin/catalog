@@ -70,14 +70,15 @@ public static class ExternalOriginalZipIntegrity
     internal static Receipt Verify(byte[] original, ExternalOriginalPin pin) =>
         VerifyWithProfile(original, pin.OriginalBytes, pin.OriginalSha256, ProfileFor(pin));
 
-    // Exact OSGeo PG18 original ONLY (replaced in place upstream on 2026-11-14,
-    // re-verified 2026-11-15; prior audits on the previous bytes do not carry over).
+    // Exact OSGeo PG18 original ONLY (replaced in place upstream again after
+    // 2026-11-14, re-verified 2026-11-29 for PR #568; prior audits on the
+    // previous bytes do not carry over).
     // This does not authorize a GET or a Publisher; ordinary GitHub Release ZIP limits remain unchanged.
     internal static Receipt VerifyOsgeoExactCandidate(
         byte[] original, long expectedSize, string expectedSha256)
     {
-        if (expectedSize != 83_739_256L ||
-            expectedSha256 != "ac9e9486b3f9161ad86aea948c99b34ca67438f59263f91d2bcb961b51c7a419")
+        if (expectedSize != 83_605_951L ||
+            expectedSha256 != "c24d2407b4a5b8a7511d8e6f400de0bac8c214d93323b409516eab89bb474077")
             throw new InvalidDataException("Different OSGeo candidate original DENY");
         return VerifyWithProfile(original, expectedSize, expectedSha256, OsgeoPg18Profile);
     }

@@ -13,13 +13,15 @@ internal sealed record OsgeoCandidateReceipt(string Path, long OriginalBytes,
 
 internal sealed class OsgeoOriginalCandidateTransport : IDisposable
 {
-    // Replaced in place upstream on 2026-11-14 (re-verified 2026-11-15);
+    // Replaced in place upstream again after the 2026-11-14 replacement
+    // (re-verified 2026-11-29 for PR #568: two spaced downloads agreed and
+    // the bundled license documents are byte-identical to the audited set);
     // content-level rights/dependency audits on the previous bytes do not carry over.
     internal static readonly OsgeoOriginalCandidatePin Pinned = new(
         "18", "3.7.0", "postgis-bundle-pg18-3.7.0x64.zip",
         "https://download-cache.osgeo.org/postgis/windows/pg18/postgis-bundle-pg18-3.7.0x64.zip",
-        83_739_256L,
-        "ac9e9486b3f9161ad86aea948c99b34ca67438f59263f91d2bcb961b51c7a419");
+        83_605_951L,
+        "c24d2407b4a5b8a7511d8e6f400de0bac8c214d93323b409516eab89bb474077");
 
     private readonly HttpClient http;
 
