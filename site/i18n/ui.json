@@ -300,7 +300,7 @@
     "viewDownloads": "ダウンロードを表示",
     "viewDetails": "詳細を表示",
     "originalWindowsBinaries": "オリジナルのWindowsバイナリ",
-    "binaryIntro": "以下のZIPがpgextwinでビルドしたWindows x64向けのオリジナル成果物です。SPDX SBOMとGrypeレポートは補助成果物であり、インストール用パッケージではありません。",
+    "binaryIntro": "以下のZIPはpgextwinがビルドしたWindows x64向けのパッケージです。SPDX SBOM（部品表）とGrypeレポート（脆弱性検査結果）は確認用の補助ファイルであり、インストール用パッケージではありません。",
     "colPostgresql": "PostgreSQL",
     "colOriginalZip": "オリジナルのZIPパッケージ",
     "colSupportingArtifacts": "補助成果物",
