@@ -27,7 +27,11 @@ internal static class AuthenticatedCatalogHeadTests
         public string[]? RosterOverride;
         public string[] Majors = ["14", "15", "16", "17", "18"];
         public bool OptionalPg19;
+        public bool CentralHypopg;
+        public bool CentralIdentityRepo;
+        public int LedgerSchemaVersion = 1;
         public List<string> RequestedRawPaths = [];
+        public List<string> RequestedApiPaths = [];
         private static readonly string[] Wave3 = ["pgtap", "pg_variables", "pg_store_plans"];
         private string[] Inventory => RosterOverride ?? Names
             .Concat(Wave3.Take(WaveThreeCount))
@@ -47,6 +51,8 @@ internal static class AuthenticatedCatalogHeadTests
             var path = req.RequestUri!.AbsolutePath;
             if (req.RequestUri.Host == "raw.githubusercontent.com")
                 RequestedRawPaths.Add(path);
+            if (req.RequestUri.Host == "api.github.com")
+                RequestedApiPaths.Add(req.RequestUri.PathAndQuery);
             var body = "";
             if (path.EndsWith("/branches/main", StringComparison.Ordinal))
             {
@@ -88,12 +94,51 @@ internal static class AuthenticatedCatalogHeadTests
                 !path.StartsWith("/repos/pgextwin/catalog/", StringComparison.Ordinal))
             {
                 var parts = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                var extension = parts[2];
+                var repoName = parts[2];
                 if (parts.Length == 3)
-                    body = JsonSerializer.Serialize(new { id = 4242, full_name = "pgextwin/" + extension });
+                {
+                    var id = repoName == "build" ? PinnedReleaseSelector.CentralRepositoryId : 4242L;
+                    body = JsonSerializer.Serialize(new { id, full_name = "pgextwin/" + repoName });
+                }
+                else if (repoName == "build" && req.RequestUri.AbsoluteUri.EndsWith(
+                    "/repos/pgextwin/build/releases/tags/hypopg%2Fv1.4.6-windows.1", StringComparison.Ordinal))
+                {
+                    var assets = new List<object>();
+                    long assetId = 900;
+                    const string cTag = "hypopg/v1.4.6-windows.1";
+                    foreach (var major in new[] { "14", "15", "16", "17", "18" })
+                    {
+                        var asset = "hypopg-v1-pg" + major + "-windows-x64.zip";
+                        assets.Add(new
+                        {
+                            id = ++assetId,
+                            name = asset,
+                            state = "uploaded",
+                            browser_download_url = "https://github.com/pgextwin/build/releases/download/" + cTag + "/" + asset,
+                            digest = "sha256:" + new string('a', 64)
+                        });
+                    }
+                    assets.Add(new
+                    {
+                        id = ++assetId,
+                        name = "SHA256SUMS.txt",
+                        state = "uploaded",
+                        browser_download_url = "https://github.com/pgextwin/build/releases/download/" + cTag + "/SHA256SUMS.txt",
+                        digest = "sha256:" + new string('c', 64)
+                    });
+                    body = JsonSerializer.Serialize(new
+                    {
+                        id = 9999,
+                        tag_name = cTag,
+                        draft = DraftRelease,
+                        published_at = "2026-11-29T00:00:00Z",
+                        assets
+                    });
+                }
                 else if (parts.Length == 6 && parts[3] == "releases" &&
                          parts[4] == "tags" && parts[5] == "v1")
                 {
+                    var extension = repoName;
                     var assets = new List<object>();
                     long assetId = 100;
                     foreach (var major in new[] { "14", "15", "16", "17", "18" })
@@ -213,7 +258,9 @@ internal static class AuthenticatedCatalogHeadTests
                         },
                         distribution = new
                         {
-                            repository = "pgextwin/" + name,
+                            repository = CentralIdentityRepo && name == "hypopg"
+                                ? PinnedReleaseSelector.CentralRepository
+                                : "pgextwin/" + name,
                             license = "PostgreSQL",
                             ledgerPath = "packages/" + name + ".json"
                         }
@@ -239,9 +286,29 @@ internal static class AuthenticatedCatalogHeadTests
                         evidenceUrls = new[] { "https://github.com/pgextwin/" + name + "/blob/main/LICENSE" }
                     }
                 }).ToArray();
+                var isCentralRow = CentralHypopg && name == "hypopg";
+                object releaseRow = isCentralRow
+                    ? new
+                    {
+                        repository = PinnedReleaseSelector.CentralRepository,
+                        repositoryId = PinnedReleaseSelector.CentralRepositoryId,
+                        releaseTag = "hypopg/v1.4.6-windows.1",
+                        releaseId = 9999L,
+                        publishedAt = "2026-11-29T00:00:00Z",
+                        checksumsAsset = "SHA256SUMS.txt",
+                        packages
+                    }
+                    : new
+                    {
+                        releaseTag = "v1",
+                        releaseId = 5678L,
+                        publishedAt = "2026-10-19T00:00:00Z",
+                        checksumsAsset = "SHA256SUMS.txt",
+                        packages
+                    };
                 body = JsonSerializer.Serialize(new
                 {
-                    schemaVersion = 1,
+                    schemaVersion = LedgerSchemaVersion,
                     name = BadRecord ? "not_" + name : name,
                     displayName = name,
                     description = "synthetic",
@@ -250,19 +317,9 @@ internal static class AuthenticatedCatalogHeadTests
                     architecture = "x64",
                     upstream = new { repository = "example/" + name },
                     repositoryId = 4242L,
-                    latestReleaseId = 5678L,
+                    latestReleaseId = isCentralRow ? 9999L : 5678L,
                     unavailableMajors = Array.Empty<string>(),
-                    releases = new[]
-                    {
-                        new
-                        {
-                            releaseTag = "v1",
-                            releaseId = 5678L,
-                            publishedAt = "2026-10-19T00:00:00Z",
-                            checksumsAsset = "SHA256SUMS.txt",
-                            packages
-                        }
-                    }
+                    releases = new[] { releaseRow }
                 });
             }
             else
@@ -376,6 +433,36 @@ internal static class AuthenticatedCatalogHeadTests
                 var plan = await AuthenticatedLatestReleasePins.ResolveAsync(snapshot, "all", optional);
                 check(plan.Count == 56 && plan.All(pin => pin.PgMajor is not ("14" or "19")),
                     "authenticated HEAD admits optional Catalog rows while its legacy resolver keeps the required cohort");
+            }
+
+            // B-1/B-2: mixed authenticated ledger (central hypopg row + legacy remaining rows)
+            using (var mixed = new FixtureHandler { Majors = ["15", "16", "17", "18"], CentralHypopg = true, CentralIdentityRepo = true })
+            {
+                using var snapshot = await AuthenticatedCatalogHead.AcquireAsync(parent, mixed);
+                var plan = await AuthenticatedLatestReleasePins.ResolveAsync(snapshot, "18", mixed);
+                var hypopgPin = plan.Single(p => p.Extension == "hypopg");
+                var walPin = plan.Single(p => p.Extension == "wal2json");
+                check(hypopgPin.Repository == PinnedReleaseSelector.CentralRepository &&
+                      hypopgPin.RepositoryId == PinnedReleaseSelector.CentralRepositoryId &&
+                      hypopgPin.Tag == "hypopg/v1.4.6-windows.1" &&
+                      hypopgPin.ReleaseId == 9999,
+                    "B-1/B-2: authenticated pin resolver resolves central pgextwin/build slash-tag row");
+                check(walPin.Repository == "pgextwin/wal2json" &&
+                      walPin.RepositoryId == 4242 &&
+                      walPin.Tag == "v1" &&
+                      walPin.ReleaseId == 5678,
+                    "B-2: authenticated pin resolver retains legacy pgextwin/<name> rows alongside central rows");
+                check(mixed.RequestedApiPaths.Any(p => p == "/repos/pgextwin/build/releases/tags/hypopg%2Fv1.4.6-windows.1"),
+                    "B-1: authenticated pin resolver URL-encodes central slash tag for GitHub REST tags API");
+            }
+
+            // B-3: unknown ledger schemaVersion fails closed
+            using (var badLedgerSchema = new FixtureHandler { LedgerSchemaVersion = 2 })
+            {
+                var denied = false;
+                try { using var snapshot = await AuthenticatedCatalogHead.AcquireAsync(parent, badLedgerSchema); }
+                catch (InvalidDataException) { denied = true; }
+                check(denied, "B-3: unknown package ledger schemaVersion fails closed");
             }
 
             // All synthetic: the live Catalog still indexes only 14 signed public Releases.

@@ -35,7 +35,10 @@ public sealed class PinnedBrowserDownloader : IDisposable
         if (!Regex.IsMatch(pin.Extension, @"\A[a-z][a-z0-9_]*\z",
                 RegexOptions.CultureInvariant) ||
             !Regex.IsMatch(pin.PgMajor, @"\A(1[4-9]|2[0-9]|3[0-2])\z") ||
-            !PinnedReleaseSelector.SafeAssetName(pin.Tag) ||
+            !PinnedReleaseSelector.IsAllowedRepository(pin.Repository, pin.Extension) ||
+            (pin.Repository == PinnedReleaseSelector.CentralRepository &&
+             pin.RepositoryId != PinnedReleaseSelector.CentralRepositoryId) ||
+            !PinnedReleaseSelector.SafeReleaseTag(pin.Tag, pin.Repository, pin.Extension) ||
             !PinnedReleaseSelector.SafeAssetName(pin.AssetName) ||
             !pin.AssetName.StartsWith(pin.Extension + "-", StringComparison.Ordinal) ||
             !pin.AssetName.EndsWith("-pg" + pin.PgMajor + "-windows-x64.zip",
@@ -56,13 +59,13 @@ public sealed class PinnedBrowserDownloader : IDisposable
             string.Equals(Path.GetFileName(x), pin.AssetName,
                 StringComparison.OrdinalIgnoreCase)))
             throw new IOException("ZIP destination already exists; no overwrite");
-        var source = new Uri("https://github.com/pgextwin/" + pin.Extension +
+        var source = new Uri("https://github.com/" + pin.Repository +
             "/releases/download/" + pin.Tag + "/" + pin.AssetName);
         var temp = Path.Combine(directory, "." + pin.AssetName + "." +
             Guid.NewGuid().ToString("N") + ".part");
         try
         {
-            using var response = await GetPublicAssetAsync(source, pin.Extension, assetId, cancellationToken);
+            using var response = await GetPublicAssetAsync(source, pin.Repository, assetId, cancellationToken);
             var media = response.Content.Headers.ContentType?.MediaType;
             if (media is "application/json" or "text/html" or "text/plain")
                 throw new InvalidDataException("GitHub browser asset is not ZIP bytes");
@@ -124,11 +127,11 @@ public sealed class PinnedBrowserDownloader : IDisposable
     }
 
     private async Task<HttpResponseMessage> GetPublicAssetAsync(Uri initial,
-        string extension, long assetId, CancellationToken cancellationToken)
+        string repository, long assetId, CancellationToken cancellationToken)
     {
         // This endpoint is derived ONLY from the already verified native pin,
         // never from a response Location or an untrusted external source.
-        var apiAsset = new Uri("https://api.github.com/repos/pgextwin/" + extension +
+        var apiAsset = new Uri("https://api.github.com/repos/" + repository +
             "/releases/assets/" + assetId);
         Uri next = initial;
         bool apiAttempted = false;

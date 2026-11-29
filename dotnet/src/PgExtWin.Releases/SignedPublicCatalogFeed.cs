@@ -153,7 +153,8 @@ public static class SignedPublicCatalogFeed
                 var admission = release.GetProperty("admission").GetProperty("catalogCommit").GetString() ?? "";
                 var isLatest = tag == latest;
                 var packages = release.GetProperty("packages");
-                if (!PinnedReleaseSelector.SafeAssetName(tag) || !tags.Add(tag) || id <= 0 ||
+                var (releaseRepo, releaseRepoId) = ResolveReleaseSource(release, name, repoId);
+                if (!PinnedReleaseSelector.SafeReleaseTag(tag, releaseRepo, name) || !tags.Add(tag) || id <= 0 ||
                     !Sha40.IsMatch(admission) || (isLatest && admission != commit) ||
                     packages.GetArrayLength() == 0)
                     throw new InvalidDataException("Invalid signed Catalog Release or admission");
@@ -184,9 +185,10 @@ public static class SignedPublicCatalogFeed
                     if ((extension is null || name.Equals(extension, StringComparison.OrdinalIgnoreCase)) &&
                         (pgSelection == "all" || major == pgSelection) &&
                         (version is null ? isLatest : string.Equals(version, packageVersion, StringComparison.Ordinal)))
-                        pins.Add(new ReleasePins(name, major, tag, asset, sha, repoId, id,
+                        pins.Add(new ReleasePins(name, major, tag, asset, sha, releaseRepoId, id,
                             new Dictionary<string, long> { [asset] = assetId }, commit)
                         {
+                            Repository = releaseRepo,
                             Version = packageVersion,
                             License = new ReleasePackageLicense(licenseName, evidence)
                         });
@@ -204,6 +206,36 @@ public static class SignedPublicCatalogFeed
         if (pins.Count == 0)
             throw new InvalidDataException("No signed Catalog download matches the item, PostgreSQL major and version selection");
         return pins;
+    }
+
+    private static (string Repository, long RepositoryId) ResolveReleaseSource(
+        JsonElement release, string extensionName, long topRepositoryId)
+    {
+        var hasRepo = release.TryGetProperty("repository", out var repoEl);
+        var hasRepoId = release.TryGetProperty("repositoryId", out var repoIdEl);
+        if (hasRepo != hasRepoId)
+            throw new InvalidDataException("Signed Catalog Release must specify both repository and repositoryId or neither");
+        var legacyRepo = "pgextwin/" + extensionName;
+        if (!hasRepo)
+            return (legacyRepo, topRepositoryId);
+        if (repoEl.ValueKind != JsonValueKind.String ||
+            repoIdEl.ValueKind != JsonValueKind.Number ||
+            !repoIdEl.TryGetInt64(out var rowRepoId) || rowRepoId <= 0)
+            throw new InvalidDataException("Invalid signed Catalog Release repository identity");
+        var rowRepo = repoEl.GetString() ?? "";
+        if (rowRepo == PinnedReleaseSelector.CentralRepository)
+        {
+            if (rowRepoId != PinnedReleaseSelector.CentralRepositoryId)
+                throw new InvalidDataException("Central signed Catalog Release repositoryId mismatch");
+            return (PinnedReleaseSelector.CentralRepository, PinnedReleaseSelector.CentralRepositoryId);
+        }
+        if (rowRepo == legacyRepo)
+        {
+            if (rowRepoId != topRepositoryId)
+                throw new InvalidDataException("Legacy signed Catalog Release repositoryId mismatch");
+            return (legacyRepo, topRepositoryId);
+        }
+        throw new InvalidDataException("Unsupported signed Catalog Release repository: " + rowRepo);
     }
 
     // The feed JSON is resolved exactly once through releases/latest. The exact
