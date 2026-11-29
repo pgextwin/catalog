@@ -208,11 +208,14 @@ internal static class ExternalDirectGetTests
                 .Single().AssetId == 661612126,
                 "PG14 exact-version selection preserves both previously published asset pins");
             var postgis = Select(actual, "all", "postgis");
-            var pgrouting = Select(actual, "all", "pgrouting", "4.0.1");
-            check(postgis.Count == 5 && postgis.SequenceEqual(pgrouting) &&
+            var pgrouting401 = Select(actual, "all", "pgrouting", "4.0.1");
+            var pgrouting403 = Select(actual, "all", "pgrouting", "4.0.3");
+            check(postgis.Count == 5 &&
+                pgrouting401.SequenceEqual(postgis.Where(pin => pin.PgMajor == "15")) &&
+                pgrouting403.SequenceEqual(postgis.Where(pin => pin.PgMajor != "15")) &&
                 postgis.SequenceEqual(pins.Where(pin => pin.Provider == ExternalProviderAssetTransport.OsgeoProvider)) &&
                 postgis.Single(pin => pin.PgMajor == "15").OriginalBytes == 123_986_945 &&
-                postgis.Single(pin => pin.PgMajor == "19").OriginalBytes == 83_705_586,
+                postgis.Single(pin => pin.PgMajor == "19").OriginalBytes == 83_588_096,
                 "Catalog contains five shared, size-validated OSGeo pins including 118.2 MiB PG15");
         }
     }
