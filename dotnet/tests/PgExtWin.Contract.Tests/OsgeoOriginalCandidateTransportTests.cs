@@ -39,7 +39,7 @@ internal static class OsgeoOriginalCandidateTransportTests
     {
         var pin = OsgeoOriginalCandidateTransport.Pinned;
         OsgeoOriginalCandidateTransport.ValidatePin(pin);
-        check(pin.OriginalBytes == 83_739_256L &&
+        check(pin.OriginalBytes == 83_605_951L &&
               pin.OriginalBytes > ExternalOriginalZipIntegrity.MaxOriginalBytes &&
               pin.OriginalSha256.Length == 64,
               "OSGeo pin requires exact single oversized official original");
@@ -126,16 +126,16 @@ internal static class OsgeoOriginalCandidateTransportTests
                   == pin.OriginalSha256,
                 "Real OSGeo .NET HTTPS received bytes independently rehashed");
             using var zip = System.IO.Compression.ZipFile.OpenRead(receipt.Path);
-            check(zip.Entries.Count == 1045,
-                "Real OSGeo .NET transport inspected 1045 original ZIP members");
+            check(zip.Entries.Count == 1047,
+                "Real OSGeo .NET transport inspected 1047 original ZIP members");
             check(zip.Entries.Any(e => e.FullName.EndsWith("/postgis.control",
                       StringComparison.OrdinalIgnoreCase)) &&
                   zip.Entries.Any(e => e.FullName.EndsWith("/pgrouting.control",
                       StringComparison.OrdinalIgnoreCase)),
                 "Real original includes PostGIS and pgRouting controls");
             Console.WriteLine("OSGEO_DOTNET_LIVE_ORIGINAL=INTEGRITY_PASS " +
-                "BYTES=83739256 SHA256=" + pin.OriginalSha256 +
-                " MEMBERS=1045 RIGHTS=UNVERIFIED PROVENANCE=UNVERIFIED " +
+                "BYTES=83605951 SHA256=" + pin.OriginalSha256 +
+                " MEMBERS=1047 RIGHTS=UNVERIFIED PROVENANCE=UNVERIFIED " +
                 "GET_AUTHORIZED=NO MIRROR=DENY RELEASE=DENY");
         }
         finally
