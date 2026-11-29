@@ -927,6 +927,542 @@ def verify_legacy_inventory(name, snapshot, load_admission):
     raise ValueError(f"{name}: historical license evidence is outside its protected admission")
 
 
+
+CENTRAL_MANIFEST_STAGE_COMPLETE = "COMPLETE_T0_T3"
+CENTRAL_MANIFEST_STAGE_AWAITING_RECEIPT = "RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT"
+CLI_RECEIPT_SOURCE = "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS"
+CLI_RECEIPT_VERIFICATION_LEVEL = "INTEGRITY_ONLY"
+CLI_RECEIPT_FALSE_FLAGS = (
+    "signatureVerified",
+    "provenanceVerified",
+    "publicationAuthorized",
+    "distributionAuthorized",
+    "installAuthorized",
+)
+DISTRIBUTED_RELEASE_ROUTES = frozenset({"H-01", "H-02", "H-03"})
+
+
+def _is_positive_int(value) -> bool:
+    return type(value) is int and value > 0
+
+
+def _is_unpublished_candidate(release: dict, catalog_state: dict | None) -> bool:
+    """Return True when a release row represents an unpublished candidate (H-04)."""
+    if release.get("draft") is True or release.get("prerelease") is True:
+        return True
+    status = release.get("status")
+    if isinstance(status, str) and status.lower() in {"candidate", "unpublished", "draft", "pending"}:
+        return True
+
+    rel_id = release.get("releaseId")
+    tag = release.get("releaseTag")
+    published_at = release.get("publishedAt")
+
+    if rel_id is None or (type(rel_id) is int and rel_id <= 0):
+        return True
+    if "publishedAt" in release and (not isinstance(published_at, str) or not published_at.strip()):
+        return True
+    if (
+        "publishedAt" not in release
+        and "admission" not in release
+        and "legacyInventoryCommit" not in release
+    ):
+        return True
+
+    if isinstance(catalog_state, dict):
+        if catalog_state.get("release_exists") is False or catalog_state.get("releaseExists") is False:
+            return True
+        published_ids = catalog_state.get("published_release_ids")
+        if published_ids is None:
+            published_ids = catalog_state.get("publishedReleaseIds")
+        if published_ids is not None and rel_id not in published_ids:
+            return True
+        published_tags = catalog_state.get("published_release_tags")
+        if published_tags is None:
+            published_tags = catalog_state.get("publishedReleaseTags")
+        if published_tags is not None and tag not in published_tags:
+            return True
+        published_releases = catalog_state.get("published_releases")
+        if published_releases is None:
+            published_releases = catalog_state.get("publishedReleases")
+        if isinstance(published_releases, dict):
+            key = tag if tag in published_releases else rel_id
+            if key not in published_releases:
+                return True
+            meta = published_releases[key]
+            if not isinstance(meta, dict) or meta.get("draft") is True or meta.get("prerelease") is True:
+                return True
+    return False
+
+
+def classify_release_route(
+    ledger,
+    release,
+    *,
+    has_central_rows: bool | None = None,
+    catalog_state: dict | None = None,
+) -> str:
+    """Classify a package ledger release row into its single H-01..H-08 verification route.
+
+    Decision table (evaluated strictly top-down):
+      1. schemaVersion != 1 -> "H-08"
+      2. Release row does not resolve to a published Release -> "H-04" (rejected in distributed ledgers, V-08)
+      3. Missing or contradictory triple fields -> "H-07" (mapped to existing fail-closed rejection)
+      4. Row-level repository == "pgextwin/build" (id 1405931353) with OD-01 slash tag -> "H-02"
+         (If repository == "pgextwin/build" with id 1405931353 but non-slash / non-OD-01 tag,
+         fail closed with C2_ROUTE_UNCLASSIFIED.)
+      5. Legacy row (no slash tag, legacy repository) with has_central_rows=True -> "H-03"
+      6. Legacy row (no slash tag, legacy repository) with has_central_rows=False -> "H-01"
+      7. H-05 note: Records legitimately published from an individual repository during migration
+         have the exact same ledger shape as H-01 and cannot be distinguished from the ledger
+         alone. This classifier returns "H-01"; verifying that no new legacy publications occurred
+         after LEGACY_HOLD (OD-03) is audited in F2-2/F2-3.
+
+    H-06 (external Direct GET) is not a package ledger record and is outside this classifier.
+    H-09 / H-10 represent verification failures on already-classified central/legacy routes and
+    must never trigger cross-route fallback.
+    Unclassified shapes raise LedgerTripleError("C2_ROUTE_UNCLASSIFIED", ...).
+    """
+    if type(ledger) is not dict:
+        return "H-07"
+
+    version = ledger.get("schemaVersion")
+    if type(version) is not int or version != 1:
+        return "H-08"
+
+    if type(release) is not dict:
+        return "H-07"
+
+    if _is_unpublished_candidate(release, catalog_state):
+        return "H-04"
+
+    name = ledger.get("name")
+    top_repo = ledger.get("repository")
+    top_repo_id = ledger.get("repositoryId")
+    if (
+        not isinstance(name, str)
+        or not NAME.fullmatch(name)
+        or top_repo != f"pgextwin/{name}"
+        or not _is_positive_int(top_repo_id)
+    ):
+        return "H-07"
+
+    tag = release.get("releaseTag")
+    rel_id = release.get("releaseId")
+    packages = release.get("packages")
+    if (
+        not isinstance(tag, str)
+        or not tag
+        or not _is_positive_int(rel_id)
+        or not isinstance(packages, list)
+        or not packages
+    ):
+        return "H-07"
+
+    has_repo = "repository" in release
+    has_repo_id = "repositoryId" in release
+    if has_repo != has_repo_id:
+        return "H-07"
+
+    if has_central_rows is None:
+        if isinstance(catalog_state, dict) and "has_central_rows" in catalog_state:
+            has_central_rows = bool(catalog_state["has_central_rows"])
+        elif isinstance(catalog_state, dict) and "hasCentralRows" in catalog_state:
+            has_central_rows = bool(catalog_state["hasCentralRows"])
+        else:
+            releases_list = ledger.get("releases")
+            has_central_rows = isinstance(releases_list, list) and any(
+                isinstance(row, dict) and row.get("repository") == CENTRAL_REPOSITORY
+                for row in releases_list
+            )
+
+    if has_repo:
+        row_repo = release["repository"]
+        row_repo_id = release["repositoryId"]
+        if not isinstance(row_repo, str) or not _is_positive_int(row_repo_id):
+            return "H-07"
+
+        if row_repo == CENTRAL_REPOSITORY:
+            if row_repo_id != CENTRAL_REPOSITORY_ID:
+                return "H-07"
+            match = CENTRAL_TAG.fullmatch(tag)
+            if not match or match.group(1) != name:
+                raise LedgerTripleError(
+                    "C2_ROUTE_UNCLASSIFIED",
+                    f"Central release row repository '{CENTRAL_REPOSITORY}' requires OD-01 slash tag "
+                    f"for '{name}', got {tag!r}",
+                )
+            return "H-02"
+
+        if row_repo == top_repo:
+            if row_repo_id != top_repo_id:
+                return "H-07"
+            if "/" in tag or not ASSET.fullmatch(tag):
+                raise LedgerTripleError(
+                    "C2_ROUTE_UNCLASSIFIED",
+                    f"Legacy release row repository '{row_repo}' cannot use slash or unsafe tag {tag!r}",
+                )
+            return "H-03" if has_central_rows else "H-01"
+
+        raise LedgerTripleError(
+            "C2_ROUTE_UNCLASSIFIED",
+            f"Unclassified release row repository {row_repo!r} for extension '{name}'",
+        )
+
+    if "/" in tag or not ASSET.fullmatch(tag):
+        raise LedgerTripleError(
+            "C2_ROUTE_UNCLASSIFIED",
+            f"Legacy release row without explicit repository cannot use slash or unsafe tag {tag!r}",
+        )
+    return "H-03" if has_central_rows else "H-01"
+
+
+def _verify_receipt_invariants(obj: dict, *, label: str) -> None:
+    if obj.get("source") != CLI_RECEIPT_SOURCE:
+        raise LedgerTripleError(
+            "C2_RECEIPT_INVARIANT_VIOLATION",
+            f"{label}: source must be '{CLI_RECEIPT_SOURCE}', got {obj.get('source')!r}",
+        )
+    if obj.get("verificationLevel") != CLI_RECEIPT_VERIFICATION_LEVEL:
+        raise LedgerTripleError(
+            "C2_RECEIPT_INVARIANT_VIOLATION",
+            f"{label}: verificationLevel must be '{CLI_RECEIPT_VERIFICATION_LEVEL}', "
+            f"got {obj.get('verificationLevel')!r}",
+        )
+    for flag in CLI_RECEIPT_FALSE_FLAGS:
+        if obj.get(flag) is not False:
+            raise LedgerTripleError(
+                "C2_RECEIPT_INVARIANT_VIOLATION",
+                f"{label}: flag '{flag}' must be false, got {obj.get(flag)!r}",
+            )
+
+
+def _verify_handoff_chain(entry: dict) -> None:
+    handoffs = entry.get("handoffs")
+    if type(handoffs) is not dict:
+        raise LedgerTripleError("C2_HANDOFF_CHAIN_MISMATCH", "Manifest entry is missing handoffs object")
+    expected_ext = entry["extension"]
+    expected_major = entry["pgMajor"]
+    expected_file = entry["fileName"]
+    expected_sha = entry["sha256"]
+    expected_size = entry["size"]
+
+    prev_stage = None
+    prev_sha = None
+    for stage in ("T0", "T1", "T2"):
+        rec = handoffs.get(stage)
+        if type(rec) is not dict:
+            raise LedgerTripleError(
+                "C2_HANDOFF_CHAIN_MISMATCH",
+                f"Manifest entry for {expected_file} is missing handoff stage {stage}",
+            )
+        if (
+            rec.get("stage") != stage
+            or rec.get("extension") != expected_ext
+            or rec.get("pgMajor") != expected_major
+            or rec.get("fileName") != expected_file
+            or rec.get("sha256") != expected_sha
+            or type(rec.get("size")) is not int
+            or rec.get("size") != expected_size
+            or rec.get("previousStage") != prev_stage
+            or rec.get("previousSha256") != prev_sha
+        ):
+            raise LedgerTripleError(
+                "C2_HANDOFF_CHAIN_MISMATCH",
+                f"Manifest handoff chain broken at {stage} for {expected_file}",
+            )
+        prev_stage = stage
+        prev_sha = rec["sha256"]
+
+
+def verify_central_receipt_binding(
+    ledger: dict,
+    release: dict,
+    manifest: dict,
+    receipt: dict,
+    *,
+    catalog_commit: str,
+    release_obj: dict | None = None,
+) -> None:
+    """Independently verify central T0-T3 manifest, ledger triple, and CLI DOWNLOAD-INFO.json binding.
+
+    Fail-closed on any discrepancy using LedgerTripleError with C2_-prefixed codes.
+    Never falls back to the legacy route on central verification failure (H-09 / V-07).
+    """
+    if type(ledger) is not dict or type(release) is not dict:
+        raise LedgerTripleError("C2_INVALID_INPUT", "Ledger and release must be JSON objects")
+    if type(manifest) is not dict or type(receipt) is not dict:
+        raise LedgerTripleError("C2_INVALID_INPUT", "Manifest and receipt must be JSON objects")
+    if not isinstance(catalog_commit, str) or not COMMIT.fullmatch(catalog_commit):
+        raise LedgerTripleError(
+            "C2_CATALOG_COMMIT_MISMATCH",
+            f"catalog_commit must be a 40-char lowercase hex SHA, got {catalog_commit!r}",
+        )
+
+    route = classify_release_route(ledger, release)
+    if route != "H-02":
+        raise LedgerTripleError(
+            "C2_CENTRAL_ROUTE_REQUIRED",
+            f"Central receipt binding requires route H-02, got {route}",
+        )
+
+    name = ledger["name"]
+    tag = release["releaseTag"]
+
+    if manifest.get("schemaVersion") != 1 or type(manifest.get("schemaVersion")) is not int:
+        raise LedgerTripleError(
+            "C2_MANIFEST_SCHEMA_UNSUPPORTED",
+            f"Unsupported central manifest schemaVersion: {manifest.get('schemaVersion')!r}",
+        )
+    if manifest.get("extension") != name:
+        raise LedgerTripleError(
+            "C2_MANIFEST_IDENTITY_MISMATCH",
+            f"Manifest extension {manifest.get('extension')!r} != ledger extension {name!r}",
+        )
+    if manifest.get("od01Tag") != tag:
+        raise LedgerTripleError(
+            "C2_MANIFEST_IDENTITY_MISMATCH",
+            f"Manifest od01Tag {manifest.get('od01Tag')!r} != ledger releaseTag {tag!r}",
+        )
+
+    protected_main_sha = manifest.get("protectedMainSha")
+    if not isinstance(protected_main_sha, str) or not COMMIT.fullmatch(protected_main_sha):
+        raise LedgerTripleError(
+            "C2_H09_PROVENANCE_MISMATCH",
+            f"Manifest protectedMainSha is invalid: {protected_main_sha!r}",
+        )
+
+    if release_obj is not None:
+        try:
+            verify_release_triple(
+                ledger,
+                release_obj,
+                release_id=release["releaseId"],
+                release_tag=tag,
+                observed_repository=CENTRAL_REPOSITORY,
+                observed_repository_id=CENTRAL_REPOSITORY_ID,
+                expected_packaging_commit=protected_main_sha,
+                require_marker=True,
+                require_target_commitish=True,
+            )
+        except LedgerTripleError as exc:
+            raise LedgerTripleError(
+                "C2_H09_PROVENANCE_MISMATCH",
+                f"Central release triple/provenance failed (H-09, no legacy fallback): {exc}",
+            ) from exc
+
+    stage_status = manifest.get("stageStatus")
+    if stage_status == CENTRAL_MANIFEST_STAGE_AWAITING_RECEIPT:
+        raise LedgerTripleError(
+            "C2_MANIFEST_AWAITING_CLI_RECEIPT",
+            "Central manifest stageStatus is RELEASE_PUBLISHED_AWAITING_CLI_RECEIPT (binding incomplete)",
+        )
+    if stage_status != CENTRAL_MANIFEST_STAGE_COMPLETE:
+        raise LedgerTripleError(
+            "C2_MANIFEST_STAGE_INVALID",
+            f"Central manifest stageStatus must be '{CENTRAL_MANIFEST_STAGE_COMPLETE}', got {stage_status!r}",
+        )
+
+    entries = manifest.get("entries")
+    expected_count = manifest.get("expectedTargetCount")
+    if (
+        not isinstance(entries, list)
+        or not entries
+        or not _is_positive_int(expected_count)
+        or len(entries) != expected_count
+    ):
+        raise LedgerTripleError(
+            "C2_MANIFEST_TARGET_SET_MISMATCH",
+            "Manifest entries must be non-empty and match expectedTargetCount",
+        )
+
+    ledger_packages = release.get("packages")
+    if not isinstance(ledger_packages, list) or not ledger_packages:
+        raise LedgerTripleError("C2_MANIFEST_TARGET_SET_MISMATCH", "Ledger release has no packages")
+    ledger_by_key = {}
+    for pkg in ledger_packages:
+        if type(pkg) is not dict:
+            raise LedgerTripleError("C2_MANIFEST_TARGET_SET_MISMATCH", "Invalid ledger package row")
+        key = (name, str(pkg.get("pgMajor")), pkg.get("asset"))
+        if key in ledger_by_key:
+            raise LedgerTripleError("C2_MANIFEST_TARGET_SET_MISMATCH", f"Duplicate ledger package key {key}")
+        ledger_by_key[key] = pkg
+
+    manifest_by_key = {}
+    for entry in entries:
+        if type(entry) is not dict:
+            raise LedgerTripleError("C2_MANIFEST_TARGET_SET_MISMATCH", "Manifest entry must be an object")
+        e_ext = entry.get("extension")
+        e_major = entry.get("pgMajor")
+        e_file = entry.get("fileName")
+        if (
+            e_ext != name
+            or not _is_positive_int(e_major)
+            or not isinstance(e_file, str)
+            or not e_file
+        ):
+            raise LedgerTripleError(
+                "C2_MANIFEST_TARGET_SET_MISMATCH",
+                f"Invalid manifest entry target identity: ({e_ext!r}, {e_major!r}, {e_file!r})",
+            )
+        key = (e_ext, str(e_major), e_file)
+        if key in manifest_by_key:
+            raise LedgerTripleError(
+                "C2_MANIFEST_TARGET_SET_MISMATCH",
+                f"Duplicate manifest entry target: {key}",
+            )
+        manifest_by_key[key] = entry
+
+    if set(manifest_by_key) != set(ledger_by_key):
+        missing = sorted(set(ledger_by_key) - set(manifest_by_key))
+        extra = sorted(set(manifest_by_key) - set(ledger_by_key))
+        raise LedgerTripleError(
+            "C2_MANIFEST_TARGET_SET_MISMATCH",
+            f"Manifest entries differ from ledger release packages (missing={missing}, extra={extra})",
+        )
+
+    _verify_receipt_invariants(receipt, label="DOWNLOAD-INFO.json")
+    receipt_packages = receipt.get("packages")
+    zip_count = receipt.get("zipCount")
+    if (
+        not isinstance(receipt_packages, list)
+        or not receipt_packages
+        or not _is_positive_int(zip_count)
+        or zip_count != len(receipt_packages)
+    ):
+        raise LedgerTripleError(
+            "C2_RECEIPT_COUNT_MISMATCH",
+            f"Receipt zipCount ({zip_count!r}) does not match packages length",
+        )
+
+    receipt_for_ext = {}
+    for row in receipt_packages:
+        if type(row) is not dict:
+            raise LedgerTripleError("C2_RECEIPT_BINDING_MISMATCH", "Receipt package row must be an object")
+        if row.get("extension") != name:
+            continue
+        r_major = row.get("pgMajor")
+        if isinstance(r_major, int) and not isinstance(r_major, bool):
+            r_major_str = str(r_major)
+        elif isinstance(r_major, str) and MAJOR.fullmatch(r_major):
+            r_major_str = r_major
+        else:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Invalid pgMajor in receipt row for '{name}': {r_major!r}",
+            )
+        r_key = (name, r_major_str)
+        if r_key in receipt_for_ext:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Duplicate receipt row for {r_key}",
+            )
+        receipt_for_ext[r_key] = row
+
+    if len(receipt_for_ext) != len(entries):
+        raise LedgerTripleError(
+            "C2_RECEIPT_COUNT_MISMATCH",
+            f"Receipt rows for '{name}' ({len(receipt_for_ext)}) != manifest entries ({len(entries)})",
+        )
+
+    for key, entry in manifest_by_key.items():
+        pkg = ledger_by_key[key]
+        e_sha = entry.get("sha256")
+        e_size = entry.get("size")
+        if not isinstance(e_sha, str) or not SHA64.fullmatch(e_sha) or not _is_positive_int(e_size):
+            raise LedgerTripleError(
+                "C2_MANIFEST_ASSET_MISMATCH",
+                f"Invalid sha256 or size on manifest entry {key}",
+            )
+        if e_sha != pkg.get("sha256"):
+            raise LedgerTripleError(
+                "C2_MANIFEST_ASSET_MISMATCH",
+                f"Manifest entry sha256 != ledger sha256 for {key}",
+            )
+
+        rel_meta = entry.get("release")
+        if (
+            type(rel_meta) is not dict
+            or rel_meta.get("tag") != tag
+            or rel_meta.get("releaseId") != release["releaseId"]
+            or rel_meta.get("assetId") != pkg["assetId"]
+            or rel_meta.get("assetName") != entry["fileName"]
+            or rel_meta.get("assetSha256") != e_sha
+            or type(rel_meta.get("assetSize")) is not int
+            or rel_meta.get("assetSize") != e_size
+        ):
+            raise LedgerTripleError(
+                "C2_MANIFEST_ASSET_MISMATCH",
+                f"Manifest release metadata disagrees with entry/ledger for {key}",
+            )
+
+        _verify_handoff_chain(entry)
+
+        cli_rcpt = entry.get("cliReceipt")
+        if type(cli_rcpt) is not dict:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Manifest entry {key} has null or non-object cliReceipt",
+            )
+        _verify_receipt_invariants(cli_rcpt, label=f"manifest.entries[{entry['fileName']}].cliReceipt")
+        if cli_rcpt.get("catalogCommit") != catalog_commit:
+            raise LedgerTripleError(
+                "C2_CATALOG_COMMIT_MISMATCH",
+                f"Manifest cliReceipt.catalogCommit {cli_rcpt.get('catalogCommit')!r} != {catalog_commit!r}",
+            )
+        if (
+            cli_rcpt.get("sha256") != e_sha
+            or type(cli_rcpt.get("bytes")) is not int
+            or cli_rcpt.get("bytes") != e_size
+        ):
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Manifest cliReceipt sha256/bytes disagree with manifest entry for {key}",
+            )
+        rel_path = cli_rcpt.get("relativePath")
+        if not isinstance(rel_path, str) or not rel_path or rel_path.split("/")[-1] != entry["fileName"]:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Manifest cliReceipt relativePath {rel_path!r} does not match {entry['fileName']!r}",
+            )
+
+        r_row = receipt_for_ext.get((name, key[1]))
+        if r_row is None:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Missing receipt row in DOWNLOAD-INFO.json for {key}",
+            )
+        if (
+            r_row.get("sha256") != cli_rcpt["sha256"]
+            or type(r_row.get("bytes")) is not int
+            or r_row.get("bytes") != cli_rcpt["bytes"]
+            or r_row.get("relativePath") != rel_path
+        ):
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for {key}",
+            )
+        if "catalogCommit" in r_row and r_row["catalogCommit"] != catalog_commit:
+            raise LedgerTripleError(
+                "C2_CATALOG_COMMIT_MISMATCH",
+                f"Receipt row catalogCommit {r_row['catalogCommit']!r} != {catalog_commit!r}",
+            )
+        if "releaseTag" in r_row and r_row["releaseTag"] != tag:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Receipt row releaseTag {r_row['releaseTag']!r} != {tag!r}",
+            )
+        if "releaseId" in r_row and r_row["releaseId"] != release["releaseId"]:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Receipt row releaseId {r_row['releaseId']!r} != {release['releaseId']!r}",
+            )
+        if "assetId" in r_row and r_row["assetId"] != pkg["assetId"]:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Receipt row assetId {r_row['assetId']!r} != {pkg['assetId']!r}",
+            )
+
 def main():
     parser = argparse.ArgumentParser(
         description="Validate a package ledger and print its projected Catalog v2 view to stdout."

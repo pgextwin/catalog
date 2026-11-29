@@ -1,0 +1,151 @@
+name: V-09 fixed CLI (cli-v0.6.1) anonymous measurement
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure-fixed-cli:
+    if: github.repository == 'pgextwin/catalog' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      FIXED_CLI_TAG: cli-v0.6.1
+      FIXED_CLI_COMMIT: a51931f686dd9ba8be475603357b6c7a6abc2280
+      FIXED_CLI_ASSET: pgextwin.exe
+      FIXED_CLI_SIZE: '13687750'
+      FIXED_CLI_SHA256: 471bab6f96b99e439bb82e40f549bef395fb0ec8f7b709fa0a6717d1a4c7536b
+    steps:
+      - name: Check out protected workflow source without stored credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify protected main and X-06 fixed CLI Release metadata
+        id: fixed_release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $branch = gh api repos/pgextwin/catalog/branches/main | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or !$branch.protected -or $branch.commit.sha -cne $env:GITHUB_SHA) {
+            throw 'Protected main changed'
+          }
+          $tag = $env:FIXED_CLI_TAG
+          $release = gh api "repos/pgextwin/catalog/releases/tags/$tag" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.draft -or $release.tag_name -cne $tag) {
+            throw "Fixed CLI release $tag unavailable"
+          }
+          $ref = gh api "repos/pgextwin/catalog/git/ref/tags/$tag" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $ref.object.type -cne 'commit' -or $ref.object.sha -cne $env:FIXED_CLI_COMMIT) {
+            throw "Fixed CLI tag commit mismatch (expected $($env:FIXED_CLI_COMMIT))"
+          }
+          $asset = @($release.assets | Where-Object { $_.name -ceq $env:FIXED_CLI_ASSET })
+          $expectedDigest = "sha256:$($env:FIXED_CLI_SHA256)"
+          $expectedUrl = "https://github.com/pgextwin/catalog/releases/download/$tag/$($env:FIXED_CLI_ASSET)"
+          if ($asset.Count -ne 1 -or
+              $asset[0].state -cne 'uploaded' -or
+              [long]$asset[0].size -ne [long]$env:FIXED_CLI_SIZE -or
+              $asset[0].digest -cne $expectedDigest -or
+              $asset[0].browser_download_url -cne $expectedUrl) {
+            throw 'X-06 fixed CLI asset metadata does not match pinned digest/size/URL'
+          }
+          "url=$expectedUrl" >> $env:GITHUB_OUTPUT
+
+      - name: Download X-06 fixed CLI anonymously and rehash
+        shell: pwsh
+        env:
+          URL: ${{ steps.fixed_release.outputs.url }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+          Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+          $exe = Join-Path $env:RUNNER_TEMP 'v09-fixed-pgextwin.exe'
+          Invoke-WebRequest -Uri $env:URL -OutFile $exe
+          $actualSize = (Get-Item -LiteralPath $exe).Length
+          $actualSha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSize -ne [long]$env:FIXED_CLI_SIZE -or $actualSha -cne $env:FIXED_CLI_SHA256) {
+            throw "X-06 fixed CLI bytes differ (size=$actualSize sha256=$actualSha)"
+          }
+          Write-Output "V09_FIXED_CLI_BYTES=PASS TAG=$($env:FIXED_CLI_TAG) SHA256=$actualSha SIZE=$actualSize"
+
+      - name: Run X-06 fixed CLI anonymously against current published feed
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+          Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+          $exe = Join-Path $env:RUNNER_TEMP 'v09-fixed-pgextwin.exe'
+          $parent = Join-Path $env:RUNNER_TEMP 'v09-fixed-cli-run'
+          $trace = Join-Path $env:RUNNER_TEMP 'v09-fixed-cli-run.log'
+          $summaryDir = Join-Path $env:RUNNER_TEMP 'v09-measurement-summary'
+          New-Item -ItemType Directory $parent | Out-Null
+          New-Item -ItemType Directory $summaryDir | Out-Null
+          Push-Location $parent
+          try {
+            $result = & $exe download-all --pg all --verbose 2> $trace | Out-String
+            $exitCode = $LASTEXITCODE
+            if ($exitCode -ne 0 -or $result -notmatch 'CATALOG_AUTH=SIGSTORE_VERIFIED_FEED') {
+              $diagnostic = @(Get-Content -LiteralPath $trace -ErrorAction SilentlyContinue |
+                Where-Object { $_ -match '^DENY:|VERBOSE (FEED_FETCH_START|FEED_BUNDLE_FETCH_START|FEED_SIGSTORE_VERIFIED)' } |
+                ForEach-Object { $_ -replace 'https?://\S+', '[url]' })
+              throw "V-09 fixed CLI failed (exit=$exitCode): $($diagnostic -join ' | ')"
+            }
+            $match = [regex]::Match($result, 'CATALOG_COMMIT=([0-9a-f]{40})')
+            if (!$match.Success) {
+              throw 'Missing CATALOG_COMMIT in V-09 fixed CLI output'
+            }
+            $source = $match.Groups[1].Value
+            $folders = @(Get-ChildItem -LiteralPath $parent -Directory | Where-Object { $_.Name -cmatch '^pgextwin-pg[1-9][0-9]*-[1-9][0-9]*$' })
+            if ($folders.Count -ne 1) {
+              throw 'Expected exactly one signed PG cohort directory'
+            }
+            $folder = $folders[0].FullName
+            $receipt = Get-Content -LiteralPath (Join-Path $folder 'DOWNLOAD-INFO.json') -Raw | ConvertFrom-Json
+            $count = [int]$receipt.zipCount
+            if ($count -lt 1 -or
+                @($receipt.packages).Count -ne $count -or
+                $result -notmatch "ZIP_COUNT=$count\b" -or
+                $receipt.source -cne 'SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS' -or
+                $receipt.signatureVerified -ne $false -or
+                $receipt.provenanceVerified -ne $false -or
+                $receipt.publicationAuthorized -ne $false -or
+                $receipt.distributionAuthorized -ne $false -or
+                $receipt.installAuthorized -ne $false -or
+                $receipt.verificationLevel -cne 'INTEGRITY_ONLY') {
+              throw 'Unsafe or incomplete receipt from V-09 fixed CLI'
+            }
+            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $receipt
+            $extensions = @($receipt.packages | Select-Object -ExpandProperty extension -Unique | Sort-Object)
+            $summary = [ordered]@{
+              schemaVersion    = 1
+              verificationId   = 'V-09'
+              fixedCliTag      = $env:FIXED_CLI_TAG
+              fixedCliCommit   = $env:FIXED_CLI_COMMIT
+              fixedCliAsset    = $env:FIXED_CLI_ASSET
+              fixedCliSize     = [long]$env:FIXED_CLI_SIZE
+              fixedCliSha256   = $env:FIXED_CLI_SHA256
+              catalogAuth      = 'SIGSTORE_VERIFIED_FEED'
+              catalogCommit    = $source
+              zipCount         = $count
+              extensionCount   = $extensions.Count
+              cohortDirectory  = (Split-Path $folder -Leaf)
+              status           = 'PASS'
+            }
+            $summaryPath = Join-Path $summaryDir 'v09-measurement-summary.json'
+            $summary | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $summaryPath -Encoding utf8
+            Write-Output "V09_MEASUREMENT=PASS CATALOG_COMMIT=$source ZIP_COUNT=$count EXTENSIONS=$($extensions.Count)"
+          } finally {
+            Pop-Location
+          }
+
+      - name: Upload V-09 measurement summary artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: v09-fixed-cli-measurement-summary
+          path: ${{ runner.temp }}/v09-measurement-summary/v09-measurement-summary.json
+          retention-days: 30
+          if-no-files-found: error
