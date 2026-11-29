@@ -917,6 +917,38 @@ def validate_identity_distribution(name: str, identity: dict, projected: dict, *
     return errors
 
 
+
+def validate_ledger_routes(ledger, *, catalog_state=None):
+    """Classify every release row in a ledger and reject H-04/H-07/H-08/unclassified rows (V-08)."""
+    errors = []
+    if type(ledger) is not dict:
+        return errors
+    releases = ledger.get("releases")
+    if not isinstance(releases, list) or not releases:
+        return errors
+    has_central_rows = any(
+        isinstance(rel, dict) and rel.get("repository") == package_ledger.CENTRAL_REPOSITORY
+        for rel in releases
+    )
+    for index, rel in enumerate(releases):
+        tag = rel.get("releaseTag") if isinstance(rel, dict) else f"releases[{index}]"
+        try:
+            route = package_ledger.classify_release_route(
+                ledger,
+                rel,
+                has_central_rows=has_central_rows,
+                catalog_state=catalog_state,
+            )
+        except package_ledger.LedgerTripleError as exc:
+            errors.append(f"release route classification failed for {tag!r}: {exc}")
+            continue
+        if route not in package_ledger.DISTRIBUTED_RELEASE_ROUTES:
+            errors.append(
+                f"release {tag!r} classified as {route}, which is forbidden in distributed package ledgers"
+            )
+    return errors
+
+
 def validate_catalog(verify_remote=False, root=ROOT):
     root = Path(root)
     extension_schema = load_json(root / "schema" / "extension.schema.json")
@@ -979,6 +1011,12 @@ def validate_catalog(verify_remote=False, root=ROOT):
         try:
             ledger_path = ledger_dir / f"{name}.json"
             ledger = package_ledger.read_record(ledger_path)
+            route_errors = validate_ledger_routes(ledger)
+            if route_errors:
+                errors.extend(
+                    f"{package_ledger.DIRECTORY}/{name}.json: {message}"
+                    for message in route_errors
+                )
             ledger_validator.validate(ledger)
             package_ledger.validate_ledger_semantics(ledger, expected_name=name)
             record = package_ledger.website_record(ledger)
