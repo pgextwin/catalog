@@ -255,7 +255,14 @@ def validate_record_semantics(name, record):
             )
 
     source = record.get("capabilitiesSource", {})
-    if source.get("repository") != record.get("repository"):
+    record_repo = record.get("repository")
+    expected_ext_repo = f"pgextwin/{name}"
+    if record_repo == package_ledger.CENTRAL_REPOSITORY:
+        if source.get("repository") not in (expected_ext_repo, package_ledger.CENTRAL_REPOSITORY):
+            errors.append(
+                "capabilitiesSource.repository must match extension or central repository"
+            )
+    elif source.get("repository") != record_repo:
         errors.append(
             "capabilitiesSource.repository must match repository"
         )
@@ -381,17 +388,34 @@ def read_public_release_checksums(repository, tag, checksums_asset):
         raise ValueError("actual published checksums asset SHA256 differs from GitHub release")
     return parse_checksums(raw)
 
-def verify_release(record, token, pinned=None):
+def verify_release(
+    record,
+    token,
+    pinned=None,
+    *,
+    ledger=None,
+    expected_packaging_commit=None,
+    manifest_package=None,
+    require_packaging_commit=False,
+):
     repository = record["repository"]
     latest = record["latest"]
     tag = latest["releaseTag"]
+    ext_name = record.get("name")
     # The Catalog records the latest *authorized* Release, not necessarily the
     # newest publicly visible Release. A newer failed scheduled Publisher run
     # must NOT force unsafe Catalog admission or block unrelated protected PRs.
     # Recheck the exact stored public tag, its assets and published checksums.
-    if not re.fullmatch(r"v[A-Za-z0-9][A-Za-z0-9._-]{0,110}-windows\.[1-9][0-9]*", tag):
+    try:
+        if repository == package_ledger.CENTRAL_REPOSITORY:
+            package_ledger.validate_release_tag(repository, tag, extension=ext_name)
+        else:
+            if not re.fullmatch(r"v[A-Za-z0-9][A-Za-z0-9._-]{0,110}-windows\.[1-9][0-9]*", tag):
+                return ["unsafe Catalog-pinned Release tag"]
+    except ValueError:
         return ["unsafe Catalog-pinned Release tag"]
-    api_url = f"https://api.github.com/repos/{repository}/releases/tags/{tag}"
+    quoted_tag = urllib.parse.quote(tag, safe="")
+    api_url = f"https://api.github.com/repos/{repository}/releases/tags/{quoted_tag}"
     payload, _ = http_get(api_url, token=token)
     release = json.loads(payload.decode("utf-8"))
 
@@ -416,14 +440,74 @@ def verify_release(record, token, pinned=None):
             f"'{release.get('html_url')}'"
         )
 
+    is_central = repository == package_ledger.CENTRAL_REPOSITORY
+    strict_triple = (
+        ledger is not None
+        or expected_packaging_commit is not None
+        or manifest_package is not None
+        or require_packaging_commit
+        or is_central
+    )
+    if strict_triple or "target_commitish" in release or "body" in release:
+        try:
+            if ledger is not None:
+                package_ledger.verify_release_triple(
+                    ledger,
+                    release,
+                    release_id=pinned["releaseId"] if pinned is not None else None,
+                    release_tag=tag,
+                    observed_repository=repository,
+                    manifest_package=manifest_package,
+                    expected_packaging_commit=expected_packaging_commit,
+                    require_marker=is_central,
+                    require_target_commitish=(
+                        require_packaging_commit
+                        or is_central
+                        or expected_packaging_commit is not None
+                        or manifest_package is not None
+                    ),
+                )
+            else:
+                route = "central" if is_central else "legacy"
+                repo_id = (
+                    package_ledger.CENTRAL_REPOSITORY_ID
+                    if is_central
+                    else (pinned.get("repositoryId", 1) if isinstance(pinned, dict) else 1)
+                )
+                package_ledger.verify_packaging_commit_binding(
+                    route=route,
+                    repository=repository,
+                    repository_id=repo_id,
+                    extension=ext_name,
+                    release_tag=tag,
+                    release_obj=release,
+                    manifest_package=manifest_package,
+                    expected_packaging_commit=expected_packaging_commit,
+                    require_marker=is_central,
+                    require_target_commitish=(
+                        require_packaging_commit
+                        or is_central
+                        or expected_packaging_commit is not None
+                        or manifest_package is not None
+                    ),
+                )
+        except ValueError as exc:
+            errors.append(f"release triple/packaging commit verification: {exc}")
+            return errors
+
     assets = {asset.get("name"): asset for asset in release.get("assets", [])}
     if pinned is not None:
         try:
-            release_id, release_inventory = release_assets(repository, tag, release)
+            release_id, release_inventory = release_assets(
+                repository, tag, release, extension=ext_name
+            )
             if release_id != pinned["releaseId"]:
                 raise ValueError("ledger Release ID differs from public Release")
             for package in pinned["packages"]:
-                match_zip(repository, tag, package["pgMajor"], package, release_inventory)
+                match_zip(
+                    repository, tag, package["pgMajor"], package, release_inventory,
+                    extension=ext_name,
+                )
         except ValueError as exc:
             errors.append(f"ledger Release/ZIP pins: {exc}")
     checksums_name = latest["checksumsAsset"]
@@ -756,7 +840,7 @@ def validate_identities(root=ROOT):
     return errors
 
 
-def validate_identity_distribution(name: str, identity: dict, projected: dict) -> list[str]:
+def validate_identity_distribution(name: str, identity: dict, projected: dict, *, ledger: dict | None = None) -> list[str]:
     """Cross-check identity-owned distribution fields against the ledger-projected v2 record."""
     rel_path = f"{identity_records.IDENTITIES_DIR_NAME}/{name}.json"
     errors: list[str] = []
@@ -793,10 +877,30 @@ def validate_identity_distribution(name: str, identity: dict, projected: dict) -
         )
 
     expected_repo = f"pgextwin/{name}"
-    if dist.get("repository") != projected.get("repository") or dist.get("repository") != expected_repo:
+    if dist.get("repository") != expected_repo:
         errors.append(
             f"{rel_path}.distribution.repository: differs from {package_ledger.DIRECTORY}/{name}.json"
         )
+    elif ledger is None:
+        if projected.get("repository") != expected_repo:
+            errors.append(
+                f"{rel_path}.distribution.repository: differs from {package_ledger.DIRECTORY}/{name}.json"
+            )
+    else:
+        try:
+            latest_src = package_ledger.resolve_release_source(
+                ledger, package_ledger.current_release(ledger)
+            )
+        except ValueError:
+            latest_src = None
+        if (
+            ledger.get("repository") != expected_repo
+            or latest_src is None
+            or projected.get("repository") != latest_src.repository
+        ):
+            errors.append(
+                f"{rel_path}.distribution.repository: differs from {package_ledger.DIRECTORY}/{name}.json"
+            )
     if dist.get("license") != projected.get("license"):
         errors.append(
             f"{rel_path}.distribution.license: differs from {package_ledger.DIRECTORY}/{name}.json"
@@ -876,6 +980,7 @@ def validate_catalog(verify_remote=False, root=ROOT):
             ledger_path = ledger_dir / f"{name}.json"
             ledger = package_ledger.read_record(ledger_path)
             ledger_validator.validate(ledger)
+            package_ledger.validate_ledger_semantics(ledger, expected_name=name)
             record = package_ledger.website_record(ledger)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             errors.append(f"{package_ledger.DIRECTORY}/{name}.json: {exc}")
@@ -884,8 +989,8 @@ def validate_catalog(verify_remote=False, root=ROOT):
             errors.append(f"{package_ledger.DIRECTORY}/{name}.json:{json_path(exc.path)}: {exc.message}")
             continue
 
-        errors.extend(validate_identity_distribution(name, identity, record))
-        records[name] = (record, package_ledger.current_release(ledger))
+        errors.extend(validate_identity_distribution(name, identity, record, ledger=ledger))
+        records[name] = (record, package_ledger.current_release(ledger), ledger)
         errors.extend(
             schema_errors(extension_schema, record, f"{package_ledger.DIRECTORY}/{name}.json")
         )
@@ -899,7 +1004,7 @@ def validate_catalog(verify_remote=False, root=ROOT):
 
     if verify_remote:
         token = os.environ.get("GITHUB_TOKEN")
-        for name, (record, pinned) in records.items():
+        for name, (record, pinned, ledger) in records.items():
             try:
                 source_errors = verify_capability_source(record, token)
                 errors.extend(
@@ -912,7 +1017,7 @@ def validate_catalog(verify_remote=False, root=ROOT):
                 )
 
             try:
-                release_errors = verify_release(record, token, pinned)
+                release_errors = verify_release(record, token, pinned, ledger=ledger)
                 errors.extend(
                     f"{package_ledger.DIRECTORY}/{name}.json: remote release verification: {message}"
                     for message in release_errors

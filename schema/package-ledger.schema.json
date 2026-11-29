@@ -105,6 +105,15 @@
       "type": "string",
       "pattern": "^[0-9a-f]{40}$"
     },
+    "legacyReleaseTag": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$"
+    },
+    "centralReleaseTag": {
+      "type": "string",
+      "maxLength": 225,
+      "pattern": "^[a-z][a-z0-9_]{0,63}/[A-Za-z0-9][A-Za-z0-9._-]{0,159}$"
+    },
     "release": {
       "type": "object",
       "additionalProperties": false,
@@ -113,10 +122,30 @@
         "releaseId",
         "packages"
       ],
+      "dependentRequired": {
+        "repository": [
+          "repositoryId"
+        ],
+        "repositoryId": [
+          "repository"
+        ]
+      },
       "properties": {
+        "repository": {
+          "$ref": "extension.schema.json#/properties/repository"
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/githubId"
+        },
         "releaseTag": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/legacyReleaseTag"
+            },
+            {
+              "$ref": "#/$defs/centralReleaseTag"
+            }
+          ]
         },
         "releaseId": {
           "$ref": "#/$defs/githubId"
@@ -149,7 +178,42 @@
             "$ref": "#/$defs/package"
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "repository"
+            ],
+            "properties": {
+              "repository": {
+                "const": "pgextwin/build"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "repository",
+              "repositoryId"
+            ],
+            "properties": {
+              "repositoryId": {
+                "const": 1405931353
+              },
+              "releaseTag": {
+                "$ref": "#/$defs/centralReleaseTag"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "releaseTag": {
+                "$ref": "#/$defs/legacyReleaseTag"
+              }
+            }
+          }
+        }
+      ]
     },
     "package": {
       "type": "object",
