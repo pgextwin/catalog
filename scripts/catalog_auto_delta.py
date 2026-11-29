@@ -47,6 +47,79 @@ def require(value, reason):
         raise Denied(reason)
 
 
+def _is_central_tag(name: str, tag: object) -> bool:
+    if type(tag) is not str:
+        return False
+    match = package_ledger.CENTRAL_TAG.fullmatch(tag)
+    return bool(match and match.group(1) == name)
+
+
+def _resolve_current_route(name: str, record: dict, current: dict) -> str:
+    """Resolve current ledger row route ('central' or 'legacy'); fail-closed on contradictions."""
+    has_repo = "repository" in current
+    has_repo_id = "repositoryId" in current
+    require(
+        has_repo == has_repo_id,
+        "missing repository or repositoryId on current Catalog Release row: " + name,
+    )
+    tag = current.get("releaseTag")
+    if not has_repo:
+        require(
+            type(tag) is str and TAG.fullmatch(tag),
+            "missing or malformed current Catalog Release identity",
+        )
+        return "legacy"
+
+    row_repo = current["repository"]
+    row_repo_id = current["repositoryId"]
+    if row_repo == package_ledger.CENTRAL_REPOSITORY:
+        require(
+            type(row_repo_id) is int and row_repo_id == package_ledger.CENTRAL_REPOSITORY_ID,
+            "invalid central repositoryId on current Catalog Release row: " + name,
+        )
+        require(
+            _is_central_tag(name, tag),
+            "central Catalog Release row must use OD-01 slash tag: " + name,
+        )
+        return "central"
+
+    if row_repo == "pgextwin/" + name:
+        top_repo_id = record.get("repositoryId")
+        require(
+            type(row_repo_id) is int
+            and row_repo_id > 0
+            and (top_repo_id is None or row_repo_id == top_repo_id),
+            "invalid legacy repositoryId on current Catalog Release row: " + name,
+        )
+        require(
+            type(tag) is str and TAG.fullmatch(tag),
+            "missing or malformed current Catalog Release identity",
+        )
+        return "legacy"
+
+    raise Denied("unsupported repository on current Catalog Release row: " + name)
+
+
+def release_source_repository(name: str, record: dict | None) -> str:
+    """Return the GitHub repository to collect public Releases from for an extension."""
+    if record is None:
+        return "pgextwin/" + name
+    require(
+        type(record) is dict
+        and record.get("name") == name
+        and type(record.get("schemaVersion")) is int
+        and record["schemaVersion"] == 1
+        and record.get("repository") == "pgextwin/" + name,
+        "invalid current Catalog record: " + name,
+    )
+    try:
+        current = package_ledger.current_release(record)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise Denied("invalid current Catalog package ledger: " + name) from exc
+    route = _resolve_current_route(name, record, current)
+    return package_ledger.CENTRAL_REPOSITORY if route == "central" else "pgextwin/" + name
+
+
 def _validate_v3_index(index):
     require(
         type(index) is dict
@@ -107,8 +180,17 @@ def discover(index, records, published, open_prs, *, manual=None, identities=Non
     if manual is not None:
         require(type(manual) is tuple and len(manual) == 2, "invalid manual request")
         name, tag = manual
-        require(name in INTAKE_ALLOWED and type(tag) is str and TAG.fullmatch(tag),
+        require(name in INTAKE_ALLOWED and type(tag) is str,
                 "manual target outside signed Catalog verifier allowlist")
+        if TAG.fullmatch(tag):
+            return {"include": [{"extension": name, "release_tag": tag}]}
+        is_central_manual = (
+            type(records) is dict
+            and name in records
+            and release_source_repository(name, records[name]) == package_ledger.CENTRAL_REPOSITORY
+            and _is_central_tag(name, tag)
+        )
+        require(is_central_manual, "manual target outside signed Catalog verifier allowlist")
         return {"include": [{"extension": name, "release_tag": tag}]}
     require(type(records) is dict and set(records) == indexed,
             "missing or unexpected existing Catalog records")
@@ -120,6 +202,7 @@ def discover(index, records, published, open_prs, *, manual=None, identities=Non
     result = []
     for name in sorted(INTAKE_ALLOWED):
         is_initial = name not in indexed
+        is_central = False
         if not is_initial:
             if identities is not None:
                 ident = identities[name]
@@ -145,9 +228,10 @@ def discover(index, records, published, open_prs, *, manual=None, identities=Non
                 current = package_ledger.current_release(record)
             except (ValueError, KeyError, TypeError) as exc:
                 raise Denied("invalid current Catalog package ledger: " + name) from exc
-            require(type(current) is dict and type(current.get("releaseTag")) is str
-                    and TAG.fullmatch(current["releaseTag"])
-                    and type(current.get("publishedAt")) is str
+            require(type(current) is dict, "missing or malformed current Catalog Release identity")
+            route = _resolve_current_route(name, record, current)
+            is_central = route == "central"
+            require(type(current.get("publishedAt")) is str
                     and DATE.fullmatch(current["publishedAt"]),
                     "missing or malformed current Catalog Release identity")
         collection = published[name]
@@ -164,7 +248,8 @@ def discover(index, records, published, open_prs, *, manual=None, identities=Non
                     and type(r.get("tag_name")) is str,
                     "invalid Release record: " + name)
             ids.add(r["id"])
-            if r["draft"] or r["prerelease"] or not TAG.fullmatch(r["tag_name"]):
+            tag_ok = _is_central_tag(name, r["tag_name"]) if is_central else bool(TAG.fullmatch(r["tag_name"]))
+            if r["draft"] or r["prerelease"] or not tag_ok:
                 continue
             require(type(r.get("published_at")) is str and DATE.fullmatch(r["published_at"]),
                     "invalid stable public Release timestamp")
@@ -247,10 +332,21 @@ def main():
         else:
             require(args.manual_extension is None and args.manual_tag is None,
                     "scheduled trigger must not accept user-provided tag")
-        releases = {} if manual else {
-            name: api.get("repos/pgextwin/" + name + "/releases?per_page=100")
-            for name in sorted(INTAKE_ALLOWED)
-        }
+        if manual:
+            releases = {}
+        else:
+            central_cache = None
+            releases = {}
+            for name in sorted(INTAKE_ALLOWED):
+                target_repo = release_source_repository(name, records.get(name))
+                if target_repo == package_ledger.CENTRAL_REPOSITORY:
+                    if central_cache is None:
+                        central_cache = api.get(
+                            f"repos/{package_ledger.CENTRAL_REPOSITORY}/releases?per_page=100"
+                        )
+                    releases[name] = central_cache
+                else:
+                    releases[name] = api.get("repos/pgextwin/" + name + "/releases?per_page=100")
         matrix = discover(index, records, releases, pr_rows, manual=manual, identities=identities)
         output = json.dumps(matrix, separators=(",", ":"), sort_keys=True)
         enabled = "true" if matrix["include"] else "false"

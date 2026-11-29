@@ -1,0 +1,63 @@
+name: X-10 Pages live fetch verification measurement
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure-pages-live-fetch:
+    if: github.repository == 'pgextwin/catalog' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out protected workflow source without stored credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify protected main commit SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          protected="$(gh api repos/pgextwin/catalog/branches/main --jq '.protected')"
+          main_sha="$(gh api repos/pgextwin/catalog/branches/main --jq '.commit.sha')"
+          if [ "$protected" != "true" ] || [ "$main_sha" != "$GITHUB_SHA" ]; then
+            echo "Protected main changed or is not protected (protected=$protected main_sha=$main_sha github_sha=$GITHUB_SHA)" >&2
+            exit 1
+          fi
+
+      - name: Run live Pages smoke trace and filter checks
+        run: |
+          set -euo pipefail
+          out_dir="${RUNNER_TEMP}/pages-live-fetch-summary"
+          mkdir -p "$out_dir"
+          node site/tests/pages-smoke.mjs \
+            --base https://pgextwin.github.io/catalog/ \
+            --trace "${out_dir}/pages-request-trace.json" \
+            --filters-out "${out_dir}/pages-filter-results.json"
+
+      - name: Run Pages live fetch and fixed-asset 3-point verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out_dir="${RUNNER_TEMP}/pages-live-fetch-summary"
+          mkdir -p "$out_dir"
+          python3 scripts/pages_live_fetch_verification.py \
+            --repo-root . \
+            --inputs site/inputs.json \
+            --output "${out_dir}/pages-live-fetch-verification.json"
+
+      - name: Upload Pages live fetch verification summary artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pages-live-fetch-verification-summary
+          path: |
+            ${{ runner.temp }}/pages-live-fetch-summary/pages-live-fetch-verification.json
+            ${{ runner.temp }}/pages-live-fetch-summary/pages-request-trace.json
+            ${{ runner.temp }}/pages-live-fetch-summary/pages-filter-results.json
+          retention-days: 30
+          if-no-files-found: error
