@@ -23,7 +23,10 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-import package_ledger  # noqa: E402
+if __package__:
+    from . import package_ledger  # noqa: E402
+else:
+    import package_ledger  # noqa: E402
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -379,6 +382,8 @@ def project_distribution_from_identity(
     identity: dict,
     ledger_projected: dict,
     packages_dir: str,
+    *,
+    release_source: package_ledger.ReleaseSource | None = None,
 ) -> dict:
     """Verify identity metadata and merge its distribution fields onto the ledger projection."""
     if identity.get("schemaVersion") != 1 or identity.get("name") != name:
@@ -402,7 +407,12 @@ def project_distribution_from_identity(
     derived["displayName"] = identity.get("displayName", name)
     derived["description"] = identity["description"]
     derived["upstream"]["repository"] = identity["upstreamRepository"]
-    derived["repository"] = dist["repository"]
+    if release_source is not None and release_source.route == "central":
+        if dist.get("repository") != f"pgextwin/{name}":
+            raise ValueError(f"Identity distribution repository mismatch for {name}")
+        derived["repository"] = release_source.repository
+    else:
+        derived["repository"] = dist["repository"]
     derived["license"] = dist["license"]
     if "externalSourceRegistry" in dist:
         derived["externalSourceRegistry"] = dist["externalSourceRegistry"]
@@ -438,6 +448,8 @@ def load_distributed_records(repo_root: Path, catalog_paths: dict) -> list[dict]
         ledger = package_ledger.read_record(pkg_dir / f"{name}.json")
         if ledger.get("name") != name or ledger.get("repository") != f"pgextwin/{name}":
             raise ValueError(f"Package ledger identity mismatch for {name}")
+        latest_row = package_ledger.current_release(ledger)
+        release_source = package_ledger.resolve_release_source(ledger, latest_row)
         projected = package_ledger.website_record(ledger)
         identity = read_json(id_dir / f"{name}.json")
         identity_derived = project_distribution_from_identity(
@@ -445,6 +457,7 @@ def load_distributed_records(repo_root: Path, catalog_paths: dict) -> list[dict]
             identity,
             projected,
             catalog_paths["packagesDir"],
+            release_source=release_source,
         )
         if identity_derived != projected:
             raise ValueError(f"Ledger projection differs from identities/{name}.json")
@@ -711,9 +724,10 @@ def render_distribution_card(
         u["bgwUsed"] if req.get("backgroundWorker") is True else u["bgwNotUsed"],
         ce_label,
     ]
+    runtime_lis = "".join(f'<li class="runtime-item">{esc(x)}</li>' for x in runtime_items)
     runtime_html = (
         f'<section class="runtime-section"><h4>{esc(u["runtime"])}</h4>'
-        f'<ul class="runtime-list">{"".join(f"<li class=\"runtime-item\">{esc(x)}</li>" for x in runtime_items)}</ul>'
+        f'<ul class="runtime-list">{runtime_lis}</ul>'
         f"</section>"
     )
 
