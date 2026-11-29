@@ -41,4 +41,3 @@ A published binary may remain available after the associated PostgreSQL version 
 Select the ZIP for your PostgreSQL major version, verify its checksum, and follow the extension's own installation instructions. Consult the upstream project for functionality and limitations. The pgextwin project is independent of PostgreSQL, EDB and the upstream extension authors.
 
 [English catalog](https://pgextwin.github.io/catalog/en/) · [日本語カタログ](https://pgextwin.github.io/catalog/ja/)
-
