@@ -177,7 +177,32 @@ function projectDistributionRecord(identity, pkg, packagesDir) {
 
   const latest = pkg.releases.find((r) => r.releaseId === pkg.latestReleaseId);
   assert.ok(latest, `Missing latest release on ${name}`);
-  const repo = identity.distribution.repository;
+  const hasRowRepo = Object.prototype.hasOwnProperty.call(latest, "repository");
+  const hasRowRepoId = Object.prototype.hasOwnProperty.call(latest, "repositoryId");
+  assert.equal(
+    hasRowRepo,
+    hasRowRepoId,
+    `Latest release on ${name} must specify both repository and repositoryId or neither`
+  );
+  let repo = identity.distribution.repository;
+  if (hasRowRepo) {
+    assert.equal(typeof latest.repository, "string", `Invalid row repository on ${name}`);
+    assert.ok(
+      Number.isInteger(latest.repositoryId) && latest.repositoryId > 0,
+      `Invalid row repositoryId on ${name}`
+    );
+    if (latest.repository === "pgextwin/build") {
+      assert.equal(latest.repositoryId, 1405931353, `Central repositoryId mismatch on ${name}`);
+    } else {
+      assert.equal(
+        latest.repository,
+        identity.distribution.repository,
+        `Unexpected row repository ${latest.repository} on ${name}`
+      );
+      assert.equal(latest.repositoryId, pkg.repositoryId, `Legacy row repositoryId mismatch on ${name}`);
+    }
+    repo = latest.repository;
+  }
   const tag = latest.releaseTag;
 
   const upstream = { repository: identity.upstreamRepository };
