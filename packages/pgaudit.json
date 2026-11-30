@@ -49,7 +49,7 @@
     "versionScheme": "perPostgresql"
   },
   "repositoryId": 1406486768,
-  "latestReleaseId": 454077215,
+  "latestReleaseId": 463173209,
   "unavailableMajors": [
     "14"
   ],
@@ -130,21 +130,23 @@
       "legacyInventoryCommit": "34da9eb5f08491b37859cf834fd9a833440ba3fe"
     },
     {
-      "releaseTag": "v19.0-windows.1",
-      "releaseId": 454077215,
-      "publishedAt": "2026-11-22T00:10:40Z",
+      "releaseTag": "pgaudit/v19.0-windows.1",
+      "releaseId": 463173209,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-11-30T09:54:09Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "1.7.2",
           "asset": "pgaudit-1.7.2-pg15-windows-x64.zip",
-          "assetId": 777300786,
-          "sha256": "93962d191e5c9553a60d175e2dea5404bae97c7302b3248328c88fb80571e3e0",
+          "assetId": 812092712,
+          "sha256": "1a4c2aa686bd9ce706d3cae776e36f6d6b30f2668f4ef544ec1d5ca48dcac5a3",
           "license": {
             "name": "PostgreSQL License",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgaudit/blob/ae55a551931be80c9dd0c0a9543688f112d48102/LICENSE"
+              "https://github.com/pgextwin/build/blob/047bd96bd4c98aa697302b4a1b84179c1795db37/extensions/pgaudit/licenses/LICENSE"
             ]
           },
           "upstreamRef": "1.7.2",
@@ -155,17 +157,14 @@
             "sbom": {
               "available": true,
               "asset": "pgaudit-1.7.2-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-1.7.2-pg15-windows-x64.spdx.json",
-              "sha256": "c77f8384254e8c17499cd0149c87e85603e171fbda569828f72b6d27e0eed25c"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgaudit/v19.0-windows.1/pgaudit-1.7.2-pg15-windows-x64.spdx.json",
+              "sha256": "e41973218768a79a467c8ee22f70a1230b4abe36d3c04d53dbacaa4f18cdc055"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgaudit-1.7.2-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-1.7.2-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "9064e680e0a21a11df2ed322d43ce891e01b9872e6d701cb6758ab8a296d2768"
+              "available": false
             }
           }
         },
@@ -173,12 +172,12 @@
           "pgMajor": "16",
           "version": "16.2",
           "asset": "pgaudit-16.2-pg16-windows-x64.zip",
-          "assetId": 777300815,
-          "sha256": "79408fcb039ae8e66655bd6a9db76c47cf776505656f43ca4fc3e8ad8c8ef2a7",
+          "assetId": 812092765,
+          "sha256": "3cf6833e0ca6b1e414f599a514d7fc743815c5b885de6275a91dbe35d810d32f",
           "license": {
             "name": "PostgreSQL License",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgaudit/blob/ae55a551931be80c9dd0c0a9543688f112d48102/LICENSE"
+              "https://github.com/pgextwin/build/blob/047bd96bd4c98aa697302b4a1b84179c1795db37/extensions/pgaudit/licenses/LICENSE"
             ]
           },
           "upstreamRef": "16.2",
@@ -189,17 +188,14 @@
             "sbom": {
               "available": true,
               "asset": "pgaudit-16.2-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-16.2-pg16-windows-x64.spdx.json",
-              "sha256": "8a733e059959e45a8fbd6a5c8811886bff463794cf548b0eed7bf528d3d270c3"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgaudit/v19.0-windows.1/pgaudit-16.2-pg16-windows-x64.spdx.json",
+              "sha256": "e733e8264b42cbc21ad4ead749d35b25ae9d81daebfad37243efa0d98b710385"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgaudit-16.2-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-16.2-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "cacee29bab86eb9d0a42c9378adca3227b70c883f98930fd333a97e773e06210"
+              "available": false
             }
           }
         },
@@ -207,12 +203,12 @@
           "pgMajor": "17",
           "version": "17.2",
           "asset": "pgaudit-17.2-pg17-windows-x64.zip",
-          "assetId": 777300827,
-          "sha256": "53bb7945c1aa58b3e708c40d6ae8679290c20260a9e46bafba6a3c13fd32efae",
+          "assetId": 812092810,
+          "sha256": "8f6f5dcad2471b09f23e544386ccc5375c7be83ea50f630d77c3683fa85cee22",
           "license": {
             "name": "PostgreSQL License",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgaudit/blob/ae55a551931be80c9dd0c0a9543688f112d48102/LICENSE"
+              "https://github.com/pgextwin/build/blob/047bd96bd4c98aa697302b4a1b84179c1795db37/extensions/pgaudit/licenses/LICENSE"
             ]
           },
           "upstreamRef": "17.2",
@@ -223,17 +219,14 @@
             "sbom": {
               "available": true,
               "asset": "pgaudit-17.2-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-17.2-pg17-windows-x64.spdx.json",
-              "sha256": "b045debb036cd726c60fff5807fc3353d7ad1dc3389856e881cbc148bcf70eb2"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgaudit/v19.0-windows.1/pgaudit-17.2-pg17-windows-x64.spdx.json",
+              "sha256": "d349f5b46d4bb57daa2d2067d94a3bbe6ee70d11c37526691833fc18818d671a"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgaudit-17.2-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-17.2-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "8f71548aeb58023ddb251c8f779a2541d67e5db4ee0dd42249820ae977cc2da0"
+              "available": false
             }
           }
         },
@@ -241,12 +234,12 @@
           "pgMajor": "18",
           "version": "18.1",
           "asset": "pgaudit-18.1-pg18-windows-x64.zip",
-          "assetId": 777300847,
-          "sha256": "65faad6c784171a81bdddd06994c9ec2abc24060d5db06ef3b63e80df1fd7b38",
+          "assetId": 812092850,
+          "sha256": "09ab9b72a297129bbde99e83c912d670d7b9e23fdac6ceadde712ddd82aa5472",
           "license": {
             "name": "PostgreSQL License",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgaudit/blob/ae55a551931be80c9dd0c0a9543688f112d48102/LICENSE"
+              "https://github.com/pgextwin/build/blob/047bd96bd4c98aa697302b4a1b84179c1795db37/extensions/pgaudit/licenses/LICENSE"
             ]
           },
           "upstreamRef": "18.1",
@@ -257,17 +250,14 @@
             "sbom": {
               "available": true,
               "asset": "pgaudit-18.1-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-18.1-pg18-windows-x64.spdx.json",
-              "sha256": "e3c9d3e1f8e7c26b9678174662b39cd01d11319f53d5ca5cf702b0ad71360a91"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgaudit/v19.0-windows.1/pgaudit-18.1-pg18-windows-x64.spdx.json",
+              "sha256": "e5936dcfa5f9d32a7f1bf31459a55c227706bbd203b106ef2fe7b08cc984460a"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgaudit-18.1-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-18.1-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "3770d9b0299ec477a86c067e9d5e1a02d8f3f8d9542b2a869ac05fbabc24f3a5"
+              "available": false
             }
           }
         },
@@ -275,12 +265,12 @@
           "pgMajor": "19",
           "version": "19.0",
           "asset": "pgaudit-19.0-pg19-windows-x64.zip",
-          "assetId": 777300865,
-          "sha256": "1c972089a14ef5d90fa6783b7254b48f071862f18c09ffd4da0dddc8c35b76c6",
+          "assetId": 812092895,
+          "sha256": "66bf95508a2ac0cd986d5e3d9708fe06c52ae20fb9eb5463480c3b6602b11c3c",
           "license": {
             "name": "PostgreSQL License",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgaudit/blob/ae55a551931be80c9dd0c0a9543688f112d48102/LICENSE"
+              "https://github.com/pgextwin/build/blob/047bd96bd4c98aa697302b4a1b84179c1795db37/extensions/pgaudit/licenses/LICENSE"
             ]
           },
           "upstreamRef": "19.0",
@@ -291,17 +281,14 @@
             "sbom": {
               "available": true,
               "asset": "pgaudit-19.0-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-19.0-pg19-windows-x64.spdx.json",
-              "sha256": "caa94e7508f6da57cfc027a00e8ba24d87c8477c4a8b3a3db675a2e92e16596d"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgaudit/v19.0-windows.1/pgaudit-19.0-pg19-windows-x64.spdx.json",
+              "sha256": "627cd842efba5c040a865587dd75731bad0ef3f5790b00cf498f5f2350806408"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgaudit-19.0-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgaudit/releases/download/v19.0-windows.1/pgaudit-19.0-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "48ceb465ef5cdafd0a33b4948a277767ea99f024a64d85c686bd615728203a21"
+              "available": false
             }
           }
         }

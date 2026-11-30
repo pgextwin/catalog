@@ -142,7 +142,7 @@ class RecordTests(unittest.TestCase):
         self.assertEqual(deduped["releaseInventory"]["history"], [history])
 
     def test_ledger_rollover_uses_stored_asset_ids_and_preserves_licenses(self):
-        name = "pgaudit"
+        name = "pg_hint_plan"
         previous = package_ledger.read_record(
             Path(__file__).resolve().parents[1] / "packages" / f"{name}.json")
         current = package_ledger.current_release(previous)
@@ -161,9 +161,20 @@ class RecordTests(unittest.TestCase):
         release["assets"] = [asset for asset in release["assets"] if asset["name"] in assets]
         repo_id = previous["repositoryId"]
         admission = "a" * 40
+        rollover_licenses = {
+            row["pgMajor"]: {
+                "name": row["license"]["name"],
+                "evidenceUrls": [
+                    f"https://github.com/pgextwin/{name}/blob/{'c' * 40}/{url.split('/blob/', 1)[1].split('/', 1)[1]}"
+                    for url in row["license"]["evidenceUrls"]
+                ],
+            }
+            for row in current["packages"]
+            if int(row["pgMajor"]) in requested
+        }
         mapped = map_verified_release(
             record, release, ext, contract, assets, sums, "c" * 40, requested,
-            licenses_by_major=licenses(name, requested), repository_id=repo_id,
+            licenses_by_major=rollover_licenses, repository_id=repo_id,
             previous_ledger=previous, previous_admission=lambda: admission)
         new_current = package_ledger.current_release(mapped)
         self.assertEqual(new_current["releaseId"], release["id"])
@@ -331,7 +342,7 @@ class IdentityLedgerContractTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
     def test_candidate_from_identity_and_ledger_matches_website_record(self):
-        for name in ("pg_hint_plan", "pgaudit", "hypopg", "pgtap"):
+        for name in ("pg_hint_plan", "plpgsql_check", "hypopg", "pgtap"):
             with self.subTest(name=name):
                 identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
                 ledger = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
@@ -349,7 +360,7 @@ class IdentityLedgerContractTests(unittest.TestCase):
             candidate_from_identity_and_ledger(research_id, ledger)
 
     def test_map_verified_release_from_identity_and_ledger_without_v2_record(self):
-        name = "pgaudit"
+        name = "hypopg"
         identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
         previous = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
         current = package_ledger.current_release(previous)
