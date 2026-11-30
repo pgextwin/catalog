@@ -247,7 +247,11 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
         )
         self.assertEqual(
             catalog_auto_delta.release_source_repository("pg_bigm", records["pg_bigm"]),
-            "pgextwin/pg_bigm",
+            CENTRAL_REPO,
+        )
+        self.assertEqual(
+            catalog_auto_delta.release_source_repository("pgaudit", records["pgaudit"]),
+            "pgextwin/pgaudit",
         )
 
         published = {}

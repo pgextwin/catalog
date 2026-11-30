@@ -48,27 +48,29 @@
     "repository": "pgbigm/pg_bigm"
   },
   "repositoryId": 1405047175,
-  "latestReleaseId": 453570712,
+  "latestReleaseId": 462931051,
   "unavailableMajors": [
     "14"
   ],
   "releases": [
     {
-      "releaseTag": "v1.2-20261118-windows.1",
-      "releaseId": 453570712,
-      "publishedAt": "2026-11-21T09:12:56Z",
+      "releaseTag": "pg_bigm/v1.2-20261118-windows.1",
+      "releaseId": 462931051,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-11-30T04:53:47Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "1.2",
           "asset": "pg_bigm-v1.2-20261118-pg15-windows-x64.zip",
-          "assetId": 775026760,
-          "sha256": "0a4f768ab13de325b0a20298354b99d62e36770ffe964d4275baed6fca1aa44f",
+          "assetId": 811183435,
+          "sha256": "81fa5e74a0f31b5069759975c7429621f1da3ffa1bf0058c6935677e057155e9",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_bigm/blob/3af065c2a6e9a1e3297b31bc99c942b87165aa3a/LICENSE"
+              "https://github.com/pgextwin/build/blob/99bfdf50f4a477152856c75b6fc54624af9e7f3a/extensions/pg_bigm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -78,17 +80,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_bigm-v1.2-20261118-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg15-windows-x64.spdx.json",
-              "sha256": "1fb3051495b1b7de3ef37a9a91cac280944f2e342e3869bbf4246db5353b2ef0"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_bigm/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg15-windows-x64.spdx.json",
+              "sha256": "0f6a41907d455e8c4ea461b11ff0f870c1cb3ab0dcd631e14ee066d8265755e7"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_bigm-v1.2-20261118-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "a3a9ba1c620f92902d7edfc1ea035b059c90707b5e7e927c8707aacc297eb347"
+              "available": false
             }
           }
         },
@@ -96,12 +95,12 @@
           "pgMajor": "16",
           "version": "1.2",
           "asset": "pg_bigm-v1.2-20261118-pg16-windows-x64.zip",
-          "assetId": 775026783,
-          "sha256": "76c2f2fef7e44ccb3607185a5adf1bc62759e763b30c36d3949c4008386f9e0f",
+          "assetId": 811183469,
+          "sha256": "bab7aa77bdaaf62b01b04e19f66502bd246c08286d9711ed46836647edf7de09",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_bigm/blob/3af065c2a6e9a1e3297b31bc99c942b87165aa3a/LICENSE"
+              "https://github.com/pgextwin/build/blob/99bfdf50f4a477152856c75b6fc54624af9e7f3a/extensions/pg_bigm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -111,17 +110,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_bigm-v1.2-20261118-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg16-windows-x64.spdx.json",
-              "sha256": "2e029fcd1cefd940cc4fd45169bc688c46a9ceb7d60f9dcc33adad7681c8b569"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_bigm/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg16-windows-x64.spdx.json",
+              "sha256": "eeace94a32b73fe03d93adf46586647d94292a55f47cefad561517f639326e5b"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_bigm-v1.2-20261118-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "0b12dfb6c6665a6898ca68eed1751aef190f17497e4a0f3bfc21f4448700fd57"
+              "available": false
             }
           }
         },
@@ -129,12 +125,12 @@
           "pgMajor": "17",
           "version": "1.2",
           "asset": "pg_bigm-v1.2-20261118-pg17-windows-x64.zip",
-          "assetId": 775026793,
-          "sha256": "efe194f1f01a706005300729beb0d42947fd9bab16b1067b2b726456bc6b536d",
+          "assetId": 811183493,
+          "sha256": "00c4bd514df2ffc511ed5f58957fb8d0916ad0253dc80460c0aeebb5d8324f59",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_bigm/blob/3af065c2a6e9a1e3297b31bc99c942b87165aa3a/LICENSE"
+              "https://github.com/pgextwin/build/blob/99bfdf50f4a477152856c75b6fc54624af9e7f3a/extensions/pg_bigm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -144,17 +140,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_bigm-v1.2-20261118-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg17-windows-x64.spdx.json",
-              "sha256": "437b399871ef3c996c44c6c508dfea39c0fe28a7b8499f789e917fa13a9f5172"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_bigm/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg17-windows-x64.spdx.json",
+              "sha256": "d47c2f8e980f0eae05258eaa1321a7f6a59d2ae24f6f1e529d8796d18db4197f"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_bigm-v1.2-20261118-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "a7d603e7ad3506e1cb31a916c02e4588dcb310a720e662476cd5787f1fa85b7a"
+              "available": false
             }
           }
         },
@@ -162,12 +155,12 @@
           "pgMajor": "18",
           "version": "1.2",
           "asset": "pg_bigm-v1.2-20261118-pg18-windows-x64.zip",
-          "assetId": 775026805,
-          "sha256": "03e23af55b35200d9bd856117f8110812ea16d656a882648966d7644ae057d88",
+          "assetId": 811183527,
+          "sha256": "750f77705e7ebf4e9fd2c33430ac745209e7d4c71f7590db1c14107091638a00",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_bigm/blob/3af065c2a6e9a1e3297b31bc99c942b87165aa3a/LICENSE"
+              "https://github.com/pgextwin/build/blob/99bfdf50f4a477152856c75b6fc54624af9e7f3a/extensions/pg_bigm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -177,17 +170,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_bigm-v1.2-20261118-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg18-windows-x64.spdx.json",
-              "sha256": "966fc83fe3c161846b42489afff69e8663ebeea6da3c5f5b93f48a0c2b31e77d"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_bigm/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg18-windows-x64.spdx.json",
+              "sha256": "1167ba12a0f02525b0a136e1d7a7972db9eea8eb05132d66b129fb7f50c3e8cf"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_bigm-v1.2-20261118-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "84e5032da4293a26d4addf851bdca1255bf9305ffe15c52936701c71bba4ddba"
+              "available": false
             }
           }
         },
@@ -195,12 +185,12 @@
           "pgMajor": "19",
           "version": "1.2",
           "asset": "pg_bigm-v1.2-20261118-pg19-windows-x64.zip",
-          "assetId": 775026840,
-          "sha256": "d964ab59090fdc264d538c7b0d2e893f10a9756ec1a43e7103d842784f306bd7",
+          "assetId": 811183547,
+          "sha256": "e3327fed9bbb5172b330cbf65196ba79d6bd4b799bb8518a47fce6edef4b3a98",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_bigm/blob/3af065c2a6e9a1e3297b31bc99c942b87165aa3a/LICENSE"
+              "https://github.com/pgextwin/build/blob/99bfdf50f4a477152856c75b6fc54624af9e7f3a/extensions/pg_bigm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -210,17 +200,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_bigm-v1.2-20261118-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg19-windows-x64.spdx.json",
-              "sha256": "0d64a8e9401d75ed58b433911dacd0accafc6e20e052a9510e022b90e4adde77"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_bigm/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg19-windows-x64.spdx.json",
+              "sha256": "5a00e2a82839240f2b3a8515ed5f19cc546686aebf46a69abdab3bcbd7f41799"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_bigm-v1.2-20261118-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_bigm/releases/download/v1.2-20261118-windows.1/pg_bigm-v1.2-20261118-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "22fc7f1999eaad9d0f22dfcb2f65e0b7c8cd997d30854570b8f42094eb2c1690"
+              "available": false
             }
           }
         }
