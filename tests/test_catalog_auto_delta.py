@@ -259,6 +259,17 @@ class ReconcileTests(unittest.TestCase):
                     if relative == "repos/pgextwin/catalog/pulls?state=open&base=main&per_page=100":
                         return []
                     name = relative.split("/")[2]
+                    if name == "build":
+                        central_releases = []
+                        for pkg_file in sorted((root / "packages").glob("*.json")):
+                            ledger = json.loads(pkg_file.read_text("utf-8"))
+                            cur = mod.package_ledger.current_release(ledger)
+                            if cur.get("repository") == mod.package_ledger.CENTRAL_REPOSITORY:
+                                central_releases.append(
+                                    {"id": cur["releaseId"], "tag_name": cur["releaseTag"],
+                                     "draft": False, "prerelease": False, "published_at": cur["publishedAt"]}
+                                )
+                        return central_releases
                     ledger = json.loads((root / "packages" / f"{name}.json").read_text("utf-8"))
                     cur = mod.package_ledger.current_release(ledger)
                     return [{"id": cur["releaseId"], "tag_name": cur["releaseTag"],

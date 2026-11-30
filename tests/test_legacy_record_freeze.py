@@ -114,7 +114,9 @@ class LegacyRecordFreezeTests(unittest.TestCase):
         for ext in PILOT_EXTENSIONS:
             with self.subTest(extension=ext):
                 ledger = self._load_pilot_ledger(ext)
-                latest = package_ledger.current_release(ledger)
+                latest = next(
+                    r for r in reversed(ledger["releases"]) if "repository" not in r
+                )
 
                 by_id = legacy_record_freeze.select_legacy_release(ledger, release_id=latest["releaseId"])
                 by_tag = legacy_record_freeze.select_legacy_release(ledger, release_tag=latest["releaseTag"])
@@ -180,7 +182,8 @@ class LegacyRecordFreezeTests(unittest.TestCase):
 
     def test_tc3_03_freeze_record_roundtrip_and_verified_once_fixture(self):
         ledger = self._load_pilot_ledger("pg_permissions")
-        row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
+        legacy_row = next(r for r in ledger["releases"] if "repository" not in r)
+        row = legacy_record_freeze.select_legacy_release(ledger, release_id=legacy_row["releaseId"])
         marker_payload = _make_legacy_marker_payload(
             repository=ledger["repository"],
             release_tag=row["releaseTag"],
@@ -229,9 +232,10 @@ class LegacyRecordFreezeTests(unittest.TestCase):
         self.assertEqual(ctx_both.exception.code, "C3_INVALID_SELECTOR")
 
     def test_nc3_02_mismatched_release_id_and_tag_rejected(self):
-        ledger = self._load_pilot_ledger("pg_permissions")
+        ledger = self._load_pilot_ledger("pgaudit")
         self.assertGreaterEqual(len(ledger["releases"]), 2)
-        row_a, row_b = ledger["releases"][0], ledger["releases"][1]
+        row_a = package_ledger.current_release(ledger)
+        row_b = next(r for r in ledger["releases"] if r is not row_a)
         self.assertNotEqual(row_a["releaseId"], row_b["releaseId"])
         self.assertNotEqual(row_a["releaseTag"], row_b["releaseTag"])
 
@@ -346,7 +350,8 @@ class LegacyRecordFreezeTests(unittest.TestCase):
 
     def test_nc3_06_fixed_inputs_missing_or_extra_asset_rejected(self):
         ledger = self._load_pilot_ledger("pg_permissions")
-        row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
+        legacy_row = next(r for r in ledger["releases"] if "repository" not in r)
+        row = legacy_record_freeze.select_legacy_release(ledger, release_id=legacy_row["releaseId"])
         marker_payload = _make_legacy_marker_payload(
             repository=ledger["repository"],
             release_tag=row["releaseTag"],

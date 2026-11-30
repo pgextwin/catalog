@@ -187,9 +187,10 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
         for name in sorted(catalog_auto_delta.INTAKE_ALLOWED):
             if name in records:
                 cur = package_ledger.current_release(records[name])
+                expected_repo = package_ledger.resolve_release_source(records[name], cur).repository
                 self.assertEqual(
                     catalog_auto_delta.release_source_repository(name, records[name]),
-                    f"pgextwin/{name}",
+                    expected_repo,
                 )
                 published[name] = [{
                     "id": cur["releaseId"],
