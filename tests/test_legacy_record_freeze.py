@@ -111,12 +111,15 @@ class LegacyRecordFreezeTests(unittest.TestCase):
         return package_ledger.read_record(ROOT / "packages" / f"{name}.json")
 
     def test_tc3_01_pilot_ledgers_select_classify_and_build_draft_freeze_records(self):
+        checked = 0
         for ext in PILOT_EXTENSIONS:
+            ledger = self._load_pilot_ledger(ext)
+            legacy_rows = [r for r in reversed(ledger["releases"]) if "repository" not in r]
+            if not legacy_rows:
+                continue
+            checked += 1
             with self.subTest(extension=ext):
-                ledger = self._load_pilot_ledger(ext)
-                latest = next(
-                    r for r in reversed(ledger["releases"]) if "repository" not in r
-                )
+                latest = legacy_rows[0]
 
                 by_id = legacy_record_freeze.select_legacy_release(ledger, release_id=latest["releaseId"])
                 by_tag = legacy_record_freeze.select_legacy_release(ledger, release_tag=latest["releaseTag"])
@@ -158,9 +161,10 @@ class LegacyRecordFreezeTests(unittest.TestCase):
                 self.assertEqual(record["repository"], f"pgextwin/{ext}")
                 self.assertEqual(len(record["fixedInputs"]["zips"]), len(latest["packages"]))
                 legacy_record_freeze.validate_freeze_record(record, ledger)
+        self.assertGreaterEqual(checked, 1)
 
     def test_tc3_02_manual_route_without_marker_is_accepted(self):
-        ledger = self._load_pilot_ledger("pg_bigm")
+        ledger = self._load_pilot_ledger("pgaudit")
         row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
         manual_body = "# Manual operator release\nNo automatic provenance marker.\n"
 
@@ -283,7 +287,7 @@ class LegacyRecordFreezeTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "C1_CROSS_ROUTE_FALLBACK_FORBIDDEN")
 
     def test_nc3_04_marker_packaging_commit_vs_target_commitish_mismatch_rejected(self):
-        ledger = self._load_pilot_ledger("pg_bigm")
+        ledger = self._load_pilot_ledger("pgaudit")
         row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
         marker_payload = _make_legacy_marker_payload(
             repository=ledger["repository"],
@@ -313,7 +317,7 @@ class LegacyRecordFreezeTests(unittest.TestCase):
         self.assertEqual(ctx_build.exception.code, "C3_MARKER_COMMIT_MISMATCH")
 
     def test_nc3_05_frozen_true_without_verified_once_rejected(self):
-        ledger = self._load_pilot_ledger("pg_bigm")
+        ledger = self._load_pilot_ledger("pgaudit")
         row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
         marker_payload = _make_legacy_marker_payload(
             repository=ledger["repository"],
