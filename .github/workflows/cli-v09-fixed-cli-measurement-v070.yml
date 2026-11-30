@@ -2,6 +2,17 @@ name: V-09 fixed CLI (cli-v0.7.0) anonymous measurement
 
 on:
   workflow_dispatch:
+    inputs:
+      central_manifest_run_id:
+        description: Optional pgextwin/build workflow run ID hosting the central-zip-t0-t3-manifest artifact
+        required: false
+        type: string
+        default: ''
+      central_manifest_artifact_name:
+        description: Optional artifact name in pgextwin/build (e.g. central-zip-t0-t3-manifest-pg_permissions)
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -72,8 +83,35 @@ jobs:
           }
           Write-Output "V09_FIXED_CLI_BYTES=PASS TAG=$($env:FIXED_CLI_TAG) SHA256=$actualSha SIZE=$actualSize"
 
+      - name: Fetch optional central T0-T3 manifest artifact from pgextwin/build
+        if: inputs.central_manifest_run_id != '' && inputs.central_manifest_artifact_name != ''
+        id: central_manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANIFEST_RUN_ID: ${{ inputs.central_manifest_run_id }}
+          MANIFEST_ARTIFACT: ${{ inputs.central_manifest_artifact_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:MANIFEST_RUN_ID -notmatch '^[1-9][0-9]*$') {
+            throw 'Invalid central_manifest_run_id'
+          }
+          $dest = Join-Path $env:RUNNER_TEMP 'central-manifest'
+          New-Item -ItemType Directory -Path $dest -Force | Out-Null
+          gh run download $env:MANIFEST_RUN_ID -R pgextwin/build -n $env:MANIFEST_ARTIFACT -D $dest
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to download central manifest artifact $($env:MANIFEST_ARTIFACT) from run $($env:MANIFEST_RUN_ID)"
+          }
+          $manifestFile = Join-Path $dest 'central-zip-t0-t3-manifest.json'
+          if (!(Test-Path -LiteralPath $manifestFile -PathType Leaf)) {
+            throw 'central-zip-t0-t3-manifest.json missing in downloaded artifact'
+          }
+          "path=$manifestFile" >> $env:GITHUB_OUTPUT
+
       - name: Run X-06 fixed CLI anonymously against current published feed
         shell: pwsh
+        env:
+          CENTRAL_MANIFEST_PATH: ${{ steps.central_manifest.outputs.path }}
         run: |
           $ErrorActionPreference = 'Stop'
           Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
@@ -104,7 +142,9 @@ jobs:
               throw 'Expected exactly one signed PG cohort directory'
             }
             $folder = $folders[0].FullName
-            $receipt = Get-Content -LiteralPath (Join-Path $folder 'DOWNLOAD-INFO.json') -Raw | ConvertFrom-Json
+            $receiptFile = Join-Path $folder 'DOWNLOAD-INFO.json'
+            Copy-Item -LiteralPath $receiptFile -Destination (Join-Path $summaryDir 'DOWNLOAD-INFO.json') -Force
+            $receipt = Get-Content -LiteralPath $receiptFile -Raw | ConvertFrom-Json
             $count = [int]$receipt.zipCount
             if ($count -lt 1 -or
                 @($receipt.packages).Count -ne $count -or
@@ -118,7 +158,11 @@ jobs:
                 $receipt.verificationLevel -cne 'INTEGRITY_ONLY') {
               throw 'Unsafe or incomplete receipt from V-09 fixed CLI'
             }
-            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $receipt
+            if (![string]::IsNullOrWhiteSpace($env:CENTRAL_MANIFEST_PATH)) {
+              & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $receipt -CentralManifestPath $env:CENTRAL_MANIFEST_PATH
+            } else {
+              & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $receipt
+            }
             $extensions = @($receipt.packages | Select-Object -ExpandProperty extension -Unique | Sort-Object)
             $summary = [ordered]@{
               schemaVersion    = 1
@@ -141,6 +185,15 @@ jobs:
           } finally {
             Pop-Location
           }
+
+      - name: Upload V-09 real CLI receipt artifact
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: v09-fixed-cli-download-info
+          path: ${{ runner.temp }}/v09-measurement-summary/DOWNLOAD-INFO.json
+          retention-days: 30
+          if-no-files-found: ignore
 
       - name: Upload V-09 measurement summary artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

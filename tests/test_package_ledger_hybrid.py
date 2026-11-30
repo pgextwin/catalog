@@ -271,7 +271,10 @@ class PackageLedgerHybridTests(unittest.TestCase):
                 sources = package_ledger.validate_ledger_semantics(
                     ledger, expected_name=path.stem
                 )
-                self.assertTrue(all(src.route == "legacy" for src in sources))
+                if path.stem == "pg_permissions":
+                    self.assertEqual({src.route for src in sources}, {"legacy", "central"})
+                else:
+                    self.assertTrue(all(src.route == "legacy" for src in sources))
 
     def test_tc1_02_hybrid_ledger_schema_accepts_legacy_history_and_central_latest(self):
         _, hybrid = make_hybrid_ledger("pg_permissions")
@@ -599,14 +602,15 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(pinned_central["releaseTag"], tag)
 
         # Legacy pin_release omits row-level repository/repositoryId
-        legacy_row = package_ledger.current_release(before)
-        legacy_proj = package_ledger.website_record(before)
+        legacy_before = package_ledger.read_record(ROOT / "packages" / "pg_bigm.json")
+        legacy_row = package_ledger.current_release(legacy_before)
+        legacy_proj = package_ledger.website_record(legacy_before)
         legacy_payload, _ = make_release_api_payload(
-            repository="pgextwin/pg_permissions",
+            repository="pgextwin/pg_bigm",
             release_row=legacy_row,
             target_commitish=COMMIT_B,
             body=make_legacy_marker(
-                repository="pgextwin/pg_permissions",
+                repository="pgextwin/pg_bigm",
                 release_tag=legacy_row["releaseTag"],
                 packaging_commit=COMMIT_B,
             ),
@@ -911,12 +915,12 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertTrue(errors, "Corrupted history row must be rejected by validate_catalog")
 
         # NC1-25: spoofing pgextwin/build in projected record when ledger latest is legacy
-        identity = package_ledger.read_record(ROOT / "identities" / "pg_permissions.json")
-        legacy_ledger = package_ledger.read_record(ROOT / "packages" / "pg_permissions.json")
+        identity = package_ledger.read_record(ROOT / "identities" / "pg_bigm.json")
+        legacy_ledger = package_ledger.read_record(ROOT / "packages" / "pg_bigm.json")
         spoofed_projected = package_ledger.website_record(legacy_ledger)
         spoofed_projected["repository"] = CENTRAL_REPO
         dist_errors = validate_catalog.validate_identity_distribution(
-            "pg_permissions", identity, spoofed_projected, ledger=legacy_ledger
+            "pg_bigm", identity, spoofed_projected, ledger=legacy_ledger
         )
         self.assertTrue(dist_errors)
 
@@ -924,7 +928,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         bad_cap_legacy = package_ledger.website_record(legacy_ledger)
         bad_cap_legacy["capabilitiesSource"]["repository"] = CENTRAL_REPO
         self.assertTrue(
-            validate_catalog.validate_record_semantics("pg_permissions", bad_cap_legacy)
+            validate_catalog.validate_record_semantics("pg_bigm", bad_cap_legacy)
         )
         _, hybrid2 = make_hybrid_ledger("pg_permissions")
         bad_cap_central = package_ledger.website_record(hybrid2)
@@ -1075,8 +1079,8 @@ class PackageLedgerHybridTests(unittest.TestCase):
         ext_entry = [e for e in feed["extensions"] if e["extension"] == "pg_permissions"][0]
         self.assertEqual(ext_entry["latestReleaseTag"], "pg_permissions/v1.8-windows.1")
         by_tag = {r["releaseTag"]: r for r in ext_entry["releases"]}
-        self.assertNotIn("repository", by_tag["v1.6-windows.1"])
-        self.assertNotIn("repositoryId", by_tag["v1.6-windows.1"])
+        self.assertNotIn("repository", by_tag["v1.4.1-windows.2"])
+        self.assertNotIn("repositoryId", by_tag["v1.4.1-windows.2"])
         self.assertEqual(by_tag["pg_permissions/v1.7-windows.1"]["repository"], CENTRAL_REPO)
         self.assertEqual(by_tag["pg_permissions/v1.7-windows.1"]["repositoryId"], CENTRAL_REPO_ID)
         self.assertEqual(by_tag["pg_permissions/v1.8-windows.1"]["repository"], CENTRAL_REPO)
@@ -1208,14 +1212,24 @@ class PackageLedgerHybridTests(unittest.TestCase):
 
     def test_tc1_21_package_ledger_cli_projects_real_and_hybrid_ledgers(self):
         proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), "pg_permissions"],
+            [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), "pg_bigm"],
             cwd=ROOT,
             capture_output=True,
             check=True,
         )
         projected = json.loads(proc.stdout.decode("utf-8"))
         self.ext_validator.validate(projected)
-        self.assertEqual(projected["repository"], "pgextwin/pg_permissions")
+        self.assertEqual(projected["repository"], "pgextwin/pg_bigm")
+
+        proc_central_real = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), "pg_permissions"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+        )
+        projected_central_real = json.loads(proc_central_real.stdout.decode("utf-8"))
+        self.ext_validator.validate(projected_central_real)
+        self.assertEqual(projected_central_real["repository"], CENTRAL_REPO)
 
         tmp = self._copy_catalog_to_temp()
         _, hybrid = make_hybrid_ledger("pg_permissions")
@@ -1240,8 +1254,12 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(len(feed["extensions"]), 26)
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
-                self.assertNotIn("repository", rel)
-                self.assertNotIn("repositoryId", rel)
+                if ext["extension"] == "pg_permissions" and rel["releaseTag"].startswith("pg_permissions/"):
+                    self.assertEqual(rel["repository"], CENTRAL_REPO)
+                    self.assertEqual(rel["repositoryId"], CENTRAL_REPO_ID)
+                else:
+                    self.assertNotIn("repository", rel)
+                    self.assertNotIn("repositoryId", rel)
 
 
 if __name__ == "__main__":

@@ -288,7 +288,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
     """TC2-01..TC2-06 positive acceptance tests."""
 
     def test_tc2_01_classify_release_route_decision_table(self):
-        before, hybrid, central_row = make_hybrid_ledger("pg_permissions")
+        before, hybrid, central_row = make_hybrid_ledger("pg_bigm")
         legacy_row_only = package_ledger.current_release(before)
         legacy_row_in_hybrid = next(
             r for r in hybrid["releases"] if r["releaseId"] != central_row["releaseId"]
@@ -404,13 +404,24 @@ class HybridVerificationPositiveTests(unittest.TestCase):
         ledger_paths = sorted((ROOT / "packages").glob("*.json"))
         self.assertEqual(len(ledger_paths), 26)
         total_rows = 0
+        central_count = 0
         for path in ledger_paths:
             ledger = package_ledger.read_record(path)
             self.assertEqual(validate_catalog.validate_ledger_routes(ledger), [])
+            has_central = any(
+                rel.get("repository") == CENTRAL_REPO for rel in ledger["releases"]
+            )
             for rel in ledger["releases"]:
                 route = package_ledger.classify_release_route(ledger, rel)
-                self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
+                if rel.get("repository") == CENTRAL_REPO:
+                    self.assertEqual(route, "H-02", msg=f"{path.name} {rel['releaseTag']}")
+                    central_count += 1
+                elif has_central:
+                    self.assertEqual(route, "H-03", msg=f"{path.name} {rel['releaseTag']}")
+                else:
+                    self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
                 total_rows += 1
+        self.assertEqual(central_count, 1)
         self.assertEqual(total_rows, 36)
 
     def test_tc2_05_v09_workflow_static_invariants(self):
@@ -677,9 +688,10 @@ class HybridVerificationNegativeTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "C2_ROUTE_UNCLASSIFIED")
 
     def test_nc2_12_legacy_row_failure_cannot_fallback_to_central_evidence_h10(self):
-        legacy_row = package_ledger.current_release(self.before)
+        legacy_before = package_ledger.read_record(ROOT / "packages" / "pg_bigm.json")
+        legacy_row = package_ledger.current_release(legacy_before)
         self.assertEqual(
-            package_ledger.classify_release_route(self.before, legacy_row), "H-01"
+            package_ledger.classify_release_route(legacy_before, legacy_row), "H-01"
         )
         # Central provenance marker injected on legacy route must fail closed (no fallback)
         fake_legacy_release = {
@@ -688,28 +700,28 @@ class HybridVerificationNegativeTests(unittest.TestCase):
             "draft": False,
             "prerelease": False,
             "published_at": legacy_row["publishedAt"],
-            "html_url": f"https://github.com/pgextwin/pg_permissions/releases/tag/{legacy_row['releaseTag']}",
+            "html_url": f"https://github.com/pgextwin/pg_bigm/releases/tag/{legacy_row['releaseTag']}",
             "target_commitish": COMMIT_MAIN,
             "body": make_central_marker(
-                extension="pg_permissions",
-                od01_tag=f"pg_permissions/{legacy_row['releaseTag']}",
+                extension="pg_bigm",
+                od01_tag=f"pg_bigm/{legacy_row['releaseTag']}",
                 protected_main_sha=COMMIT_MAIN,
             ),
         }
         with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
             package_ledger.verify_release_triple(
-                self.before,
+                legacy_before,
                 fake_legacy_release,
                 release_id=legacy_row["releaseId"],
                 release_tag=legacy_row["releaseTag"],
-                observed_repository="pgextwin/pg_permissions",
+                observed_repository="pgextwin/pg_bigm",
             )
         self.assertEqual(ctx.exception.code, "C1_CROSS_ROUTE_FALLBACK_FORBIDDEN")
 
         # Attempting to bind central receipt to a legacy H-01 row must also fail closed
         with self.assertRaises(package_ledger.LedgerTripleError) as ctx2:
             package_ledger.verify_central_receipt_binding(
-                self.before,
+                legacy_before,
                 legacy_row,
                 self.manifest,
                 self.receipt,

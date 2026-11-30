@@ -97,7 +97,7 @@ jobs:
             & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $info
             $hashes=0
             foreach ($row in $info.packages) {
-              if ($row.catalogCommit -notmatch '^[0-9a-f]{40}$' -or $row.releaseTag -notmatch '^[a-zA-Z0-9._-]+$') { throw 'Unpinned latest receipt' }
+              if ($row.catalogCommit -notmatch '^[0-9a-f]{40}$' -or $row.releaseTag -notmatch '^([a-z][a-z0-9_]*/)?[a-zA-Z0-9._-]+$') { throw 'Unpinned latest receipt' }
               $file=Join-Path $folder $row.relativePath
               if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw 'Missing real ZIP' }
               if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $row.sha256) { throw 'Real ZIP bytes wrong' }
