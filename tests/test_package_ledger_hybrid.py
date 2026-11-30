@@ -271,7 +271,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
                 sources = package_ledger.validate_ledger_semantics(
                     ledger, expected_name=path.stem
                 )
-                if path.stem == "pg_permissions":
+                if path.stem in {"pg_permissions", "pgaudit"}:
                     self.assertEqual({src.route for src in sources}, {"legacy", "central"})
                 elif path.stem == "pg_bigm":
                     self.assertEqual({src.route for src in sources}, {"central"})
@@ -604,15 +604,15 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(pinned_central["releaseTag"], tag)
 
         # Legacy pin_release omits row-level repository/repositoryId
-        legacy_before = package_ledger.read_record(ROOT / "packages" / "pgaudit.json")
+        legacy_before = package_ledger.read_record(ROOT / "packages" / "pg_hint_plan.json")
         legacy_row = package_ledger.current_release(legacy_before)
         legacy_proj = package_ledger.website_record(legacy_before)
         legacy_payload, _ = make_release_api_payload(
-            repository="pgextwin/pgaudit",
+            repository="pgextwin/pg_hint_plan",
             release_row=legacy_row,
             target_commitish=COMMIT_B,
             body=make_legacy_marker(
-                repository="pgextwin/pgaudit",
+                repository="pgextwin/pg_hint_plan",
                 release_tag=legacy_row["releaseTag"],
                 packaging_commit=COMMIT_B,
             ),
@@ -917,12 +917,12 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertTrue(errors, "Corrupted history row must be rejected by validate_catalog")
 
         # NC1-25: spoofing pgextwin/build in projected record when ledger latest is legacy
-        identity = package_ledger.read_record(ROOT / "identities" / "pgaudit.json")
-        legacy_ledger = package_ledger.read_record(ROOT / "packages" / "pgaudit.json")
+        identity = package_ledger.read_record(ROOT / "identities" / "pg_hint_plan.json")
+        legacy_ledger = package_ledger.read_record(ROOT / "packages" / "pg_hint_plan.json")
         spoofed_projected = package_ledger.website_record(legacy_ledger)
         spoofed_projected["repository"] = CENTRAL_REPO
         dist_errors = validate_catalog.validate_identity_distribution(
-            "pgaudit", identity, spoofed_projected, ledger=legacy_ledger
+            "pg_hint_plan", identity, spoofed_projected, ledger=legacy_ledger
         )
         self.assertTrue(dist_errors)
 
@@ -930,7 +930,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         bad_cap_legacy = package_ledger.website_record(legacy_ledger)
         bad_cap_legacy["capabilitiesSource"]["repository"] = CENTRAL_REPO
         self.assertTrue(
-            validate_catalog.validate_record_semantics("pgaudit", bad_cap_legacy)
+            validate_catalog.validate_record_semantics("pg_hint_plan", bad_cap_legacy)
         )
         _, hybrid2 = make_hybrid_ledger("pg_permissions")
         bad_cap_central = package_ledger.website_record(hybrid2)
@@ -1214,16 +1214,16 @@ class PackageLedgerHybridTests(unittest.TestCase):
 
     def test_tc1_21_package_ledger_cli_projects_real_and_hybrid_ledgers(self):
         proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), "pgaudit"],
+            [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), "pg_hint_plan"],
             cwd=ROOT,
             capture_output=True,
             check=True,
         )
         projected = json.loads(proc.stdout.decode("utf-8"))
         self.ext_validator.validate(projected)
-        self.assertEqual(projected["repository"], "pgextwin/pgaudit")
+        self.assertEqual(projected["repository"], "pgextwin/pg_hint_plan")
 
-        for central_ext in ("pg_permissions", "pg_bigm"):
+        for central_ext in ("pg_permissions", "pg_bigm", "pgaudit"):
             proc_central_real = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), central_ext],
                 cwd=ROOT,
@@ -1257,7 +1257,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(len(feed["extensions"]), 26)
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
-                if ext["extension"] in {"pg_permissions", "pg_bigm"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
+                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
                     self.assertEqual(rel["repository"], CENTRAL_REPO)
                     self.assertEqual(rel["repositoryId"], CENTRAL_REPO_ID)
                 else:
