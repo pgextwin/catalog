@@ -51,7 +51,7 @@ SIGNER = "pgextwin/build/.github/workflows/build-extension-attested.yml"
 # The original Wave 3 pin stays the default for registry entries.
 FIRST_RELEASE_SIGNER_SHA = "5756b3c5136a8bf4db710016cfe97555f0a71c6d"
 FIRST_RELEASE_SIGNER_PINS = {
-    "odbc_fdw": "d6199f906e5e60fb9740479e37319e676f74ee2e",
+    "odbc_fdw": "9252e51c911dc45bd7442bb1f64ef0a7eda55fb3",
     "pg_failover_slots": "89b2b8d49d1c09827307ce5d5c77beee3fa8641b",
     "pg_partman": "4558c82c28b0814e60f35c6e5e5f8ee1025a5754",
     "pg_permissions": "4558c82c28b0814e60f35c6e5e5f8ee1025a5754",
