@@ -94,7 +94,7 @@ jobs:
             $match=[regex]::Match($receipt, 'CATALOG_COMMIT=([0-9a-f]{40})')
             if (!$match.Success) { throw 'Missing signed feed source commit' }
             $source=$match.Groups[1].Value
-            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $info
+            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $info -FetchCentralManifest
             $hashes=0
             foreach ($row in $info.packages) {
               if ($row.catalogCommit -notmatch '^[0-9a-f]{40}$' -or $row.releaseTag -notmatch '^([a-z][a-z0-9_]*/)?[a-zA-Z0-9._-]+$') { throw 'Unpinned latest receipt' }

@@ -1,5 +1,7 @@
 """Regression of PG15-18 post-EOL read-only public CLI smoke expectations."""
 import json
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -40,6 +42,81 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
                 self.assertNotIn("contents: write", s)
                 self.assertNotIn("workflow_dispatch:", s)
                 self.assertNotIn("pull_request_target:", s)
+
+    def test_both_canary_jobs_opt_into_central_manifest_fetch(self):
+        for path in FILES[:2]:
+            with self.subTest(path=path):
+                self.assertRegex(
+                    self.sources[path],
+                    r"check-cli-signed-feed-receipt\.ps1[^\n]+ -FetchCentralManifest\b",
+                )
+
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
+    def test_receipt_checker_fetches_only_for_central_ledger_rows(self):
+        script = r"""
+            $ErrorActionPreference = 'Stop'
+            $source = 'a' * 40
+            $sha256 = 'b' * 64
+            $folder = 'pgextwin-pg15-15'
+            $row = [pscustomobject]@{
+                extension = 'demo'; pgMajor = '15'; releaseTag = 'v1'
+                sha256 = $sha256; bytes = 42; relativePath = 'pg15/demo.zip'
+            }
+            $receipt = [pscustomobject]@{zipCount = 1; packages = @($row)}
+            $latest = [pscustomobject]@{releaseId = 1; releaseTag = 'v1'; packages = @($row)}
+            $binding = [pscustomobject]@{
+                catalogCommit = $source; sha256 = $sha256; bytes = 42; relativePath = $row.relativePath
+            }
+            $manifest = [pscustomobject]@{
+                extension = 'demo'; schemaVersion = 1; stageStatus = 'COMPLETE_T0_T3'
+                od01Tag = 'demo/v1'; expectedTargetCount = 1
+                entries = @([pscustomobject]@{
+                    extension = 'demo'; pgMajor = '15'; sha256 = $sha256; size = 42; cliReceipt = $binding
+                })
+            }
+            $publicManifest = 'https://raw.githubusercontent.com/pgextwin/build/main/evidence/central-manifests/all/central-zip-t0-t3-manifest.json'
+            $requests = @{manifest = 0}
+            function Invoke-RestMethod {
+                [CmdletBinding()] param([string]$Uri)
+                switch ($Uri) {
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/config/cli-feed-majors.json" {
+                        [pscustomobject]@{schemaVersion = 1; postgresqlMajors = @('15')}
+                    }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/packages/demo.json" {
+                        [pscustomobject]@{schemaVersion = 1; latestReleaseId = 1; releases = @($latest)}
+                    }
+                    $publicManifest { $requests.manifest++; return ,@($manifest) }
+                    default { throw "Unexpected URL $Uri" }
+                }
+            }
+
+            $argsByName = @{Source = $source; Folder = $folder; Receipt = $receipt}
+            & ./scripts/check-cli-signed-feed-receipt.ps1 @argsByName -FetchCentralManifest
+            if ($requests.manifest -ne 0) { throw 'Legacy receipt requested a central manifest' }
+
+            $row.releaseTag = 'demo/v1'
+            $latest.releaseTag = $row.releaseTag
+            $latest | Add-Member -NotePropertyName repository -NotePropertyValue 'pgextwin/build'
+            & ./scripts/check-cli-signed-feed-receipt.ps1 @argsByName -FetchCentralManifest
+            if ($requests.manifest -ne 1) { throw 'Expected one central manifest request' }
+
+            $binding.catalogCommit = 'c' * 40
+            try {
+                & ./scripts/check-cli-signed-feed-receipt.ps1 @argsByName -FetchCentralManifest
+                throw 'Expected stale manifest rejection'
+            } catch {
+                if ($_.Exception.Message -ne 'Central manifest cliReceipt binding mismatch for demo|15') { throw }
+            }
+            exit 0
+        """
+        result = subprocess.run(
+            ["pwsh", "-NoProfile", "-NonInteractive", "-Command", script],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_live_smokes_follow_successful_feed_publication(self):
         anonymous, canary = (self.sources[path] for path in FILES[:2])
