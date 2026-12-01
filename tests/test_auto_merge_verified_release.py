@@ -7,8 +7,11 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import patch, Mock
 
@@ -192,6 +195,95 @@ class FleetSignedCatalogMerge(unittest.TestCase):
         self.assertIn("grep -F 'HTTP 401' \"$RUNNER_TEMP/catalog-token-final-status\"", cleanup)
         self.assertIn("exit 1", cleanup)
         self.assertNotIn("|| true", cleanup)
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is required")
+    def test_proof_cleanup_retries_revocation_race_and_fails_closed(self):
+        # Real Run 46603597536 (job 142490659579): probe DELETE + 401 succeeded,
+        # then cleanup's final GET briefly returned 200 due to GitHub propagation lag.
+        workflow = (ROOT / ".github/workflows/auto-merge-verified-release.yml").read_text()
+        cleanup = workflow.split(
+            "      - name: Revoke proof token even if checkout, proof or output fails", 1
+        )[1].split("      - name: Preserve nonpublishing scope", 1)[0]
+        script = textwrap.dedent(cleanup.split("        run: |\n", 1)[1])
+
+        def run_cleanup(final_responses):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_path = Path(tmp)
+                state_file = tmp_path / "state.json"
+                state_file.write_text(json.dumps({
+                    "calls": 0,
+                    "responses": [
+                        # Initial GET sees 401 (probe already revoked).
+                        {"rc": 1, "stderr": "gh: Bad credentials (HTTP 401)\n"},
+                        *final_responses,
+                    ],
+                }), encoding="utf-8")
+                sleeps_file = tmp_path / "sleeps.txt"
+                gh_stub = tmp_path / "gh_stub.py"
+                gh_stub.write_text(
+                    "import json, sys\n"
+                    "from pathlib import Path\n"
+                    "state_path = Path(sys.argv[1])\n"
+                    "state = json.loads(state_path.read_text())\n"
+                    "idx = state['calls']\n"
+                    "state['calls'] = idx + 1\n"
+                    "state_path.write_text(json.dumps(state))\n"
+                    "resp = state['responses'][min(idx, len(state['responses']) - 1)]\n"
+                    "if resp.get('stderr'):\n"
+                    "    sys.stderr.write(resp['stderr'])\n"
+                    "sys.exit(resp['rc'])\n",
+                    encoding="utf-8",
+                )
+                harness = (
+                    'gh() { "$PYTHON_BIN" "$GH_STUB_PY" "$STATE_FILE" "$@"; }\n'
+                    'sleep() { printf "%s\n" "$1" >> "$SLEEPS_FILE"; }\n'
+                )
+                env = os.environ.copy()
+                env["RUNNER_TEMP"] = str(tmp_path)
+                env["PYTHON_BIN"] = sys.executable
+                env["GH_STUB_PY"] = str(gh_stub)
+                env["STATE_FILE"] = str(state_file)
+                env["SLEEPS_FILE"] = str(sleeps_file)
+                proc = subprocess.run(
+                    ["bash", "-c", harness + script],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                )
+                sleeps = sleeps_file.read_text().splitlines() if sleeps_file.exists() else []
+                return proc, sleeps
+
+        ok_200 = {"rc": 0, "stderr": ""}
+        err_401 = {"rc": 1, "stderr": "gh: Bad credentials (HTTP 401)\n"}
+        err_500 = {"rc": 1, "stderr": "gh: Internal Server Error (HTTP 500)\n"}
+        err_403 = {"rc": 1, "stderr": "gh: Resource not accessible (HTTP 403)\n"}
+
+        # Immediate 401 succeeds without sleeping.
+        proc, sleeps = run_cleanup([err_401])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(sleeps, [])
+
+        # Transient active 200 responses followed by 401 succeed within retry bound.
+        proc, sleeps = run_cleanup([ok_200, ok_200, err_401])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(sleeps, ["3", "3"])
+
+        # Transient non-401 error followed by 401 succeeds within retry bound.
+        proc, sleeps = run_cleanup([err_500, err_401])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(sleeps, ["3"])
+
+        # Persistent active 200 exhausts retries and fails closed.
+        proc, sleeps = run_cleanup([ok_200])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("::error::Catalog App proof token remains active", proc.stdout)
+        self.assertEqual(len(sleeps), 9)
+
+        # Persistent non-401 error exhausts retries and fails closed.
+        proc, sleeps = run_cleanup([err_403])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("::error::Catalog App proof token revocation check did not return HTTP 401", proc.stdout)
+        self.assertEqual(len(sleeps), 9)
 
     def test_actual_deployment_policy_obeys_its_explicit_protected_optin(self):
         current = json.loads((ROOT / "config" / "verified-release-auto-merge.json").read_text())

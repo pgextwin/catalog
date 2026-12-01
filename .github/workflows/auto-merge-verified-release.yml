@@ -72,11 +72,34 @@ jobs:
             grep -F 'HTTP 401' "$RUNNER_TEMP/catalog-token-status" >/dev/null
           fi
           # Fail closed if the credential remains usable or returns anything but 401.
-          if gh api installation/repositories >/dev/null 2>"$RUNNER_TEMP/catalog-token-final-status"; then
-            echo '::error::Catalog App proof token remains active'
+          # Bounded retry absorbs transient GitHub token revocation propagation lag
+          # (up to 10 attempts, 3s interval = max 27s wait) without weakening fail-closed.
+          max_attempts=10
+          retry_delay=3
+          revoked=false
+          last_active=false
+          for attempt in $(seq 1 "$max_attempts"); do
+            if gh api installation/repositories >/dev/null 2>"$RUNNER_TEMP/catalog-token-final-status"; then
+              last_active=true
+            else
+              last_active=false
+              if grep -F 'HTTP 401' "$RUNNER_TEMP/catalog-token-final-status" >/dev/null; then
+                revoked=true
+                break
+              fi
+            fi
+            if [ "$attempt" -lt "$max_attempts" ]; then
+              sleep "$retry_delay"
+            fi
+          done
+          if [ "$revoked" != "true" ]; then
+            if [ "$last_active" = "true" ]; then
+              echo '::error::Catalog App proof token remains active'
+            else
+              echo '::error::Catalog App proof token revocation check did not return HTTP 401'
+            fi
             exit 1
           fi
-          grep -F 'HTTP 401' "$RUNNER_TEMP/catalog-token-final-status" >/dev/null
       - name: Preserve nonpublishing scope and revocation evidence (no credentials)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
