@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import json
+import urllib.parse
 import importlib.util
 import shutil
 import sys
@@ -142,11 +143,31 @@ class CatalogV2ValidationTests(unittest.TestCase):
         record = projected_record("hypopg")
         latest = record["latest"]
         tagged_url = (
-            "https://api.github.com/repos/pgextwin/hypopg/releases/tags/"
-            + latest["releaseTag"]
+            "https://api.github.com/repos/pgextwin/build/releases/tags/"
+            + urllib.parse.quote(latest["releaseTag"], safe="")
         )
+        ledger = json.loads(
+            (Path(__file__).resolve().parents[1] / "packages" / "hypopg.json").read_text("utf-8")
+        )
+        central_rel = next(
+            rel for rel in ledger["releases"] if rel["releaseTag"] == latest["releaseTag"]
+        )
+        packaging_commit = (
+            central_rel["packages"][0]["license"]["evidenceUrls"][0]
+            .split("/blob/")[1]
+            .split("/")[0]
+        )
+        provenance_marker = "PGEXTWIN_CENTRAL_SIGNED_PROVENANCE_V1 " + json.dumps({
+            "extension": "hypopg",
+            "k3AdmissionVerified": True,
+            "od01Tag": latest["releaseTag"],
+            "protectedMainSha": packaging_commit,
+            "zipSha256": [pkg["sha256"] for pkg in central_rel["packages"]],
+        })
         response = {
             "tag_name": latest["releaseTag"],
+            "target_commitish": packaging_commit,
+            "body": provenance_marker,
             "draft": False,
             "prerelease": False,
             "published_at": latest["publishedAt"],
