@@ -6,6 +6,32 @@ param(
     [switch]$FetchCentralManifest
 )
 
+function Get-LatestCatalogRelease($Ledger, [string]$Extension) {
+    if ($Ledger.schemaVersion -ne 1 -or
+        ($Ledger.latestReleaseId -isnot [int] -and $Ledger.latestReleaseId -isnot [long]) -or
+        $Ledger.latestReleaseId -le 0) {
+        throw "Invalid Catalog package ledger for $Extension"
+    }
+    $latest = @($Ledger.releases | Where-Object { $_.releaseId -eq $Ledger.latestReleaseId })
+    if ($latest.Count -ne 1 -or
+        $null -ne $latest[0].PSObject.Properties['admission'] -or
+        $null -ne $latest[0].PSObject.Properties['legacyInventoryCommit']) {
+        throw "Invalid Catalog package ledger latest release for $Extension"
+    }
+    return $latest[0]
+}
+
+function Assert-CentralLedgerReceipt($Latest, $Row) {
+    $packages = @($Latest.packages | Where-Object { $_.pgMajor -ceq $Row.pgMajor })
+    if ($packages.Count -ne 1 -or
+        $Latest.releaseTag -cne $Row.releaseTag -or [long]$Latest.releaseId -ne [long]$Row.releaseId -or
+        [long]$packages[0].assetId -le 0 -or [long]$packages[0].assetId -ne [long]$Row.assetId -or
+        $packages[0].sha256 -cne $Row.sha256 -or
+        $Row.relativePath -cne "pg$($Row.pgMajor)/$($packages[0].asset)") {
+        throw "Central ledger and receipt asset differ for $($Row.extension)|$($Row.pgMajor)"
+    }
+}
+
 $catalog = "https://raw.githubusercontent.com/pgextwin/catalog/$Source"
 $cohort = Invoke-RestMethod -Uri "$catalog/config/cli-feed-majors.json"
 $required = [string[]]@($cohort.postgresqlMajors)
@@ -32,23 +58,12 @@ if ($optional -or $CentralManifestPath -or $hasNamespacedTag) {
     # Check the optional subset and detect central-route rows against immutable Catalog ledgers at $Source.
     foreach ($extension in $extensions) {
         $ledger = Invoke-RestMethod -Uri "$catalog/packages/$extension.json"
-        if ($ledger.schemaVersion -ne 1 -or
-            ($ledger.latestReleaseId -isnot [int] -and $ledger.latestReleaseId -isnot [long]) -or
-            $ledger.latestReleaseId -le 0) {
-            throw "Invalid Catalog package ledger for $extension"
-        }
-        $latest = @($ledger.releases | Where-Object { $_.releaseId -eq $ledger.latestReleaseId })
-        if ($latest.Count -ne 1 -or
-            $null -ne $latest[0].PSObject.Properties['admission'] -or
-            $null -ne $latest[0].PSObject.Properties['legacyInventoryCommit']) {
-            throw "Invalid Catalog package ledger latest release for $extension"
-        }
-        if ($null -ne $latest[0].PSObject.Properties['repository'] -and
-            $latest[0].repository -ceq 'pgextwin/build') {
-            $centralLatestByExtension[$extension] = $latest[0]
+        $latest = Get-LatestCatalogRelease $ledger $extension
+        if ($latest.repository -ceq 'pgextwin/build') {
+            $centralLatestByExtension[$extension] = $latest
         }
         if ($optional) {
-            $optionalRows = @($latest[0].packages | Where-Object { $_.pgMajor -is [string] -and $_.pgMajor -ceq $optional })
+            $optionalRows = @($latest.packages | Where-Object { $_.pgMajor -is [string] -and $_.pgMajor -ceq $optional })
             if ($optionalRows.Count -gt 1) {
                 throw "Duplicate PG$optional package row in Catalog ledger for $extension"
             }
@@ -72,10 +87,11 @@ if ($Receipt.zipCount -ne $actual.Count -or
 }
 
 if ($centralLatestByExtension.Count -gt 0) {
-    # Central-route rows require matching PR-B7 manifest binding (metadata-only; never rehash ZIP bytes here).
-    if ($FetchCentralManifest -and !$CentralManifestPath) {
+    # Bind central-route rows to public release evidence. The callers verify the ZIP bytes.
+    $liveManifest = $FetchCentralManifest -and !$CentralManifestPath
+    if ($liveManifest) {
         $manifestUri = 'https://raw.githubusercontent.com/pgextwin/build/main/evidence/central-manifests/all/central-zip-t0-t3-manifest.json'
-        $rawManifest = Invoke-RestMethod -Uri $manifestUri -ErrorAction Stop
+        $rawManifest = Invoke-RestMethod -Uri $manifestUri -ErrorAction Stop -TimeoutSec 30
     } else {
         if ([string]::IsNullOrWhiteSpace($CentralManifestPath) -or !(Test-Path -LiteralPath $CentralManifestPath -PathType Leaf)) {
             throw 'Central-route ledger rows require -CentralManifestPath pointing to an existing manifest file'
@@ -94,12 +110,50 @@ if ($centralLatestByExtension.Count -gt 0) {
         $manifestByExt[[string]$m.extension] = $m
     }
 
+    $previousSource = $null
     foreach ($extName in ($centralLatestByExtension.Keys | Sort-Object)) {
+        $latestRow = $centralLatestByExtension[$extName]
+        $receiptRows = @($Receipt.packages | Where-Object { $_.extension -ceq $extName })
+        if ($liveManifest) {
+            foreach ($row in $receiptRows) { Assert-CentralLedgerReceipt $latestRow $row }
+        }
+
         if (!$manifestByExt.ContainsKey($extName)) {
-            throw "Missing central manifest for central-route extension $extName"
+            if (!$liveManifest) {
+                throw "Missing central manifest for central-route extension $extName"
+            }
+            # Phase A has no entry yet for an extension that just moved from its legacy repository.
+            if ($null -eq $previousSource) {
+                $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/catalog/commits/$Source" -ErrorAction Stop -TimeoutSec 30
+                $previousSource = [string]($commit.parents | Select-Object -First 1).sha
+                if ($commit.sha -cne $Source -or $previousSource -cnotmatch '^[0-9a-f]{40}$') {
+                    throw "Cannot determine the previous Catalog commit for $Source"
+                }
+            }
+            $previousLedger = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/pgextwin/catalog/$previousSource/packages/$extName.json" -ErrorAction Stop -TimeoutSec 30
+            $previousLatest = Get-LatestCatalogRelease $previousLedger $extName
+            if ($previousLatest.releaseTag -cnotmatch '^[^/]+$' -or
+                ($null -ne $previousLatest.PSObject.Properties['repository'] -and
+                    $previousLatest.repository -cne "pgextwin/$extName")) {
+                throw "Missing central manifest for central-route extension $extName"
+            }
+
+            $release = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/build/releases/$($latestRow.releaseId)" -ErrorAction Stop -TimeoutSec 30
+            if ([long]$release.id -ne [long]$latestRow.releaseId -or $release.tag_name -cne $latestRow.releaseTag -or
+                $release.draft -ne $false -or $release.prerelease -ne $false -or !$release.published_at) {
+                throw "Published central release identity differs for $extName"
+            }
+            foreach ($row in $receiptRows) {
+                $assets = @($release.assets | Where-Object { [long]$_.id -eq [long]$row.assetId })
+                if ($assets.Count -ne 1 -or $assets[0].state -cne 'uploaded' -or
+                    $assets[0].name -cne (Split-Path $row.relativePath -Leaf) -or
+                    $assets[0].digest -cne "sha256:$($row.sha256)" -or [long]$assets[0].size -ne [long]$row.bytes) {
+                    throw "Published central release asset and receipt differ for $extName|$($row.pgMajor)"
+                }
+            }
+            continue
         }
         $manifest = $manifestByExt[$extName]
-        $latestRow = $centralLatestByExtension[$extName]
         if ($manifest.schemaVersion -ne 1 -or
             $manifest.stageStatus -cne 'COMPLETE_T0_T3' -or
             $manifest.od01Tag -cne $latestRow.releaseTag) {
@@ -109,7 +163,6 @@ if ($centralLatestByExtension.Count -gt 0) {
         if ($entries.Count -lt 1 -or $entries.Count -ne [int]$manifest.expectedTargetCount) {
             throw "Central manifest entries count mismatch for $extName"
         }
-        $receiptRows = @($Receipt.packages | Where-Object { $_.extension -ceq $extName })
         if ($receiptRows.Count -ne $entries.Count) {
             throw "Central manifest and receipt row count differ for $extName"
         }
@@ -124,18 +177,28 @@ if ($centralLatestByExtension.Count -gt 0) {
         foreach ($entry in $entries) {
             $k = "$($entry.extension)|$([string]$entry.pgMajor)"
             if (!$receiptByKey.ContainsKey($k)) {
-                throw "Central manifest target $k missing from receipt"
+                throw "Central manifest target $k missing from receipt or repeated"
             }
             $r = $receiptByKey[$k]
+            $receiptByKey.Remove($k)
             if ($r.sha256 -cne $entry.sha256 -or [long]$r.bytes -ne [long]$entry.size) {
                 throw "Central manifest and receipt sha256/bytes differ for $k"
             }
             if ($null -eq $entry.cliReceipt -or
-                $entry.cliReceipt.catalogCommit -cne $Source -or
+                ($entry.cliReceipt.catalogCommit -cne $Source -and
+                    (!$liveManifest -or $entry.cliReceipt.catalogCommit -cnotmatch '^[0-9a-f]{40}$')) -or
                 $entry.cliReceipt.sha256 -cne $r.sha256 -or
                 [long]$entry.cliReceipt.bytes -ne [long]$r.bytes -or
                 $entry.cliReceipt.relativePath -cne $r.relativePath) {
                 throw "Central manifest cliReceipt binding mismatch for $k"
+            }
+            # For the live manifest, the exact published asset binds even a pre-Phase-A row to this feed's ledger.
+            if ($liveManifest -and (
+                [long]$entry.release.releaseId -ne [long]$r.releaseId -or $entry.release.tag -cne $r.releaseTag -or
+                [long]$entry.release.assetId -ne [long]$r.assetId -or
+                $entry.release.assetName -cne (Split-Path $r.relativePath -Leaf) -or
+                $entry.release.assetSha256 -cne $r.sha256 -or [long]$entry.release.assetSize -ne [long]$r.bytes)) {
+                throw "Central manifest release asset and receipt differ for $k"
             }
         }
     }
