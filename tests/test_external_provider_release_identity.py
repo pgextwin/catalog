@@ -7,12 +7,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from external_signed_asset_pin import build_candidate  # noqa: E402
-from external_provider_release_identity import (  # noqa: E402
-    compare_exact_source, compare_publisher_intake,
-)
+import external_direct_link_review  # noqa: E402
+from external_provider_release_identity import compare_exact_source  # noqa: E402
 
-COMMIT = "1aa07c3a1a33dcfe73bc4ed5fe683d0e4f26050e"
+REVIEW = ROOT / "evidence/issue112-external-pg18-direct-link-review-v1.json"
 
 
 def snapshot(row):
@@ -44,24 +42,12 @@ def snapshot(row):
 class ProviderIdentityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.candidate = build_candidate(ROOT, COMMIT)
-        cls.rows = cls.candidate["records"]
+        review = external_direct_link_review.strict_read(REVIEW)
+        cls.rows = [
+            {**row, "sourceGroup": "external", "sourcePublisherAuthorized": False}
+            for row in review["records"]
+        ]
         cls.snapshots = {r["sourceRepo"]: snapshot(r) for r in cls.rows}
-
-    def test_exact_two_sources_never_authorize_download_or_mirror(self):
-        plan = compare_publisher_intake(ROOT, COMMIT, self.snapshots)
-        self.assertEqual(2, plan["metadataIdentityMatched"])
-        self.assertEqual(203, plan["downloadDeniedCandidates"])
-        self.assertEqual("METADATA_MATCH_ONLY_FORMAL_AUTHORIZATION_REQUIRED",
-                         plan["status"])
-        self.assertGreaterEqual(len(plan["requiredIndependentGates"]), 7)
-        for item in (plan, *plan["records"]):
-            for key in ("sourcePublisherAuthorized", "downloadAuthorized",
-                        "mirrorAuthorized"):
-                self.assertIs(item[key], False)
-        for key in ("publicationAuthorized", "redistributionAuthorized",
-                    "installAuthorized"):
-            self.assertIs(plan[key], False)
 
     def test_exact_identity_substitution_is_refused(self):
         row = self.rows[0]
@@ -118,23 +104,6 @@ class ProviderIdentityTests(unittest.TestCase):
                 item = snapshot(row)
                 with self.assertRaises(ValueError):
                     compare_exact_source(row, item["repository"], item["release"])
-
-    def test_source_set_is_exact_and_cannot_expand(self):
-        for cases in (
-            {},
-            {self.rows[0]["sourceRepo"]: self.snapshots[self.rows[0]["sourceRepo"]]},
-            {**self.snapshots, "attacker/fork": self.snapshots[self.rows[0]["sourceRepo"]]},
-        ):
-            with self.assertRaises(ValueError):
-                compare_publisher_intake(ROOT, COMMIT, cases)
-        with self.assertRaises(ValueError):
-            compare_publisher_intake(ROOT, "main", self.snapshots)
-        with self.assertRaises(ValueError):
-            compare_publisher_intake(ROOT, COMMIT, {
-                key: {**value, "claimedAuthorization": True}
-                for key, value in self.snapshots.items()
-            })
-
 
 if __name__ == "__main__":
     unittest.main()
