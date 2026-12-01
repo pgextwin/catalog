@@ -46,7 +46,7 @@
     "repository": "theory/pgtap"
   },
   "repositoryId": 1425678353,
-  "latestReleaseId": 455597547,
+  "latestReleaseId": 464430880,
   "unavailableMajors": [
     "14"
   ],
@@ -96,21 +96,23 @@
       }
     },
     {
-      "releaseTag": "v1.3.4-windows.2",
-      "releaseId": 455597547,
-      "publishedAt": "2026-11-23T15:16:19Z",
+      "releaseTag": "pgtap/v1.3.4-windows.1",
+      "releaseId": 464430880,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T07:46:45Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "1.3.4",
           "asset": "pgtap-v1.3.4-pg15-windows-x64.zip",
-          "assetId": 783418686,
-          "sha256": "bfb51f177b8721d688952bb12a967c37906269867f37a17541be0fe7eaa0eaf3",
+          "assetId": 816336352,
+          "sha256": "24513ff45946d9d6cce3eca8c4c7b23c5eff6f9c944352f815c6ee4fa913db74",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgtap/blob/749dd7c4631bdfd79472adc2fa73fc5c0c99842d/LICENSE"
+              "https://github.com/pgextwin/build/blob/59b67da046609b3e45acda2d6a904d344264bd20/extensions/pgtap/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -120,17 +122,14 @@
             "sbom": {
               "available": true,
               "asset": "pgtap-v1.3.4-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg15-windows-x64.spdx.json",
-              "sha256": "8ef7441d6f6126cd168cb43cb9a8f94c267fa1958164db6f767407e964de773a"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgtap/v1.3.4-windows.1/pgtap-v1.3.4-pg15-windows-x64.spdx.json",
+              "sha256": "a82e3970fa3685455da5713f5767123732e927cff8adcaec464fe85df8ca4854"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgtap-v1.3.4-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "bb5d1490906476ed5cd64546413280576712ff372543f1140bfb59e7b6e1ce67"
+              "available": false
             }
           }
         },
@@ -138,12 +137,12 @@
           "pgMajor": "16",
           "version": "1.3.4",
           "asset": "pgtap-v1.3.4-pg16-windows-x64.zip",
-          "assetId": 783418724,
-          "sha256": "9a9f2adedee6b8af671c17012d1d5509ad5507e8e233ca86283dd97bbee94024",
+          "assetId": 816336389,
+          "sha256": "abdaca14c37e1bd0a6e9945b3d540efc4af2cb56a9e008914835d653534c0a55",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgtap/blob/749dd7c4631bdfd79472adc2fa73fc5c0c99842d/LICENSE"
+              "https://github.com/pgextwin/build/blob/59b67da046609b3e45acda2d6a904d344264bd20/extensions/pgtap/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -153,17 +152,14 @@
             "sbom": {
               "available": true,
               "asset": "pgtap-v1.3.4-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg16-windows-x64.spdx.json",
-              "sha256": "67fd99743da38ddeabf3f6d44ba902517b638a4c6ba65f39c6b5a44c69618920"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgtap/v1.3.4-windows.1/pgtap-v1.3.4-pg16-windows-x64.spdx.json",
+              "sha256": "1adabb8a667cd70581f256e603f100eb7dc1487a6a151fc4b5d52b168680eab0"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgtap-v1.3.4-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "8224bbf1b6e8aa0c343a18edcd89a4e586226ae76369be5ffaffaa454ea27381"
+              "available": false
             }
           }
         },
@@ -171,12 +167,12 @@
           "pgMajor": "17",
           "version": "1.3.4",
           "asset": "pgtap-v1.3.4-pg17-windows-x64.zip",
-          "assetId": 783418741,
-          "sha256": "5927865c43886af9415e38be156e0f43a6d67efa3c0bd71f5640b1263b4c9d9c",
+          "assetId": 816336412,
+          "sha256": "497f2e938148c38f6dacd7f5e9fa86eef1a330b8612e9b74c1655caef04f10cd",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgtap/blob/749dd7c4631bdfd79472adc2fa73fc5c0c99842d/LICENSE"
+              "https://github.com/pgextwin/build/blob/59b67da046609b3e45acda2d6a904d344264bd20/extensions/pgtap/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -186,17 +182,14 @@
             "sbom": {
               "available": true,
               "asset": "pgtap-v1.3.4-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg17-windows-x64.spdx.json",
-              "sha256": "f937e38b611e59cd858b47d3926fb0e7db1e2be0c28292bed23acbf8d2fd27b0"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgtap/v1.3.4-windows.1/pgtap-v1.3.4-pg17-windows-x64.spdx.json",
+              "sha256": "4e18552190c62d34eeb7e41a2c2b7c09817e55f954870b256918e5f27ad5edb1"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgtap-v1.3.4-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "18c58135bca9c03134d73d561191c26bf5ab2798948ab49ab797bcc0a676167e"
+              "available": false
             }
           }
         },
@@ -204,12 +197,12 @@
           "pgMajor": "18",
           "version": "1.3.4",
           "asset": "pgtap-v1.3.4-pg18-windows-x64.zip",
-          "assetId": 783418775,
-          "sha256": "c26691fa45ebdd7d7d2a889c6634a0be828317a077bf0c54f8256b896f5116c9",
+          "assetId": 816336443,
+          "sha256": "bec3b8ae6a0c897cd27c5ac4fe3ca5c64877c5c63a646ceddfae6f86a9fdaa7b",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgtap/blob/749dd7c4631bdfd79472adc2fa73fc5c0c99842d/LICENSE"
+              "https://github.com/pgextwin/build/blob/59b67da046609b3e45acda2d6a904d344264bd20/extensions/pgtap/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -219,17 +212,14 @@
             "sbom": {
               "available": true,
               "asset": "pgtap-v1.3.4-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg18-windows-x64.spdx.json",
-              "sha256": "97f8193afe271bbeec302379977b5269d78027117bd2e871e7b8277480d18e29"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgtap/v1.3.4-windows.1/pgtap-v1.3.4-pg18-windows-x64.spdx.json",
+              "sha256": "9e5dfead3e704c2af15d2fbb92905725da74f3fd9dbc5c579edb49f9e503e9f2"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgtap-v1.3.4-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "64f7827da712ca07b8c3a3ee993a784ab47e51aebf3e2af35b9f9f35f6120900"
+              "available": false
             }
           }
         },
@@ -237,12 +227,12 @@
           "pgMajor": "19",
           "version": "1.3.4",
           "asset": "pgtap-v1.3.4-pg19-windows-x64.zip",
-          "assetId": 783418824,
-          "sha256": "a51412f627e4b4714c3c913305c6b2b87e5b97e9d13369e89d5ee07b161a1d18",
+          "assetId": 816336463,
+          "sha256": "e4e9818af5f6132fcd4813cf3b9cdc8c2c63618d1408a26781341d161b1d47fa",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pgtap/blob/749dd7c4631bdfd79472adc2fa73fc5c0c99842d/LICENSE"
+              "https://github.com/pgextwin/build/blob/59b67da046609b3e45acda2d6a904d344264bd20/extensions/pgtap/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -252,17 +242,14 @@
             "sbom": {
               "available": true,
               "asset": "pgtap-v1.3.4-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg19-windows-x64.spdx.json",
-              "sha256": "c5214f79f951f9594e6d04378d5785d3406d9a14efac3d89c1437f1b503839f1"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgtap/v1.3.4-windows.1/pgtap-v1.3.4-pg19-windows-x64.spdx.json",
+              "sha256": "701080aa1677e760050abda3f3f47339c76975388a945ddaa350a4cf8371baa0"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pgtap-v1.3.4-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pgtap/releases/download/v1.3.4-windows.2/pgtap-v1.3.4-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "1b3d95d1b2fe8f70d3fe123dc818156c298cf9822affd89aa52b304e6eab767e"
+              "available": false
             }
           }
         }

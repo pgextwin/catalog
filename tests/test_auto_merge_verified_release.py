@@ -425,10 +425,10 @@ class FleetSignedCatalogMerge(unittest.TestCase):
             (root / "identities").mkdir()
             (root / "identities" / "pg_cron.json").write_bytes(
                 (ROOT / "identities" / "pg_cron.json").read_bytes())
-            pgtap_id = json.loads((ROOT / "identities" / "pgtap.json").read_text("utf-8"))
-            pgtap_id["research"]["evidenceUrls"] = ["https://github.com/theory/pgtap"]
-            id_path = root / "identities" / "pgtap.json"
-            id_path.write_text(json.dumps(pgtap_id, indent=2) + "\n", encoding="utf-8")
+            pldebugger_id = json.loads((ROOT / "identities" / "pldebugger.json").read_text("utf-8"))
+            pldebugger_id["research"]["evidenceUrls"] = ["https://github.com/EnterpriseDB/pldebugger"]
+            id_path = root / "identities" / "pldebugger.json"
+            id_path.write_text(json.dumps(pldebugger_id, indent=2) + "\n", encoding="utf-8")
             blob_sha = mod.identity_blob_sha(id_path)
             (root / "index.json").write_text(json.dumps({
                 "schemaVersion": 3, "identitiesDir": "identities", "packagesDir": "packages",
@@ -438,47 +438,47 @@ class FleetSignedCatalogMerge(unittest.TestCase):
                     "intakeClass": "distributed", "ledgerPath": "packages/pg_cron.json",
                 }],
             }))
-            ledger = json.loads((ROOT / "packages" / "pgtap.json").read_text("utf-8"))
+            ledger = json.loads((ROOT / "packages" / "pldebugger.json").read_text("utf-8"))
             previous = os.getcwd()
             try:
                 os.chdir(root)
                 projected = mod.first_release_projection(
-                    "pgtap", ledger, expected_identity_blob_sha=blob_sha)
-                self.assertEqual(set(projected), {"identities/pgtap.json", "index.json"})
-                self.assertEqual(projected["index.json"]["extensions"], ["pg_cron", "pgtap"])
+                    "pldebugger", ledger, expected_identity_blob_sha=blob_sha)
+                self.assertEqual(set(projected), {"identities/pldebugger.json", "index.json"})
+                self.assertEqual(projected["index.json"]["extensions"], ["pg_cron", "pldebugger"])
                 self.assertIn(
-                    "https://github.com/pgextwin/pgtap/releases/tag/v1.3.4-windows.2",
-                    projected["identities/pgtap.json"]["research"]["evidenceUrls"],
+                    "https://github.com/pgextwin/pldebugger/releases/tag/v1.10-windows.2",
+                    projected["identities/pldebugger.json"]["research"]["evidenceUrls"],
                 )
                 with self.assertRaises(mod.AutoMergeDenied):
                     mod.first_release_projection("pg_cron", ledger, expected_identity_blob_sha=blob_sha)
                 bad = copy.deepcopy(ledger)
                 bad["upstream"]["repository"] = "attacker/other"
                 with self.assertRaises(mod.AutoMergeDenied):
-                    mod.first_release_projection("pgtap", bad, expected_identity_blob_sha=blob_sha)
+                    mod.first_release_projection("pldebugger", bad, expected_identity_blob_sha=blob_sha)
                 # Mismatched identityBlobSha (stale/changed/None) must fail closed.
                 for wrong_blob in ("0" * 40, None):
                     with self.assertRaisesRegex(mod.AutoMergeDenied, "identity blob changed"):
-                        mod.first_release_projection("pgtap", ledger, expected_identity_blob_sha=wrong_blob)
-                pgtap_id["description"] = "Mutated on main after verification"
-                id_path.write_text(json.dumps(pgtap_id, indent=2) + "\n", encoding="utf-8")
+                        mod.first_release_projection("pldebugger", ledger, expected_identity_blob_sha=wrong_blob)
+                pldebugger_id["description"] = "Mutated on main after verification"
+                id_path.write_text(json.dumps(pldebugger_id, indent=2) + "\n", encoding="utf-8")
                 with self.assertRaisesRegex(mod.AutoMergeDenied, "identity blob changed"):
-                    mod.first_release_projection("pgtap", ledger, expected_identity_blob_sha=blob_sha)
+                    mod.first_release_projection("pldebugger", ledger, expected_identity_blob_sha=blob_sha)
                 # Already indexed must fail.
-                id_path.write_text(json.dumps({**pgtap_id, "description": ledger["description"]}, indent=2) + "\n")
+                id_path.write_text(json.dumps({**pldebugger_id, "description": ledger["description"]}, indent=2) + "\n")
                 new_blob = mod.identity_blob_sha(id_path)
                 (root / "index.json").write_text(json.dumps({
                     "schemaVersion": 3, "identitiesDir": "identities", "packagesDir": "packages",
-                    "extensions": ["pg_cron", "pgtap"],
+                    "extensions": ["pg_cron", "pldebugger"],
                     "identities": [
                         {"name": "pg_cron", "path": "identities/pg_cron.json",
                          "intakeClass": "distributed", "ledgerPath": "packages/pg_cron.json"},
-                        {"name": "pgtap", "path": "identities/pgtap.json",
-                         "intakeClass": "distributed", "ledgerPath": "packages/pgtap.json"},
+                        {"name": "pldebugger", "path": "identities/pldebugger.json",
+                         "intakeClass": "distributed", "ledgerPath": "packages/pldebugger.json"},
                     ],
                 }))
                 with self.assertRaises(mod.AutoMergeDenied):
-                    mod.first_release_projection("pgtap", ledger, expected_identity_blob_sha=new_blob)
+                    mod.first_release_projection("pldebugger", ledger, expected_identity_blob_sha=new_blob)
             finally:
                 os.chdir(previous)
 
