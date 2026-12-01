@@ -254,6 +254,10 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
             CENTRAL_REPO,
         )
         self.assertEqual(
+            catalog_auto_delta.release_source_repository("pg_track_settings", records["pg_track_settings"]),
+            CENTRAL_REPO,
+        )
+        self.assertEqual(
             catalog_auto_delta.release_source_repository("pg_hint_plan", records["pg_hint_plan"]),
             "pgextwin/pg_hint_plan",
         )
@@ -321,7 +325,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                     if relative == "repos/pgextwin/catalog/pulls?state=open&base=main&per_page=100":
                         return []
                     if relative == f"repos/{CENTRAL_REPO}/releases?per_page=100":
-                        return published["pg_permissions"] + published["pgaudit"]
+                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"]
                     ext_name = relative.split("/")[2]
                     return published[ext_name]
 
