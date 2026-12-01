@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)][string]$Source,
     [Parameter(Mandatory)][string]$Folder,
     [Parameter(Mandatory)]$Receipt,
-    [string]$CentralManifestPath = ''
+    [string]$CentralManifestPath = '',
+    [switch]$FetchCentralManifest
 )
 
 $catalog = "https://raw.githubusercontent.com/pgextwin/catalog/$Source"
@@ -25,7 +26,9 @@ $expected = @(
 )
 $lastMajor = $required[-1]
 $centralLatestByExtension = @{}
-if ($optional -or $CentralManifestPath) {
+# A namespaced receipt tag also triggers ledger lookup when there is no optional cohort.
+$hasNamespacedTag = $FetchCentralManifest -and ($Receipt.packages.releaseTag -like '*/*')
+if ($optional -or $CentralManifestPath -or $hasNamespacedTag) {
     # Check the optional subset and detect central-route rows against immutable Catalog ledgers at $Source.
     foreach ($extension in $extensions) {
         $ledger = Invoke-RestMethod -Uri "$catalog/packages/$extension.json"
@@ -70,10 +73,15 @@ if ($Receipt.zipCount -ne $actual.Count -or
 
 if ($centralLatestByExtension.Count -gt 0) {
     # Central-route rows require matching PR-B7 manifest binding (metadata-only; never rehash ZIP bytes here).
-    if ([string]::IsNullOrWhiteSpace($CentralManifestPath) -or !(Test-Path -LiteralPath $CentralManifestPath -PathType Leaf)) {
-        throw 'Central-route ledger rows require -CentralManifestPath pointing to an existing manifest file'
+    if ($FetchCentralManifest -and !$CentralManifestPath) {
+        $manifestUri = 'https://raw.githubusercontent.com/pgextwin/build/main/evidence/central-manifests/all/central-zip-t0-t3-manifest.json'
+        $rawManifest = Invoke-RestMethod -Uri $manifestUri -ErrorAction Stop
+    } else {
+        if ([string]::IsNullOrWhiteSpace($CentralManifestPath) -or !(Test-Path -LiteralPath $CentralManifestPath -PathType Leaf)) {
+            throw 'Central-route ledger rows require -CentralManifestPath pointing to an existing manifest file'
+        }
+        $rawManifest = Get-Content -LiteralPath $CentralManifestPath -Raw | ConvertFrom-Json
     }
-    $rawManifest = Get-Content -LiteralPath $CentralManifestPath -Raw | ConvertFrom-Json
     $manifests = if ($rawManifest -is [System.Array]) { @($rawManifest) } else { @($rawManifest) }
     $manifestByExt = @{}
     foreach ($m in $manifests) {
