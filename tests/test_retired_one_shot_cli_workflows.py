@@ -31,7 +31,8 @@ class RetiredOneShotCliWorkflows(unittest.TestCase):
                 self.assertTrue((WORKFLOWS / name).is_file())
 
     def test_catalog_fleet_batch_and_manual_handoff_retired(self):
-        for name in ("issue112-p1-fleet-readonly.yml", "verify-manual-release.yml"):
+        for name in ("issue112-p1-fleet-readonly.yml", "verify-manual-release.yml",
+                     "issue112-external-signed-pin.yml"):
             with self.subTest(name=name):
                 self.assertFalse((WORKFLOWS / name).exists())
 

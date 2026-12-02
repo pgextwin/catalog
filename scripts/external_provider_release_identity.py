@@ -8,9 +8,6 @@ Publisher authorization, a valid Sigstore verification, or a download permit.
 """
 import re
 
-from external_admission_preflight import ROOT
-from external_signed_asset_pin import build_candidate
-
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
@@ -84,53 +81,4 @@ def compare_exact_source(row, repository, release):
         "sourcePublisherAuthorized": False,
         "downloadAuthorized": False,
         "mirrorAuthorized": False,
-    }
-
-
-def compare_publisher_intake(root=ROOT, commit=None, snapshots=None):
-    """Bind the two reviewed candidates to supplied API snapshots; still DENY."""
-    candidate = build_candidate(root, commit)
-    require(candidate["originalProviderAssets"] == 2
-            and candidate["discoveryCandidates"] == 203
-            and candidate["downloadDeniedCandidates"] == 203
-            and all(candidate[field] is False for field in (
-                "originalBinarySignatureVerified", "publicationAuthorized",
-                "sourcePublisherAuthorized", "downloadAuthorized",
-                "mirrorAuthorized", "redistributionAuthorized", "installAuthorized")),
-            "Candidate attempted trust elevation")
-    rows = candidate["records"]
-    require(isinstance(snapshots, dict)
-            and set(snapshots) == {row["sourceRepo"] for row in rows},
-            "Incomplete or expanded source-specific API snapshot")
-    results = []
-    for row in rows:
-        snapshot = snapshots[row["sourceRepo"]]
-        require(isinstance(snapshot, dict)
-                and set(snapshot) == {"repository", "release"},
-                "Malformed source-specific API snapshot")
-        results.append(compare_exact_source(row, snapshot["repository"],
-                                            snapshot["release"]))
-    return {
-        "schemaVersion": "pgextwin-external-source-publisher-readiness/v1",
-        "catalogCommit": commit,
-        "metadataIdentityMatched": len(results),
-        "discoveryCandidates": 203,
-        "downloadDeniedCandidates": 203,
-        "status": "METADATA_MATCH_ONLY_FORMAL_AUTHORIZATION_REQUIRED",
-        "requiredIndependentGates": [
-            "authenticated_github_rest_get_of_source_repo_release_and_asset",
-            "original_main_signed_pin_and_independent_sigstore_byte_verification",
-            "dedicated_protected_publisher_environment",
-            "publisher_app_identity_and_minimum_permission_policy",
-            "source_specific_direct_link_rights_and_visible_notice_policy",
-            "actual_original_asset_byte_sha256_and_target_abi_verification",
-            "formal_source_specific_publisher_acceptance",
-        ],
-        "publicationAuthorized": False,
-        "sourcePublisherAuthorized": False,
-        "downloadAuthorized": False,
-        "mirrorAuthorized": False,
-        "redistributionAuthorized": False,
-        "installAuthorized": False,
-        "records": results,
     }

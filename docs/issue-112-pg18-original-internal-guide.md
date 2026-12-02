@@ -18,7 +18,7 @@
 
 The two GitHub API asset digests, byte sizes and IDs matched the above independently reviewed ledger in the latest authenticated GET. This review did **not** newly retrieve, rehash or execute either ZIP. The original runtime results were verified as `push/attempt1/completed/success`; no successful Run was rerun.
 
-Canonical independent review: [PG18 provider review](issue-112-provider-review-pg18.md), [immutable-review-ledger format](../evidence/issue112-external-pg18-direct-link-review-v1.json), [original-link fail-closed validator](../scripts/external_direct_link_review.py), [hostile tests](../tests/test_external_direct_link_review.py), [source-specific policy](../config/issue112-external-publisher-policy.json).
+Canonical independent review: [PG18 provider review](issue-112-provider-review-pg18.md), [immutable-review-ledger format](../evidence/issue112-external-pg18-direct-link-review-v1.json), [original-link fail-closed validator](../scripts/external_direct_link_review.py), [hostile tests](../tests/test_external_direct_link_review.py), old source-specific policy (`../config/issue112-external-publisher-policy.json`, retired by Combo 6).
 
 ## 2. Read-only origin and rights procedure
 
