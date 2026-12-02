@@ -56,25 +56,27 @@
     "repository": "Cybertec-PostgreSQL/pg_squeeze"
   },
   "repositoryId": 1462368689,
-  "latestReleaseId": 453567767,
+  "latestReleaseId": 466983347,
   "unavailableMajors": [],
   "releases": [
     {
-      "releaseTag": "v1.9.6-windows.1",
-      "releaseId": 453567767,
-      "publishedAt": "2026-11-21T09:07:21Z",
+      "releaseTag": "pg_squeeze/v1.9.6-windows.1",
+      "releaseId": 466983347,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-02T22:32:17Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "1.9.6",
           "asset": "pg_squeeze-REL1_9_6-pg15-windows-x64.zip",
-          "assetId": 775015851,
-          "sha256": "6682e14705c704a03a3dd04e47eacb15eb4fff7db841dbedfce00d8c7e78d8cd",
+          "assetId": 824405941,
+          "sha256": "5fd22b8ab367126432bde3184b69be0721183e2dae5a8cf7d395255567c05793",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_squeeze/blob/d9ecea989333eff17433295adf639c4d4ae8a769/LICENSE"
+              "https://github.com/pgextwin/build/blob/0ed27182801a825c1a538dde4c20677f951683ec/extensions/pg_squeeze/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -84,17 +86,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_squeeze-REL1_9_6-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg15-windows-x64.spdx.json",
-              "sha256": "26ac85719e63e159425fcb655bb56ca5d0716e3f9aa4c3d64418688607236d95"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_squeeze/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg15-windows-x64.spdx.json",
+              "sha256": "f014fbbe6937b58424c1b29cb80bdb2fbda3486b4f7076a02b321e8e24c880e7"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_squeeze-REL1_9_6-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "92a81d97575b9a4cd8665c685e958396fd4eba6df482fa9b1afe652994456819"
+              "available": false
             }
           }
         },
@@ -102,12 +101,12 @@
           "pgMajor": "16",
           "version": "1.9.6",
           "asset": "pg_squeeze-REL1_9_6-pg16-windows-x64.zip",
-          "assetId": 775015866,
-          "sha256": "f6d1c63287bb6913e1e58f655de471cafc1161c4405b19bc90833af8b19426fb",
+          "assetId": 824406008,
+          "sha256": "cd3b2bec08959496f0d2c7c663398e67fe90b0877f3b785be715fc4f23e7a305",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_squeeze/blob/d9ecea989333eff17433295adf639c4d4ae8a769/LICENSE"
+              "https://github.com/pgextwin/build/blob/0ed27182801a825c1a538dde4c20677f951683ec/extensions/pg_squeeze/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -117,17 +116,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_squeeze-REL1_9_6-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg16-windows-x64.spdx.json",
-              "sha256": "e1382e6f0b0fa2b78673b9756c5841018149d65e4319a46617e262e19cdd9580"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_squeeze/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg16-windows-x64.spdx.json",
+              "sha256": "c304aa061d9ae270fedfd1e28e4aa1476828273b9f55df6c6c82ad26b28bb770"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_squeeze-REL1_9_6-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "f9bb66aab5dfa56fb4f7790278a5fa8367e123fe26f1e5e00f3517967e67abc7"
+              "available": false
             }
           }
         },
@@ -135,12 +131,12 @@
           "pgMajor": "17",
           "version": "1.9.6",
           "asset": "pg_squeeze-REL1_9_6-pg17-windows-x64.zip",
-          "assetId": 775015868,
-          "sha256": "85b6d5cb606225bb9215bfccfd6d274648f51456d695d8eca244f783816dd76b",
+          "assetId": 824406049,
+          "sha256": "a419cabf5992be3689f643efa02509d2c69ac5fb8bf44dd0f17aa42ebecaba12",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_squeeze/blob/d9ecea989333eff17433295adf639c4d4ae8a769/LICENSE"
+              "https://github.com/pgextwin/build/blob/0ed27182801a825c1a538dde4c20677f951683ec/extensions/pg_squeeze/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -150,17 +146,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_squeeze-REL1_9_6-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg17-windows-x64.spdx.json",
-              "sha256": "325dc501254326b10bf599e9a13384eced57f48fa181f8399165e217117c1c60"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_squeeze/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg17-windows-x64.spdx.json",
+              "sha256": "032ec898d07ff4bf00f77ec1cd7db6054bc9e6d20ccb73bf5f55c71b01ac8bdf"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_squeeze-REL1_9_6-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "adfcc3292ae556ebf33be83ae8132c6b081452f595e34459231c29d437d11c8b"
+              "available": false
             }
           }
         },
@@ -168,12 +161,12 @@
           "pgMajor": "18",
           "version": "1.9.6",
           "asset": "pg_squeeze-REL1_9_6-pg18-windows-x64.zip",
-          "assetId": 775015890,
-          "sha256": "c86f971133272f127ec00c0680893a7b36d7b2c51e7072f06d2fce57abe6c4b4",
+          "assetId": 824406090,
+          "sha256": "2a397c608b97a5f223aebfa947146502f53da630aab8f44484545a01ec0db83c",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_squeeze/blob/d9ecea989333eff17433295adf639c4d4ae8a769/LICENSE"
+              "https://github.com/pgextwin/build/blob/0ed27182801a825c1a538dde4c20677f951683ec/extensions/pg_squeeze/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -183,17 +176,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_squeeze-REL1_9_6-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg18-windows-x64.spdx.json",
-              "sha256": "f9f779857cd8d5faf16380ee45da8386b7772159fd7f02d89a26d9580e0b2b88"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_squeeze/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg18-windows-x64.spdx.json",
+              "sha256": "4788865796ecf7da5f4dadba0677cda9cf030e02bd843009521ecd9a2e57f38f"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_squeeze-REL1_9_6-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "124fe7e756948453db3b3fe3329d89914d181ec8869fc0c2bc3ed5af4e169eb9"
+              "available": false
             }
           }
         },
@@ -201,12 +191,12 @@
           "pgMajor": "19",
           "version": "1.9.6",
           "asset": "pg_squeeze-REL1_9_6-pg19-windows-x64.zip",
-          "assetId": 775015906,
-          "sha256": "e4e44a8daad2ef63d19663d16065e855a13630c2515b6a9d996e08f2442dd2a2",
+          "assetId": 824406144,
+          "sha256": "7bc2e736532d7532cf99d50026490f84d0558571ebf9905ab781b8a8828abca8",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_squeeze/blob/d9ecea989333eff17433295adf639c4d4ae8a769/LICENSE"
+              "https://github.com/pgextwin/build/blob/0ed27182801a825c1a538dde4c20677f951683ec/extensions/pg_squeeze/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -216,17 +206,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_squeeze-REL1_9_6-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg19-windows-x64.spdx.json",
-              "sha256": "0d0f6cb448dc6d9df9e369ba9e25c76c8c108c7b1180a67af9a08e3048df7e6b"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_squeeze/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg19-windows-x64.spdx.json",
+              "sha256": "4260028afc747e98dbb6d5476ade722e84b962dfc882d769e0c93cec9aef61da"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_squeeze-REL1_9_6-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_squeeze/releases/download/v1.9.6-windows.1/pg_squeeze-REL1_9_6-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "7874ab99039584bf3fdaf6834dc869e185e59bcaf5ebfc49048b435b1560d158"
+              "available": false
             }
           }
         }
