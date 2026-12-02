@@ -48,27 +48,29 @@
     "repository": "powa-team/pg_qualstats"
   },
   "repositoryId": 1406489233,
-  "latestReleaseId": 452429767,
+  "latestReleaseId": 465588818,
   "unavailableMajors": [
     "14"
   ],
   "releases": [
     {
-      "releaseTag": "v2.1.4-windows.3",
-      "releaseId": 452429767,
-      "publishedAt": "2026-11-20T08:22:23Z",
+      "releaseTag": "pg_qualstats/v2.1.4-windows.1",
+      "releaseId": 465588818,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T23:13:15Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "2.1.4",
           "asset": "pg_qualstats-2.1.4-pg15-windows-x64.zip",
-          "assetId": 771031521,
-          "sha256": "6b533d3599547e3d000e5e00ada24f6c37338b467e68dac34273e54b9cd14b73",
+          "assetId": 819662877,
+          "sha256": "6262405f7abe1d14e6368323d20b5cc3cdc562df07eb3e5106a04490d310e1f6",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_qualstats/blob/b50bcc99eea325fbebc42a9dc32ffa32fc9a722b/LICENSE"
+              "https://github.com/pgextwin/build/blob/61a7c67c01f4fe28c8f7b00f515eab6bafe34b10/extensions/pg_qualstats/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -78,17 +80,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_qualstats-2.1.4-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg15-windows-x64.spdx.json",
-              "sha256": "8a10d0c67048becbf1b2eb8f6de296ad55535d5e2d18be204e2af8506b21f6fd"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_qualstats/v2.1.4-windows.1/pg_qualstats-2.1.4-pg15-windows-x64.spdx.json",
+              "sha256": "c3844df72936b7fb13e96bc4022f77a22e664e8d824ffbea35e34a0c4d2d6056"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_qualstats-2.1.4-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "c72d159e1ad72fe10e093c0a6f56d3adbf8e6cee3c3e32a2c43e465547d1a584"
+              "available": false
             }
           }
         },
@@ -96,12 +95,12 @@
           "pgMajor": "16",
           "version": "2.1.4",
           "asset": "pg_qualstats-2.1.4-pg16-windows-x64.zip",
-          "assetId": 771031547,
-          "sha256": "fb4a6de0769caf8293a57ed0ecf72d88c5090b15b266b0ef5ed35fcecb7be481",
+          "assetId": 819662902,
+          "sha256": "b84e964408cfcc312d1250bc92cd16aefc56073f49723ad001794280d2fac831",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_qualstats/blob/b50bcc99eea325fbebc42a9dc32ffa32fc9a722b/LICENSE"
+              "https://github.com/pgextwin/build/blob/61a7c67c01f4fe28c8f7b00f515eab6bafe34b10/extensions/pg_qualstats/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -111,17 +110,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_qualstats-2.1.4-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg16-windows-x64.spdx.json",
-              "sha256": "f65fc832ace29104f80b1b3490dd3f6df0936daf12e222fb7d220c8a363dc10e"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_qualstats/v2.1.4-windows.1/pg_qualstats-2.1.4-pg16-windows-x64.spdx.json",
+              "sha256": "4de67f291429e5291bce5048a798d1b9403053d8d99e292e8fa3ade28fbd7af3"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_qualstats-2.1.4-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "041951d9882152533e5867a5caf4c2153491dd864cc1be05be575bf5128bdd1f"
+              "available": false
             }
           }
         },
@@ -129,12 +125,12 @@
           "pgMajor": "17",
           "version": "2.1.4",
           "asset": "pg_qualstats-2.1.4-pg17-windows-x64.zip",
-          "assetId": 771031557,
-          "sha256": "c014cf8bac893763c3678b5f89f7e81a6db74a4fcfa554cbfe51a817c99dfbc1",
+          "assetId": 819662929,
+          "sha256": "7e10e85539bfa0324f5e991d391e26f056890757821fcb21a70383ec8627545c",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_qualstats/blob/b50bcc99eea325fbebc42a9dc32ffa32fc9a722b/LICENSE"
+              "https://github.com/pgextwin/build/blob/61a7c67c01f4fe28c8f7b00f515eab6bafe34b10/extensions/pg_qualstats/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -144,17 +140,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_qualstats-2.1.4-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg17-windows-x64.spdx.json",
-              "sha256": "b4d35aeb64a24fdf38c1ebc397943cff8175891370d9217ef0159431b85cb64b"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_qualstats/v2.1.4-windows.1/pg_qualstats-2.1.4-pg17-windows-x64.spdx.json",
+              "sha256": "b6bc2798d073039f55c3093606fdd90db190254c7689f1f9efac0eae4ed2de3f"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_qualstats-2.1.4-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "8ab2cdc5c99edb688e0549be60ba9f156ce1b8af9f75e795ee9433af7517aa36"
+              "available": false
             }
           }
         },
@@ -162,12 +155,12 @@
           "pgMajor": "18",
           "version": "2.1.4",
           "asset": "pg_qualstats-2.1.4-pg18-windows-x64.zip",
-          "assetId": 771031580,
-          "sha256": "ff64afb74e7de68bed8192ec65de3d90646d1bb8de88585638ead8333449e848",
+          "assetId": 819662966,
+          "sha256": "b5f81306f4ec8e1cedd2bd0362f1cd850673c4e963db6b85ab83f268f63d4e60",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_qualstats/blob/b50bcc99eea325fbebc42a9dc32ffa32fc9a722b/LICENSE"
+              "https://github.com/pgextwin/build/blob/61a7c67c01f4fe28c8f7b00f515eab6bafe34b10/extensions/pg_qualstats/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -177,17 +170,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_qualstats-2.1.4-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg18-windows-x64.spdx.json",
-              "sha256": "16865c1f88f38b9e018d3c0b2d14297217ee390026964f7a7ac86945c5bf5d5c"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_qualstats/v2.1.4-windows.1/pg_qualstats-2.1.4-pg18-windows-x64.spdx.json",
+              "sha256": "034f126b05c1c4177624b5d0877bb99368d9313bde99be194fba24a5fe175551"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_qualstats-2.1.4-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "c8b7c40140ea314310d2503d2cd9cca3fb11d71830878ebddd6b518ee17db4f2"
+              "available": false
             }
           }
         },
@@ -195,12 +185,12 @@
           "pgMajor": "19",
           "version": "2.1.4",
           "asset": "pg_qualstats-2.1.4-pg19-windows-x64.zip",
-          "assetId": 771031595,
-          "sha256": "f0de17c75ebe4166e201939bc70d10a09d09786aa0957b57148f36813e66b2b6",
+          "assetId": 819663002,
+          "sha256": "ca9d2910fe32b3b16b2add40683acf5e7b541437facc4b1f4a9c7550787e0a33",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_qualstats/blob/b50bcc99eea325fbebc42a9dc32ffa32fc9a722b/LICENSE"
+              "https://github.com/pgextwin/build/blob/61a7c67c01f4fe28c8f7b00f515eab6bafe34b10/extensions/pg_qualstats/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -210,17 +200,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_qualstats-2.1.4-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg19-windows-x64.spdx.json",
-              "sha256": "f38dd64982fb5d04ba96bfdfdf2cf1e9c0116d34682fd09b3937879b3ade0a37"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_qualstats/v2.1.4-windows.1/pg_qualstats-2.1.4-pg19-windows-x64.spdx.json",
+              "sha256": "c583d3718685155100959f9788e33183a94ff47fe42aba28a23a121850c319cb"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_qualstats-2.1.4-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_qualstats/releases/download/v2.1.4-windows.3/pg_qualstats-2.1.4-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "c0321f3277170a2327e73aefaf0e214fa0fa3824ee0434f4a2e68c71ec7e7f82"
+              "available": false
             }
           }
         }
