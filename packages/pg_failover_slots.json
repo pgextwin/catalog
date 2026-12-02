@@ -50,25 +50,27 @@
     "repository": "EnterpriseDB/pg_failover_slots"
   },
   "repositoryId": 1462364814,
-  "latestReleaseId": 449716121,
+  "latestReleaseId": 465113348,
   "unavailableMajors": [],
   "releases": [
     {
-      "releaseTag": "v1.2.1-windows.1",
-      "releaseId": 449716121,
-      "publishedAt": "2026-11-18T08:44:13Z",
+      "releaseTag": "pg_failover_slots/v1.2.1-windows.1",
+      "releaseId": 465113348,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T17:13:01Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "1.2.1",
           "asset": "pg_failover_slots-v1.2.1-pg15-windows-x64.zip",
-          "assetId": 762622343,
-          "sha256": "3f9e89b3a47cc26bce7c6fcf688381cf73966d3735423db8e854d904bff55310",
+          "assetId": 818411405,
+          "sha256": "18f8d0155e53f40cf279c875227783facc5cd9ce3513e28adbfc609e345f6db3",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_failover_slots/blob/0bc2ddef720986fa617946e8642c31089c5d238f/LICENSE"
+              "https://github.com/pgextwin/build/blob/bb1167696cd84100963492ec91805c9c30344f6e/extensions/pg_failover_slots/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -78,17 +80,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_failover_slots-v1.2.1-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg15-windows-x64.spdx.json",
-              "sha256": "0084a3c79c9ba7e6383a06ce0c818bd3852ada2ccd57967806726cdbf47b93e2"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_failover_slots/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg15-windows-x64.spdx.json",
+              "sha256": "d8c85b01f499080168799e93ef068c1a270e29f5d5fa799c931a28d8d176b512"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_failover_slots-v1.2.1-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "51a972de24aa070f3c13d31440b4f5447c464fd13068d5f245a81a295f559ad5"
+              "available": false
             }
           }
         },
@@ -96,12 +95,12 @@
           "pgMajor": "16",
           "version": "1.2.1",
           "asset": "pg_failover_slots-v1.2.1-pg16-windows-x64.zip",
-          "assetId": 762622380,
-          "sha256": "a7a94ef913af1cdae1f2bca9e58d12831abb1bb215cf5b4e717b960b95869ba7",
+          "assetId": 818411507,
+          "sha256": "302270303adf342d3ee38538bde13f5e268cc080abc29ba612ad8f66bee9f56d",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_failover_slots/blob/0bc2ddef720986fa617946e8642c31089c5d238f/LICENSE"
+              "https://github.com/pgextwin/build/blob/bb1167696cd84100963492ec91805c9c30344f6e/extensions/pg_failover_slots/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -111,17 +110,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_failover_slots-v1.2.1-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg16-windows-x64.spdx.json",
-              "sha256": "b13607396fa0d0c5d83adea84bfc1ae936d30f66bf43e47bb485c24a969238dc"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_failover_slots/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg16-windows-x64.spdx.json",
+              "sha256": "538c66390fa10cc3ab3de484008dbeda2f14783d42cf37d0ca22d1c19513dd53"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_failover_slots-v1.2.1-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "643f680e17aa154d77d82e416c47cf06112411d7308a845d9c5abb6f9147b445"
+              "available": false
             }
           }
         },
@@ -129,12 +125,12 @@
           "pgMajor": "17",
           "version": "1.2.1",
           "asset": "pg_failover_slots-v1.2.1-pg17-windows-x64.zip",
-          "assetId": 762622388,
-          "sha256": "c288bd7ed819ca8dbc2b9eeacc7243e14bac88e75f8f07aca3d2228f95cce604",
+          "assetId": 818411532,
+          "sha256": "5cdfa62f4a9f73f8cd204298428538b199aed7c2d3f4f13b0036b27375d27d2a",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_failover_slots/blob/0bc2ddef720986fa617946e8642c31089c5d238f/LICENSE"
+              "https://github.com/pgextwin/build/blob/bb1167696cd84100963492ec91805c9c30344f6e/extensions/pg_failover_slots/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -144,17 +140,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_failover_slots-v1.2.1-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg17-windows-x64.spdx.json",
-              "sha256": "d3b549925b89e762726742c788d153a7bba12e2a745c408131beb74d66c7a202"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_failover_slots/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg17-windows-x64.spdx.json",
+              "sha256": "50358d5a61620dfe7458adf61318638425f9baf03c6ae43cad6550233a4beaff"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_failover_slots-v1.2.1-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "3c1848b14201c9737863f3ad7ebd176116d0639a024343d009a7a433b74156d4"
+              "available": false
             }
           }
         },
@@ -162,12 +155,12 @@
           "pgMajor": "18",
           "version": "1.2.1",
           "asset": "pg_failover_slots-v1.2.1-pg18-windows-x64.zip",
-          "assetId": 762622423,
-          "sha256": "13f4a71c0a6421e826d8a2cb5288e51349dc2bfd8c6ab4d9b635d6dde9b24e3f",
+          "assetId": 818411585,
+          "sha256": "4910d6555dfc32a3d6e211059c3dbbd179e2bbf9d7ee82df65852cb3c5c93539",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_failover_slots/blob/0bc2ddef720986fa617946e8642c31089c5d238f/LICENSE"
+              "https://github.com/pgextwin/build/blob/bb1167696cd84100963492ec91805c9c30344f6e/extensions/pg_failover_slots/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -177,17 +170,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_failover_slots-v1.2.1-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg18-windows-x64.spdx.json",
-              "sha256": "891a667bebdcc6c81bf8cd3a8792fac2fe7c15a867f4fa17cf8e038a31a06cc0"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_failover_slots/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg18-windows-x64.spdx.json",
+              "sha256": "9d5e542e3bcd751bfff920c697de6d0ea3217f7d884ad47861c906674c12d39f"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_failover_slots-v1.2.1-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_failover_slots/releases/download/v1.2.1-windows.1/pg_failover_slots-v1.2.1-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "d8d24cb401736a3e156c2df25a4214884abc8e37773bb64d27685d60110d82eb"
+              "available": false
             }
           }
         }

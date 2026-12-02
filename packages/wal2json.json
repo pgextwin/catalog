@@ -47,27 +47,29 @@
     "repository": "eulerto/wal2json"
   },
   "repositoryId": 1412861698,
-  "latestReleaseId": 452157205,
+  "latestReleaseId": 465550694,
   "unavailableMajors": [
     "14"
   ],
   "releases": [
     {
-      "releaseTag": "v2.7-windows.2",
-      "releaseId": 452157205,
-      "publishedAt": "2026-11-20T01:30:05Z",
+      "releaseTag": "wal2json/v2.7-windows.1",
+      "releaseId": 465550694,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T22:38:07Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "2.7",
           "asset": "wal2json-wal2json_2_7-pg15-windows-x64.zip",
-          "assetId": 769984019,
-          "sha256": "2a4edb0801d6e62ddaaca3abe5fab1c3e5eda993aa98dec236bb9a1ec583d1a9",
+          "assetId": 819549114,
+          "sha256": "66c0b749991ec10c36e9067cddb68c87631892d89eef10c740a4cc8499f79ac7",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/wal2json/blob/dc3ea9aebcc7a89776198e57132127c583dbb25d/LICENSE"
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -77,17 +79,14 @@
             "sbom": {
               "available": true,
               "asset": "wal2json-wal2json_2_7-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg15-windows-x64.spdx.json",
-              "sha256": "2ad5a465f034d762aa281d8fd4adff57c878bf3046058687133026d4ccb60555"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg15-windows-x64.spdx.json",
+              "sha256": "b2e300d9591e9a2930e68cef8f73601e54d5653e77cf53db87c010cb65d56b47"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "wal2json-wal2json_2_7-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "f639158afff737cad75ee3baf7e50eef43ae87decce74bf1ddc0edf39f1c9afa"
+              "available": false
             }
           }
         },
@@ -95,12 +94,12 @@
           "pgMajor": "16",
           "version": "2.7",
           "asset": "wal2json-wal2json_2_7-pg16-windows-x64.zip",
-          "assetId": 769984046,
-          "sha256": "d0ba2ff53c6e1a2676baec86ba261eb4a82400e532dd6f449c1d661ba403ee3b",
+          "assetId": 819549149,
+          "sha256": "4471f2dffa52e7fe95657bd156469e2fba109717d48c6263847702fbd65ddb9b",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/wal2json/blob/dc3ea9aebcc7a89776198e57132127c583dbb25d/LICENSE"
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -110,17 +109,14 @@
             "sbom": {
               "available": true,
               "asset": "wal2json-wal2json_2_7-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg16-windows-x64.spdx.json",
-              "sha256": "d260aa00331d3a6cadbea21be76fb8e8eb30358c9ea88c1712ef90022dd04e37"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg16-windows-x64.spdx.json",
+              "sha256": "e344f133df587fc7d10a45b4370b6ad77ccb9dc2981a4ab3395f2641d7865e6d"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "wal2json-wal2json_2_7-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "9c853f030ff95f50b1661e3e207d18e0990986ba4fe01381ac5d402d167159dc"
+              "available": false
             }
           }
         },
@@ -128,12 +124,12 @@
           "pgMajor": "17",
           "version": "2.7",
           "asset": "wal2json-wal2json_2_7-pg17-windows-x64.zip",
-          "assetId": 769984070,
-          "sha256": "1f0ef79b7a457dbc6216c329ea6996f7101efe98a3994055f23c95d2fa2119dc",
+          "assetId": 819549168,
+          "sha256": "8357e9f53ed2da659e167644953967c6078a3239beb401ce83b8c1fa31efafc0",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/wal2json/blob/dc3ea9aebcc7a89776198e57132127c583dbb25d/LICENSE"
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -143,17 +139,14 @@
             "sbom": {
               "available": true,
               "asset": "wal2json-wal2json_2_7-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg17-windows-x64.spdx.json",
-              "sha256": "341bbcfac3133412e40e2fd98e70ced0f1f7e8583a42ad0ee7c850b88425f905"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg17-windows-x64.spdx.json",
+              "sha256": "f751c649ab7c02a63ffc58b56535b9d0d233d19797a3778e09ed462a8f596950"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "wal2json-wal2json_2_7-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "458e898f5d64aba7bad1ab62140ca91b904b7d874bec19aea87a8f03a385ac40"
+              "available": false
             }
           }
         },
@@ -161,12 +154,12 @@
           "pgMajor": "18",
           "version": "2.7",
           "asset": "wal2json-wal2json_2_7-pg18-windows-x64.zip",
-          "assetId": 769984083,
-          "sha256": "9fb0999bc3a50bc38cb1b822ffee045eb6208df3c5553fd3a5d510cbbbe429b0",
+          "assetId": 819549203,
+          "sha256": "68ed3aeac489b7c09dc6ac8fc576062e922fa216c69b5f7a73ed859f56a9aba0",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/wal2json/blob/dc3ea9aebcc7a89776198e57132127c583dbb25d/LICENSE"
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -176,17 +169,14 @@
             "sbom": {
               "available": true,
               "asset": "wal2json-wal2json_2_7-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg18-windows-x64.spdx.json",
-              "sha256": "e4be17cb38a1337371743ccf55b7721b905381d14d844ec4d604c3e033e3205f"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg18-windows-x64.spdx.json",
+              "sha256": "38ac7524f53c542830efaf0ad7fa9f70833e06f0ab56b575076eef912ba6440e"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "wal2json-wal2json_2_7-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "634b6b4ce4bad3940c914501e10be32f2dbbfbfa7388554b8cb12ec15739c69e"
+              "available": false
             }
           }
         },
@@ -194,12 +184,12 @@
           "pgMajor": "19",
           "version": "2.7",
           "asset": "wal2json-wal2json_2_7-pg19-windows-x64.zip",
-          "assetId": 769984108,
-          "sha256": "e8444c8e01e5390241e2b03125e313391af3bb5e163c85d80a03776ab74d7c9d",
+          "assetId": 819549231,
+          "sha256": "087658953cc7a642cce6fa97e83a3d0487b480cb8814793b5d6debc4f5e75b61",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/wal2json/blob/dc3ea9aebcc7a89776198e57132127c583dbb25d/LICENSE"
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -209,17 +199,14 @@
             "sbom": {
               "available": true,
               "asset": "wal2json-wal2json_2_7-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg19-windows-x64.spdx.json",
-              "sha256": "96b7c8a6a498b5061455b25bdb43c3e50a8b702ea61766d776ad4b5705f7b9f4"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg19-windows-x64.spdx.json",
+              "sha256": "51e1c41ef50316cebe8d91180343227428d7268ddce73a239ec606807bdeacb2"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "wal2json-wal2json_2_7-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/wal2json/releases/download/v2.7-windows.2/wal2json-wal2json_2_7-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "a1c34e1f0aeb5e3825378e28ed68e5104f934dc90bc1e6bfe4d445c8c014c331"
+              "available": false
             }
           }
         }

@@ -342,7 +342,7 @@ class IdentityLedgerContractTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
     def test_candidate_from_identity_and_ledger_matches_website_record(self):
-        for name in ("pg_hint_plan", "plpgsql_check", "hypopg", "orafce"):
+        for name in ("pg_hint_plan", "plpgsql_check", "pg_repack", "orafce"):
             with self.subTest(name=name):
                 identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
                 ledger = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
@@ -360,7 +360,7 @@ class IdentityLedgerContractTests(unittest.TestCase):
             candidate_from_identity_and_ledger(research_id, ledger)
 
     def test_map_verified_release_from_identity_and_ledger_without_v2_record(self):
-        name = "hypopg"
+        name = "plpgsql_check"
         identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
         previous = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
         current = package_ledger.current_release(previous)
