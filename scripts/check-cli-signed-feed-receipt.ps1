@@ -111,6 +111,13 @@ if ($centralLatestByExtension.Count -gt 0) {
     }
 
     $previousSource = $null
+    $githubApiParams = @{
+        ErrorAction = 'Stop'
+        TimeoutSec  = 30
+    }
+    if (![string]::IsNullOrWhiteSpace($env:GITHUB_TOKEN)) {
+        $githubApiParams['Headers'] = @{ Authorization = "Bearer $env:GITHUB_TOKEN" }
+    }
     foreach ($extName in ($centralLatestByExtension.Keys | Sort-Object)) {
         $latestRow = $centralLatestByExtension[$extName]
         $receiptRows = @($Receipt.packages | Where-Object { $_.extension -ceq $extName })
@@ -124,7 +131,7 @@ if ($centralLatestByExtension.Count -gt 0) {
             }
             # Phase A has no entry yet for an extension that just moved from its legacy repository.
             if ($null -eq $previousSource) {
-                $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/catalog/commits/$Source" -ErrorAction Stop -TimeoutSec 30
+                $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/catalog/commits/$Source" @githubApiParams
                 $previousSource = [string]($commit.parents | Select-Object -First 1).sha
                 if ($commit.sha -cne $Source -or $previousSource -cnotmatch '^[0-9a-f]{40}$') {
                     throw "Cannot determine the previous Catalog commit for $Source"
@@ -138,7 +145,7 @@ if ($centralLatestByExtension.Count -gt 0) {
                 throw "Missing central manifest for central-route extension $extName"
             }
 
-            $release = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/build/releases/$($latestRow.releaseId)" -ErrorAction Stop -TimeoutSec 30
+            $release = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/build/releases/$($latestRow.releaseId)" @githubApiParams
             if ([long]$release.id -ne [long]$latestRow.releaseId -or $release.tag_name -cne $latestRow.releaseTag -or
                 $release.draft -ne $false -or $release.prerelease -ne $false -or !$release.published_at) {
                 throw "Published central release identity differs for $extName"
