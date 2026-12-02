@@ -46,25 +46,27 @@
     "repository": "CartoDB/odbc_fdw"
   },
   "repositoryId": 1463729372,
-  "latestReleaseId": 463079682,
+  "latestReleaseId": 466454948,
   "unavailableMajors": [],
   "releases": [
     {
-      "releaseTag": "v0.5.2.3-windows.2",
-      "releaseId": 463079682,
-      "publishedAt": "2026-11-30T08:20:35Z",
+      "releaseTag": "odbc_fdw/v0.5.2.3-windows.1",
+      "releaseId": 466454948,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-02T14:47:33Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "0.5.2.3",
           "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip",
-          "assetId": 811778597,
-          "sha256": "15216351be7270939a726b563ebf0aebc5be7fed621c38a00ec579bbebf9d0c3",
+          "assetId": 822689113,
+          "sha256": "8f91d16d610303aff72185e1951dfebe6e149ce548b24872e992ac72f758c021",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/odbc_fdw/blob/9f27a318fccd68243d6a118ad5b67eb23d204898/LICENSE"
+              "https://github.com/pgextwin/build/blob/d29d0d78c8f8ce26a4911fcc56928406fb53d469/extensions/odbc_fdw/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -74,17 +76,14 @@
             "sbom": {
               "available": true,
               "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.spdx.json",
-              "sha256": "d9ac21fe8d1027923e1b0b37abc2306e2a7ebf95073c82c06770f15cec2f38fd"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/odbc_fdw/v0.5.2.3-windows.1/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.spdx.json",
+              "sha256": "563389f9403f5d324300a6d012a25bfa9b296dd0eb833b3ef397a24a1ce98319"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "9adc9d903bab37404c2de2de3348a08a55c55a11f31963180e29002eab9c0ba7"
+              "available": false
             }
           }
         },
@@ -92,12 +91,12 @@
           "pgMajor": "16",
           "version": "0.5.2.3",
           "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip",
-          "assetId": 811778625,
-          "sha256": "45a86941797699663fb49af77737891aac51f60dde642ae332036a64541366a4",
+          "assetId": 822689153,
+          "sha256": "6f647d1ad5e1c497980201d1bd816cded475d2c7a0b9539b7df49ab6dfde40c2",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/odbc_fdw/blob/9f27a318fccd68243d6a118ad5b67eb23d204898/LICENSE"
+              "https://github.com/pgextwin/build/blob/d29d0d78c8f8ce26a4911fcc56928406fb53d469/extensions/odbc_fdw/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -107,17 +106,14 @@
             "sbom": {
               "available": true,
               "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.spdx.json",
-              "sha256": "da03777d0852290c6b29e2ecd211a880117fa2bfabe52528a288706744d06b9a"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/odbc_fdw/v0.5.2.3-windows.1/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.spdx.json",
+              "sha256": "d3283c667b00add6de9ec2e2359f77811478c07525941e0118d722df8a5e831d"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "4d531a34f49da654421830e163840aaeb324f20f84c207084619f7c63bc52d0e"
+              "available": false
             }
           }
         },
@@ -125,12 +121,12 @@
           "pgMajor": "17",
           "version": "0.5.2.3",
           "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip",
-          "assetId": 811778653,
-          "sha256": "1852881faa2b329cd5493bb62331efc481fb436ce51b4807e035475f327f428d",
+          "assetId": 822689178,
+          "sha256": "40b908709b2f41f6945ee7ac28f9811a9f384c51fa15f1ed2550dc34973099a6",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/odbc_fdw/blob/9f27a318fccd68243d6a118ad5b67eb23d204898/LICENSE"
+              "https://github.com/pgextwin/build/blob/d29d0d78c8f8ce26a4911fcc56928406fb53d469/extensions/odbc_fdw/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -140,17 +136,14 @@
             "sbom": {
               "available": true,
               "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.spdx.json",
-              "sha256": "dec7c309e95cc9ac2083d87f3b1538d0334ce6cb45d169cf875f50c0657ae776"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/odbc_fdw/v0.5.2.3-windows.1/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.spdx.json",
+              "sha256": "0410f16c4eceec02841339ecc160ac270ad80d3fb7888c3f6b9601bad0f8cd53"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "3c5d2127e532f79db6445a75596e3fbb0ad87deefbd09c7ef3f652d67f545e04"
+              "available": false
             }
           }
         },
@@ -158,12 +151,12 @@
           "pgMajor": "18",
           "version": "0.5.2.3",
           "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip",
-          "assetId": 811778659,
-          "sha256": "90851c5a227ea01ff653cfca95f037950583c7dc2adbff62ac7173834baf4b41",
+          "assetId": 822689203,
+          "sha256": "a17571e7a28a2d4c4619c967bf9b32d08999ef7939c87e54d9ba5840f84e7252",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/odbc_fdw/blob/9f27a318fccd68243d6a118ad5b67eb23d204898/LICENSE"
+              "https://github.com/pgextwin/build/blob/d29d0d78c8f8ce26a4911fcc56928406fb53d469/extensions/odbc_fdw/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -173,17 +166,14 @@
             "sbom": {
               "available": true,
               "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.spdx.json",
-              "sha256": "7140e5d00555a40844d7af49cad64ce44323522dfe442de1f35acb576d08eb23"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/odbc_fdw/v0.5.2.3-windows.1/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.spdx.json",
+              "sha256": "f0867557ed677dedf4d9585f8b9a313dee7358dabf33e0c29411068ad0f1da23"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "087a23903980351a277640a862aa568593f27d6110b3f229a7c3ecf27ed0ac8e"
+              "available": false
             }
           }
         },
@@ -191,12 +181,12 @@
           "pgMajor": "19",
           "version": "0.5.2.3",
           "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip",
-          "assetId": 811778698,
-          "sha256": "2bf144bd63edb6a2881eeed4ae7ebbce4250d1b72a6e6c7fd092c151eb2509c7",
+          "assetId": 822689249,
+          "sha256": "912e2a504b67a62f8b60f53ec87317ba7171f5facffa42426e84e7af99390a9d",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/odbc_fdw/blob/9f27a318fccd68243d6a118ad5b67eb23d204898/LICENSE"
+              "https://github.com/pgextwin/build/blob/d29d0d78c8f8ce26a4911fcc56928406fb53d469/extensions/odbc_fdw/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -206,17 +196,14 @@
             "sbom": {
               "available": true,
               "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.spdx.json",
-              "sha256": "a1cc0185a0d8377c4b5e3da8faa6424ef5c2776c2f80eb1670dc2b0b8767acf5"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/odbc_fdw/v0.5.2.3-windows.1/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.spdx.json",
+              "sha256": "fa7e9a2a92ef0945ada37745669edfcc59e4f713fab3fb75260e3fd13a728d59"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/odbc_fdw/releases/download/v0.5.2.3-windows.2/odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "b6c68a98d76415d274391e5f5a876c26ac568b6a693ee09e92d5d84af0c4ce34"
+              "available": false
             }
           }
         }
