@@ -381,7 +381,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                     if relative == "repos/pgextwin/catalog/pulls?state=open&base=main&per_page=100":
                         return []
                     if relative == f"repos/{CENTRAL_REPO}/releases?per_page=100":
-                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"]
+                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"]
                     ext_name = relative.split("/")[2]
                     return published[ext_name]
 
