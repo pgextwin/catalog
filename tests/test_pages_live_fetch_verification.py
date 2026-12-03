@@ -322,6 +322,10 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
             CENTRAL_REPO,
         )
         self.assertEqual(
+            catalog_auto_delta.release_source_repository("pg_ivm", records["pg_ivm"]),
+            CENTRAL_REPO,
+        )
+        self.assertEqual(
             catalog_auto_delta.release_source_repository("pg_hint_plan", records["pg_hint_plan"]),
             "pgextwin/pg_hint_plan",
         )
@@ -389,7 +393,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                     if relative == "repos/pgextwin/catalog/pulls?state=open&base=main&per_page=100":
                         return []
                     if relative == f"repos/{CENTRAL_REPO}/releases?per_page=100":
-                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"]
+                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"] + published["pg_ivm"]
                     ext_name = relative.split("/")[2]
                     return published[ext_name]
 
