@@ -633,7 +633,8 @@ function main() {
     const repackByRepo = siteJs.filterExtensions(filtersData.extensions, { lang: "ja", query: "reorg/pg_repack" });
     assert.deepEqual(repackByRepo.map((x) => x.name), ["pg_repack"]);
 
-    // PG14 filter should include only extensions available on PG14 (pg_store_plans, pg_variables)
+    // PG14 filter: no extension is available on PG14 anymore (PG14 EOL 2026-11-12;
+    // pg_store_plans and pg_variables, the last PG14 carriers, moved to central rows covering PG15-18)
     const expectedPg14 = distRecords.filter((x) => x.ext.postgresql["14"]?.available).map((x) => x.ext.name).sort();
     const actualPg14 = siteJs.filterExtensions(filtersData.extensions, { lang: "en", major: "14" }).map((x) => x.name).sort();
     assert.deepEqual(actualPg14, expectedPg14);
@@ -672,7 +673,7 @@ function main() {
     assert.equal(utcNextDay, "2026-11-13");
     assert.equal(siteJs.getLifecycleStatus(pg14Eol, utcNextDay), "historical");
     // PG major availability in filters does NOT change across EOL boundary
-    assert.deepEqual(actualPg14, ["pg_store_plans", "pg_variables"]);
+    assert.deepEqual(actualPg14, []);
 
     return { statusCounts: countByStatus, vendorMatches, pg14Available: actualPg14, utcBoundaryTested: ["2026-11-12", "2026-11-13"] };
   });
