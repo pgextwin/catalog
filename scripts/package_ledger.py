@@ -1146,6 +1146,11 @@ def _verify_handoff_chain(entry: dict) -> None:
     expected_file = entry["fileName"]
     expected_sha = entry["sha256"]
     expected_size = entry["size"]
+    expected_sbom = (
+        expected_file.removesuffix(".zip") + ".spdx.json"
+        if isinstance(expected_file, str) and expected_file.endswith(".zip") and len(expected_file) > 4
+        else None
+    )
 
     prev_stage = None
     prev_sha = None
@@ -1156,17 +1161,29 @@ def _verify_handoff_chain(entry: dict) -> None:
                 "C2_HANDOFF_CHAIN_MISMATCH",
                 f"Manifest entry for {expected_file} is missing handoff stage {stage}",
             )
-        if (
-            rec.get("stage") != stage
-            or rec.get("extension") != expected_ext
-            or rec.get("pgMajor") != expected_major
-            or rec.get("fileName") != expected_file
-            or rec.get("sha256") != expected_sha
-            or type(rec.get("size")) is not int
-            or rec.get("size") != expected_size
-            or rec.get("previousStage") != prev_stage
-            or rec.get("previousSha256") != prev_sha
-        ):
+        common_ok = (
+            rec.get("stage") == stage
+            and rec.get("extension") == expected_ext
+            and type(rec.get("pgMajor")) is int
+            and rec.get("pgMajor") == expected_major
+            and rec.get("previousStage") == prev_stage
+            and rec.get("previousSha256") == prev_sha
+        )
+        same_zip_ok = (
+            rec.get("fileName") == expected_file
+            and rec.get("sha256") == expected_sha
+            and type(rec.get("size")) is int
+            and rec.get("size") == expected_size
+        )
+        sbom_t2_ok = (
+            stage == "T2"
+            and expected_sbom is not None
+            and rec.get("fileName") == expected_sbom
+            and isinstance(rec.get("sha256"), str)
+            and bool(SHA64.fullmatch(rec["sha256"]))
+            and _is_positive_int(rec.get("size"))
+        )
+        if not common_ok or not (same_zip_ok or sbom_t2_ok):
             raise LedgerTripleError(
                 "C2_HANDOFF_CHAIN_MISMATCH",
                 f"Manifest handoff chain broken at {stage} for {expected_file}",

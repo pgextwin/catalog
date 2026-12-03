@@ -153,6 +153,7 @@ def make_manifest_and_receipt(
     catalog_commit: str = COMMIT_CATALOG,
     stage_status: str = package_ledger.CENTRAL_MANIFEST_STAGE_COMPLETE,
     extra_receipt_rows: list[dict] | None = None,
+    t2_mode: str = "zip",
 ) -> tuple[dict, dict]:
     tag = central_row["releaseTag"]
     rel_id = central_row["releaseId"]
@@ -167,6 +168,16 @@ def make_manifest_and_receipt(
         sha = pkg["sha256"]
         size = 10000 + idx * 123
         rel_path = f"{extension}/{pg_int}/{fname}"
+        if t2_mode == "sbom":
+            t2_file = fname.removesuffix(".zip") + ".spdx.json"
+            t2_sha = f"{idx + 100:064x}"
+            t2_size = 3015 + idx
+        elif t2_mode == "zip":
+            t2_file = fname
+            t2_sha = sha
+            t2_size = size
+        else:
+            raise ValueError(f"Unsupported t2_mode: {t2_mode!r}")
         handoffs = {
             "T0": {
                 "schemaVersion": 1,
@@ -195,9 +206,9 @@ def make_manifest_and_receipt(
                 "stage": "T2",
                 "extension": extension,
                 "pgMajor": pg_int,
-                "fileName": fname,
-                "sha256": sha,
-                "size": size,
+                "fileName": t2_file,
+                "sha256": t2_sha,
+                "size": t2_size,
                 "previousStage": "T1",
                 "previousSha256": sha,
             },
@@ -400,6 +411,30 @@ class HybridVerificationPositiveTests(unittest.TestCase):
             )
         )
 
+    def test_tc2_03b_complete_central_manifest_with_sbom_t2_handoff_passes(self):
+        _, hybrid, central_row = make_hybrid_ledger("pg_permissions")
+        rel_obj = make_central_release_obj(extension="pg_permissions", central_row=central_row)
+        manifest, receipt = make_manifest_and_receipt(
+            extension="pg_permissions", central_row=central_row, t2_mode="sbom"
+        )
+        t2 = manifest["entries"][0]["handoffs"]["T2"]
+        self.assertTrue(t2["fileName"].endswith(".spdx.json"))
+        self.assertNotEqual(t2["sha256"], manifest["entries"][0]["sha256"])
+        self.assertNotEqual(t2["size"], manifest["entries"][0]["size"])
+        self.assertEqual(t2["previousStage"], "T1")
+        self.assertEqual(t2["previousSha256"], manifest["entries"][0]["handoffs"]["T1"]["sha256"])
+
+        self.assertIsNone(
+            package_ledger.verify_central_receipt_binding(
+                hybrid,
+                central_row,
+                manifest,
+                receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=rel_obj,
+            )
+        )
+
     def test_tc2_04_all_26_real_ledgers_classify_cleanly(self):
         ledger_paths = sorted((ROOT / "packages").glob("*.json"))
         self.assertEqual(len(ledger_paths), 26)
@@ -495,6 +530,61 @@ class HybridVerificationNegativeTests(unittest.TestCase):
                 self.hybrid,
                 self.central_row,
                 self.manifest,
+                self.receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+            )
+        self.assertEqual(ctx.exception.code, "C2_HANDOFF_CHAIN_MISMATCH")
+
+    def test_nc2_01b_broken_handoff_chain_sbom_t2_tamper_rejected(self):
+        sbom_manifest, sbom_receipt = make_manifest_and_receipt(
+            extension="pg_permissions", central_row=self.central_row, t2_mode="sbom"
+        )
+        entry0 = sbom_manifest["entries"][0]
+        expected_sbom = entry0["fileName"].removesuffix(".zip") + ".spdx.json"
+        cases = [
+            ("t2_previous_sha_tamper", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("previousSha256", "f" * 64)),
+            ("t2_previous_stage_tamper", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("previousStage", "T0")),
+            ("t2_wrong_version_sbom_name", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("fileName", expected_sbom.replace("9_9", "9_8"))),
+            ("t2_wrong_major_sbom_name", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("fileName", expected_sbom.replace(f"-pg{entry0['pgMajor']}-", "-pg99-"))),
+            ("t2_non_spdx_extension", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("fileName", entry0["fileName"].removesuffix(".zip") + ".vulnerabilities.json")),
+            ("t2_invalid_sha256_length", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("sha256", "a" * 70)),
+            ("t2_invalid_sha256_uppercase", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("sha256", "A" * 64)),
+            ("t2_zero_size", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("size", 0)),
+            ("t2_negative_size", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("size", -1)),
+            ("t2_bool_size", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("size", True)),
+            ("t2_wrong_pg_major", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("pgMajor", entry0["pgMajor"] + 1)),
+            ("t2_wrong_extension", lambda m: m["entries"][0]["handoffs"]["T2"].__setitem__("extension", "pg_cron")),
+            (
+                "t1_cannot_use_sbom_artifact",
+                lambda m: m["entries"][0]["handoffs"]["T1"].update(
+                    {"fileName": expected_sbom, "sha256": "b" * 64, "size": 3015}
+                ),
+            ),
+        ]
+        for label, mutate in cases:
+            with self.subTest(label=label):
+                bad_manifest = copy.deepcopy(sbom_manifest)
+                mutate(bad_manifest)
+                with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+                    package_ledger.verify_central_receipt_binding(
+                        self.hybrid,
+                        self.central_row,
+                        bad_manifest,
+                        sbom_receipt,
+                        catalog_commit=COMMIT_CATALOG,
+                        release_obj=self.rel_obj,
+                    )
+                self.assertEqual(ctx.exception.code, "C2_HANDOFF_CHAIN_MISMATCH")
+
+        # ZIP-form T2 with tampered sha256 must also still fail closed
+        bad_zip_t2 = copy.deepcopy(self.manifest)
+        bad_zip_t2["entries"][0]["handoffs"]["T2"]["sha256"] = "d" * 64
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                bad_zip_t2,
                 self.receipt,
                 catalog_commit=COMMIT_CATALOG,
                 release_obj=self.rel_obj,
