@@ -271,7 +271,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
                 sources = package_ledger.validate_ledger_semantics(
                     ledger, expected_name=path.stem
                 )
-                if path.stem in {"pg_permissions", "pgaudit", "pgtap", "hypopg", "pg_partman"}:
+                if path.stem in {"pg_permissions", "pgaudit", "pgtap", "hypopg", "pg_partman", "plpgsql_check"}:
                     self.assertEqual({src.route for src in sources}, {"legacy", "central"})
                 elif path.stem in {"pg_bigm", "pg_track_settings", "pg_profile", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_variables", "pg_store_plans", "pg_cron"}:
                     self.assertEqual({src.route for src in sources}, {"central"})
@@ -1223,7 +1223,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.ext_validator.validate(projected)
         self.assertEqual(projected["repository"], "pgextwin/pg_hint_plan")
 
-        for central_ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron"):
+        for central_ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check"):
             proc_central_real = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), central_ext],
                 cwd=ROOT,
@@ -1257,7 +1257,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(len(feed["extensions"]), 26)
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
-                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
+                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
                     self.assertEqual(rel["repository"], CENTRAL_REPO)
                     self.assertEqual(rel["repositoryId"], CENTRAL_REPO_ID)
                 else:
