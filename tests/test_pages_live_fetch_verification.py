@@ -302,7 +302,11 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
             CENTRAL_REPO,
         )
         self.assertEqual(
-            catalog_auto_delta.release_source_repository("pg_partman", records["pg_partman"]),
+                        catalog_auto_delta.release_source_repository("pg_partman", records["pg_partman"]),
+            CENTRAL_REPO,
+        )
+        self.assertEqual(
+            catalog_auto_delta.release_source_repository("pg_variables", records["pg_variables"]),
             CENTRAL_REPO,
         )
         self.assertEqual(
