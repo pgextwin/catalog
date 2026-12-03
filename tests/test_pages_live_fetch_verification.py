@@ -314,6 +314,10 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
             CENTRAL_REPO,
         )
         self.assertEqual(
+            catalog_auto_delta.release_source_repository("pg_cron", records["pg_cron"]),
+            CENTRAL_REPO,
+        )
+        self.assertEqual(
             catalog_auto_delta.release_source_repository("pg_hint_plan", records["pg_hint_plan"]),
             "pgextwin/pg_hint_plan",
         )
