@@ -49,58 +49,27 @@
     "repository": "ossc-db/pg_store_plans"
   },
   "repositoryId": 1425680909,
-  "latestReleaseId": 420252497,
+  "latestReleaseId": 467591991,
   "unavailableMajors": [],
   "releases": [
     {
-      "releaseTag": "v1.10-windows.1",
-      "releaseId": 420252497,
-      "publishedAt": "2026-10-22T02:40:24Z",
+      "releaseTag": "pg_store_plans/v1.10-windows.1",
+      "releaseId": 467591991,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-03T10:41:30Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
-        {
-          "pgMajor": "14",
-          "version": "1.10",
-          "asset": "pg_store_plans-1.10-pg14-windows-x64.zip",
-          "assetId": 664462179,
-          "sha256": "2a966464a03ba39ab72ee9b848363469838a3a04028b80e0296204dbb4ef95f9",
-          "license": {
-            "name": "BSD-3-Clause",
-            "evidenceUrls": [
-              "https://github.com/pgextwin/pg_store_plans/blob/15efd2cbcc4fcf52b7961d181c5f1bc1f468d4b0/LICENSE"
-            ]
-          },
-          "evidence": {
-            "buildProvenanceAttestation": {
-              "available": true
-            },
-            "sbom": {
-              "available": true,
-              "asset": "pg_store_plans-1.10-pg14-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg14-windows-x64.spdx.json",
-              "sha256": "5c1a67dd4013a38113510f586adaf0673c9060500ef83537e2ccdf2a904ca601"
-            },
-            "sbomAttestation": {
-              "available": true
-            },
-            "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_store_plans-1.10-pg14-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg14-windows-x64.vulnerabilities.json",
-              "sha256": "6f6c317fafe677d5b0eaccfc307aa3a511f2157bbf0b8ce9b3683631ad543c1a"
-            }
-          }
-        },
         {
           "pgMajor": "15",
           "version": "1.10",
           "asset": "pg_store_plans-1.10-pg15-windows-x64.zip",
-          "assetId": 664462194,
-          "sha256": "87bbfe7adce7e3d76e45289d0fc2f60bff40db641485cffb9023e3b7c8e97a35",
+          "assetId": 826729998,
+          "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_store_plans/blob/15efd2cbcc4fcf52b7961d181c5f1bc1f468d4b0/LICENSE"
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -110,17 +79,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_store_plans-1.10-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg15-windows-x64.spdx.json",
-              "sha256": "027e02eb9499f3233a99c51a391ad6d8bd2f3bb154231cd28d65f69cbcb50f79"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg15-windows-x64.spdx.json",
+              "sha256": "e52d7a46407de6856acd5fb584b2dcb9a313e6cae65607d30012527790972894"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_store_plans-1.10-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "61132297ffbb8d3f4575ad1bd6f50fdf54095fa6294e57a8c336a5fdc602f4fc"
+              "available": false
             }
           }
         },
@@ -128,12 +94,12 @@
           "pgMajor": "16",
           "version": "1.10",
           "asset": "pg_store_plans-1.10-pg16-windows-x64.zip",
-          "assetId": 664462201,
-          "sha256": "57dc70edc4a9c0bde8bdee18e65c11574b9f5d292b11b7d4e2dea38c923c45c0",
+          "assetId": 826730038,
+          "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_store_plans/blob/15efd2cbcc4fcf52b7961d181c5f1bc1f468d4b0/LICENSE"
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -143,17 +109,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_store_plans-1.10-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg16-windows-x64.spdx.json",
-              "sha256": "43a47b00dfc5787c99a5c854213b1f769978dff453498fe9514d4757f1f23b05"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg16-windows-x64.spdx.json",
+              "sha256": "9172c05d0446e22cc1d00ae1ea2fc8056753051de5141d7f6b50881b8de51dd0"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_store_plans-1.10-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "40178abc658eb11f270b282857036332be2137ebf64cf49159551949ec4e03f1"
+              "available": false
             }
           }
         },
@@ -161,12 +124,12 @@
           "pgMajor": "17",
           "version": "1.10",
           "asset": "pg_store_plans-1.10-pg17-windows-x64.zip",
-          "assetId": 664462211,
-          "sha256": "a0794580e76fe35c6cae432b779b1418365a53d3c82e5dbdc4e90f87d7c8be10",
+          "assetId": 826730071,
+          "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_store_plans/blob/15efd2cbcc4fcf52b7961d181c5f1bc1f468d4b0/LICENSE"
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -176,17 +139,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_store_plans-1.10-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg17-windows-x64.spdx.json",
-              "sha256": "799675aa9a36f5e885bce3edb349c99531dad46a1bf47aaaebb4b939ea05143a"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg17-windows-x64.spdx.json",
+              "sha256": "b4c88810f682952b2fd4c8123af903259712be18e77cc061d19620e37fb81c8e"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_store_plans-1.10-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "552a7f387a241645859337f4faaaf5289ff0c60d0ea063127e4d50a1c190b8bb"
+              "available": false
             }
           }
         },
@@ -194,12 +154,12 @@
           "pgMajor": "18",
           "version": "1.10",
           "asset": "pg_store_plans-1.10-pg18-windows-x64.zip",
-          "assetId": 664462235,
-          "sha256": "00ff1bad070d0141a15696279f9277c34069f5f2623e40aa979779dcc144754d",
+          "assetId": 826730093,
+          "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
           "license": {
             "name": "BSD-3-Clause",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_store_plans/blob/15efd2cbcc4fcf52b7961d181c5f1bc1f468d4b0/LICENSE"
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -209,17 +169,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_store_plans-1.10-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg18-windows-x64.spdx.json",
-              "sha256": "5e6cc1699ea9ac3a93fd4d0bbe095d85dae102d411827c003f6362a583f92d32"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg18-windows-x64.spdx.json",
+              "sha256": "05a0af5a5bdd072cf708fd1ecc6c45ffcae630cb312be9b510a347db1736fcff"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_store_plans-1.10-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_store_plans/releases/download/v1.10-windows.1/pg_store_plans-1.10-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "e35aff6ad1de6dd302de76547f61f7ee6cb64f1a98d4a4aed14f91b4e2fb5794"
+              "available": false
             }
           }
         }
