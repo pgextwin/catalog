@@ -55,27 +55,29 @@
     "repository": "sraoss/pg_ivm"
   },
   "repositoryId": 1406488805,
-  "latestReleaseId": 452236783,
+  "latestReleaseId": 468376949,
   "unavailableMajors": [
     "14"
   ],
   "releases": [
     {
-      "releaseTag": "v1.17-windows.2",
-      "releaseId": 452236783,
-      "publishedAt": "2026-11-20T03:36:46Z",
+      "releaseTag": "pg_ivm/v1.17-windows.1",
+      "releaseId": 468376949,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-03T21:27:19Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "1.17",
           "asset": "pg_ivm-v1.17-pg15-windows-x64.zip",
-          "assetId": 770311615,
-          "sha256": "3587555fbe5edb4388d2070a02fd0a585d267bcf6ea5bccb4f79e6947b6734cf",
+          "assetId": 829127174,
+          "sha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_ivm/blob/a1914dcbd9e5384adb995052d3accce32a14474a/LICENSE"
+              "https://github.com/pgextwin/build/blob/a0251c6f4ebce722c42dfb5910a310f2fd176c76/extensions/pg_ivm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -85,17 +87,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_ivm-v1.17-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg15-windows-x64.spdx.json",
-              "sha256": "227b788fbf9a85deed26759206985c89eb54ec72dba33dcb9514768faa82065b"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_ivm/v1.17-windows.1/pg_ivm-v1.17-pg15-windows-x64.spdx.json",
+              "sha256": "6e4fca427e645497445c2abe90d7201aeb02fcdfe4229b5b2af449f6cdaa3fa8"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_ivm-v1.17-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "b1a142bae4ad0300f4b146d47c4197c570136bf5264f01d77670305c509bf4ef"
+              "available": false
             }
           }
         },
@@ -103,12 +102,12 @@
           "pgMajor": "16",
           "version": "1.17",
           "asset": "pg_ivm-v1.17-pg16-windows-x64.zip",
-          "assetId": 770311639,
-          "sha256": "aa39f525fca1263611176be7a75f6ea170c39e9ef7ad6cade049d6543d9b8c7d",
+          "assetId": 829127217,
+          "sha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_ivm/blob/a1914dcbd9e5384adb995052d3accce32a14474a/LICENSE"
+              "https://github.com/pgextwin/build/blob/a0251c6f4ebce722c42dfb5910a310f2fd176c76/extensions/pg_ivm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -118,17 +117,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_ivm-v1.17-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg16-windows-x64.spdx.json",
-              "sha256": "ed8687ddcb55f2c40fbb2cebacb139fdb5ba3e49458700f0e45c2cb5111ec692"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_ivm/v1.17-windows.1/pg_ivm-v1.17-pg16-windows-x64.spdx.json",
+              "sha256": "6a8ba71e80900b069e8f526f0a3709f61ad76b9d4f677f894e46b0828e20f251"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_ivm-v1.17-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "5b1875aebdb58bec7d0f57014e42ff084a0edc3c29f87a6deecae0ff873ed196"
+              "available": false
             }
           }
         },
@@ -136,12 +132,12 @@
           "pgMajor": "17",
           "version": "1.17",
           "asset": "pg_ivm-v1.17-pg17-windows-x64.zip",
-          "assetId": 770311636,
-          "sha256": "2b8f29d3ff120989e4025a1e16328b9ffb80515d35fe718bb9984e8909d86050",
+          "assetId": 829127260,
+          "sha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_ivm/blob/a1914dcbd9e5384adb995052d3accce32a14474a/LICENSE"
+              "https://github.com/pgextwin/build/blob/a0251c6f4ebce722c42dfb5910a310f2fd176c76/extensions/pg_ivm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -151,17 +147,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_ivm-v1.17-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg17-windows-x64.spdx.json",
-              "sha256": "1e2de1826d42cc9c57a04c41d10785270cbaf52cc341e6363957cd7143f03a3d"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_ivm/v1.17-windows.1/pg_ivm-v1.17-pg17-windows-x64.spdx.json",
+              "sha256": "077e5977660d24acb65be2a90e698fc4bfd049fba886ec96f90df585f6e31c54"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_ivm-v1.17-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "8ad0f91736a016415ec9e4044fdc603613819daaee1d8911cde918b3d8521c3b"
+              "available": false
             }
           }
         },
@@ -169,12 +162,12 @@
           "pgMajor": "18",
           "version": "1.17",
           "asset": "pg_ivm-v1.17-pg18-windows-x64.zip",
-          "assetId": 770311661,
-          "sha256": "15ee79d1c30ebfd7de1d2638b9f58e40e544048c837090217e55a025317b1170",
+          "assetId": 829127320,
+          "sha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_ivm/blob/a1914dcbd9e5384adb995052d3accce32a14474a/LICENSE"
+              "https://github.com/pgextwin/build/blob/a0251c6f4ebce722c42dfb5910a310f2fd176c76/extensions/pg_ivm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -184,17 +177,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_ivm-v1.17-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg18-windows-x64.spdx.json",
-              "sha256": "d54fa3642b128729c1d287f38a9a8148bfd55ff4c7a0d5cf11c199fdaa85b900"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_ivm/v1.17-windows.1/pg_ivm-v1.17-pg18-windows-x64.spdx.json",
+              "sha256": "490a6d220b9ccb2bb68e4727c19e19e05ee1d261a548e9008b8a748905dd3da8"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_ivm-v1.17-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "2f8598d9bd2f58187130da4c2854cfd85100809158f75402a81cbfc4c80c27f7"
+              "available": false
             }
           }
         },
@@ -202,12 +192,12 @@
           "pgMajor": "19",
           "version": "1.17",
           "asset": "pg_ivm-v1.17-pg19-windows-x64.zip",
-          "assetId": 770311681,
-          "sha256": "924ab6de75c4eb5b86d04d5528fd0cd66ca83ec0517a3617db0310359c383fcf",
+          "assetId": 829127374,
+          "sha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6",
           "license": {
             "name": "PostgreSQL-style",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_ivm/blob/a1914dcbd9e5384adb995052d3accce32a14474a/LICENSE"
+              "https://github.com/pgextwin/build/blob/a0251c6f4ebce722c42dfb5910a310f2fd176c76/extensions/pg_ivm/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -217,17 +207,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_ivm-v1.17-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg19-windows-x64.spdx.json",
-              "sha256": "a013bb20ab6aa4cf854b7cbb316cfff97a6910873751673759a2badf1f742815"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_ivm/v1.17-windows.1/pg_ivm-v1.17-pg19-windows-x64.spdx.json",
+              "sha256": "0df809c9cd6eb6d2ea43082803f840a5b1b4ca9b1abf9731cd2b41c6cb437f7a"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_ivm-v1.17-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_ivm/releases/download/v1.17-windows.2/pg_ivm-v1.17-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "a664ddb5ecc8c33bb48cd9a8bbfbdeb7bb47cfb54cec407e70940e38678da67a"
+              "available": false
             }
           }
         }
