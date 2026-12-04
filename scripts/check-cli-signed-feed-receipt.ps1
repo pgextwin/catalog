@@ -6,6 +6,10 @@ param(
     [switch]$FetchCentralManifest
 )
 
+if ($Source -cnotmatch '^[0-9a-f]{40}$') {
+    throw "Invalid Catalog source commit: $Source"
+}
+
 function Get-LatestCatalogRelease($Ledger, [string]$Extension) {
     if ($Ledger.schemaVersion -ne 1 -or
         ($Ledger.latestReleaseId -isnot [int] -and $Ledger.latestReleaseId -isnot [long]) -or
@@ -21,8 +25,13 @@ function Get-LatestCatalogRelease($Ledger, [string]$Extension) {
     return $latest[0]
 }
 
-function Assert-CentralLedgerReceipt($Latest, $Row) {
-    $packages = @($Latest.packages | Where-Object { $_.pgMajor -ceq $Row.pgMajor })
+function Assert-CentralLedgerReceipt($Latest, $Row, [string]$ExpectedCommit) {
+    if ($null -ne $Row.PSObject.Properties['catalogCommit'] -and
+        ([string]$Row.catalogCommit -cnotmatch '^[0-9a-f]{40}$' -or
+            [string]$Row.catalogCommit -cne $ExpectedCommit)) {
+        throw "Receipt row catalogCommit mismatch for $($Row.extension)|$($Row.pgMajor)"
+    }
+    $packages = @($Latest.packages | Where-Object { $_.pgMajor -ceq [string]$Row.pgMajor })
     if ($packages.Count -ne 1 -or
         $Latest.releaseTag -cne $Row.releaseTag -or [long]$Latest.releaseId -ne [long]$Row.releaseId -or
         [long]$packages[0].assetId -le 0 -or [long]$packages[0].assetId -ne [long]$Row.assetId -or
@@ -30,6 +39,20 @@ function Assert-CentralLedgerReceipt($Latest, $Row) {
         $Row.relativePath -cne "pg$($Row.pgMajor)/$($packages[0].asset)") {
         throw "Central ledger and receipt asset differ for $($Row.extension)|$($Row.pgMajor)"
     }
+}
+
+function Get-CentralLedgerLatestAtCommit([string]$Commit, [string]$Extension, [hashtable]$Cache) {
+    $cacheKey = "$Commit|$Extension"
+    if ($Cache.ContainsKey($cacheKey)) {
+        return $Cache[$cacheKey]
+    }
+    $ledger = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/pgextwin/catalog/$Commit/packages/$Extension.json" -ErrorAction Stop -TimeoutSec 30
+    $latest = Get-LatestCatalogRelease $ledger $Extension
+    if ($latest.repository -cne 'pgextwin/build') {
+        throw "Central manifest ledger at $Commit is not central for $Extension"
+    }
+    $Cache[$cacheKey] = $latest
+    return $latest
 }
 
 $catalog = "https://raw.githubusercontent.com/pgextwin/catalog/$Source"
@@ -85,6 +108,12 @@ if ($Receipt.zipCount -ne $actual.Count -or
     (Split-Path $Folder -Leaf) -cne "pgextwin-pg$($required[0])-$lastMajor") {
     throw 'Signed Catalog cohort and actual ZIP matrix differ'
 }
+foreach ($row in @($Receipt.packages)) {
+    if ($null -ne $row.PSObject.Properties['catalogCommit'] -and
+        ([string]$row.catalogCommit -cnotmatch '^[0-9a-f]{40}$' -or [string]$row.catalogCommit -cne $Source)) {
+        throw "Receipt row catalogCommit mismatch for $($row.extension)|$($row.pgMajor)"
+    }
+}
 
 if ($centralLatestByExtension.Count -gt 0) {
     # Bind central-route rows to public release evidence. The callers verify the ZIP bytes.
@@ -111,6 +140,10 @@ if ($centralLatestByExtension.Count -gt 0) {
     }
 
     $previousSource = $null
+    $centralLedgerCache = @{}
+    foreach ($extKey in $centralLatestByExtension.Keys) {
+        $centralLedgerCache["$Source|$extKey"] = $centralLatestByExtension[$extKey]
+    }
     $githubApiParams = @{
         ErrorAction = 'Stop'
         TimeoutSec  = 30
@@ -121,9 +154,7 @@ if ($centralLatestByExtension.Count -gt 0) {
     foreach ($extName in ($centralLatestByExtension.Keys | Sort-Object)) {
         $latestRow = $centralLatestByExtension[$extName]
         $receiptRows = @($Receipt.packages | Where-Object { $_.extension -ceq $extName })
-        if ($liveManifest) {
-            foreach ($row in $receiptRows) { Assert-CentralLedgerReceipt $latestRow $row }
-        }
+        foreach ($row in $receiptRows) { Assert-CentralLedgerReceipt $latestRow $row $Source }
 
         if (!$manifestByExt.ContainsKey($extName)) {
             if (!$liveManifest) {
@@ -181,6 +212,8 @@ if ($centralLatestByExtension.Count -gt 0) {
             }
             $receiptByKey[$k] = $r
         }
+        $manifestCommit = $null
+        $manifestLatest = $null
         foreach ($entry in $entries) {
             $k = "$($entry.extension)|$([string]$entry.pgMajor)"
             if (!$receiptByKey.ContainsKey($k)) {
@@ -192,20 +225,41 @@ if ($centralLatestByExtension.Count -gt 0) {
                 throw "Central manifest and receipt sha256/bytes differ for $k"
             }
             if ($null -eq $entry.cliReceipt -or
-                ($entry.cliReceipt.catalogCommit -cne $Source -and
-                    (!$liveManifest -or $entry.cliReceipt.catalogCommit -cnotmatch '^[0-9a-f]{40}$')) -or
+                [string]$entry.cliReceipt.catalogCommit -cnotmatch '^[0-9a-f]{40}$' -or
+                ($null -ne $manifestCommit -and [string]$entry.cliReceipt.catalogCommit -cne $manifestCommit) -or
                 $entry.cliReceipt.sha256 -cne $r.sha256 -or
                 [long]$entry.cliReceipt.bytes -ne [long]$r.bytes -or
                 $entry.cliReceipt.relativePath -cne $r.relativePath) {
                 throw "Central manifest cliReceipt binding mismatch for $k"
             }
-            # For the live manifest, the exact published asset binds even a pre-Phase-A row to this feed's ledger.
-            if ($liveManifest -and (
+            if ($null -eq $entry.release -or
                 [long]$entry.release.releaseId -ne [long]$r.releaseId -or $entry.release.tag -cne $r.releaseTag -or
                 [long]$entry.release.assetId -ne [long]$r.assetId -or
                 $entry.release.assetName -cne (Split-Path $r.relativePath -Leaf) -or
-                $entry.release.assetSha256 -cne $r.sha256 -or [long]$entry.release.assetSize -ne [long]$r.bytes)) {
+                $entry.release.assetSha256 -cne $r.sha256 -or [long]$entry.release.assetSize -ne [long]$r.bytes) {
                 throw "Central manifest release asset and receipt differ for $k"
+            }
+            # Verify the manifest against the immutable Catalog ledger at its own declared cliReceipt.catalogCommit.
+            if ($null -eq $manifestCommit) {
+                $manifestCommit = [string]$entry.cliReceipt.catalogCommit
+                $manifestLatest = Get-CentralLedgerLatestAtCommit $manifestCommit $extName $centralLedgerCache
+                if ($manifest.od01Tag -cne $manifestLatest.releaseTag -or
+                    @($manifestLatest.packages).Count -ne $entries.Count) {
+                    throw "Central manifest ledger binding mismatch for $extName"
+                }
+            }
+            $manifestPkgs = @($manifestLatest.packages | Where-Object { $_.pgMajor -ceq [string]$entry.pgMajor })
+            if ($manifestPkgs.Count -ne 1 -or
+                $manifestPkgs[0].sha256 -cne $entry.sha256 -or
+                [long]$manifestPkgs[0].assetId -le 0 -or
+                $entry.cliReceipt.relativePath -cne "pg$($entry.pgMajor)/$($manifestPkgs[0].asset)" -or
+                [long]$entry.release.releaseId -ne [long]$manifestLatest.releaseId -or
+                $entry.release.tag -cne $manifestLatest.releaseTag -or
+                [long]$entry.release.assetId -ne [long]$manifestPkgs[0].assetId -or
+                $entry.release.assetName -cne $manifestPkgs[0].asset -or
+                $entry.release.assetSha256 -cne $manifestPkgs[0].sha256 -or
+                [long]$entry.release.assetSize -ne [long]$entry.size) {
+                throw "Central manifest ledger binding mismatch for $k"
             }
         }
     }

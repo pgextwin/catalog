@@ -1200,8 +1200,21 @@ def verify_central_receipt_binding(
     *,
     catalog_commit: str,
     release_obj: dict | None = None,
+    receipt_ledger: dict | None = None,
+    receipt_release: dict | None = None,
+    receipt_catalog_commit: str | None = None,
 ) -> None:
     """Independently verify central T0-T3 manifest, ledger triple, and CLI DOWNLOAD-INFO.json binding.
+
+    Per-artifact commit-binding semantics:
+      (a) ``manifest`` is verified against ``(ledger, release)`` at ``catalog_commit``
+          (every entry's ``cliReceipt.catalogCommit`` must equal ``catalog_commit``).
+      (b) ``receipt`` is verified against ``(receipt_ledger, receipt_release)`` at
+          ``receipt_catalog_commit`` (defaulting to ``(ledger, release)`` at ``catalog_commit``
+          when neither ``receipt_catalog_commit`` nor ``receipt_ledger`` is supplied).
+      (c) ``manifest`` and ``receipt`` are NOT required to share the same catalog commit,
+          provided each artifact matches the ledger at its own declared commit and both
+          describe the exact same published central release assets.
 
     Fail-closed on any discrepancy using LedgerTripleError with C2_-prefixed codes.
     Never falls back to the legacy route on central verification failure (H-09 / V-07).
@@ -1215,6 +1228,30 @@ def verify_central_receipt_binding(
             "C2_CATALOG_COMMIT_MISMATCH",
             f"catalog_commit must be a 40-char lowercase hex SHA, got {catalog_commit!r}",
         )
+    if receipt_release is not None and receipt_ledger is None:
+        raise LedgerTripleError(
+            "C2_INVALID_INPUT",
+            "receipt_release requires receipt_ledger",
+        )
+    if receipt_ledger is not None and receipt_catalog_commit is None:
+        raise LedgerTripleError(
+            "C2_INVALID_INPUT",
+            "receipt_ledger requires receipt_catalog_commit",
+        )
+    if receipt_catalog_commit is not None:
+        if not isinstance(receipt_catalog_commit, str) or not COMMIT.fullmatch(receipt_catalog_commit):
+            raise LedgerTripleError(
+                "C2_CATALOG_COMMIT_MISMATCH",
+                f"receipt_catalog_commit must be a 40-char lowercase hex SHA, got {receipt_catalog_commit!r}",
+            )
+        if receipt_catalog_commit != catalog_commit and receipt_ledger is None:
+            raise LedgerTripleError(
+                "C2_INVALID_INPUT",
+                "receipt_catalog_commit differs from catalog_commit and requires receipt_ledger",
+            )
+        eff_receipt_commit = receipt_catalog_commit
+    else:
+        eff_receipt_commit = catalog_commit
 
     route = classify_release_route(ledger, release)
     if route != "H-02":
@@ -1225,6 +1262,63 @@ def verify_central_receipt_binding(
 
     name = ledger["name"]
     tag = release["releaseTag"]
+
+    if receipt_ledger is not None:
+        if type(receipt_ledger) is not dict:
+            raise LedgerTripleError("C2_INVALID_INPUT", "receipt_ledger must be a JSON object")
+        if receipt_release is not None:
+            if type(receipt_release) is not dict:
+                raise LedgerTripleError("C2_INVALID_INPUT", "receipt_release must be a JSON object")
+            eff_receipt_release = receipt_release
+            receipt_releases = receipt_ledger.get("releases")
+            if not isinstance(receipt_releases, list) or eff_receipt_release not in receipt_releases:
+                raise LedgerTripleError(
+                    "C2_INVALID_INPUT",
+                    "receipt_release must belong to receipt_ledger.releases",
+                )
+        else:
+            try:
+                eff_receipt_release = current_release(receipt_ledger)
+            except ValueError as exc:
+                if isinstance(exc, LedgerTripleError):
+                    raise
+                raise LedgerTripleError("C2_INVALID_INPUT", f"Invalid receipt_ledger: {exc}") from exc
+        receipt_route = classify_release_route(receipt_ledger, eff_receipt_release)
+        if receipt_route != "H-02":
+            raise LedgerTripleError(
+                "C2_CENTRAL_ROUTE_REQUIRED",
+                f"Central receipt binding requires receipt ledger route H-02, got {receipt_route}",
+            )
+        if receipt_ledger.get("name") != name:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"receipt_ledger extension {receipt_ledger.get('name')!r} != ledger extension {name!r}",
+            )
+    else:
+        eff_receipt_release = release
+
+    receipt_ledger_packages = eff_receipt_release.get("packages")
+    if not isinstance(receipt_ledger_packages, list) or not receipt_ledger_packages:
+        raise LedgerTripleError(
+            "C2_RECEIPT_BINDING_MISMATCH",
+            "Receipt ledger release has no packages",
+        )
+    receipt_ledger_by_major = {}
+    for r_pkg in receipt_ledger_packages:
+        if type(r_pkg) is not dict:
+            raise LedgerTripleError("C2_RECEIPT_BINDING_MISMATCH", "Invalid receipt ledger package row")
+        r_pkg_major = r_pkg.get("pgMajor")
+        if not isinstance(r_pkg_major, str) or not MAJOR.fullmatch(r_pkg_major):
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Invalid pgMajor in receipt ledger package row: {r_pkg_major!r}",
+            )
+        if r_pkg_major in receipt_ledger_by_major:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Duplicate receipt ledger package pgMajor {r_pkg_major!r}",
+            )
+        receipt_ledger_by_major[r_pkg_major] = r_pkg
 
     if manifest.get("schemaVersion") != 1 or type(manifest.get("schemaVersion")) is not int:
         raise LedgerTripleError(
@@ -1381,6 +1475,11 @@ def verify_central_receipt_binding(
             "C2_RECEIPT_COUNT_MISMATCH",
             f"Receipt rows for '{name}' ({len(receipt_for_ext)}) != manifest entries ({len(entries)})",
         )
+    if set(receipt_for_ext) != {(name, m) for m in receipt_ledger_by_major}:
+        raise LedgerTripleError(
+            "C2_RECEIPT_BINDING_MISMATCH",
+            f"Receipt rows for '{name}' disagree with receipt ledger packages at {eff_receipt_commit}",
+        )
 
     for key, entry in manifest_by_key.items():
         pkg = ledger_by_key[key]
@@ -1459,25 +1558,45 @@ def verify_central_receipt_binding(
                 "C2_RECEIPT_BINDING_MISMATCH",
                 f"DOWNLOAD-INFO.json row disagrees with manifest cliReceipt for {key}",
             )
-        if "catalogCommit" in r_row and r_row["catalogCommit"] != catalog_commit:
+        if receipt_catalog_commit is not None:
+            if r_row.get("catalogCommit") != eff_receipt_commit:
+                raise LedgerTripleError(
+                    "C2_CATALOG_COMMIT_MISMATCH",
+                    f"Receipt row catalogCommit {r_row.get('catalogCommit')!r} != {eff_receipt_commit!r}",
+                )
+        elif "catalogCommit" in r_row and r_row["catalogCommit"] != eff_receipt_commit:
             raise LedgerTripleError(
                 "C2_CATALOG_COMMIT_MISMATCH",
-                f"Receipt row catalogCommit {r_row['catalogCommit']!r} != {catalog_commit!r}",
+                f"Receipt row catalogCommit {r_row['catalogCommit']!r} != {eff_receipt_commit!r}",
             )
-        if "releaseTag" in r_row and r_row["releaseTag"] != tag:
+        r_pkg = receipt_ledger_by_major[key[1]]
+        r_rel_path = r_row.get("relativePath")
+        if (
+            eff_receipt_release["releaseTag"] != tag
+            or eff_receipt_release["releaseId"] != release["releaseId"]
+            or r_pkg.get("assetId") != pkg["assetId"]
+            or r_row.get("sha256") != r_pkg.get("sha256")
+            or not isinstance(r_rel_path, str)
+            or r_rel_path.split("/")[-1] != r_pkg.get("asset")
+        ):
             raise LedgerTripleError(
                 "C2_RECEIPT_BINDING_MISMATCH",
-                f"Receipt row releaseTag {r_row['releaseTag']!r} != {tag!r}",
+                f"DOWNLOAD-INFO.json row disagrees with receipt ledger at {eff_receipt_commit} for {key}",
             )
-        if "releaseId" in r_row and r_row["releaseId"] != release["releaseId"]:
+        if "releaseTag" in r_row and r_row["releaseTag"] != eff_receipt_release["releaseTag"]:
             raise LedgerTripleError(
                 "C2_RECEIPT_BINDING_MISMATCH",
-                f"Receipt row releaseId {r_row['releaseId']!r} != {release['releaseId']!r}",
+                f"Receipt row releaseTag {r_row['releaseTag']!r} != {eff_receipt_release['releaseTag']!r}",
             )
-        if "assetId" in r_row and r_row["assetId"] != pkg["assetId"]:
+        if "releaseId" in r_row and r_row["releaseId"] != eff_receipt_release["releaseId"]:
             raise LedgerTripleError(
                 "C2_RECEIPT_BINDING_MISMATCH",
-                f"Receipt row assetId {r_row['assetId']!r} != {pkg['assetId']!r}",
+                f"Receipt row releaseId {r_row['releaseId']!r} != {eff_receipt_release['releaseId']!r}",
+            )
+        if "assetId" in r_row and r_row["assetId"] != r_pkg["assetId"]:
+            raise LedgerTripleError(
+                "C2_RECEIPT_BINDING_MISMATCH",
+                f"Receipt row assetId {r_row['assetId']!r} != {r_pkg['assetId']!r}",
             )
 
 def main():
