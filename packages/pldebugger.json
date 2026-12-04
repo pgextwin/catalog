@@ -48,7 +48,7 @@
     "repository": "EnterpriseDB/pldebugger"
   },
   "repositoryId": 1462270908,
-  "latestReleaseId": 456083304,
+  "latestReleaseId": 469589422,
   "unavailableMajors": [],
   "releases": [
     {
@@ -56,6 +56,9 @@
       "releaseId": 456083304,
       "publishedAt": "2026-11-23T22:41:38Z",
       "checksumsAsset": "SHA256SUMS.txt",
+      "admission": {
+        "catalogCommit": "0a2769ff6cd15d40995ff751ad23c6832094b2fa"
+      },
       "packages": [
         {
           "pgMajor": "15",
@@ -223,6 +226,171 @@
               "asset": "pldebugger-v1.10-pg19-windows-x64.vulnerabilities.json",
               "downloadUrl": "https://github.com/pgextwin/pldebugger/releases/download/v1.10-windows.2/pldebugger-v1.10-pg19-windows-x64.vulnerabilities.json",
               "sha256": "e690e90bcd6798aaa4272ae9b860802bd265027d90e96e4d3dd2ada230e3c683"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "releaseTag": "pldebugger/v1.11-windows.1",
+      "releaseId": 469589422,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-04T19:00:52Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.11",
+          "asset": "pldebugger-v1.11-pg15-windows-x64.zip",
+          "assetId": 833541552,
+          "sha256": "557c37e94a30bff257e1b250fa38a849c2c97573670c98567c380fa338aabfa1",
+          "license": {
+            "name": "Artistic-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/UPSTREAM-LICENSE-NOTICE",
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pldebugger-v1.11-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pldebugger/v1.11-windows.1/pldebugger-v1.11-pg15-windows-x64.spdx.json",
+              "sha256": "dd2f896ad00b0f60b493f5c97bacad231e7b3c81dcbf9e61f7ec02e69c3be13c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.11",
+          "asset": "pldebugger-v1.11-pg16-windows-x64.zip",
+          "assetId": 833541594,
+          "sha256": "54677c274e3cc5f534b5d634c5ea01a9d35063f71d75683864dab980c9af495b",
+          "license": {
+            "name": "Artistic-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/UPSTREAM-LICENSE-NOTICE",
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pldebugger-v1.11-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pldebugger/v1.11-windows.1/pldebugger-v1.11-pg16-windows-x64.spdx.json",
+              "sha256": "f451d64f884f3dd6dded0c3d59f78b7b6aa48d4e8a1e41d0ad9b2898dd7c3744"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.11",
+          "asset": "pldebugger-v1.11-pg17-windows-x64.zip",
+          "assetId": 833541611,
+          "sha256": "d017982f7b2c128610235b20e0a76514c92ef9bd9a70aba589657b0e0ab74a65",
+          "license": {
+            "name": "Artistic-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/UPSTREAM-LICENSE-NOTICE",
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pldebugger-v1.11-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pldebugger/v1.11-windows.1/pldebugger-v1.11-pg17-windows-x64.spdx.json",
+              "sha256": "bddddb9a0a4e649b7ae9cc29b0a38ae51e23e7a26d38645d261443b09560d17c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.11",
+          "asset": "pldebugger-v1.11-pg18-windows-x64.zip",
+          "assetId": 833541637,
+          "sha256": "69e9c5874775ca725d43fae0256404fb21d0e302690267ee2a987e5ca2775436",
+          "license": {
+            "name": "Artistic-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/UPSTREAM-LICENSE-NOTICE",
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pldebugger-v1.11-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pldebugger/v1.11-windows.1/pldebugger-v1.11-pg18-windows-x64.spdx.json",
+              "sha256": "bac07a07f94678dc1079660b9364c50004dd222425783bdfe57c2e85e09b3139"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.11",
+          "asset": "pldebugger-v1.11-pg19-windows-x64.zip",
+          "assetId": 833541653,
+          "sha256": "0d0c1800ce65c1b67edcf733e810259023def43548932072e90cab33e73ec0f8",
+          "license": {
+            "name": "Artistic-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/UPSTREAM-LICENSE-NOTICE",
+              "https://github.com/pgextwin/build/blob/52e028e2a7334912d88b1466a7e705b989d89f13/extensions/pldebugger/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pldebugger-v1.11-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pldebugger/v1.11-windows.1/pldebugger-v1.11-pg19-windows-x64.spdx.json",
+              "sha256": "a99f14fb9ff2e790aff4f078416eb5df76d1c8b02193adbf0d330f43f0727bd1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
             }
           }
         }

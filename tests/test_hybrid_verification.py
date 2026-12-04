@@ -546,8 +546,8 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 else:
                     self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
                 total_rows += 1
-        self.assertEqual(central_count, 23)
-        self.assertEqual(total_rows, 36)
+        self.assertEqual(central_count, 24)
+        self.assertEqual(total_rows, 37)
 
     def test_tc2_05_v09_workflow_static_invariants(self):
         wf_path = ROOT / ".github" / "workflows" / "cli-v09-fixed-cli-measurement.yml"
