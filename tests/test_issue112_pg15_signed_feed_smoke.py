@@ -17,6 +17,7 @@ RECEIPT_FIXTURE = r"""
     $ErrorActionPreference = 'Stop'
     $source = 'a' * 40
     $previous = 'c' * 40
+    $earlier = 'd' * 40
     $sha256 = 'b' * 64
     $row = [pscustomobject]@{
         extension = 'demo'; pgMajor = '15'; releaseTag = 'demo/v1'; releaseId = 1; assetId = 2
@@ -43,8 +44,8 @@ RECEIPT_FIXTURE = r"""
     }
     $cohort = [pscustomobject]@{schemaVersion = 1; postgresqlMajors = @('15'); optionalPostgresqlMajor = ''}
     $publicManifest = 'https://raw.githubusercontent.com/pgextwin/build/main/evidence/central-manifests/all/central-zip-t0-t3-manifest.json'
-    $responses = @{manifest = @($manifest); latest = $latest; previous = $legacy}
-    $requests = @{manifest = 0; commit = 0; release = 0}
+    $responses = @{manifest = @($manifest); latest = $latest; previous = $legacy; earlier = $latest}
+    $requests = @{manifest = 0; commit = 0; release = 0; earlierLedger = 0}
     function Invoke-RestMethod {
         [CmdletBinding()] param([string]$Uri, [int]$TimeoutSec)
         switch ($Uri) {
@@ -59,6 +60,10 @@ RECEIPT_FIXTURE = r"""
             }
             "https://raw.githubusercontent.com/pgextwin/catalog/$previous/packages/demo.json" {
                 [pscustomobject]@{schemaVersion = 1; latestReleaseId = $responses.previous.releaseId; releases = @($responses.previous)}
+            }
+            "https://raw.githubusercontent.com/pgextwin/catalog/$earlier/packages/demo.json" {
+                $requests.earlierLedger++
+                [pscustomobject]@{schemaVersion = 1; latestReleaseId = $responses.earlier.releaseId; releases = @($responses.earlier)}
             }
             'https://api.github.com/repos/pgextwin/build/releases/1' { $requests.release++; $published }
             $publicManifest { $requests.manifest++; return ,$responses.manifest }
@@ -144,9 +149,26 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
     def test_live_manifest_replaces_stale_sha_with_exact_asset_binding(self):
         self.check_receipt(r"""
-            $binding.catalogCommit = $previous
+            # Manifest bound to an earlier central commit ($earlier) verifies against $earlier's ledger
+            # while the receipt verifies against $source's ledger (per-artifact commit binding).
+            $binding.catalogCommit = $earlier
             & $liveCheck
-            if ($requests.commit -ne 0 -or $requests.release -ne 0) { throw 'Matching manifest rows need no extra lookup' }
+            if ($requests.commit -ne 0 -or $requests.release -ne 0) { throw 'Matching manifest rows need no extra API lookup' }
+            if ($requests.earlierLedger -ne 1) { throw 'Expected manifest ledger lookup at declared earlier commit' }
+
+            # A commit where the extension was still legacy ($previous) must be rejected fail-closed.
+            $binding.catalogCommit = $previous
+            Assert-Rejected "Central manifest ledger at $previous is not central for demo" $liveCheck
+            $binding.catalogCommit = $earlier
+
+            # Receipt row catalogCommit (when present) must match $source.
+            $row | Add-Member -NotePropertyName catalogCommit -NotePropertyValue $source
+            & $liveCheck
+            $row.catalogCommit = $earlier
+            Assert-Rejected 'Receipt row catalogCommit mismatch for demo|15' $liveCheck
+            $row.catalogCommit = 'unknown'
+            Assert-Rejected 'Receipt row catalogCommit mismatch for demo|15' $liveCheck
+            $row.catalogCommit = $source
 
             foreach ($field in @('releaseId', 'tag', 'assetId', 'assetName', 'assetSha256', 'assetSize')) {
                 $value = $releaseAsset.$field
@@ -162,16 +184,32 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
             $binding.relativePath = $row.relativePath
             $binding.catalogCommit = 'unknown'
             Assert-Rejected 'Central manifest cliReceipt binding mismatch for demo|15' $liveCheck
-            $binding.catalogCommit = $previous
+            $binding.catalogCommit = $earlier
 
             $manifestFile = New-TemporaryFile
             try {
-                $localCheck = { & ./scripts/check-cli-signed-feed-receipt.ps1 @argsByName -CentralManifestPath $manifestFile.FullName -FetchCentralManifest }
+                $localCheck = { & ./scripts/check-cli-signed-feed-receipt.ps1 @argsByName -CentralManifestPath $manifestFile.FullName }
+                # Per-artifact commit binding works identically for -CentralManifestPath:
+                # $earlier (central ledger) passes; $previous (legacy ledger) fails; 'unknown' fails.
+                $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestFile.FullName
+                & $localCheck
+                $binding.catalogCommit = $previous
+                $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestFile.FullName
+                Assert-Rejected "Central manifest ledger at $previous is not central for demo" $localCheck
+                $binding.catalogCommit = 'unknown'
                 $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestFile.FullName
                 Assert-Rejected 'Central manifest cliReceipt binding mismatch for demo|15' $localCheck
                 $binding.catalogCommit = $source
                 $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestFile.FullName
                 & $localCheck
+                # Asset/ledger tampering is also caught in -CentralManifestPath mode.
+                $package.assetId++
+                Assert-Rejected 'Central ledger and receipt asset differ for demo|15' $localCheck
+                $package.assetId--
+                $releaseAsset.assetId = '0'
+                $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestFile.FullName
+                Assert-Rejected 'Central manifest release asset and receipt differ for demo|15' $localCheck
+                $releaseAsset.assetId = 2
             } finally { Remove-Item -LiteralPath $manifestFile.FullName }
         """)
 

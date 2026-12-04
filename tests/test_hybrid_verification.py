@@ -387,6 +387,51 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 release_obj=rel_obj,
             )
         )
+
+    def test_tc2_03c_cross_commit_manifest_and_receipt_binding_passes(self):
+        """Each artifact binds to its own declared catalogCommit; cross-artifact commit equality is not required."""
+        _, manifest_ledger, manifest_row = make_hybrid_ledger("pg_permissions")
+        receipt_ledger = copy.deepcopy(manifest_ledger)
+        receipt_row = package_ledger.current_release(receipt_ledger)
+        rel_obj = make_central_release_obj(extension="pg_permissions", central_row=manifest_row)
+
+        manifest, receipt = make_manifest_and_receipt(
+            extension="pg_permissions",
+            central_row=manifest_row,
+            catalog_commit=COMMIT_CATALOG,
+        )
+        # Simulate Phase B V-09 running against a later catalog main commit (COMMIT_OTHER)
+        for row in receipt["packages"]:
+            row["catalogCommit"] = COMMIT_OTHER
+
+        # Explicit receipt_ledger + receipt_release + receipt_catalog_commit
+        self.assertIsNone(
+            package_ledger.verify_central_receipt_binding(
+                manifest_ledger,
+                manifest_row,
+                manifest,
+                receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_release=receipt_row,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        )
+
+        # Auto-selecting receipt_release from receipt_ledger (receipt_release=None)
+        self.assertIsNone(
+            package_ledger.verify_central_receipt_binding(
+                manifest_ledger,
+                manifest_row,
+                manifest,
+                receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        )
         # Mixed cohort receipt containing rows from other (legacy) extensions as well
         extra_row = {
             "extension": "hypopg",
@@ -432,6 +477,51 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 receipt,
                 catalog_commit=COMMIT_CATALOG,
                 release_obj=rel_obj,
+            )
+        )
+
+    def test_tc2_03c_cross_commit_manifest_and_receipt_binding_passes(self):
+        """Each artifact binds to its own declared catalogCommit; cross-artifact commit equality is not required."""
+        _, manifest_ledger, manifest_row = make_hybrid_ledger("pg_permissions")
+        receipt_ledger = copy.deepcopy(manifest_ledger)
+        receipt_row = package_ledger.current_release(receipt_ledger)
+        rel_obj = make_central_release_obj(extension="pg_permissions", central_row=manifest_row)
+
+        manifest, receipt = make_manifest_and_receipt(
+            extension="pg_permissions",
+            central_row=manifest_row,
+            catalog_commit=COMMIT_CATALOG,
+        )
+        # Simulate Phase B V-09 running against a later catalog main commit (COMMIT_OTHER)
+        for row in receipt["packages"]:
+            row["catalogCommit"] = COMMIT_OTHER
+
+        # Explicit receipt_ledger + receipt_release + receipt_catalog_commit
+        self.assertIsNone(
+            package_ledger.verify_central_receipt_binding(
+                manifest_ledger,
+                manifest_row,
+                manifest,
+                receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_release=receipt_row,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        )
+
+        # Auto-selecting receipt_release from receipt_ledger (receipt_release=None)
+        self.assertIsNone(
+            package_ledger.verify_central_receipt_binding(
+                manifest_ledger,
+                manifest_row,
+                manifest,
+                receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_catalog_commit=COMMIT_OTHER,
             )
         )
 
@@ -669,6 +759,179 @@ class HybridVerificationNegativeTests(unittest.TestCase):
                 release_obj=self.rel_obj,
             )
         self.assertEqual(ctx.exception.code, "C2_CATALOG_COMMIT_MISMATCH")
+
+    def test_nc2_06b_per_artifact_commit_binding_fail_closed(self):
+        receipt_ledger = copy.deepcopy(self.hybrid)
+        receipt_row = package_ledger.current_release(receipt_ledger)
+        cross_receipt = copy.deepcopy(self.receipt)
+        for row in cross_receipt["packages"]:
+            row["catalogCommit"] = COMMIT_OTHER
+
+        # 1. Cross-commit receipt without supplying receipt_ledger/receipt_catalog_commit fails closed
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                cross_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+            )
+        self.assertEqual(ctx.exception.code, "C2_CATALOG_COMMIT_MISMATCH")
+
+        # 2. receipt_catalog_commit != catalog_commit without receipt_ledger fails closed
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                cross_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        self.assertEqual(ctx.exception.code, "C2_INVALID_INPUT")
+
+        # 3. receipt_ledger without receipt_catalog_commit fails closed
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                cross_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_release=receipt_row,
+            )
+        self.assertEqual(ctx.exception.code, "C2_INVALID_INPUT")
+
+        # 4. receipt_release without receipt_ledger fails closed
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                cross_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_release=receipt_row,
+            )
+        self.assertEqual(ctx.exception.code, "C2_INVALID_INPUT")
+
+        # 5. Invalid receipt_catalog_commit format fails closed
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                cross_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_release=receipt_row,
+                receipt_catalog_commit="not-a-sha",
+            )
+        self.assertEqual(ctx.exception.code, "C2_CATALOG_COMMIT_MISMATCH")
+
+        # 6. Receipt row declares wrong or missing catalogCommit against explicit receipt_catalog_commit
+        mixed_receipt = copy.deepcopy(cross_receipt)
+        mixed_receipt["packages"][0]["catalogCommit"] = COMMIT_CATALOG
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                mixed_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_release=receipt_row,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        self.assertEqual(ctx.exception.code, "C2_CATALOG_COMMIT_MISMATCH")
+
+        missing_commit_receipt = copy.deepcopy(cross_receipt)
+        del missing_commit_receipt["packages"][0]["catalogCommit"]
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                missing_commit_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_ledger=receipt_ledger,
+                receipt_release=receipt_row,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        self.assertEqual(ctx.exception.code, "C2_CATALOG_COMMIT_MISMATCH")
+
+        # 7. receipt_ledger at receipt_catalog_commit is still legacy (not H-02) -> fails closed
+        legacy_rcpt_ledger = copy.deepcopy(self.before)
+        legacy_rel = next(
+            r for r in legacy_rcpt_ledger["releases"] if r.get("repository") != CENTRAL_REPO
+        )
+        legacy_rel.pop("admission", None)
+        legacy_rel.pop("legacyInventoryCommit", None)
+        legacy_rcpt_ledger["latestReleaseId"] = legacy_rel["releaseId"]
+        legacy_rcpt_ledger["releases"] = [legacy_rel]
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                cross_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_ledger=legacy_rcpt_ledger,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        self.assertEqual(ctx.exception.code, "C2_CENTRAL_ROUTE_REQUIRED")
+
+        # 8. receipt_ledger at receipt_catalog_commit disagrees on package sha256 or assetId -> fails closed
+        for field, bad_val in (("sha256", "f" * 64), ("assetId", 999999999)):
+            with self.subTest(receipt_ledger_tamper=field):
+                bad_rcpt_ledger = copy.deepcopy(receipt_ledger)
+                bad_rcpt_row = package_ledger.current_release(bad_rcpt_ledger)
+                bad_rcpt_row["packages"][0][field] = bad_val
+                with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+                    package_ledger.verify_central_receipt_binding(
+                        self.hybrid,
+                        self.central_row,
+                        self.manifest,
+                        cross_receipt,
+                        catalog_commit=COMMIT_CATALOG,
+                        release_obj=self.rel_obj,
+                        receipt_ledger=bad_rcpt_ledger,
+                        receipt_release=bad_rcpt_row,
+                        receipt_catalog_commit=COMMIT_OTHER,
+                    )
+                self.assertEqual(ctx.exception.code, "C2_RECEIPT_BINDING_MISMATCH")
+
+        # 9. Cross-release mismatch (manifest v1 at COMMIT_CATALOG, receipt+receipt_ledger v2 at COMMIT_OTHER)
+        v2_ledger = copy.deepcopy(receipt_ledger)
+        v2_row = package_ledger.current_release(v2_ledger)
+        v2_row["releaseTag"] = "pg_permissions/v9.10-windows.1"
+        v2_row["releaseId"] = 600000002
+        v2_ledger["latestReleaseId"] = 600000002
+        v2_receipt = copy.deepcopy(cross_receipt)
+        for row in v2_receipt["packages"]:
+            row["releaseTag"] = "pg_permissions/v9.10-windows.1"
+            row["releaseId"] = 600000002
+        with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
+            package_ledger.verify_central_receipt_binding(
+                self.hybrid,
+                self.central_row,
+                self.manifest,
+                v2_receipt,
+                catalog_commit=COMMIT_CATALOG,
+                release_obj=self.rel_obj,
+                receipt_ledger=v2_ledger,
+                receipt_release=v2_row,
+                receipt_catalog_commit=COMMIT_OTHER,
+            )
+        self.assertEqual(ctx.exception.code, "C2_RECEIPT_BINDING_MISMATCH")
 
     def test_nc2_07_receipt_sha256_or_bytes_tamper_rejected(self):
         # Tamper sha256
