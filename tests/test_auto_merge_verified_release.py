@@ -531,6 +531,10 @@ class FleetSignedCatalogMerge(unittest.TestCase):
                 }],
             }))
             ledger = json.loads((ROOT / "packages" / "pldebugger.json").read_text("utf-8"))
+            legacy = dict(ledger["releases"][0])
+            legacy.pop("admission", None)
+            ledger["releases"] = [legacy]
+            ledger["latestReleaseId"] = legacy["releaseId"]
             previous = os.getcwd()
             try:
                 os.chdir(root)
