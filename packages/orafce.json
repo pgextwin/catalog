@@ -53,7 +53,7 @@
     "repository": "orafce/orafce"
   },
   "repositoryId": 1413246504,
-  "latestReleaseId": 454306450,
+  "latestReleaseId": 468777881,
   "unavailableMajors": [
     "14"
   ],
@@ -240,22 +240,23 @@
       }
     },
     {
-      "releaseTag": "v4.17.2-windows.1",
-      "releaseId": 454306450,
-      "publishedAt": "2026-11-22T08:32:12Z",
+      "releaseTag": "orafce/v4.17.3-windows.1",
+      "releaseId": 468777881,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-04T06:35:50Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
-          "version": "4.17.2",
-          "asset": "orafce-VERSION_4_17_2-pg15-windows-x64.zip",
-          "assetId": 778404502,
-          "sha256": "6f3bcc0b680e3c9ab59d64d12dacceaf786ce9670c9aeeb7687c96dc7dac12d8",
+          "version": "4.17.3",
+          "asset": "orafce-VERSION_4_17_3-pg15-windows-x64.zip",
+          "assetId": 830842804,
+          "sha256": "80aa3f7095657d8f3f5e4ff97cab69a9bcd1afcc8ab333689b2d587db6f82cd4",
           "license": {
             "name": "0BSD",
             "evidenceUrls": [
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/LICENSE",
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/COPYRIGHT.orafce"
+              "https://github.com/pgextwin/build/blob/71f7c21baf8230834eca36f004a679f5f66cdc96/extensions/orafce/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -264,32 +265,28 @@
             },
             "sbom": {
               "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg15-windows-x64.spdx.json",
-              "sha256": "88d8cee565676ba47772f74ba39111310995af57de692fa34f778fd27e575b96"
+              "asset": "orafce-VERSION_4_17_3-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/orafce/v4.17.3-windows.1/orafce-VERSION_4_17_3-pg15-windows-x64.spdx.json",
+              "sha256": "4a3ab9e6d8bdb05a9b796463f81d7382f326e346dcc30cd2b8ccd9ab0e9306ec"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "54720863ce2e5efcb2ded6464271507a3b261994272a54e13dc3fd22278df4dc"
+              "available": false
             }
           }
         },
         {
           "pgMajor": "16",
-          "version": "4.17.2",
-          "asset": "orafce-VERSION_4_17_2-pg16-windows-x64.zip",
-          "assetId": 778404515,
-          "sha256": "e80f0ff1873b22d51722bf9d9ea8454ac05ad3380ab89e2e0f6c0dd1bca1f279",
+          "version": "4.17.3",
+          "asset": "orafce-VERSION_4_17_3-pg16-windows-x64.zip",
+          "assetId": 830842837,
+          "sha256": "5077ad946bcad819cdd0c9d6b6c6697c6985a7e8a0d784188485b2f6fcca681c",
           "license": {
             "name": "0BSD",
             "evidenceUrls": [
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/LICENSE",
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/COPYRIGHT.orafce"
+              "https://github.com/pgextwin/build/blob/71f7c21baf8230834eca36f004a679f5f66cdc96/extensions/orafce/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -298,32 +295,28 @@
             },
             "sbom": {
               "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg16-windows-x64.spdx.json",
-              "sha256": "e9ce27579aea578b9a2d05687391fb97e7c6a794876c49d89760efc4c24e99c0"
+              "asset": "orafce-VERSION_4_17_3-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/orafce/v4.17.3-windows.1/orafce-VERSION_4_17_3-pg16-windows-x64.spdx.json",
+              "sha256": "6912404f98981c47a68d722b2520898512833565a31dbe2432baa4e025a76053"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "69bfb85d96cda7f18c0e80a974510a862caef0f771d4fa6086befcbd94a4c74b"
+              "available": false
             }
           }
         },
         {
           "pgMajor": "17",
-          "version": "4.17.2",
-          "asset": "orafce-VERSION_4_17_2-pg17-windows-x64.zip",
-          "assetId": 778404523,
-          "sha256": "dea5795381a27d2a13394a92c9a0838784f75617efcccd464d723fed0ed29b03",
+          "version": "4.17.3",
+          "asset": "orafce-VERSION_4_17_3-pg17-windows-x64.zip",
+          "assetId": 830842871,
+          "sha256": "4396a946f38137aa4db595b982708bd8ab21fa562c3b071718550a0c4009e87b",
           "license": {
             "name": "0BSD",
             "evidenceUrls": [
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/LICENSE",
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/COPYRIGHT.orafce"
+              "https://github.com/pgextwin/build/blob/71f7c21baf8230834eca36f004a679f5f66cdc96/extensions/orafce/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -332,32 +325,28 @@
             },
             "sbom": {
               "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg17-windows-x64.spdx.json",
-              "sha256": "a4b186146284f340e7fbb3d8c88f624c0f123f0ca852a618ac9bab8938af1e07"
+              "asset": "orafce-VERSION_4_17_3-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/orafce/v4.17.3-windows.1/orafce-VERSION_4_17_3-pg17-windows-x64.spdx.json",
+              "sha256": "31619ba64a7e966bedd799afc5cc51ecece07d34b7a265dd8215febfb9d1113d"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "4d159259e1f54aed09c20b2eec0a492370971551bad3402020811deb128f3d24"
+              "available": false
             }
           }
         },
         {
           "pgMajor": "18",
-          "version": "4.17.2",
-          "asset": "orafce-VERSION_4_17_2-pg18-windows-x64.zip",
-          "assetId": 778404555,
-          "sha256": "0857af3666f16f9a0e24a137032fc32d764bdef74204be4462195b7dea1f3ed0",
+          "version": "4.17.3",
+          "asset": "orafce-VERSION_4_17_3-pg18-windows-x64.zip",
+          "assetId": 830842905,
+          "sha256": "0a1608585737b8ebad730db14a016115a95efa055b3cb2eaada8bd96437de8bf",
           "license": {
             "name": "0BSD",
             "evidenceUrls": [
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/LICENSE",
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/COPYRIGHT.orafce"
+              "https://github.com/pgextwin/build/blob/71f7c21baf8230834eca36f004a679f5f66cdc96/extensions/orafce/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -366,32 +355,28 @@
             },
             "sbom": {
               "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg18-windows-x64.spdx.json",
-              "sha256": "f746d85ef6750a3f686b69b808c4e38261e6f10cbf2e7995c30ffb8034dc3a72"
+              "asset": "orafce-VERSION_4_17_3-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/orafce/v4.17.3-windows.1/orafce-VERSION_4_17_3-pg18-windows-x64.spdx.json",
+              "sha256": "2dd6dd42ff94ee5d4d65f5f6488c66c8c2435f9e34bda2dd45b5249462e3b8e2"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "c4d5993aaf78db0d30aea4df64d3b95bce58df7447a6e1c16c593e21b38870e8"
+              "available": false
             }
           }
         },
         {
           "pgMajor": "19",
-          "version": "4.17.2",
-          "asset": "orafce-VERSION_4_17_2-pg19-windows-x64.zip",
-          "assetId": 778404571,
-          "sha256": "2993bf0c19bc6ac06355c351bba0397a398d79ed2e648669fefb69bba164e142",
+          "version": "4.17.3",
+          "asset": "orafce-VERSION_4_17_3-pg19-windows-x64.zip",
+          "assetId": 830842933,
+          "sha256": "15599282f6e687014b330b76fa6e5d8f875c9f0dd51914057bf66e16825fb663",
           "license": {
             "name": "0BSD",
             "evidenceUrls": [
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/LICENSE",
-              "https://github.com/pgextwin/orafce/blob/6f6e2725b79ed1527b648d4075c69bfab2ad368b/COPYRIGHT.orafce"
+              "https://github.com/pgextwin/build/blob/71f7c21baf8230834eca36f004a679f5f66cdc96/extensions/orafce/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -400,18 +385,15 @@
             },
             "sbom": {
               "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg19-windows-x64.spdx.json",
-              "sha256": "428fa3d33329378b4ccd15ba8f189b8e32427c48ad11a0fc8b688dc52d152750"
+              "asset": "orafce-VERSION_4_17_3-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/orafce/v4.17.3-windows.1/orafce-VERSION_4_17_3-pg19-windows-x64.spdx.json",
+              "sha256": "2987730a5b4dbeccb71e9fea7af081c8e1c224155faaba71b1629040d94d9664"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "orafce-VERSION_4_17_2-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/orafce/releases/download/v4.17.2-windows.1/orafce-VERSION_4_17_2-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "25684f56e4dae9cd4e362bf4f74bc42f4e983501930d584bb0c3610d3ff6b991"
+              "available": false
             }
           }
         }
