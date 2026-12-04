@@ -55,7 +55,7 @@
     "repository": "percona/pg_stat_monitor"
   },
   "repositoryId": 1413245977,
-  "latestReleaseId": 453871258,
+  "latestReleaseId": 469163573,
   "unavailableMajors": [
     "14"
   ],
@@ -136,21 +136,23 @@
       "legacyInventoryCommit": "34da9eb5f08491b37859cf834fd9a833440ba3fe"
     },
     {
-      "releaseTag": "v2.4.1-windows.1",
-      "releaseId": 453871258,
-      "publishedAt": "2026-11-21T17:49:56Z",
+      "releaseTag": "pg_stat_monitor/v2.4.1-windows.1",
+      "releaseId": 469163573,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-04T12:56:42Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "2.4.1",
           "asset": "pg_stat_monitor-2.4.1-pg15-windows-x64.zip",
-          "assetId": 776380931,
-          "sha256": "16fe7c5d0756cad5c7df9f98abc3df39d9a1d9f93e58f70a9b712b0371ca29c3",
+          "assetId": 832172470,
+          "sha256": "0a11051fa1d8f238694e7b67d3eb28507d25a166b96ac2dbc84742239f581986",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_stat_monitor/blob/dde9110b61dfd707b098c0888ebeefd88ce79043/LICENSE"
+              "https://github.com/pgextwin/build/blob/dc72a86f705b2bc6e30e2f1834e01d05dcec2bd6/extensions/pg_stat_monitor/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -160,17 +162,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_stat_monitor-2.4.1-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg15-windows-x64.spdx.json",
-              "sha256": "2e559c9bedaaa0fee8fa1ff31751174c9a5205ac33a1074d98e18c6a0edd4157"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_stat_monitor/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg15-windows-x64.spdx.json",
+              "sha256": "1a5179d8b3f2d209e01d8fa02208106d60924fcbc2698757585ead72bea080f8"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_stat_monitor-2.4.1-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "90a591d7124a3b2146fd54ecb681907dae568c5cad704f14797f1049ca8f6856"
+              "available": false
             }
           }
         },
@@ -178,12 +177,12 @@
           "pgMajor": "16",
           "version": "2.4.1",
           "asset": "pg_stat_monitor-2.4.1-pg16-windows-x64.zip",
-          "assetId": 776380943,
-          "sha256": "c0bdf6f1422d0ae46799c1008d9251c932214b8beedc4efe62fc4e70bbfbf1b6",
+          "assetId": 832172547,
+          "sha256": "8c0d4074dc30ab38fb6e6ddf586f1f284567a46f81f89250c882485681fce771",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_stat_monitor/blob/dde9110b61dfd707b098c0888ebeefd88ce79043/LICENSE"
+              "https://github.com/pgextwin/build/blob/dc72a86f705b2bc6e30e2f1834e01d05dcec2bd6/extensions/pg_stat_monitor/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -193,17 +192,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_stat_monitor-2.4.1-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg16-windows-x64.spdx.json",
-              "sha256": "6731de062f470f802dd3e0bb8a31d33bbdf440ef20fc5cb49428645c323565fb"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_stat_monitor/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg16-windows-x64.spdx.json",
+              "sha256": "7e678c1f1fef6af1e1632d131554880256ac26873defdad78227c163daf5c108"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_stat_monitor-2.4.1-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "c7e689acdcc2c75796500499960fce7d3d285eef22922debeac5f008d5e36b68"
+              "available": false
             }
           }
         },
@@ -211,12 +207,12 @@
           "pgMajor": "17",
           "version": "2.4.1",
           "asset": "pg_stat_monitor-2.4.1-pg17-windows-x64.zip",
-          "assetId": 776380952,
-          "sha256": "cb640ca9a1342b29925d2b79cedd5c5e37ddb497954e0de0b059c7bb8fd87ec4",
+          "assetId": 832172598,
+          "sha256": "24d5ffe462d461e01266570e752128b2b9b238e359e09adf04b4d8049d6237b6",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_stat_monitor/blob/dde9110b61dfd707b098c0888ebeefd88ce79043/LICENSE"
+              "https://github.com/pgextwin/build/blob/dc72a86f705b2bc6e30e2f1834e01d05dcec2bd6/extensions/pg_stat_monitor/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -226,17 +222,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_stat_monitor-2.4.1-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg17-windows-x64.spdx.json",
-              "sha256": "beecafcc22c5512c0d769ba35c47b9a4d7dd94f4b2c139a3411207e4b8bdcdfa"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_stat_monitor/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg17-windows-x64.spdx.json",
+              "sha256": "395e6d748e57b5a87a067a612387fa6127469602c98e07067f7de0f48c188333"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_stat_monitor-2.4.1-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "ddf52f8b6918cb8c046809a3d378db711812d7f2bd506483fc6202517f67b696"
+              "available": false
             }
           }
         },
@@ -244,12 +237,12 @@
           "pgMajor": "18",
           "version": "2.4.1",
           "asset": "pg_stat_monitor-2.4.1-pg18-windows-x64.zip",
-          "assetId": 776380961,
-          "sha256": "860b3c96a7024407dcfca8c023c758a9f405c703ead25e09dd50e57b6f65e2ea",
+          "assetId": 832172638,
+          "sha256": "a5c6fa1bb8ccb99af3721fdbfb9202034c08e13e0299379647ac4f6735fa3fdf",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_stat_monitor/blob/dde9110b61dfd707b098c0888ebeefd88ce79043/LICENSE"
+              "https://github.com/pgextwin/build/blob/dc72a86f705b2bc6e30e2f1834e01d05dcec2bd6/extensions/pg_stat_monitor/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -259,17 +252,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_stat_monitor-2.4.1-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg18-windows-x64.spdx.json",
-              "sha256": "8d8dc5b8297e051a3fc8374d93e634c74336d52a8e5d54ec36f2ffea201c7f46"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_stat_monitor/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg18-windows-x64.spdx.json",
+              "sha256": "93f7433cc6497f022423e03b9b788a92bd7702f10c291fd40d2ec7c94de3174e"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_stat_monitor-2.4.1-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "3b779723aa28371caa2d719fe15c7ccc2828df92c6608cb109c87b7aaeb7691c"
+              "available": false
             }
           }
         },
@@ -277,12 +267,12 @@
           "pgMajor": "19",
           "version": "2.4.1",
           "asset": "pg_stat_monitor-2.4.1-pg19-windows-x64.zip",
-          "assetId": 776380975,
-          "sha256": "4a6deb56185170c12e00071304144876a487b2097225841e6c116fbf7e9f175d",
+          "assetId": 832172665,
+          "sha256": "5a270041d45a6c787662a76d0916316596e6cb0344eadbf13dfe61b86611b618",
           "license": {
             "name": "PostgreSQL",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_stat_monitor/blob/dde9110b61dfd707b098c0888ebeefd88ce79043/LICENSE"
+              "https://github.com/pgextwin/build/blob/dc72a86f705b2bc6e30e2f1834e01d05dcec2bd6/extensions/pg_stat_monitor/licenses/LICENSE"
             ]
           },
           "evidence": {
@@ -292,17 +282,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_stat_monitor-2.4.1-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg19-windows-x64.spdx.json",
-              "sha256": "ac5b617b564ad5d2adcc0a64e1a3296b24733ba820f5b77a84e5988df7e1d23b"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_stat_monitor/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg19-windows-x64.spdx.json",
+              "sha256": "7ecf1f0f76087ca1d5c7eb82e9bc5499b9440e87d5096c21b26d2a3369293db8"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_stat_monitor-2.4.1-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_stat_monitor/releases/download/v2.4.1-windows.1/pg_stat_monitor-2.4.1-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "c515b6710a60d25e29a2b7153b600b138fd3bb53087d05039c447f442e172da4"
+              "available": false
             }
           }
         }

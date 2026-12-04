@@ -37,7 +37,8 @@ PER={
  "pgaudit":{14:("1.6.3","1.6.3"),15:("1.7.1","1.7.1"),16:("16.1","16.1"),17:("17.1","17.1"),18:("18.0","18.0")},
  "pg_hint_plan":{14:("REL14_1_4_4","1.4.4"),15:("REL15_1_5_3","1.5.3"),16:("REL16_1_6_2","1.6.2"),17:("REL17_1_7_1","1.7.1"),18:("REL18_1_8_0","1.8.0")}
 }
-def fixture(name, revision="3"):
+def fixture(name, revision="3", required=None):
+    required = list(required) if required is not None else [14,15,16,17,18]
     repo="pgextwin/"+name
     up={"repository":INTAKE_ALLOWED[name]}
     if name in REFS:
@@ -46,11 +47,11 @@ def fixture(name, revision="3"):
     else:
         up["perPostgresql"]={str(m):{"ref":ref,"version":v,"commit":"b"*40}
                               for m,(ref,v) in PER[name].items()}
-    ext={"name":name,"upstream":up,"postgresql":{"majors":[14,15,16,17,18]}}
+    ext={"name":name,"upstream":up,"postgresql":{"majors":required}}
     tag=tag_for(ext,revision)
     base={"schemaVersion":2,"name":name,"repository":repo,
           "upstream":{"repository":INTAKE_ALLOWED[name],"version":"historical"},
-          "postgresql":{str(m):{} for m in range(14,19)},
+          "postgresql":{str(m):{} for m in required},
           "runtime":{"requirements":{}},"capabilities":{},"capabilitiesSource":{}}
     rel={"tag_name":tag,"draft":False,"prerelease":False,
          "html_url":f"https://github.com/{repo}/releases/tag/{tag}",
@@ -64,7 +65,7 @@ def fixture(name, revision="3"):
     assets={"SHA256SUMS.txt":{"name":"SHA256SUMS.txt","state":"uploaded",
                              "browser_download_url":download+"SHA256SUMS.txt","digest":"sha256:"+"e"*64}}
     sums={"SHA256SUMS.txt":"e"*64}
-    for m in range(14,19):
+    for m in required:
         ref=up["perPostgresql"][str(m)]["ref"] if name in PER else up["ref"]
         stem=name+"-"+ref+"-pg"+str(m)+"-windows-x64"
         for suffix in (".zip",".spdx.json",".vulnerabilities.json"):
@@ -360,17 +361,32 @@ class IdentityLedgerContractTests(unittest.TestCase):
             candidate_from_identity_and_ledger(research_id, ledger)
 
     def test_map_verified_release_from_identity_and_ledger_without_v2_record(self):
-        name = "pg_stat_monitor"
+        name = "pg_repack"
+        required = [15, 16, 17, 18, 19]
         identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
         previous = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
         current = package_ledger.current_release(previous)
-        _, release, ext, contract, assets, sums = fixture(name)
+        _, release, ext, contract, assets, sums = fixture(name, revision="5", required=required)
+        self.assertEqual(release["tag_name"], "v1.5.3-windows.5")
         release.update(id=current["releaseId"] + 100, assets=[
             {**asset, "id": idx} for idx, asset in enumerate(assets.values(), 1)
         ])
+        source_sha = "c" * 40
+        license_base = f"https://github.com/pgextwin/{name}/blob/{source_sha}/"
+        licenses_by_major = {
+            str(m): {
+                "name": "BSD-style and PostgreSQL License",
+                "evidenceUrls": (
+                    [license_base + "COPYRIGHT"]
+                    if m == 19
+                    else [license_base + "COPYRIGHT", license_base + "licenses/COPYRIGHT.postgresql"]
+                ),
+            }
+            for m in required
+        }
         mapped_ledger = map_verified_release(
-            None, release, ext, contract, assets, sums, "c" * 40, [14, 15, 16, 17, 18],
-            licenses_by_major=licenses(name, [14, 15, 16, 17, 18]),
+            None, release, ext, contract, assets, sums, source_sha, required,
+            licenses_by_major=licenses_by_major,
             repository_id=previous["repositoryId"],
             previous_ledger=previous,
             previous_admission=lambda: "a" * 40,
