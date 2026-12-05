@@ -93,6 +93,30 @@ def make_legacy_marker(
     )
 
 
+def legacy_only_ledger(ledger: dict) -> dict:
+    """Legacy-rows-only view of a ledger.
+
+    All 26 extensions are central after pg_repack's D1, so no live ledger
+    still has a legacy latest row; tests that need one use this view. The
+    admission block is stripped from the copied rows: it is attached when a
+    row is demoted to history, and current_release rejects a latest row
+    carrying one, so the view reconstructs each row as it stood while latest.
+    """
+    rows = [r for r in ledger["releases"] if "repository" not in r]
+    out = copy.deepcopy(ledger)
+    out["releases"] = rows
+    out["latestReleaseId"] = rows[-1]["releaseId"]
+    for row in out["releases"]:
+        row.pop("admission", None)
+        row.pop("legacyInventoryCommit", None)
+    # A major covered by the latest legacy row cannot stay listed unavailable
+    # (pg_repack: PG14 was marked unavailable when the PG15-19 row superseded
+    # the PG14-only row; while that row was latest, unavailableMajors was []).
+    covered = {p["pgMajor"] for p in rows[-1]["packages"]}
+    out["unavailableMajors"] = [m for m in ledger.get("unavailableMajors", []) if m not in covered]
+    return out
+
+
 def make_hybrid_ledger(
     base_name: str = "pg_permissions",
     *,
@@ -271,7 +295,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
                 sources = package_ledger.validate_ledger_semantics(
                     ledger, expected_name=path.stem
                 )
-                if path.stem in {"pg_permissions", "pgaudit", "pgtap", "hypopg", "pg_partman", "plpgsql_check", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan"}:
+                if path.stem in {"pg_permissions", "pgaudit", "pgtap", "hypopg", "pg_partman", "plpgsql_check", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack"}:
                     self.assertEqual({src.route for src in sources}, {"legacy", "central"})
                 elif path.stem in {"pg_bigm", "pg_track_settings", "pg_profile", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_variables", "pg_store_plans", "pg_cron", "pg_ivm"}:
                     self.assertEqual({src.route for src in sources}, {"central"})
@@ -604,7 +628,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(pinned_central["releaseTag"], tag)
 
         # Legacy pin_release omits row-level repository/repositoryId
-        legacy_before = package_ledger.read_record(ROOT / "packages" / "pg_repack.json")
+        legacy_before = legacy_only_ledger(package_ledger.read_record(ROOT / "packages" / "pg_repack.json"))
         legacy_row = package_ledger.current_release(legacy_before)
         legacy_proj = package_ledger.website_record(legacy_before)
         legacy_payload, _ = make_release_api_payload(
@@ -918,7 +942,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
 
         # NC1-25: spoofing pgextwin/build in projected record when ledger latest is legacy
         identity = package_ledger.read_record(ROOT / "identities" / "pg_repack.json")
-        legacy_ledger = package_ledger.read_record(ROOT / "packages" / "pg_repack.json")
+        legacy_ledger = legacy_only_ledger(package_ledger.read_record(ROOT / "packages" / "pg_repack.json"))
         spoofed_projected = package_ledger.website_record(legacy_ledger)
         spoofed_projected["repository"] = CENTRAL_REPO
         dist_errors = validate_catalog.validate_identity_distribution(
@@ -1213,17 +1237,11 @@ class PackageLedgerHybridTests(unittest.TestCase):
             package_ledger.strict_object(dup_json)
 
     def test_tc1_21_package_ledger_cli_projects_real_and_hybrid_ledgers(self):
-        proc = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), "pg_repack"],
-            cwd=ROOT,
-            capture_output=True,
-            check=True,
-        )
-        projected = json.loads(proc.stdout.decode("utf-8"))
-        self.ext_validator.validate(projected)
-        self.assertEqual(projected["repository"], "pgextwin/pg_repack")
-
-        for central_ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan"):
+        # All 26 extensions are central after pg_repack's D1, so no live
+        # ledger still projects a legacy repository via the CLI; the legacy
+        # projection path is covered by tc1_09 (pin_release) and the
+        # website_record unit tests.
+        for central_ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack"):
             proc_central_real = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), central_ext],
                 cwd=ROOT,
@@ -1257,7 +1275,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(len(feed["extensions"]), 26)
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
-                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
+                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
                     self.assertEqual(rel["repository"], CENTRAL_REPO)
                     self.assertEqual(rel["repositoryId"], CENTRAL_REPO_ID)
                 else:

@@ -58,9 +58,34 @@ def make_central_marker(
     )
 
 
-def make_hybrid_ledger(base_name: str = "pg_permissions") -> tuple[dict, dict, dict]:
+def legacy_only_ledger(ledger: dict) -> dict:
+    """Legacy-rows-only view of a ledger.
+
+    All 26 extensions are central after pg_repack's D1, so no live ledger
+    still has a legacy latest row; tests that need one use this view. The
+    admission block is stripped from the copied rows: it is attached when a
+    row is demoted to history, and current_release rejects a latest row
+    carrying one, so the view reconstructs each row as it stood while latest.
+    """
+    rows = [r for r in ledger["releases"] if "repository" not in r]
+    out = copy.deepcopy(ledger)
+    out["releases"] = rows
+    out["latestReleaseId"] = rows[-1]["releaseId"]
+    for row in out["releases"]:
+        row.pop("admission", None)
+        row.pop("legacyInventoryCommit", None)
+    # A major covered by the latest legacy row cannot stay listed unavailable
+    # (pg_repack: PG14 was marked unavailable when the PG15-19 row superseded
+    # the PG14-only row; while that row was latest, unavailableMajors was []).
+    covered = {p["pgMajor"] for p in rows[-1]["packages"]}
+    out["unavailableMajors"] = [m for m in ledger.get("unavailableMajors", []) if m not in covered]
+    return out
+
+
+def make_hybrid_ledger(base_name: str = "pg_permissions", before: dict | None = None) -> tuple[dict, dict, dict]:
     """Return (before_ledger, hybrid_ledger, central_row) built from a real ledger."""
-    before = package_ledger.read_record(ROOT / "packages" / f"{base_name}.json")
+    if before is None:
+        before = package_ledger.read_record(ROOT / "packages" / f"{base_name}.json")
     after = copy.deepcopy(before)
     old_latest = package_ledger.current_release(after)
     old_latest["admission"] = {"catalogCommit": COMMIT_MAIN}
@@ -299,7 +324,10 @@ class HybridVerificationPositiveTests(unittest.TestCase):
     """TC2-01..TC2-06 positive acceptance tests."""
 
     def test_tc2_01_classify_release_route_decision_table(self):
-        before, hybrid, central_row = make_hybrid_ledger("pg_repack")
+        before, hybrid, central_row = make_hybrid_ledger(
+            "pg_repack",
+            before=legacy_only_ledger(package_ledger.read_record(ROOT / "packages" / "pg_repack.json")),
+        )
         legacy_row_only = package_ledger.current_release(before)
         legacy_row_in_hybrid = next(
             r for r in hybrid["releases"] if r["releaseId"] != central_row["releaseId"]
@@ -546,7 +574,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 else:
                     self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
                 total_rows += 1
-        self.assertEqual(central_count, 25)
+        self.assertEqual(central_count, 26)
         self.assertEqual(total_rows, 37)
 
     def test_tc2_05_v09_workflow_static_invariants(self):
@@ -1041,7 +1069,7 @@ class HybridVerificationNegativeTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "C2_ROUTE_UNCLASSIFIED")
 
     def test_nc2_12_legacy_row_failure_cannot_fallback_to_central_evidence_h10(self):
-        legacy_before = package_ledger.read_record(ROOT / "packages" / "pg_repack.json")
+        legacy_before = legacy_only_ledger(package_ledger.read_record(ROOT / "packages" / "pg_repack.json"))
         legacy_row = package_ledger.current_release(legacy_before)
         self.assertEqual(
             package_ledger.classify_release_route(legacy_before, legacy_row), "H-01"

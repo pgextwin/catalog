@@ -110,6 +110,11 @@ class LegacyRecordFreezeTests(unittest.TestCase):
     def _load_pilot_ledger(self, name: str) -> dict:
         return package_ledger.read_record(ROOT / "packages" / f"{name}.json")
 
+    def _latest_legacy_release_id(self, ledger: dict) -> int:
+        # All 26 extensions are central after pg_repack's D1, so no live
+        # ledger still has a legacy latest row; select the latest legacy row.
+        return [r["releaseId"] for r in ledger["releases"] if "repository" not in r][-1]
+
     def test_tc3_01_pilot_ledgers_select_classify_and_build_draft_freeze_records(self):
         checked = 0
         for ext in PILOT_EXTENSIONS:
@@ -165,7 +170,7 @@ class LegacyRecordFreezeTests(unittest.TestCase):
 
     def test_tc3_02_manual_route_without_marker_is_accepted(self):
         ledger = self._load_pilot_ledger("pg_repack")
-        row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
+        row = legacy_record_freeze.select_legacy_release(ledger, release_id=self._latest_legacy_release_id(ledger))
         manual_body = "# Manual operator release\nNo automatic provenance marker.\n"
 
         route = legacy_record_freeze.classify_authoritative_route(ledger, row, manual_body)
@@ -238,8 +243,15 @@ class LegacyRecordFreezeTests(unittest.TestCase):
     def test_nc3_02_mismatched_release_id_and_tag_rejected(self):
         ledger = self._load_pilot_ledger("pg_repack")
         self.assertGreaterEqual(len(ledger["releases"]), 2)
-        row_a = package_ledger.current_release(ledger)
-        row_b = next(r for r in ledger["releases"] if r is not row_a)
+        row_a = legacy_record_freeze.select_legacy_release(
+            ledger, release_id=self._latest_legacy_release_id(ledger))
+        # Only one legacy row remains after pg_repack's D1; clone it as a
+        # second legacy row so the id/tag mismatch can point at two different
+        # legacy rows (no live ledger still has two).
+        row_b = copy.deepcopy(row_a)
+        row_b["releaseId"] = row_a["releaseId"] + 1
+        row_b["releaseTag"] = "v1.5.3-windows.3"
+        ledger["releases"].append(row_b)
         self.assertNotEqual(row_a["releaseId"], row_b["releaseId"])
         self.assertNotEqual(row_a["releaseTag"], row_b["releaseTag"])
 
@@ -276,10 +288,10 @@ class LegacyRecordFreezeTests(unittest.TestCase):
 
     def test_nc3_03_central_marker_in_legacy_body_rejected(self):
         ledger = self._load_pilot_ledger("pg_repack")
-        row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
+        row = legacy_record_freeze.select_legacy_release(ledger, release_id=self._latest_legacy_release_id(ledger))
         central_body = _make_central_marker_body(
             extension="pg_repack",
-            od01_tag="pg_repack/v1.5.3-windows.4",
+            od01_tag="pg_repack/v1.5.3-windows.2",
             sha=COMMIT_TARGET,
         )
         with self.assertRaises(package_ledger.LedgerTripleError) as ctx:
@@ -288,7 +300,7 @@ class LegacyRecordFreezeTests(unittest.TestCase):
 
     def test_nc3_04_marker_packaging_commit_vs_target_commitish_mismatch_rejected(self):
         ledger = self._load_pilot_ledger("pg_repack")
-        row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
+        row = legacy_record_freeze.select_legacy_release(ledger, release_id=self._latest_legacy_release_id(ledger))
         marker_payload = _make_legacy_marker_payload(
             repository=ledger["repository"],
             release_tag=row["releaseTag"],
@@ -318,7 +330,7 @@ class LegacyRecordFreezeTests(unittest.TestCase):
 
     def test_nc3_05_frozen_true_without_verified_once_rejected(self):
         ledger = self._load_pilot_ledger("pg_repack")
-        row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
+        row = legacy_record_freeze.select_legacy_release(ledger, release_id=self._latest_legacy_release_id(ledger))
         marker_payload = _make_legacy_marker_payload(
             repository=ledger["repository"],
             release_tag=row["releaseTag"],
@@ -389,7 +401,7 @@ class LegacyRecordFreezeTests(unittest.TestCase):
 
     def test_nc3_07_tampered_repository_or_tag_in_freeze_record_rejected(self):
         ledger = self._load_pilot_ledger("pg_repack")
-        row = legacy_record_freeze.select_legacy_release(ledger, release_id=ledger["latestReleaseId"])
+        row = legacy_record_freeze.select_legacy_release(ledger, release_id=self._latest_legacy_release_id(ledger))
         marker_payload = _make_legacy_marker_payload(
             repository=ledger["repository"],
             release_tag=row["releaseTag"],
