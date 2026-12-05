@@ -23,6 +23,30 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def legacy_only_ledger(ledger: dict) -> dict:
+    """Legacy-rows-only view of a ledger.
+
+    All 26 extensions are central after pg_repack's D1, so no live ledger
+    still has a legacy latest row; tests that need one use this view. The
+    admission block is stripped from the copied rows: it is attached when a
+    row is demoted to history, and current_release rejects a latest row
+    carrying one, so the view reconstructs each row as it stood while latest.
+    """
+    rows = [r for r in ledger["releases"] if "repository" not in r]
+    out = copy.deepcopy(ledger)
+    out["releases"] = rows
+    out["latestReleaseId"] = rows[-1]["releaseId"]
+    for row in out["releases"]:
+        row.pop("admission", None)
+        row.pop("legacyInventoryCommit", None)
+    # A major covered by the latest legacy row cannot stay listed unavailable
+    # (pg_repack: PG14 was marked unavailable when the PG15-19 row superseded
+    # the PG14-only row; while that row was latest, unavailableMajors was []).
+    covered = {p["pgMajor"] for p in rows[-1]["packages"]}
+    out["unavailableMajors"] = [m for m in ledger.get("unavailableMajors", []) if m not in covered]
+    return out
+
+
 def fixture(root, name="pg_hint_plan", second_run=902):
     packaging = "c" * 40
     if name == "pg_hint_plan":
@@ -102,9 +126,15 @@ class SignedEvidenceTests(unittest.TestCase):
         release = {"tag_name": tag, "draft": False, "prerelease": False,
                    "published_at": "2026-11-21T11:30:00Z", "target_commitish": commit}
         root = Path(__file__).resolve().parents[1]
-        old_ledger = package_ledger.read_record(root / "packages" / f"{name}.json")
+        old_ledger = legacy_only_ledger(package_ledger.read_record(root / "packages" / f"{name}.json"))
         old = package_ledger.current_release(old_ledger)
         old["publishedAt"] = "2026-10-20T12:00:00Z"
+        # The only remaining legacy row is PG14-only; clone it as PG15 so the
+        # license repin check has a PG15 package to examine.
+        pg14 = next(p for p in old["packages"] if p["pgMajor"] == "14")
+        pg15 = copy.deepcopy(pg14)
+        pg15["pgMajor"] = "15"
+        old["packages"].append(pg15)
         for row in old["packages"]:
             if row["pgMajor"] == "15":
                 row["license"]["evidenceUrls"].append(
@@ -139,7 +169,7 @@ class SignedEvidenceTests(unittest.TestCase):
         name = "pg_repack"
         commit = "c" * 40
         tag = "v1.5.4-windows.1"
-        old_ledger = package_ledger.read_record(root / "packages" / f"{name}.json")
+        old_ledger = legacy_only_ledger(package_ledger.read_record(root / "packages" / f"{name}.json"))
         current = package_ledger.current_release(old_ledger)
         manifest = {
             "name": name,
@@ -181,7 +211,7 @@ class SignedEvidenceTests(unittest.TestCase):
             ws = Path(tmp)
             (ws / "packages").mkdir()
             (ws / "identities").mkdir()
-            (ws / "packages" / f"{name}.json").write_bytes((root / "packages" / f"{name}.json").read_bytes())
+            (ws / "packages" / f"{name}.json").write_bytes(package_ledger.json_bytes(old_ledger))
             id_file = ws / "identities" / f"{name}.json"
             id_file.write_bytes((root / "identities" / f"{name}.json").read_bytes())
             expected_blob = verified_release_record.identity_blob_sha(id_file)

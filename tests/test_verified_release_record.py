@@ -348,16 +348,42 @@ class MajorsCap(unittest.TestCase):
             majors({"postgresql": {"majors": [15, 16, 17, 18, 19, 20]}})
 
 
+def legacy_only_ledger(ledger: dict) -> dict:
+    """Legacy-rows-only view of a ledger.
+
+    All 26 extensions are central after pg_repack's D1, so no live ledger
+    still has a legacy latest row; tests that need one use this view. The
+    admission block is stripped from the copied rows: it is attached when a
+    row is demoted to history, and current_release rejects a latest row
+    carrying one, so the view reconstructs each row as it stood while latest.
+    """
+    rows = [r for r in ledger["releases"] if "repository" not in r]
+    out = copy.deepcopy(ledger)
+    out["releases"] = rows
+    out["latestReleaseId"] = rows[-1]["releaseId"]
+    for row in out["releases"]:
+        row.pop("admission", None)
+        row.pop("legacyInventoryCommit", None)
+    # A major covered by the latest legacy row cannot stay listed unavailable
+    # (pg_repack: PG14 was marked unavailable when the PG15-19 row superseded
+    # the PG14-only row; while that row was latest, unavailableMajors was []).
+    covered = {p["pgMajor"] for p in rows[-1]["packages"]}
+    out["unavailableMajors"] = [m for m in ledger.get("unavailableMajors", []) if m not in covered]
+    return out
+
+
 class IdentityLedgerContractTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
     def test_candidate_from_identity_and_ledger_matches_website_record(self):
-        for name in ("pg_repack",):
-            with self.subTest(name=name):
-                identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
-                ledger = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
-                candidate = candidate_from_identity_and_ledger(identity, ledger)
-                self.assertEqual(candidate, package_ledger.website_record(ledger))
+        # No live ledger still has a legacy latest row, so the positive
+        # identity/ledger contract is checked against pg_repack's latest
+        # legacy row, kept in memory.
+        name = "pg_repack"
+        identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
+        ledger = legacy_only_ledger(package_ledger.read_record(self.ROOT / "packages" / f"{name}.json"))
+        candidate = candidate_from_identity_and_ledger(identity, ledger)
+        self.assertEqual(candidate, package_ledger.website_record(ledger))
 
         identity = json.loads((self.ROOT / "identities" / "pg_repack.json").read_text("utf-8"))
         ledger = package_ledger.read_record(self.ROOT / "packages" / "pg_repack.json")
@@ -373,7 +399,7 @@ class IdentityLedgerContractTests(unittest.TestCase):
         name = "pg_repack"
         required = [15, 16, 17, 18, 19]
         identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
-        previous = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
+        previous = legacy_only_ledger(package_ledger.read_record(self.ROOT / "packages" / f"{name}.json"))
         current = package_ledger.current_release(previous)
         _, release, ext, contract, assets, sums = fixture(name, revision="5", required=required)
         self.assertEqual(release["tag_name"], "v1.5.3-windows.5")

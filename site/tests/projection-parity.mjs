@@ -504,14 +504,14 @@ function main() {
       [
         "pg_hint_plan",
         "https://github.com/ossc-db/pg_hint_plan",
-        "https://github.com/pgextwin/pg_hint_plan",
-        "https://github.com/pgextwin/pg_hint_plan/releases/tag/v1.9.0-windows.1",
+        "https://github.com/pgextwin/build",
+        "https://github.com/pgextwin/build/releases/tag/pg_hint_plan/v1.9.0-windows.1",
       ],
       [
         "pg_repack",
         "https://github.com/reorg/pg_repack",
-        "https://github.com/pgextwin/pg_repack",
-        "https://github.com/pgextwin/pg_repack/releases/tag/v1.5.3-windows.4",
+        "https://github.com/pgextwin/build",
+        "https://github.com/pgextwin/build/releases/tag/pg_repack/v1.5.3-windows.1",
       ],
     ]) {
       for (const [lang, cards] of [["en", enCards], ["ja", jaCards]]) {

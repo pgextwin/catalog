@@ -343,7 +343,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
         )
         self.assertEqual(
             catalog_auto_delta.release_source_repository("pg_repack", records["pg_repack"]),
-            "pgextwin/pg_repack",
+            CENTRAL_REPO,
         )
 
         published = {}
@@ -409,7 +409,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                     if relative == "repos/pgextwin/catalog/pulls?state=open&base=main&per_page=100":
                         return []
                     if relative == f"repos/{CENTRAL_REPO}/releases?per_page=100":
-                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"] + published["pg_ivm"] + published["orafce"] + published["pg_stat_monitor"] + published["pldebugger"] + published["pg_hint_plan"]
+                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"] + published["pg_ivm"] + published["orafce"] + published["pg_stat_monitor"] + published["pldebugger"] + published["pg_hint_plan"] + published["pg_repack"]
                     ext_name = relative.split("/")[2]
                     return published[ext_name]
 
