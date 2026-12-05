@@ -58,7 +58,7 @@
     "versionScheme": "perPostgresql"
   },
   "repositoryId": 1406484427,
-  "latestReleaseId": 454103493,
+  "latestReleaseId": 469914132,
   "unavailableMajors": [
     "14"
   ],
@@ -88,22 +88,24 @@
       "legacyInventoryCommit": "34da9eb5f08491b37859cf834fd9a833440ba3fe"
     },
     {
-      "releaseTag": "v1.9.0-windows.1",
-      "releaseId": 454103493,
-      "publishedAt": "2026-11-22T01:08:15Z",
+      "releaseTag": "pg_hint_plan/v1.9.0-windows.1",
+      "releaseId": 469914132,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-05T01:18:49Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "1.5.4",
           "asset": "pg_hint_plan-REL15_1_5_4-pg15-windows-x64.zip",
-          "assetId": 777427752,
-          "sha256": "4206c4b4b26c0155e1cb30c82888bb515cce7a171e8695792d2a66ad28711d87",
+          "assetId": 834724300,
+          "sha256": "b6d0e35b8ba57f1d2c0374118f28b2596d060617db673c3229004688fbbd51bf",
           "license": {
             "name": "BSD-style and PostgreSQL-derived notices",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/COPYRIGHT",
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/pg15_16/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/pg15_16/COPYRIGHT.postgresql"
             ]
           },
           "upstreamRef": "REL15_1_5_4",
@@ -114,17 +116,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_hint_plan-REL15_1_5_4-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL15_1_5_4-pg15-windows-x64.spdx.json",
-              "sha256": "1a56a9e1c21dd692d8039c62258f65cb9cca02a8f63d93bb4b7c8d957b573977"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_hint_plan/v1.9.0-windows.1/pg_hint_plan-REL15_1_5_4-pg15-windows-x64.spdx.json",
+              "sha256": "0074c1990bc3624cc502b6f133fb93b5fa0738ef3fa0fef739e881102404b4c3"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_hint_plan-REL15_1_5_4-pg15-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL15_1_5_4-pg15-windows-x64.vulnerabilities.json",
-              "sha256": "9ebe459149b1d02c1b08d1a5223dd05cd7bae56ef9e6fc2490549c33fd8fcfbf"
+              "available": false
             }
           }
         },
@@ -132,13 +131,13 @@
           "pgMajor": "16",
           "version": "1.6.3",
           "asset": "pg_hint_plan-REL16_1_6_3-pg16-windows-x64.zip",
-          "assetId": 777427771,
-          "sha256": "97e03924dc5b82f9d618dbac3fdafbfcc1bd3a7bf0d7afa28d62cbf0dcd64262",
+          "assetId": 834724331,
+          "sha256": "093ecf666a5cb16176eb17a7a59165efadb46856c955291c6e575c3b854a2163",
           "license": {
             "name": "BSD-style and PostgreSQL-derived notices",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/COPYRIGHT",
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/pg15_16/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/pg15_16/COPYRIGHT.postgresql"
             ]
           },
           "upstreamRef": "REL16_1_6_3",
@@ -149,17 +148,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_hint_plan-REL16_1_6_3-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL16_1_6_3-pg16-windows-x64.spdx.json",
-              "sha256": "9f66fddd5e52075b162b325ca4899fc509638737780ff87359622fcb9c245da4"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_hint_plan/v1.9.0-windows.1/pg_hint_plan-REL16_1_6_3-pg16-windows-x64.spdx.json",
+              "sha256": "42436b2aabb034e346b746efe3e5fbf1537b3c00908c729ce461f00998cf321c"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_hint_plan-REL16_1_6_3-pg16-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL16_1_6_3-pg16-windows-x64.vulnerabilities.json",
-              "sha256": "db5bea75df1a4fba053022b42baf793cde3134ce11e5162b4b1025ce5c51fc02"
+              "available": false
             }
           }
         },
@@ -167,13 +163,13 @@
           "pgMajor": "17",
           "version": "1.7.2",
           "asset": "pg_hint_plan-REL17_1_7_2-pg17-windows-x64.zip",
-          "assetId": 777427778,
-          "sha256": "c06129abff3fc9235e1cfa4b3a68b31b18d2e9581626170d1aad468d7b174a10",
+          "assetId": 834724363,
+          "sha256": "77cebb81cecaebbace5117c1087e6cead514f6efce0fcc307df03f1f4562d4a7",
           "license": {
             "name": "BSD-style and PostgreSQL-derived notices",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/COPYRIGHT",
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/pg17_18/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/pg17_18/COPYRIGHT.postgresql"
             ]
           },
           "upstreamRef": "REL17_1_7_2",
@@ -184,17 +180,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_hint_plan-REL17_1_7_2-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL17_1_7_2-pg17-windows-x64.spdx.json",
-              "sha256": "95cb0a67c441eb03d2874c8dcf5870f4da2d159f918c5ff395c9e8ef6a825426"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_hint_plan/v1.9.0-windows.1/pg_hint_plan-REL17_1_7_2-pg17-windows-x64.spdx.json",
+              "sha256": "fe6b24778f62fb941014726cc3d5faf8ec7e29618cbae611bedbc9447a23af3f"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_hint_plan-REL17_1_7_2-pg17-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL17_1_7_2-pg17-windows-x64.vulnerabilities.json",
-              "sha256": "6a0f33d303d0f06608a11d0243366a073b007c12a9baf00fd2fdcf6a743543f9"
+              "available": false
             }
           }
         },
@@ -202,13 +195,13 @@
           "pgMajor": "18",
           "version": "1.8.1",
           "asset": "pg_hint_plan-REL18_1_8_1-pg18-windows-x64.zip",
-          "assetId": 777427798,
-          "sha256": "1e5d744e1c21c57f1fce53083999dc8130346a236ac103436fd8e9300ab02574",
+          "assetId": 834724396,
+          "sha256": "68e80e5f58a543b1f3f86894a31afa46d0013b3bec52a97f270a32b4c429a201",
           "license": {
             "name": "BSD-style and PostgreSQL-derived notices",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/COPYRIGHT",
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/pg17_18/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/pg17_18/COPYRIGHT.postgresql"
             ]
           },
           "upstreamRef": "REL18_1_8_1",
@@ -219,17 +212,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_hint_plan-REL18_1_8_1-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL18_1_8_1-pg18-windows-x64.spdx.json",
-              "sha256": "cfe4f31a40e8cfa8946adeda3025d9e132829bd37028b681607a9bda6d331ff6"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_hint_plan/v1.9.0-windows.1/pg_hint_plan-REL18_1_8_1-pg18-windows-x64.spdx.json",
+              "sha256": "d526137ef215cde485e46d849cec8041fe4f3a5e9c39ef4a7a56b1f383db98c2"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_hint_plan-REL18_1_8_1-pg18-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL18_1_8_1-pg18-windows-x64.vulnerabilities.json",
-              "sha256": "f335a4fc4cae27402996f5cfcf851119c4af00056068990f25086252cc419608"
+              "available": false
             }
           }
         },
@@ -237,13 +227,13 @@
           "pgMajor": "19",
           "version": "1.9.0",
           "asset": "pg_hint_plan-REL19_1_9_0-pg19-windows-x64.zip",
-          "assetId": 777427812,
-          "sha256": "7160e7d44de8da38b93c6a24d7af9821f21748f853c0749f9ef10babee01d404",
+          "assetId": 834724427,
+          "sha256": "4a9c6cf6a49c98cb097cac5815a3e44847103bc0ac4f07f1cf36d8687c67b838",
           "license": {
             "name": "BSD-style and PostgreSQL-derived notices",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/COPYRIGHT",
-              "https://github.com/pgextwin/pg_hint_plan/blob/ae2af58f8d84e5c62c43a825164765b392a1b1d1/licenses/updates/2026/pg19/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/aede4628cb753d9cc97c7b321fe86f8f54843f8d/extensions/pg_hint_plan/licenses/pg19/COPYRIGHT.postgresql"
             ]
           },
           "upstreamRef": "REL19_1_9_0",
@@ -254,17 +244,14 @@
             "sbom": {
               "available": true,
               "asset": "pg_hint_plan-REL19_1_9_0-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL19_1_9_0-pg19-windows-x64.spdx.json",
-              "sha256": "623a406bac4f22dd5205859b0faeb5d9675fc384d727cae15015a59d063a8021"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_hint_plan/v1.9.0-windows.1/pg_hint_plan-REL19_1_9_0-pg19-windows-x64.spdx.json",
+              "sha256": "4802263e09dc730f45be166e2b9a8fc00336a55af9ddec3d09ceee7d2a87b8d2"
             },
             "sbomAttestation": {
               "available": true
             },
             "vulnerabilityReport": {
-              "available": true,
-              "asset": "pg_hint_plan-REL19_1_9_0-pg19-windows-x64.vulnerabilities.json",
-              "downloadUrl": "https://github.com/pgextwin/pg_hint_plan/releases/download/v1.9.0-windows.1/pg_hint_plan-REL19_1_9_0-pg19-windows-x64.vulnerabilities.json",
-              "sha256": "c6da742283d58c4ddf74ec1b9650da52f5e403b3c3b6f64616af64398041be9c"
+              "available": false
             }
           }
         }

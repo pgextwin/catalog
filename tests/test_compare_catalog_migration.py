@@ -56,6 +56,10 @@ def _setup_synthetic_repo(repo: Path, extensions: tuple[str, ...] = ("pg_repack"
     for name in chosen:
         ledger = copy.deepcopy(package_ledger.read_record(ROOT / "packages" / f"{name}.json"))
         latest = copy.deepcopy(package_ledger.current_release(ledger))
+        if "repository" in latest:
+            latest.pop("repository", None)
+            latest.pop("repositoryId", None)
+            latest["releaseTag"] = latest["releaseTag"].split("/", 1)[-1]
         ledger["releases"] = [latest]
         (repo / "packages" / f"{name}.json").write_bytes(package_ledger.json_bytes(ledger))
         view = package_ledger.website_record(ledger)

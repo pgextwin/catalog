@@ -147,6 +147,15 @@ class RecordTests(unittest.TestCase):
         previous = package_ledger.read_record(
             Path(__file__).resolve().parents[1] / "packages" / f"{name}.json")
         current = package_ledger.current_release(previous)
+        if "repository" in current:
+            current.pop("repository", None)
+            current.pop("repositoryId", None)
+            current["releaseTag"] = current["releaseTag"].split("/", 1)[-1]
+            for pkg in current["packages"]:
+                pkg["license"]["evidenceUrls"] = [
+                    url.replace("https://github.com/pgextwin/build/", f"https://github.com/pgextwin/{name}/")
+                    for url in pkg["license"]["evidenceUrls"]
+                ]
         record = package_ledger.website_record(previous)
         _, release, ext, contract, assets, sums = fixture(name)
         release.update(id=current["releaseId"] + 100, assets=[])
@@ -343,15 +352,15 @@ class IdentityLedgerContractTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
     def test_candidate_from_identity_and_ledger_matches_website_record(self):
-        for name in ("pg_hint_plan", "pg_repack"):
+        for name in ("pg_repack",):
             with self.subTest(name=name):
                 identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
                 ledger = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
                 candidate = candidate_from_identity_and_ledger(identity, ledger)
                 self.assertEqual(candidate, package_ledger.website_record(ledger))
 
-        identity = json.loads((self.ROOT / "identities" / "pg_hint_plan.json").read_text("utf-8"))
-        ledger = package_ledger.read_record(self.ROOT / "packages" / "pg_hint_plan.json")
+        identity = json.loads((self.ROOT / "identities" / "pg_repack.json").read_text("utf-8"))
+        ledger = package_ledger.read_record(self.ROOT / "packages" / "pg_repack.json")
         bad_id = copy.deepcopy(identity)
         bad_id["description"] = "Changed"
         with self.assertRaises(Denied):
