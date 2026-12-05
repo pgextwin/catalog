@@ -299,7 +299,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
     """TC2-01..TC2-06 positive acceptance tests."""
 
     def test_tc2_01_classify_release_route_decision_table(self):
-        before, hybrid, central_row = make_hybrid_ledger("pg_hint_plan")
+        before, hybrid, central_row = make_hybrid_ledger("pg_repack")
         legacy_row_only = package_ledger.current_release(before)
         legacy_row_in_hybrid = next(
             r for r in hybrid["releases"] if r["releaseId"] != central_row["releaseId"]
@@ -546,7 +546,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 else:
                     self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
                 total_rows += 1
-        self.assertEqual(central_count, 24)
+        self.assertEqual(central_count, 25)
         self.assertEqual(total_rows, 37)
 
     def test_tc2_05_v09_workflow_static_invariants(self):
@@ -1041,7 +1041,7 @@ class HybridVerificationNegativeTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "C2_ROUTE_UNCLASSIFIED")
 
     def test_nc2_12_legacy_row_failure_cannot_fallback_to_central_evidence_h10(self):
-        legacy_before = package_ledger.read_record(ROOT / "packages" / "pg_hint_plan.json")
+        legacy_before = package_ledger.read_record(ROOT / "packages" / "pg_repack.json")
         legacy_row = package_ledger.current_release(legacy_before)
         self.assertEqual(
             package_ledger.classify_release_route(legacy_before, legacy_row), "H-01"
@@ -1053,11 +1053,11 @@ class HybridVerificationNegativeTests(unittest.TestCase):
             "draft": False,
             "prerelease": False,
             "published_at": legacy_row["publishedAt"],
-            "html_url": f"https://github.com/pgextwin/pg_hint_plan/releases/tag/{legacy_row['releaseTag']}",
+            "html_url": f"https://github.com/pgextwin/pg_repack/releases/tag/{legacy_row['releaseTag']}",
             "target_commitish": COMMIT_MAIN,
             "body": make_central_marker(
-                extension="pg_hint_plan",
-                od01_tag=f"pg_hint_plan/{legacy_row['releaseTag']}",
+                extension="pg_repack",
+                od01_tag=f"pg_repack/{legacy_row['releaseTag']}",
                 protected_main_sha=COMMIT_MAIN,
             ),
         }
@@ -1067,7 +1067,7 @@ class HybridVerificationNegativeTests(unittest.TestCase):
                 fake_legacy_release,
                 release_id=legacy_row["releaseId"],
                 release_tag=legacy_row["releaseTag"],
-                observed_repository="pgextwin/pg_hint_plan",
+                observed_repository="pgextwin/pg_repack",
             )
         self.assertEqual(ctx.exception.code, "C1_CROSS_ROUTE_FALLBACK_FORBIDDEN")
 
