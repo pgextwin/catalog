@@ -57,6 +57,8 @@
     {
       "releaseTag": "v18.0-windows.2",
       "releaseId": 408453283,
+      "publishedAt": "2026-10-10T00:30:04Z",
+      "checksumsAsset": "SHA256SUMS.txt",
       "admission": {
         "catalogCommit": "561e1d3947c963d8fd919b9f8d7ef97aca66276f"
       },
