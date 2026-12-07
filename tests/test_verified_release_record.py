@@ -481,6 +481,155 @@ class IdentityLedgerContractTests(unittest.TestCase):
             parsed = json.loads(buf.getvalue().decode("utf-8"))
             self.assertEqual(parsed, package_ledger.website_record(package_ledger.read_record(root / "packages" / "pg_hint_plan.json")))
 
+    def test_candidate_from_identity_and_ledger_accepts_all_live_central_ledgers(self):
+        for ledger_path in sorted((self.ROOT / "packages").glob("*.json")):
+            name = ledger_path.stem
+            with self.subTest(extension=name):
+                identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
+                ledger = package_ledger.read_record(ledger_path)
+                candidate = candidate_from_identity_and_ledger(identity, ledger)
+                self.assertEqual(candidate, package_ledger.website_record(ledger))
+                self.assertEqual(candidate["repository"], package_ledger.CENTRAL_REPOSITORY)
+
+    def test_map_verified_release_central_route_and_rejects_mismatched_tag_or_urls(self):
+        name = "hypopg"
+        identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
+        previous = package_ledger.read_record(self.ROOT / "packages" / f"{name}.json")
+        required = [15, 16, 17, 18, 19]
+        commit = "c" * 40
+        tag = f"{name}/v1.4.7-windows.1"
+        repo = package_ledger.CENTRAL_REPOSITORY
+        ext = {
+            "name": name,
+            "upstream": {
+                "repository": "HypoPG/hypopg",
+                "ref": "1.4.7",
+                "version": "1.4.7",
+                "commit": "a" * 40,
+            },
+            "postgresql": {"majors": required},
+        }
+        contract = {
+            "contractVersion": 2,
+            "extension": name,
+            "runtimeRequirements": {
+                "extensionCreation": "required",
+                "preload": "none",
+                "backgroundWorker": False,
+                "clientExecutable": {"required": False, "packagePaths": []},
+            },
+            "coverage": {
+                "createExtension": "covered",
+                "backgroundWorker": "not-applicable",
+                "clientExecutable": "not-applicable",
+                "serverLogAssertions": "not-applicable",
+                "upgrade": "not-covered",
+            },
+            "functionalScenarios": [
+                {"id": "smoke", "description": "smoke", "evidence": ["sql-result"]},
+            ],
+        }
+        download = f"https://github.com/{repo}/releases/download/{tag}/"
+        assets = {
+            "SHA256SUMS.txt": {
+                "id": 1,
+                "name": "SHA256SUMS.txt",
+                "state": "uploaded",
+                "browser_download_url": download + "SHA256SUMS.txt",
+                "digest": "sha256:" + "e" * 64,
+            }
+        }
+        sums = {"SHA256SUMS.txt": "e" * 64}
+        next_id = 2
+        for m in required:
+            stem = f"{name}-1.4.7-pg{m}-windows-x64"
+            for suffix in (".zip", ".spdx.json", ".slsa.sigstore.json", ".spdx.sigstore.json"):
+                fn = stem + suffix
+                sums[fn] = "f" * 64
+                assets[fn] = {
+                    "id": next_id,
+                    "name": fn,
+                    "state": "uploaded",
+                    "browser_download_url": download + fn,
+                    "digest": "sha256:" + "f" * 64,
+                }
+                next_id += 1
+        marker = {
+            "extension": name,
+            "k3AdmissionVerified": True,
+            "od01Tag": tag,
+            "pgMajor": 19,
+            "protectedMainSha": commit,
+            "signingRunAttempt": 1,
+            "signingRunId": 99999,
+            "zipSha256": ["f" * 64],
+        }
+        release = {
+            "id": previous["latestReleaseId"] + 100,
+            "tag_name": tag,
+            "draft": False,
+            "prerelease": False,
+            "html_url": f"https://github.com/{repo}/releases/tag/{tag}",
+            "published_at": "2026-12-08T12:00:00Z",
+            "target_commitish": commit,
+            "body": package_ledger.CENTRAL_PROVENANCE_PREFIX + json.dumps(marker, sort_keys=True),
+            "assets": list(assets.values()),
+        }
+        licenses_by_major = {
+            str(m): {
+                "name": "PostgreSQL",
+                "evidenceUrls": [f"https://github.com/{repo}/blob/{commit}/extensions/{name}/licenses/LICENSE"],
+            }
+            for m in required
+        }
+        mapped_ledger = map_verified_release(
+            None, release, ext, contract, assets, sums, commit, required,
+            licenses_by_major=licenses_by_major,
+            repository_id=previous["repositoryId"],
+            previous_ledger=previous,
+            previous_admission=lambda: "b" * 40,
+            identity=identity,
+        )
+        cur = package_ledger.current_release(mapped_ledger)
+        self.assertEqual(cur["repository"], repo)
+        self.assertEqual(cur["repositoryId"], package_ledger.CENTRAL_REPOSITORY_ID)
+        self.assertEqual(cur["releaseTag"], tag)
+        self.assertEqual(mapped_ledger["repository"], f"pgextwin/{name}")
+        self.assertEqual(mapped_ledger["capabilitiesSource"], {
+            "repository": repo,
+            "path": f"extensions/{name}/tests/test-contract.json",
+            "commit": commit,
+        })
+        self.assertTrue(all(
+            pkg["evidence"]["vulnerabilityReport"] == {"available": False}
+            for pkg in cur["packages"]
+        ))
+
+        # Legacy html_url or missing central provenance marker must fail closed.
+        bad_url = copy.deepcopy(release)
+        bad_url["html_url"] = f"https://github.com/pgextwin/{name}/releases/tag/{tag}"
+        with self.assertRaises(Denied):
+            map_verified_release(
+                None, bad_url, ext, contract, assets, sums, commit, required,
+                licenses_by_major=licenses_by_major,
+                repository_id=previous["repositoryId"],
+                previous_ledger=previous,
+                previous_admission=lambda: "b" * 40,
+                identity=identity,
+            )
+
+        bad_marker = copy.deepcopy(release)
+        bad_marker["body"] = "missing central marker"
+        with self.assertRaises(package_ledger.LedgerTripleError):
+            map_verified_release(
+                None, bad_marker, ext, contract, assets, sums, commit, required,
+                licenses_by_major=licenses_by_major,
+                repository_id=previous["repositoryId"],
+                previous_ledger=previous,
+                previous_admission=lambda: "b" * 40,
+                identity=identity,
+            )
+
 
 if __name__=="__main__":
     unittest.main()

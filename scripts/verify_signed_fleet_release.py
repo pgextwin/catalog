@@ -31,7 +31,7 @@ if __package__:
     from . import package_ledger
     from .release_inventory import license_for, license_pins
     from .verified_release_record import (
-        INTAKE_ALLOWED, FIRST_RELEASE_SOURCES, Denied, SUFFIXES,
+        CENTRAL_SUFFIXES, INTAKE_ALLOWED, FIRST_RELEASE_SOURCES, Denied, SUFFIXES,
         candidate_from_identity_and_ledger, identity_blob_sha, majors,
         map_verified_release, read_identity, require, source_map,
         seed_verified_first_release,
@@ -40,13 +40,19 @@ else:
     import package_ledger
     from release_inventory import license_for, license_pins
     from verified_release_record import (
-        INTAKE_ALLOWED, FIRST_RELEASE_SOURCES, Denied, SUFFIXES,
+        CENTRAL_SUFFIXES, INTAKE_ALLOWED, FIRST_RELEASE_SOURCES, Denied, SUFFIXES,
         candidate_from_identity_and_ledger, identity_blob_sha, majors,
         map_verified_release, read_identity, require, source_map,
         seed_verified_first_release,
     )
 
 SIGNER = "pgextwin/build/.github/workflows/build-extension-attested.yml"
+CENTRAL_SIGNER_WORKFLOW = ".github/workflows/central-extension-attested.yml"
+CENTRAL_SIGNER = f"{package_ledger.CENTRAL_REPOSITORY}/{CENTRAL_SIGNER_WORKFLOW}"
+CENTRAL_CALLER_WORKFLOW = ".github/workflows/central-signed-main.yml"
+CENTRAL_AUTHENTIC_EVENTS = ("issue_comment", "schedule")
+CENTRAL_PUBLISHER_AUTHOR = "pgextwin-publisher[bot]"
+LEGACY_TAG_RE = re.compile(r"v[A-Za-z0-9._-]+-windows\.[1-9][0-9]*")
 # Registry entries also require their pre-registered immutable signer commit.
 # The original Wave 3 pin stays the default for registry entries.
 FIRST_RELEASE_SIGNER_SHA = "5756b3c5136a8bf4db710016cfe97555f0a71c6d"
@@ -78,6 +84,23 @@ class DownloadedPackage:
     spdx_path: Path
     spdx_sha: str
     spdx: dict
+    slsa_bundle_path: Path | None = None
+    slsa_bundle_sha: str | None = None
+    spdx_bundle_path: Path | None = None
+    spdx_bundle_sha: str | None = None
+
+
+def resolve_release_route(extension, tag):
+    """Classify (extension, tag) strictly into ('legacy', pgextwin/<ext>) or ('central', pgextwin/build)."""
+    require(isinstance(extension, str) and extension in INTAKE_ALLOWED,
+            "extension not on exact Catalog verification allowlist")
+    require(isinstance(tag, str), "invalid formal Release tag")
+    if LEGACY_TAG_RE.fullmatch(tag):
+        return "legacy", "pgextwin/" + extension
+    match = package_ledger.CENTRAL_TAG.fullmatch(tag)
+    if match and match.group(1) == extension:
+        return "central", package_ledger.CENTRAL_REPOSITORY
+    raise Denied("invalid formal Release tag")
 
 
 def gh(*args):
@@ -141,14 +164,15 @@ def published_release_day(release):
 
 
 def check_source_package(pkg, repo, source_commit, major, source, *,
-                         expected_event="workflow_dispatch"):
-    require(expected_event in ("workflow_dispatch","push","issue_comment"),
+                         expected_event="workflow_dispatch", extension=None):
+    require(expected_event in ("workflow_dispatch", "push", "issue_comment", "schedule"),
             "untrusted formal Release source event")
     """Fail closed on exact per-PG upstream and packaging/run identities."""
     require(type(pkg) is dict and pkg.get("schemaVersion") == 1
             and pkg.get("buildMode") == "release-attested", "unsigned build mode")
+    expected_name = extension if extension is not None else repo.split("/")[-1]
     package = pkg.get("package", {})
-    require(package.get("name") == repo.split("/")[-1]
+    require(package.get("name") == expected_name
             and package.get("platform") == "windows"
             and package.get("architecture") == "x64", "wrong package identity")
     upstream = pkg.get("upstream", {})
@@ -167,10 +191,78 @@ def check_source_package(pkg, repo, source_commit, major, source, *,
     require(type(run.get("id")) is int and run["id"] > 0
             and run.get("ref") == "refs/heads/main"
             and run.get("event") == expected_event
-            and (expected_event not in ("push","issue_comment") or
-                 (type(run.get("attempt")) is int and run["attempt"]==1)),
+            and (expected_event not in ("push", "issue_comment", "schedule") or
+                 (type(run.get("attempt")) is int and run["attempt"] == 1)),
             "signed package not from authenticated expected original main event")
     return run["id"]
+
+
+def parse_central_provenance(release, *, extension, tag, source_commit, active):
+    """Validate the central Release author and PGEXTWIN_CENTRAL_SIGNED_PROVENANCE_V1 marker."""
+    author = release.get("author")
+    require(type(author) is dict
+            and author.get("login") == CENTRAL_PUBLISHER_AUTHOR
+            and author.get("type") == "Bot",
+            "central Release not authored by dedicated Publisher App")
+    try:
+        parsed = package_ledger.extract_provenance_marker(
+            release.get("body"),
+            route="central",
+            expected_repository=package_ledger.CENTRAL_REPOSITORY,
+            expected_tag=tag,
+            expected_extension=extension,
+        )
+    except package_ledger.LedgerTripleError as exc:
+        raise Denied(str(exc)) from exc
+    require(parsed is not None, "missing required central provenance marker in Release body")
+    require(parsed["packagingCommit"] == source_commit,
+            "central provenance protectedMainSha disagrees with Release target_commitish")
+    marker = parsed["marker"]
+    signing_run_id = marker.get("signingRunId")
+    signing_attempt = marker.get("signingRunAttempt")
+    pg_major = marker.get("pgMajor")
+    zip_shas = marker.get("zipSha256")
+    require(type(signing_run_id) is int and signing_run_id > 0
+            and type(signing_attempt) is int and signing_attempt == 1
+            and type(pg_major) is int and pg_major in active
+            and isinstance(zip_shas, list) and bool(zip_shas)
+            and all(isinstance(item, str) and HEX64.fullmatch(item) for item in zip_shas)
+            and len(set(zip_shas)) == len(zip_shas),
+            "invalid central provenance marker run/major/zipSha256 metadata")
+    return marker
+
+
+def verify_central_signing_run(run_id, source_commit):
+    """Verify the live pgextwin/build central-signed-main.yml signing Run."""
+    require(type(run_id) is int and run_id > 0, "invalid central signing Run ID")
+    run = api(f"repos/{package_ledger.CENTRAL_REPOSITORY}/actions/runs/{run_id}")
+    require(type(run) is dict
+            and type(run.get("id")) is int and run["id"] == run_id
+            and type(run.get("run_attempt")) is int and run["run_attempt"] == 1
+            and run.get("head_sha") == source_commit
+            and run.get("head_branch") == "main"
+            and run.get("path") in (
+                CENTRAL_CALLER_WORKFLOW,
+                f"{CENTRAL_CALLER_WORKFLOW}@refs/heads/main",
+            )
+            and run.get("event") in CENTRAL_AUTHENTIC_EVENTS
+            and (run.get("repository") or {}).get("full_name") == package_ledger.CENTRAL_REPOSITORY
+            and run.get("status") == "completed"
+            and run.get("conclusion") == "success",
+            "central signing Run did not succeed on protected main")
+    return run
+
+
+def verify_central_referenced_workflow(run, signer_sha):
+    """Bind the verified central Signer SHA to the live signing Run's referenced reusable workflow."""
+    entries = run.get("referenced_workflows")
+    require(isinstance(entries, list) and len(entries) == 1 and isinstance(entries[0], dict),
+            "central signing Run missing exact referenced Signer workflow")
+    entry = entries[0]
+    require(entry.get("path") in (CENTRAL_SIGNER, f"{CENTRAL_SIGNER}@{signer_sha}")
+            and entry.get("sha") == signer_sha
+            and ("ref" not in entry or entry["ref"] == signer_sha),
+            "central signing Run referenced workflow disagrees with verified Signer SHA")
 
 
 def verify_main_run(repo, run_id, source_commit):
@@ -209,12 +301,13 @@ def verify_release_tag(repo, tag, source_commit):
 
 
 def verify_payload(folder, release, manifest, contract, source_commit, active, *,
-                   expected_event="workflow_dispatch"):
+                   expected_event="workflow_dispatch", route="legacy"):
     """Validate downloaded bytes and read metadata for the signature checks."""
-    require(expected_event in ("workflow_dispatch", "push", "issue_comment"),
+    require(route in ("legacy", "central"), "unrecognized Release route")
+    require(expected_event in ("workflow_dispatch", "push", "issue_comment", "schedule"),
             "unrecognized formal signed source event")
     name = manifest["name"]
-    repo = "pgextwin/" + name
+    repo = package_ledger.CENTRAL_REPOSITORY if route == "central" else "pgextwin/" + name
     files = {p.name: p for p in folder.iterdir() if p.is_file()}
     assets = release.get("assets")
     require(isinstance(assets, list) and len(assets) == len({a.get("name") for a in assets}),
@@ -240,7 +333,8 @@ def verify_payload(folder, release, manifest, contract, source_commit, active, *
     src = source_map(manifest)
     stems = {major: f"{name}-{src[major]['ref']}-pg{major}-windows-x64"
              for major in active}
-    expected = {"SHA256SUMS.txt"} | {stem + suf for stem in stems.values() for suf in SUFFIXES}
+    suffixes = CENTRAL_SUFFIXES if route == "central" else SUFFIXES
+    expected = {"SHA256SUMS.txt"} | {stem + suf for stem in stems.values() for suf in suffixes}
     require(set(files) == expected,
             "missing/extra PG-major Release assets")
 
@@ -267,20 +361,37 @@ def verify_payload(folder, release, manifest, contract, source_commit, active, *
                 else:
                     require(dll not in zf.namelist(), "unexpected BGW DLL in SQL-only package")
         ident = check_source_package(pkg, repo, source_commit, major, source,
-                                     expected_event=expected_event)
+                                     expected_event=expected_event, extension=name)
         run_id = run_id or ident
         require(run_id == ident, "mixed build workflow run IDs")
         spdx_path = files[stem + ".spdx.json"]
         spdx, spdx_sha = read_verified_report(spdx_path, asset_map, sums,
                                               object_pairs_hook=unique_json_keys)
-        grype_path = files[stem + ".vulnerabilities.json"]
-        grype, grype_sha = read_verified_report(grype_path, asset_map, sums)
-        require(type(spdx) is dict and spdx.get("spdxVersion") == "SPDX-2.3"
-                and type(grype) is dict and isinstance(grype.get("matches"), list),
-                "invalid SPDX or Grype report")
         digests[spdx_path.name] = spdx_sha
-        digests[grype_path.name] = grype_sha
-        packages.append(DownloadedPackage(zip_path, zip_sha, pkg, spdx_path, spdx_sha, spdx))
+        if route == "central":
+            require(type(spdx) is dict and spdx.get("spdxVersion") == "SPDX-2.3",
+                    "invalid SPDX report")
+            slsa_bundle_path = files[stem + ".slsa.sigstore.json"]
+            slsa_bundle, slsa_bundle_sha = read_verified_report(slsa_bundle_path, asset_map, sums)
+            spdx_bundle_path = files[stem + ".spdx.sigstore.json"]
+            spdx_bundle, spdx_bundle_sha = read_verified_report(spdx_bundle_path, asset_map, sums)
+            require(type(slsa_bundle) is dict and type(spdx_bundle) is dict,
+                    "invalid Sigstore bundle asset")
+            digests[slsa_bundle_path.name] = slsa_bundle_sha
+            digests[spdx_bundle_path.name] = spdx_bundle_sha
+            packages.append(DownloadedPackage(
+                zip_path, zip_sha, pkg, spdx_path, spdx_sha, spdx,
+                slsa_bundle_path=slsa_bundle_path, slsa_bundle_sha=slsa_bundle_sha,
+                spdx_bundle_path=spdx_bundle_path, spdx_bundle_sha=spdx_bundle_sha,
+            ))
+        else:
+            grype_path = files[stem + ".vulnerabilities.json"]
+            grype, grype_sha = read_verified_report(grype_path, asset_map, sums)
+            require(type(spdx) is dict and spdx.get("spdxVersion") == "SPDX-2.3"
+                    and type(grype) is dict and isinstance(grype.get("matches"), list),
+                    "invalid SPDX or Grype report")
+            digests[grype_path.name] = grype_sha
+            packages.append(DownloadedPackage(zip_path, zip_sha, pkg, spdx_path, spdx_sha, spdx))
     return asset_map, digests, run_id, packages
 
 
@@ -356,44 +467,68 @@ def validate_verified_attestation(raw, *, predicate, zip_name, zip_sha,
                 "signed SLSA provenance predicate missing")
 
 
-def signer_sha_from_package(info, repo):
+def signer_sha_from_package(info, repo, *, route="legacy"):
     """Claimed signer commit from the immutable, SHA256-verified public ZIP.
 
     Not an independent signer approval. Cryptographic identity is verified by
     the pinned GitHub CLI --signer-workflow / --signer-digest combination.
     """
+    require(route in ("legacy", "central"), "unrecognized Release route")
+    expected_workflow = (
+        CENTRAL_SIGNER_WORKFLOW if route == "central"
+        else ".github/workflows/build-extension-attested.yml"
+    )
     build = info.get("buildInfrastructure") if type(info) is dict else None
     require(type(build) is dict
             and build.get("repository") == "pgextwin/build"
-            and build.get("workflow") == ".github/workflows/build-extension-attested.yml"
+            and build.get("workflow") == expected_workflow
             and type(build.get("commit")) is str
             and HEX40.fullmatch(build["commit"]),
             "Release signer SHA or workflow identity not pinned in ZIP")
-    extension = repo.split("/")[-1]
-    if extension in FIRST_RELEASE_SOURCES:
-        require(build["commit"] == FIRST_RELEASE_SIGNER_PINS.get(extension, FIRST_RELEASE_SIGNER_SHA),
-                "first Release signer not at pre-registered immutable SHA")
+    if route == "legacy":
+        extension = repo.split("/")[-1]
+        if extension in FIRST_RELEASE_SOURCES:
+            require(build["commit"] == FIRST_RELEASE_SIGNER_PINS.get(extension, FIRST_RELEASE_SIGNER_SHA),
+                    "first Release signer not at pre-registered immutable SHA")
     return build["commit"]
 
 
-def verify_release_attestations(package, *, repo, source_commit):
+def verify_release_attestations(package, *, repo, source_commit, route="legacy"):
     """Verify that two signer-pinned claims match the downloaded public bytes.
 
     Catalog-only read and verification; no PUBLISH or Release write. Historical
     builder commit SHAs are derived per verified ZIP, never globally repinned.
     """
-    require(isinstance(source_commit, str) and HEX40.fullmatch(source_commit)
-            and repo in {"pgextwin/" + n for n in INTAKE_ALLOWED},
-            "untrusted signed Release signer/source identity")
-    signer_sha = signer_sha_from_package(package.info, repo)
+    require(route in ("legacy", "central"), "unrecognized Release route")
+    if route == "central":
+        require(isinstance(source_commit, str) and HEX40.fullmatch(source_commit)
+                and repo == package_ledger.CENTRAL_REPOSITORY,
+                "untrusted signed Release signer/source identity")
+        require(package.slsa_bundle_path is not None and package.spdx_bundle_path is not None
+                and isinstance(package.slsa_bundle_sha, str) and HEX64.fullmatch(package.slsa_bundle_sha)
+                and isinstance(package.spdx_bundle_sha, str) and HEX64.fullmatch(package.spdx_bundle_sha),
+                "missing central Sigstore bundle assets")
+        signer_workflow = CENTRAL_SIGNER
+        bundles = {
+            PROVENANCE: (package.slsa_bundle_path, package.slsa_bundle_sha),
+            SPDX: (package.spdx_bundle_path, package.spdx_bundle_sha),
+        }
+    else:
+        require(isinstance(source_commit, str) and HEX40.fullmatch(source_commit)
+                and repo in {"pgextwin/" + n for n in INTAKE_ALLOWED},
+                "untrusted signed Release signer/source identity")
+        signer_workflow = SIGNER
+        bundles = None
+    signer_sha = signer_sha_from_package(package.info, repo, route=route)
     for predicate in (PROVENANCE, SPDX):
         # gh performs the cryptographic verification. Each pinned flag is a
         # trust constraint; do not accept the JSON result without zero exit.
+        extra = ("--bundle", str(bundles[predicate][0])) if bundles is not None else ()
         verified = gh(
             "attestation", "verify", str(package.zip_path), "--repo", repo,
-            "--signer-workflow", SIGNER, "--signer-digest", signer_sha,
+            "--signer-workflow", signer_workflow, "--signer-digest", signer_sha,
             "--source-digest", source_commit, "--source-ref", "refs/heads/main",
-            "--predicate-type", predicate, "--format", "json")
+            *extra, "--predicate-type", predicate, "--format", "json")
         validate_verified_attestation(
             verified, predicate=predicate, zip_name=package.zip_path.name,
             zip_sha=package.zip_sha, expected_spdx=package.spdx if predicate == SPDX
@@ -403,6 +538,9 @@ def verify_release_attestations(package, *, repo, source_commit):
     require(digest(package.zip_path) == package.zip_sha
             and digest(package.spdx_path) == package.spdx_sha,
             "public ZIP/SPDX bytes changed during signature verification")
+    if bundles is not None:
+        require(all(digest(path) == expected_sha for path, expected_sha in bundles.values()),
+                "public Sigstore bundle bytes changed during signature verification")
     return signer_sha
 
 
@@ -426,11 +564,17 @@ def deny_catalog_rollback(existing, release):
             "different Release tag shares same publication timestamp")
 
 
-def verified_licenses(repo, source_commit, manifest, active, license_name, previous_licenses):
+def verified_licenses(repo, source_commit, manifest, active, license_name, previous_licenses, *,
+                      extension=None):
     """Resolve manifest evidence and re-pin every established license file for the major."""
     config = manifest.get("license", {})
     sources = source_map(manifest)
     upstream = manifest["upstream"]["repository"]
+    is_central = repo == package_ledger.CENTRAL_REPOSITORY
+    if is_central:
+        ext_name = extension if extension is not None else manifest.get("name")
+        require(isinstance(ext_name, str) and ext_name in INTAKE_ALLOWED,
+                "invalid extension identity for central license evidence")
     licenses = {}
     files_to_verify = set()
     for pg_major in active:
@@ -439,7 +583,18 @@ def verified_licenses(repo, source_commit, manifest, active, license_name, previ
             files = config["perPostgresql"][major]
         else:
             files = config.get("files", [{"repositoryPath": "LICENSE"}])
-        pins = [(repo, source_commit, file["repositoryPath"]) for file in files]
+        pins = []
+        for file in files:
+            rel_path = file["repositoryPath"]
+            if is_central:
+                require(isinstance(rel_path, str) and bool(rel_path)
+                        and not rel_path.startswith("/") and "\\" not in rel_path
+                        and not any(part in ("", ".", "..") for part in rel_path.split("/")),
+                        f"unsafe central license path for PG{major}")
+                repo_path = f"extensions/{ext_name}/{rel_path}"
+            else:
+                repo_path = rel_path
+            pins.append((repo, source_commit, repo_path))
         # The signed build checks manifest paths when upstream comparison is enabled.
         if config.get("verifyAgainstUpstream", True) is not True:
             files_to_verify.update(pins)
@@ -479,10 +634,8 @@ def admission_commit(path):
 
 def generate(extension, tag, record, *, identity_path=None):
     ledger_path = Path(record)
-    require(extension in INTAKE_ALLOWED, "extension not on exact Catalog verification allowlist")
-    repo = "pgextwin/" + extension
-    require(isinstance(tag, str) and re.fullmatch(r"v[A-Za-z0-9._-]+-windows\.[1-9][0-9]*", tag),
-            "invalid formal Release tag")
+    route, repo = resolve_release_route(extension, tag)
+    extension_repo = "pgextwin/" + extension
     require(not ledger_path.is_symlink()
             and ledger_path.name == extension + ".json"
             and ledger_path.parent.name == package_ledger.DIRECTORY,
@@ -516,8 +669,19 @@ def generate(extension, tag, record, *, identity_path=None):
     ancestor = api("repos/" + repo + "/compare/" + source_commit + "...main")
     require(ancestor.get("status") in ("identical", "ahead"),
             "Release packaging commit is not trusted main ancestry")
-    manifest = pinned_json(repo, source_commit, "config/extension.json")
-    contract = pinned_json(repo, source_commit, "config/test-contract.json")
+    manifest_path = (
+        f"extensions/{extension}/extension.json"
+        if route == "central" else "config/extension.json"
+    )
+    contract_path = (
+        f"extensions/{extension}/tests/test-contract.json"
+        if route == "central" else "config/test-contract.json"
+    )
+    manifest = pinned_json(repo, source_commit, manifest_path)
+    if route == "central":
+        require((manifest.get("tests") or {}).get("contract") == "tests/test-contract.json",
+                "central extension manifest missing canonical test-contract path")
+    contract = pinned_json(repo, source_commit, contract_path)
     lifecycle_raw = api("repos/pgextwin/build/contents/metadata/postgresql.json?ref=main")
     require(lifecycle_raw.get("encoding") == "base64", "PG lifecycle unavailable")
     lifecycle = json.loads(base64.b64decode(lifecycle_raw["content"]).decode("utf-8"))
@@ -529,22 +693,40 @@ def generate(extension, tag, record, *, identity_path=None):
     # App Release must carry a strict public *locator* and independently
     # prove the completed source and distinct central Publisher Run;
     # a marker by itself never verifies signing or authorizes Catalog.
-    body=release.get("body")
-    auto_marker=(automatic_provenance.parse(body)
-                 if isinstance(body,str) and
-                 automatic_provenance.PREFIX in body else None)
-    original_event=("issue_comment"
-                    if auto_marker is not None and
-                       auto_marker["authorizationMode"]=="owner-signed-main-issue-comment"
-                    else "push" if auto_marker is not None
-                    else "workflow_dispatch")
+    body = release.get("body")
+    auto_marker = None
+    central_marker = None
+    central_run = None
+    if route == "central":
+        central_marker = parse_central_provenance(
+            release, extension=extension, tag=tag, source_commit=source_commit, active=active,
+        )
+        central_run = verify_central_signing_run(central_marker["signingRunId"], source_commit)
+        original_event = central_run["event"]
+    else:
+        require(not (isinstance(body, str) and package_ledger.CENTRAL_PROVENANCE_PREFIX in body),
+                "central provenance marker is forbidden on legacy release route")
+        auto_marker = (automatic_provenance.parse(body)
+                       if isinstance(body, str) and
+                       automatic_provenance.PREFIX in body else None)
+        original_event = ("issue_comment"
+                          if auto_marker is not None and
+                             auto_marker["authorizationMode"] == "owner-signed-main-issue-comment"
+                          else "push" if auto_marker is not None
+                          else "workflow_dispatch")
     with tempfile.TemporaryDirectory() as tmp:
         gh("release", "download", tag, "--repo", repo, "--dir", tmp)
         folder = Path(tmp)
         assets, digests, run_id, packages = verify_payload(
             folder, release, manifest, contract, source_commit, active,
-            expected_event=original_event)
-        if auto_marker is None:
+            expected_event=original_event, route=route)
+        if route == "central":
+            require(run_id == central_marker["signingRunId"],
+                    "central ZIP workflowRun.id disagrees with provenance signingRunId")
+            require(len(central_marker["zipSha256"]) == len(packages)
+                    and set(central_marker["zipSha256"]) == {p.zip_sha for p in packages},
+                    "central provenance zipSha256 disagrees with verified public ZIPs")
+        elif auto_marker is None:
             verify_main_run(repo, run_id, source_commit)
         else:
             automatic_provenance.verify(
@@ -553,11 +735,14 @@ def generate(extension, tag, record, *, identity_path=None):
         signer_sha = None
         for package in packages:
             actual_sha = verify_release_attestations(
-                package, repo=repo, source_commit=source_commit)
+                package, repo=repo, source_commit=source_commit, route=route)
             if signer_sha is None:
                 signer_sha = actual_sha
             require(signer_sha == actual_sha,
                     "mixed immutable Signer workflow SHAs across PG-major assets")
+        if route == "central":
+            require(signer_sha is not None, "missing verified central Signer SHA")
+            verify_central_referenced_workflow(central_run, signer_sha)
     # Seed only registered identities with an independently verified first
     # public signed Release.
     previous_ledger = None
@@ -582,10 +767,16 @@ def generate(extension, tag, record, *, identity_path=None):
     unrecorded = [major for major in active if str(major) not in licenses]
     if unrecorded:
         licenses.update(verified_licenses(repo, source_commit, manifest, unrecorded,
-                                          original["license"], previous_licenses))
-    repo_identity = api("repos/" + repo)
+                                          original["license"], previous_licenses,
+                                          extension=extension))
+    if route == "central":
+        central_identity = api("repos/" + repo)
+        require(central_identity.get("full_name") == package_ledger.CENTRAL_REPOSITORY
+                and central_identity.get("id") == package_ledger.CENTRAL_REPOSITORY_ID,
+                "central repository identity mismatch")
+    repo_identity = api("repos/" + extension_repo)
     repository_id = repo_identity.get("id")
-    require(repo_identity.get("full_name") == repo and type(repository_id) is int and repository_id > 0,
+    require(repo_identity.get("full_name") == extension_repo and type(repository_id) is int and repository_id > 0,
             "public repository identity mismatch")
     mapped = map_verified_release(
         original, release, manifest, contract, assets, digests, source_commit, active,
@@ -596,7 +787,9 @@ def generate(extension, tag, record, *, identity_path=None):
             "Catalog identity changed during signed Release verification")
     return mapped, {"status": "VERIFIED", "repository": repo, "tag": tag,
                     "releaseProvenance": (
-                        "INDEPENDENT_OWNER_MAIN_SIGNED_PUBLISHER"
+                        "INDEPENDENT_CENTRAL_K3_SIGNED_PUBLISHER"
+                        if route == "central"
+                        else "INDEPENDENT_OWNER_MAIN_SIGNED_PUBLISHER"
                          if auto_marker is not None and auto_marker["authorizationMode"] == "owner-signed-main-issue-comment"
                          else "INDEPENDENT_OWNER_COMMENT_SIGNED"
                          if auto_marker is not None and auto_marker["authorizationMode"] == "owner-issue-comment"
