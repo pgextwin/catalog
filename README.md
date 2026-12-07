@@ -4,7 +4,7 @@
 
 The [pgextwin website](https://pgextwin.github.io/catalog/en/) is the recommended place to find published **unofficial Windows x64 PostgreSQL extension binaries**.
 
-This repository contains the download information used by that website. It is **not** where ZIP files are hosted. The binary packages and their release notes are on each extension's **GitHub Releases** page.
+This repository contains the download information used by that website. It is **not** where ZIP files are hosted. Current pgextwin native binary packages and release notes are on the [central build Releases page](https://github.com/pgextwin/build/releases), with extension-qualified tags. Historical native releases remain in the archived extension repositories. External packages retain their own original download sources; use the catalog's version-specific links.
 
 ## Binary sources and review details
 
