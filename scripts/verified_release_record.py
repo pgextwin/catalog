@@ -53,6 +53,7 @@ REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 SEMVER = re.compile(r"^[0-9]+(?:\.[0-9]+){1,3}$")
 RUN = re.compile(r"^[1-9][0-9]*$")
 SUFFIXES = (".zip", ".spdx.json", ".vulnerabilities.json")
+CENTRAL_SUFFIXES = (".zip", ".spdx.json", ".slsa.sigstore.json", ".spdx.sigstore.json")
 
 
 class Denied(ValueError):
@@ -380,6 +381,9 @@ def candidate_from_identity_and_ledger(identity, ledger):
             and ledger.get("repository") == "pgextwin/" + name,
             "Catalog identity/ledger mismatch")
     try:
+        latest_src = package_ledger.resolve_release_source(
+            ledger, package_ledger.current_release(ledger)
+        )
         projected = package_ledger.website_record(ledger)
     except (ValueError, KeyError, TypeError) as exc:
         raise Denied(str(exc)) from exc
@@ -389,7 +393,8 @@ def candidate_from_identity_and_ledger(identity, ledger):
             and projected.get("displayName") == expected_display
             and projected.get("description") == identity["description"]
             and (projected.get("upstream") or {}).get("repository") == identity["upstreamRepository"]
-            and projected.get("repository") == dist["repository"]
+            and ledger.get("repository") == dist["repository"]
+            and projected.get("repository") == latest_src.repository
             and projected.get("license") == dist["license"]
             and ("externalSourceRegistry" in projected) == ("externalSourceRegistry" in dist)
             and projected.get("externalSourceRegistry") == dist.get("externalSourceRegistry"),
@@ -527,9 +532,14 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
                 and existing.get("license") == identity["distribution"]["license"],
                 "catalog/identity metadata mismatch",
             )
+    tag = release.get("tag_name")
+    central_match = package_ledger.CENTRAL_TAG.fullmatch(tag) if isinstance(tag, str) else None
+    is_central = bool(central_match and central_match.group(1) == name)
+    release_repo = package_ledger.CENTRAL_REPOSITORY if is_central else repo
+    allowed_existing_repos = (repo, package_ledger.CENTRAL_REPOSITORY) if is_central else (repo,)
     require(isinstance(existing, dict), "incomplete release mapping inputs")
     require(existing.get("schemaVersion")==2 and existing.get("name")==name
-            and existing.get("repository")==repo
+            and existing.get("repository") in allowed_existing_repos
             and existing.get("upstream",{}).get("repository")==INTAKE_ALLOWED[name],
             "catalog/upstream identity changed")
     require(contract.get("contractVersion")==2
@@ -540,16 +550,21 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
             "invalid Test Contract v2 for extension")
     require(isinstance(source_commit,str) and SHA.fullmatch(source_commit),
             "unpinned packaging main SHA")
-    tag=release.get("tag_name")
-    require(isinstance(tag,str) and "-windows." in tag
-            and tag==tag_for(ext,tag.rsplit("-windows.",1)[1]),
-            "Release tag/version does not match pinned extension manifest")
+    if is_central:
+        tag_suffix = central_match.group(2)
+        require("-windows." in tag_suffix
+                and tag == f"{name}/{tag_for(ext, tag_suffix.rsplit('-windows.', 1)[1])}",
+                "Release tag/version does not match pinned extension manifest")
+    else:
+        require(isinstance(tag,str) and "-windows." in tag
+                and tag==tag_for(ext,tag.rsplit("-windows.",1)[1]),
+                "Release tag/version does not match pinned extension manifest")
     require(release.get("draft") is False and release.get("prerelease") is False
             and bool(release.get("published_at"))
             and release.get("target_commitish")==source_commit,
             "Release is unpublished or not at verified immutable source SHA")
-    release_url = f"https://github.com/{repo}/releases/tag/{tag}"
-    download_base = f"https://github.com/{repo}/releases/download/{tag}/"
+    release_url = f"https://github.com/{release_repo}/releases/tag/{tag}"
+    download_base = f"https://github.com/{release_repo}/releases/download/{tag}/"
     require(release.get("html_url") == release_url, "noncanonical public Release URL")
     require(isinstance(required_majors,list)
             and bool(required_majors)
@@ -558,10 +573,11 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
             "release PG major coverage is incomplete or duplicate")
     require(isinstance(assets,dict) and isinstance(digests,dict),
             "missing exact signed asset digest input")
+    suffixes = CENTRAL_SUFFIXES if is_central else SUFFIXES
     expected={"SHA256SUMS.txt"}
     for major in required_majors:
         stem=name+"-"+src[major]["ref"]+"-pg"+str(major)+"-windows-x64"
-        expected.update(stem+suf for suf in SUFFIXES)
+        expected.update(stem+suf for suf in suffixes)
     require(set(assets)==set(digests)==expected,
             "missing/extra signed ZIP, SPDX or Grype assets")
     for fn in expected:
@@ -572,11 +588,12 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
                 and DIGEST.fullmatch(digests[fn])
                 and a.get("digest")=="sha256:"+digests[fn],
                 "GitHub-hosted asset does not match exact SHA256: "+fn)
-        if fn == "SHA256SUMS.txt" or fn.endswith(".zip"):
+        if is_central or fn == "SHA256SUMS.txt" or fn.endswith(".zip"):
             require(a.get("browser_download_url") == download_base + fn,
                     "noncanonical public Release asset URL: " + fn)
     versions = {str(major): src[major]["version"] for major in required_majors}
     out=copy.deepcopy(existing)
+    out["repository"] = release_repo
     if "perPostgresql" in ext["upstream"]:
         out["upstream"].pop("version", None)
         out["upstream"]["perPostgresql"]={
@@ -602,7 +619,7 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
             "buildProvenanceAttestation":{"available":True},
             "sbom":entry(".spdx.json"),
             "sbomAttestation":{"available":True},
-            "vulnerabilityReport":entry(".vulnerabilities.json")
+            "vulnerabilityReport":{"available":False} if is_central else entry(".vulnerabilities.json")
         }
         out["postgresql"][str(m)]=item
     # Majors absent from this Release retain their Website availability marker.
@@ -615,21 +632,26 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
         "functionalScenarios":copy.deepcopy(contract["functionalScenarios"])
     }
     out["capabilitiesSource"]={
-        "repository":repo,
-        "path":"config/test-contract.json",
+        "repository":release_repo,
+        "path":f"extensions/{name}/tests/test-contract.json" if is_central else "config/test-contract.json",
         "commit":source_commit
     }
     if repository_id is None:
         # v2 replay for callers verifying records from before the ledger.
-        out["releaseInventory"] = map_inventory(existing, repo, tag, source_commit, versions,
+        out["releaseInventory"] = map_inventory(existing, release_repo, tag, source_commit, versions,
                                                 licenses_by_major, load_previous)
         return out
 
     previous = package_ledger.current_release(previous_ledger) if previous_ledger else None
     previous_licenses = {row["pgMajor"]: row["license"] for row in previous["packages"]} if previous else {}
-    licenses = verify_license_rollover(repo, tag, previous["releaseTag"] if previous else None,
+    licenses = verify_license_rollover(release_repo, tag, previous["releaseTag"] if previous else None,
                                        source_commit, previous_licenses, versions, licenses_by_major)
-    latest = package_ledger.pin_release(out, release, licenses)
+    latest = package_ledger.pin_release(
+        out, release, licenses,
+        repository_id=package_ledger.CENTRAL_REPOSITORY_ID if is_central else None,
+        expected_packaging_commit=source_commit if is_central else None,
+        require_marker=is_central,
+    )
     history = []
     if previous_ledger:
         require(previous_ledger["repositoryId"] == repository_id,
