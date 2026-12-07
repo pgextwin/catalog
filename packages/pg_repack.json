@@ -118,7 +118,7 @@
             "name": "BSD-style and PostgreSQL License",
             "evidenceUrls": [
               "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
-              "https://github.com/pgextwin/pg_repack/blob/60fda0740528bf84ff578c5b730969efcbf5ec49/licenses/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
             ]
           },
           "evidence": {
@@ -149,7 +149,7 @@
             "name": "BSD-style and PostgreSQL License",
             "evidenceUrls": [
               "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
-              "https://github.com/pgextwin/pg_repack/blob/60fda0740528bf84ff578c5b730969efcbf5ec49/licenses/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
             ]
           },
           "evidence": {
@@ -180,7 +180,7 @@
             "name": "BSD-style and PostgreSQL License",
             "evidenceUrls": [
               "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
-              "https://github.com/pgextwin/pg_repack/blob/60fda0740528bf84ff578c5b730969efcbf5ec49/licenses/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
             ]
           },
           "evidence": {
@@ -211,7 +211,7 @@
             "name": "BSD-style and PostgreSQL License",
             "evidenceUrls": [
               "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
-              "https://github.com/pgextwin/pg_repack/blob/60fda0740528bf84ff578c5b730969efcbf5ec49/licenses/COPYRIGHT.postgresql"
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
             ]
           },
           "evidence": {
