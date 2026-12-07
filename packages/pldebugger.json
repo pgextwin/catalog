@@ -205,7 +205,8 @@
           "license": {
             "name": "Artistic-2.0",
             "evidenceUrls": [
-              "https://github.com/pgextwin/pldebugger/blob/5890cb5fa8f2e1725b76484c4a89b71a319f8839/README-pldebugger.md"
+              "https://github.com/pgextwin/pldebugger/blob/5890cb5fa8f2e1725b76484c4a89b71a319f8839/README-pldebugger.md",
+              "https://github.com/pgextwin/pldebugger/blob/5890cb5fa8f2e1725b76484c4a89b71a319f8839/LICENSE"
             ]
           },
           "evidence": {
