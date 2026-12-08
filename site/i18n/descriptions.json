@@ -166,6 +166,13 @@
     "ja": "PostgreSQLのセッション操作とオブジェクト操作を詳細に監査記録する拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgmq.distribution": {
+    "extension": "pgmq",
+    "purpose": "distribution",
+    "sourceEn": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
+    "sourceBlobSha256": "b5ed44067c1f1558774ac2d847d92f908a8e6423fb6bd37966719a00531915ec",
+    "ja": "PostgreSQL向けの軽量メッセージキュー拡張機能（SQL/PLpgSQLのみで構成され、ネイティブDLLや事前ロードは不要。パーティションキューを使う場合は別途pg_partmanが必要）。"
+  },
   "pgtap.distribution": {
     "extension": "pgtap",
     "purpose": "distribution",
@@ -388,6 +395,13 @@
     "sourceBlobSha256": "7710e744fbd800b5e74db9c5fe7e6dc3fe1bb4949855c55642ff6f2c0987a1c0",
     "ja": "監査ログ取得。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pgmq.landscape": {
+    "extension": "pgmq",
+    "purpose": "landscape",
+    "sourceEn": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
+    "sourceBlobSha256": "b5ed44067c1f1558774ac2d847d92f908a8e6423fb6bd37966719a00531915ec",
+    "ja": "PostgreSQL向けの軽量メッセージキュー拡張機能（SQL/PLpgSQLのみで構成され、ネイティブDLLや事前ロードは不要。パーティションキューを使う場合は別途pg_partmanが必要）。"
   },
   "pgrouting.landscape": {
     "extension": "pgrouting",
