@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "pgmq",
+  "displayName": "pgmq",
+  "description": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "queue-send-read-vt-archive-delete",
+        "description": "Creates pgmq, creates a standard queue, verifies send/read with headers, visibility timeout hiding, set_vt, archive, send_batch, pop, delete, metrics, and drop_queue.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "unlogged-queue-and-topic-routing",
+        "description": "Verifies unlogged queue creation and purge_queue as well as topic routing via bind_topic, send_topic, read, and unbind_topic.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pgmq/tests/test-contract.json",
+    "commit": "57bdb9165726cdb35ca2cc79deaaeee1c9a7ff57"
+  },
+  "upstream": {
+    "repository": "pgmq/pgmq"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 474447633,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pgmq/v1.13.2-windows.1",
+      "releaseId": 474447633,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-08T23:03:38Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.13.2",
+          "asset": "pgmq-v1.13.2-pg15-windows-x64.zip",
+          "assetId": 852700199,
+          "sha256": "0378baf5878ccd1d58a7b89cb4afc0f1302a2e87a762032a77abe8de194eaa10",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/57bdb9165726cdb35ca2cc79deaaeee1c9a7ff57/extensions/pgmq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgmq-v1.13.2-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgmq/v1.13.2-windows.1/pgmq-v1.13.2-pg15-windows-x64.spdx.json",
+              "sha256": "db8debf531dd20f9c5e7cc78f91afe69c0674ca288d7bd82bc556078dba04977"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.13.2",
+          "asset": "pgmq-v1.13.2-pg16-windows-x64.zip",
+          "assetId": 852700251,
+          "sha256": "e03ebc0a612d2772ac6022b7e9134f38619cf97709a9bc6dbaf04635c2d5f4a9",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/57bdb9165726cdb35ca2cc79deaaeee1c9a7ff57/extensions/pgmq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgmq-v1.13.2-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgmq/v1.13.2-windows.1/pgmq-v1.13.2-pg16-windows-x64.spdx.json",
+              "sha256": "c183637545ee9079e092b7e3a381ac85b1d14fce6e3e4e5d897aef839458fed9"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.13.2",
+          "asset": "pgmq-v1.13.2-pg17-windows-x64.zip",
+          "assetId": 852700290,
+          "sha256": "b32e1bffc83a68d6662d798baa7fd51d92d76ce5a2db486ba2c7d21e0f443353",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/57bdb9165726cdb35ca2cc79deaaeee1c9a7ff57/extensions/pgmq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgmq-v1.13.2-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgmq/v1.13.2-windows.1/pgmq-v1.13.2-pg17-windows-x64.spdx.json",
+              "sha256": "d09e491c3f7e30bf57495995a6a3e6e1d0c1eb33b2fd0dc9046f0fc73d9aa43e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.13.2",
+          "asset": "pgmq-v1.13.2-pg18-windows-x64.zip",
+          "assetId": 852700322,
+          "sha256": "d2fc24b1ea300dbe1c7e9b3d16a81c20d03f9ede67102bb90bd74f150f6b0ad9",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/57bdb9165726cdb35ca2cc79deaaeee1c9a7ff57/extensions/pgmq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgmq-v1.13.2-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgmq/v1.13.2-windows.1/pgmq-v1.13.2-pg18-windows-x64.spdx.json",
+              "sha256": "d6c97c0d0af7effea5c7be404901ed539877937ae7afbc02408720f475d71ed5"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.13.2",
+          "asset": "pgmq-v1.13.2-pg19-windows-x64.zip",
+          "assetId": 852700365,
+          "sha256": "438770ce65f16a6c3701c2e0a4ff2c10a20f324f2ea56a3d5ee3861a44f15bc7",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/57bdb9165726cdb35ca2cc79deaaeee1c9a7ff57/extensions/pgmq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgmq-v1.13.2-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgmq/v1.13.2-windows.1/pgmq-v1.13.2-pg19-windows-x64.spdx.json",
+              "sha256": "34fc863632aae95c4aeb7ea1708162638426a2e7e4ffff3bb7eb41bb21e1a5e5"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

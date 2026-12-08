@@ -25,6 +25,7 @@
     "pg_variables",
     "pg_wait_sampling",
     "pgaudit",
+    "pgmq",
     "pgtap",
     "pldebugger",
     "plpgsql_check",
@@ -178,6 +179,12 @@
       "path": "identities/pgaudit.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pgaudit.json"
+    },
+    {
+      "name": "pgmq",
+      "path": "identities/pgmq.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pgmq.json"
     },
     {
       "name": "pgroonga",

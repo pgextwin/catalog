@@ -230,6 +230,20 @@
     "ja": "DDL・INSERT・SELECTを実行し、サーバーログに対応するDDL・WRITE・READのAUDIT記録があることを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgmq:queue-send-read-vt-archive-delete:cbdd06af9f895bf34b696e8b2dbf364a850ee0fd5561b073bc3d3c36b2a872b6": {
+    "extension": "pgmq",
+    "scenarioId": "queue-send-read-vt-archive-delete",
+    "sourceEn": "Creates pgmq, creates a standard queue, verifies send/read with headers, visibility timeout hiding, set_vt, archive, send_batch, pop, delete, metrics, and drop_queue.",
+    "sourceBlobSha256": "cbdd06af9f895bf34b696e8b2dbf364a850ee0fd5561b073bc3d3c36b2a872b6",
+    "ja": "pgmq拡張機能と標準キューを作成し、ヘッダー付きのsend/read、可視性タイムアウトによる非表示、set_vt、archive、send_batch、pop、delete、metrics、drop_queueの一連の動作を検証します。"
+  },
+  "pgmq:unlogged-queue-and-topic-routing:122b7f4c6b6a31a4e58393c786d42771ff41f3b1abed057b49321f5d39b1ff94": {
+    "extension": "pgmq",
+    "scenarioId": "unlogged-queue-and-topic-routing",
+    "sourceEn": "Verifies unlogged queue creation and purge_queue as well as topic routing via bind_topic, send_topic, read, and unbind_topic.",
+    "sourceBlobSha256": "122b7f4c6b6a31a4e58393c786d42771ff41f3b1abed057b49321f5d39b1ff94",
+    "ja": "UNLOGGEDキューの作成とpurge_queue、およびbind_topic・send_topic・read・unbind_topicによるトピックルーティングの動作を検証します。"
+  },
   "pgtap:tap-positive-negative-assertions:4c1e80feac15f967d2f1dceb8e8a7ecfa1f816e866060e112d81fdc2bec103d9": {
     "extension": "pgtap",
     "scenarioId": "tap-positive-negative-assertions",

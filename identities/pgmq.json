@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pgmq",
+  "upstreamRepository": "pgmq/pgmq",
+  "description": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "pgmq/pgmq",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pgmq.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-08",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pgmq/v1.13.2-windows.1",
+      "https://github.com/pgmq/pgmq"
+    ],
+    "windowsBinarySources": []
+  }
+}
