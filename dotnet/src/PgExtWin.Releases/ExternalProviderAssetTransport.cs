@@ -42,8 +42,10 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
         pin.RepositoryId == 0 && pin.ReleaseId == 0 && pin.AssetId == 0 &&
         OsgeoVersion.IsMatch(pin.Tag) &&
         pin.AssetName == $"postgis-bundle-pg{pin.PgMajor}-{pin.Tag}x64.zip" &&
-        pin.OriginalProviderUrl ==
-            $"https://download-cache.osgeo.org/postgis/windows/pg{pin.PgMajor}/{pin.AssetName}";
+        (pin.OriginalProviderUrl ==
+            $"https://download-cache.osgeo.org/postgis/windows/pg{pin.PgMajor}/{pin.AssetName}" ||
+         pin.OriginalProviderUrl ==
+            $"https://download-cache.osgeo.org/postgis/windows/pg{pin.PgMajor}/archive/{pin.AssetName}");
 
     private readonly HttpClient http;
     // One transport per atomic CLI batch. Cache GitHub metadata in memory;
