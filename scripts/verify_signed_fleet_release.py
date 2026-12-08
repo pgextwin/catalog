@@ -28,7 +28,7 @@ else:
     import automatic_publisher_provenance as automatic_provenance
 
 if __package__:
-    from . import package_ledger
+    from . import identity_records, package_ledger
     from .release_inventory import license_for, license_pins
     from .verified_release_record import (
         CENTRAL_SUFFIXES, INTAKE_ALLOWED, FIRST_RELEASE_SOURCES, Denied, SUFFIXES,
@@ -37,6 +37,7 @@ if __package__:
         seed_verified_first_release,
     )
 else:
+    import identity_records
     import package_ledger
     from release_inventory import license_for, license_pins
     from verified_release_record import (
@@ -658,6 +659,9 @@ def generate(extension, tag, record, *, identity_path=None):
         )
     else:
         identity_doc = None
+    central_only = identity_records.is_central_only_identity(identity_doc)
+    if central_only:
+        require(route == "central", "central-only extension requires central release route")
     release = api("repos/" + repo + "/releases/tags/" + tag)
     require(release.get("tag_name") == tag and release.get("draft") is False
             and release.get("prerelease") is False and release.get("published_at"),
@@ -774,10 +778,13 @@ def generate(extension, tag, record, *, identity_path=None):
         require(central_identity.get("full_name") == package_ledger.CENTRAL_REPOSITORY
                 and central_identity.get("id") == package_ledger.CENTRAL_REPOSITORY_ID,
                 "central repository identity mismatch")
-    repo_identity = api("repos/" + extension_repo)
-    repository_id = repo_identity.get("id")
-    require(repo_identity.get("full_name") == extension_repo and type(repository_id) is int and repository_id > 0,
-            "public repository identity mismatch")
+    if central_only:
+        repository_id = package_ledger.CENTRAL_REPOSITORY_ID
+    else:
+        repo_identity = api("repos/" + extension_repo)
+        repository_id = repo_identity.get("id")
+        require(repo_identity.get("full_name") == extension_repo and type(repository_id) is int and repository_id > 0,
+                "public repository identity mismatch")
     mapped = map_verified_release(
         original, release, manifest, contract, assets, digests, source_commit, active,
         licenses_by_major=licenses, repository_id=repository_id, previous_ledger=previous_ledger,

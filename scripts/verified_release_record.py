@@ -14,9 +14,10 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import package_ledger
+    from . import identity_records, package_ledger
     from .release_inventory import license_for, license_pins, match_zip, release_assets, version_for
 else:
+    import identity_records
     import package_ledger
     from release_inventory import license_for, license_pins, match_zip, release_assets, version_for
 
@@ -164,12 +165,26 @@ def read_identity(path, *, expected_name=None):
         require(
             type(dist) is dict
             and {"repository", "license", "ledgerPath"}.issubset(dist)
-            and set(dist).issubset({"repository", "license", "ledgerPath", "externalSourceRegistry"})
-            and dist["repository"] == "pgextwin/" + name
+            and set(dist).issubset({"repository", "centralOnly", "license", "ledgerPath", "externalSourceRegistry"})
+            and ("centralOnly" not in dist or type(dist["centralOnly"]) is bool)
             and dist["ledgerPath"] == f"{package_ledger.DIRECTORY}/{name}.json"
             and _valid_text(dist["license"]),
             "invalid Catalog identity distribution metadata",
         )
+        central_only = dist.get("centralOnly") is True
+        if central_only:
+            require(
+                intake.get("registrationSource") == "first-release-registry"
+                and name not in ALLOWED
+                and name not in SEALED_FIRST_RELEASE_UPSTREAM
+                and dist["repository"] == package_ledger.CENTRAL_REPOSITORY,
+                "invalid Catalog identity distribution metadata",
+            )
+        else:
+            require(
+                dist["repository"] == "pgextwin/" + name,
+                "invalid Catalog identity distribution metadata",
+            )
         if "externalSourceRegistry" in dist:
             require(
                 dist["externalSourceRegistry"] == "external/windows-candidates-v1.json",
@@ -356,11 +371,26 @@ def _validate_distributed_identity_doc(identity, name):
             and intake.get("expectedUpstreamRepository") == identity.get("upstreamRepository") == INTAKE_ALLOWED[name],
             "untrusted extension / upstream identity")
     dist = identity.get("distribution")
-    require(type(dist) is dict and dist.get("repository") == "pgextwin/" + name
+    require(type(dist) is dict
+            and ("centralOnly" not in dist or type(dist["centralOnly"]) is bool)
             and dist.get("ledgerPath") == f"{package_ledger.DIRECTORY}/{name}.json"
             and _valid_text(dist.get("license"))
             and _valid_text(identity.get("description")),
             "invalid Catalog identity distribution metadata")
+    central_only = identity_records.is_central_only_identity(identity)
+    if central_only:
+        require(
+            intake.get("registrationSource") == "first-release-registry"
+            and name not in ALLOWED
+            and name not in SEALED_FIRST_RELEASE_UPSTREAM
+            and dist.get("repository") == package_ledger.CENTRAL_REPOSITORY,
+            "invalid Catalog identity distribution metadata",
+        )
+    else:
+        require(
+            dist.get("repository") == "pgextwin/" + name,
+            "invalid Catalog identity distribution metadata",
+        )
     if "displayName" in identity:
         require(_valid_text(identity["displayName"]) and identity["displayName"] != name,
                 "invalid Catalog identity displayName")
@@ -376,15 +406,18 @@ def candidate_from_identity_and_ledger(identity, ledger):
             "missing Catalog identity or package ledger")
     name = identity.get("name")
     _validate_distributed_identity_doc(identity, name)
+    central_only = identity_records.is_central_only_identity(identity)
+    expected_repo = identity_records.expected_distribution_repository(name, identity)
     require(type(ledger.get("schemaVersion")) is int and ledger["schemaVersion"] == 1
             and ledger.get("name") == name
-            and ledger.get("repository") == "pgextwin/" + name,
+            and ledger.get("repository") == expected_repo
+            and (not central_only or ledger.get("repositoryId") == package_ledger.CENTRAL_REPOSITORY_ID),
             "Catalog identity/ledger mismatch")
     try:
         latest_src = package_ledger.resolve_release_source(
-            ledger, package_ledger.current_release(ledger)
+            ledger, package_ledger.current_release(ledger), central_only=central_only
         )
-        projected = package_ledger.website_record(ledger)
+        projected = package_ledger.website_record(ledger, central_only=central_only)
     except (ValueError, KeyError, TypeError) as exc:
         raise Denied(str(exc)) from exc
     dist = identity["distribution"]
@@ -422,15 +455,18 @@ def seed_verified_first_release(ext, contract, *, identity=None):
         description = identity["description"]
         license_name = identity["distribution"]["license"]
         ext_registry = identity["distribution"].get("externalSourceRegistry")
+        seed_repo = identity_records.expected_distribution_repository(name, identity)
     else:
         require(name in FIRST_RELEASE, "first-release Catalog seed not authorized")
         display, description, license_name = FIRST_RELEASE[name]
-        ext_registry = (DISTRIBUTED_IDENTITIES.get(name) or {}).get("distribution", {}).get("externalSourceRegistry")
+        dist_identity = DISTRIBUTED_IDENTITIES.get(name) or {}
+        ext_registry = dist_identity.get("distribution", {}).get("externalSourceRegistry")
+        seed_repo = identity_records.expected_distribution_repository(name, dist_identity)
     seed = {
         "schemaVersion": 2, "name": name, "displayName": display,
         "description": description,
         "upstream": {"repository": INTAKE_ALLOWED[name], "version": src[max(src)]["version"]},
-        "repository": "pgextwin/" + name, "license": license_name,
+        "repository": seed_repo, "license": license_name,
         "architecture": "x64",
         "latest": {}, "postgresql": {},
         "runtime": {"sharedPreloadLibraries": [name] if preload == "shared" else [],
@@ -535,8 +571,16 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
     tag = release.get("tag_name")
     central_match = package_ledger.CENTRAL_TAG.fullmatch(tag) if isinstance(tag, str) else None
     is_central = bool(central_match and central_match.group(1) == name)
+    effective_identity = identity if identity is not None else DISTRIBUTED_IDENTITIES.get(name)
+    central_only = identity_records.is_central_only_identity(effective_identity)
+    if central_only:
+        require(is_central, "central-only extension requires central release route")
     release_repo = package_ledger.CENTRAL_REPOSITORY if is_central else repo
-    allowed_existing_repos = (repo, package_ledger.CENTRAL_REPOSITORY) if is_central else (repo,)
+    allowed_existing_repos = (
+        (package_ledger.CENTRAL_REPOSITORY,)
+        if central_only
+        else ((repo, package_ledger.CENTRAL_REPOSITORY) if is_central else (repo,))
+    )
     require(isinstance(existing, dict), "incomplete release mapping inputs")
     require(existing.get("schemaVersion")==2 and existing.get("name")==name
             and existing.get("repository") in allowed_existing_repos
@@ -657,7 +701,7 @@ def map_verified_release(existing, release, ext, contract, assets, digests,
         require(previous_ledger["repositoryId"] == repository_id,
                 "previously admitted repository ID changed")
         history = package_ledger.superseded_releases(previous_ledger, latest, previous_admission)
-    return package_ledger.ledger_record(out, repository_id, latest, history)
+    return package_ledger.ledger_record(out, repository_id, latest, history, central_only=central_only)
 
 
 def project_first_intake_files(name, ledger, *, expected_identity_blob_sha, root=Path(".")):
@@ -673,7 +717,6 @@ def project_first_intake_files(name, ledger, *, expected_identity_blob_sha, root
         type(ledger) is dict
         and type(ledger.get("schemaVersion")) is int and ledger["schemaVersion"] == 1
         and ledger.get("name") == name
-        and ledger.get("repository") == "pgextwin/" + name
         and (ledger.get("upstream") or {}).get("repository") == FIRST_RELEASE_SOURCES[name],
         "unknown first-intake ledger identity",
     )
@@ -689,6 +732,13 @@ def project_first_intake_files(name, ledger, *, expected_identity_blob_sha, root
             "protected Catalog identity blob changed after verification")
     require(actual_blob_sha is not None, "protected Catalog identity missing for first intake")
     identity = read_identity(id_path, expected_name=name)
+    central_only = identity_records.is_central_only_identity(identity)
+    expected_repo = identity_records.expected_distribution_repository(name, identity)
+    require(
+        ledger.get("repository") == expected_repo
+        and (not central_only or ledger.get("repositoryId") == package_ledger.CENTRAL_REPOSITORY_ID),
+        "unknown first-intake ledger identity",
+    )
     require(
         identity["intake"]["class"] == "distributed"
         and identity["intake"]["distributionAllowed"] is True
@@ -704,11 +754,12 @@ def project_first_intake_files(name, ledger, *, expected_identity_blob_sha, root
     )
     try:
         current = package_ledger.current_release(ledger)
+        package_ledger.resolve_release_source(ledger, current, central_only=central_only)
     except (ValueError, KeyError, TypeError) as exc:
         raise Denied(str(exc)) from exc
     tag = current.get("releaseTag")
     published_at = current.get("publishedAt")
-    release_url = f"https://github.com/pgextwin/{name}/releases/tag/{tag}"
+    release_url = f"https://github.com/{expected_repo}/releases/tag/{tag}"
     require(
         isinstance(tag, str) and bool(tag)
         and isinstance(published_at, str) and len(published_at) >= 10,

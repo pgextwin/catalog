@@ -245,6 +245,88 @@ try
     Denies(() => CatalogReader.LoadLocal(v3Path), "new-format missing package ledger denied");
 
     File.WriteAllText(Path.Combine(v3Path, "packages", "pg_hint_plan.json"), MakeLedger("pg_hint_plan", true, includeDefaults: true));
+
+    // Central-only extension support (explicit distribution.centralOnly=true marker)
+    var centralOnlyId = JsonSerializer.Serialize(new
+    {
+        schemaVersion = 1,
+        name = "pg_central_synth",
+        upstreamRepository = "example/pg_central_synth",
+        description = "Synthetic central-only extension",
+        intake = new
+        {
+            @class = "distributed",
+            distributionAllowed = true,
+            registrationSource = "first-release-registry",
+            expectedUpstreamRepository = "example/pg_central_synth",
+            sealedUpstream = true
+        },
+        distribution = new
+        {
+            repository = "pgextwin/build",
+            centralOnly = true,
+            license = "PostgreSQL",
+            ledgerPath = "packages/pg_central_synth.json"
+        }
+    });
+    var centralOnlyLedger = JsonSerializer.Serialize(new
+    {
+        schemaVersion = 1,
+        name = "pg_central_synth",
+        displayName = "pg_central_synth",
+        description = "Synthetic central-only extension",
+        repository = "pgextwin/build",
+        license = "PostgreSQL",
+        architecture = "x64",
+        upstream = new { repository = "example/pg_central_synth" },
+        repositoryId = 1405931353L,
+        latestReleaseId = 303L,
+        unavailableMajors = Array.Empty<string>(),
+        releases = new[]
+        {
+            new
+            {
+                repository = "pgextwin/build",
+                repositoryId = 1405931353L,
+                releaseTag = "pg_central_synth/v1.0.0-windows.1",
+                releaseId = 303L,
+                publishedAt = "2026-12-08T15:55:10Z",
+                checksumsAsset = "SHA256SUMS.txt",
+                packages = new[]
+                {
+                    new
+                    {
+                        pgMajor = "17",
+                        version = "1.0.0",
+                        asset = "pg_central_synth-v1.0.0-pg17-windows-x64.zip",
+                        assetId = 170L,
+                        sha256 = new string('a', 64),
+                        license = new { name = "PostgreSQL", evidenceUrls = new[] { "https://github.com/pgextwin/build/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/extensions/pg_central_synth/licenses/LICENSE" } }
+                    }
+                }
+            }
+        }
+    });
+    File.WriteAllText(Path.Combine(v3Path, "identities", "pg_central_synth.json"), centralOnlyId);
+    File.WriteAllText(Path.Combine(v3Path, "packages", "pg_central_synth.json"), centralOnlyLedger);
+    var centralIndex = MakeCandidateIndex(
+        ["pg_central_synth", "pg_cron", "pg_hint_plan"],
+        [
+            new { name = "pg_central_synth", path = "identities/pg_central_synth.json", intakeClass = "distributed", ledgerPath = "packages/pg_central_synth.json" },
+            new { name = "pg_cron", path = "identities/pg_cron.json", intakeClass = "distributed", ledgerPath = "packages/pg_cron.json" },
+            new { name = "pg_hint_plan", path = "identities/pg_hint_plan.json", intakeClass = "distributed", ledgerPath = "packages/pg_hint_plan.json" },
+            new { name = "postgis", path = "identities/postgis.json", intakeClass = "research-only" }
+        ]);
+    File.WriteAllText(Path.Combine(v3Path, "index.json"), centralIndex);
+    var withCentral = CatalogReader.LoadLocal(v3Path);
+    Check(withCentral.Count == 3 && withCentral.Single(r => r.Name == "pg_central_synth").ReleaseTag == "pg_central_synth/v1.0.0-windows.1",
+        "central-only extension accepted when identity declares centralOnly=true");
+    File.Delete(Path.Combine(v3Path, "identities", "pg_central_synth.json"));
+    Denies(() => CatalogReader.LoadLocal(v3Path),
+        "central-only ledger claiming pgextwin/build without centralOnly identity denied");
+    File.Delete(Path.Combine(v3Path, "packages", "pg_central_synth.json"));
+    File.WriteAllText(Path.Combine(v3Path, "index.json"), v3Index);
+
     File.Delete(Path.Combine(v3Path, "index.json"));
     File.WriteAllText(Path.Combine(v3Path, "identities", "index.candidate.json"), v3Index);
     Denies(() => CatalogReader.LoadLocal(v3Path), "candidate-only index without root index.json denied");

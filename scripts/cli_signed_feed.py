@@ -10,6 +10,7 @@ import base64
 import hashlib
 import json
 import re
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -17,9 +18,10 @@ EXTENSION = re.compile(r"[a-z][a-z0-9_]*\Z")
 SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 LIMIT = 2_000_000
 if __package__:
-    from . import package_ledger as ledger
+    from . import identity_records, package_ledger as ledger
     from .release_inventory import ASSET, license_for, match_zip, release_assets, version_for
 else:
+    import identity_records
     import package_ledger as ledger
     from release_inventory import ASSET, license_for, match_zip, release_assets, version_for
 
@@ -204,17 +206,20 @@ def catalog_names(root, directory):
     return names
 
 
-def verify_ledger_admission(name, repository_id, release, load_admission, *, repository=None):
+def verify_ledger_admission(
+    name, repository_id, release, load_admission, *, repository=None, central_only=False
+):
     expected_repo = repository if repository is not None else release.get("repository", "pgextwin/" + name)
     is_central = expected_repo == ledger.CENTRAL_REPOSITORY
+    expected_top_repo = ledger.CENTRAL_REPOSITORY if central_only else "pgextwin/" + name
     commit = release["admission"]["catalogCommit"]
     admitted = load_admission(commit, name)
     if admitted.get("schemaVersion") == 1:
-        ledger.validate_ledger_semantics(admitted, expected_name=name)
+        ledger.validate_ledger_semantics(admitted, expected_name=name, central_only=central_only)
         original = ledger.current_release(admitted)
-        original_src = ledger.resolve_release_source(admitted, original)
+        original_src = ledger.resolve_release_source(admitted, original, central_only=central_only)
         recorded = {row["pgMajor"]: row for row in original["packages"]}
-        if (admitted["name"] != name or admitted["repository"] != "pgextwin/" + name or
+        if (admitted["name"] != name or admitted["repository"] != expected_top_repo or
                 original_src.repository != expected_repo or
                 original_src.repository_id != repository_id or
                 original["releaseId"] != release["releaseId"] or
@@ -231,7 +236,34 @@ def verify_ledger_admission(name, repository_id, release, load_admission, *, rep
         ledger.verify_legacy_inventory(name, release, load_admission)
 
 
-def build_feed(root, commit, load=None, *, load_admission=None):
+def _read_central_only_flag(root: Path, name: str, *, require_identity: bool) -> bool:
+    if not require_identity:
+        return False
+    identity = ledger.read_record(root / identity_records.IDENTITIES_DIR_NAME / (name + ".json"))
+    intake = identity.get("intake") if type(identity) is dict else None
+    dist = identity.get("distribution") if type(identity) is dict else None
+    if (
+        type(identity) is not dict
+        or identity.get("schemaVersion") != 1
+        or identity.get("name") != name
+        or type(intake) is not dict
+        or intake.get("class") != "distributed"
+        or intake.get("distributionAllowed") is not True
+        or type(dist) is not dict
+        or ("centralOnly" in dist and type(dist["centralOnly"]) is not bool)
+    ):
+        raise ValueError("Unsafe Catalog identity metadata")
+    central_only = identity_records.is_central_only_identity(identity)
+    expected_dist_repo = identity_records.expected_distribution_repository(name, identity)
+    if (
+        dist.get("repository") != expected_dist_repo
+        or (central_only and intake.get("registrationSource") != "first-release-registry")
+    ):
+        raise ValueError("Unsafe Catalog identity distribution repository")
+    return central_only
+
+
+def build_feed(root, commit, load=None, *, load_admission=None, excluded_partial_cohort=None):
     """Build v3 from the protected ledger. Explicit loaders support v2 replay."""
     if load is not None:
         return build_legacy_feed(root, commit, load, load_admission=load_admission)
@@ -239,26 +271,31 @@ def build_feed(root, commit, load=None, *, load_admission=None):
     root = Path(root)
     if not SHA40.fullmatch(commit):
         raise ValueError("Full protected Catalog commit required")
-    majors, optional = declared_majors(root)
+    majors, configured_optional = declared_majors(root)
     names = catalog_names(root, ledger.DIRECTORY)
+    index_doc = strict_object(source_bytes(root, "index.json").decode("utf-8"))
+    require_identities = index_doc.get("schemaVersion") == 3
     records = [ledger.read_record(root / ledger.DIRECTORY / (name + ".json")) for name in names]
     load_admission = load_admission or ledger.git_admissions(root)
     latest = [ledger.current_release(record) for record in records]
-    if optional and not any(row["pgMajor"] == optional for release in latest for row in release["packages"]):
-        optional = None
-    allowed = set(majors) | ({optional} if optional else set())
+    allowed_window = set(majors) | ({configured_optional} if configured_optional else set())
     extensions = []
+    excluded = []
     for name, record, current in zip(names, records, latest, strict=True):
-        ledger.validate_ledger_semantics(record, expected_name=name)
+        central_only = _read_central_only_flag(root, name, require_identity=require_identities)
+        ledger.validate_ledger_semantics(record, expected_name=name, central_only=central_only)
         repository_id = record["repositoryId"]
+        expected_top_repo = ledger.CENTRAL_REPOSITORY if central_only else "pgextwin/" + name
         if (record["schemaVersion"] != 1 or record["name"] != name or
-                record["repository"] != "pgextwin/" + name or record["architecture"] != "x64" or
-                type(repository_id) is not int or repository_id <= 0):
+                record["repository"] != expected_top_repo or record["architecture"] != "x64" or
+                type(repository_id) is not int or repository_id <= 0 or
+                (central_only and repository_id != ledger.CENTRAL_REPOSITORY_ID)):
             raise ValueError("Unsafe Catalog ledger identity")
         signed = []
         tags, release_ids, asset_ids, versions = set(), set(), set(), set()
+        skip_for_v3_partial_cohort = False
         for release in sorted(record["releases"], key=lambda row: row["releaseTag"]):
-            src = ledger.resolve_release_source(record, release)
+            src = ledger.resolve_release_source(record, release, central_only=central_only)
             tag, release_id = release["releaseTag"], release["releaseId"]
             if (tag in tags or type(release_id) is not int or
                     release_id <= 0 or release_id in release_ids or not release["packages"]):
@@ -273,6 +310,7 @@ def build_feed(root, commit, load=None, *, load_admission=None):
                     release,
                     load_admission,
                     repository=src.repository,
+                    central_only=central_only,
                 )
 
             packages = []
@@ -290,12 +328,24 @@ def build_feed(root, commit, load=None, *, load_admission=None):
                 release_majors.add(major)
                 versions.add((major, version))
                 asset_ids.add(asset_id)
-                if major in allowed:
+                if major in allowed_window:
                     packages.append({field: row[field] for field in ledger.ZIP_FIELDS})
-            if current_release and (not set(majors) <= release_majors or
-                    any(major not in allowed and not 14 <= int(major) < int(majors[0])
-                        for major in release_majors)):
-                raise ValueError(f"{name}: incomplete or unexpected latest signed-feed cohort")
+            if current_release:
+                if any(major not in allowed_window and not 14 <= int(major) < int(majors[0])
+                       for major in release_majors):
+                    raise ValueError(f"{name}: incomplete or unexpected latest signed-feed cohort")
+                if not set(majors) <= release_majors:
+                    # Option A backward compatibility for shipped v3 CLI clients (v0.7.0):
+                    # SignedPublicCatalogFeed.cs requires every extension present in the v3
+                    # feed to cover all required majors in config/cli-feed-majors.json.
+                    # Exclude central-route extensions whose valid latest release covers a
+                    # strict subset of the allowed window (e.g. PG17-19 only); malformed rows,
+                    # bad digests, duplicate assets, and unexpected majors still fail closed.
+                    if src.route == "central" and (release_majors & allowed_window):
+                        excluded.append((name, sorted(set(majors) - release_majors, key=int)))
+                        skip_for_v3_partial_cohort = True
+                    else:
+                        raise ValueError(f"{name}: incomplete or unexpected latest signed-feed cohort")
             if packages:
                 admission = {"catalogCommit": commit} if current_release else release["admission"]
                 if src.route == "central":
@@ -314,8 +364,35 @@ def build_feed(root, commit, load=None, *, load_admission=None):
                         "admission": admission,
                         "packages": packages,
                     })
-        extensions.append({"extension": name, "repositoryId": repository_id,
-                           "latestReleaseTag": current["releaseTag"], "releases": signed})
+        if not skip_for_v3_partial_cohort:
+            extensions.append({"extension": name, "repositoryId": repository_id,
+                               "latestReleaseTag": current["releaseTag"], "releases": signed})
+
+    if not extensions:
+        raise ValueError("Signed Catalog feed contains no full-cohort extensions")
+
+    optional = (
+        configured_optional
+        if configured_optional
+        and any(
+            row["pgMajor"] == configured_optional
+            for entry in extensions
+            for rel in entry["releases"]
+            if rel["releaseTag"] == entry["latestReleaseTag"]
+            for row in rel["packages"]
+        )
+        else None
+    )
+    if configured_optional and optional is None:
+        for entry in extensions:
+            entry["releases"] = [
+                {**rel, "packages": [p for p in rel["packages"] if p["pgMajor"] != configured_optional]}
+                for rel in entry["releases"]
+            ]
+            entry["releases"] = [rel for rel in entry["releases"] if rel["packages"]]
+
+    if excluded_partial_cohort is not None:
+        excluded_partial_cohort.extend(excluded)
 
     return feed_document(commit, majors, optional, extensions)
 
@@ -447,12 +524,18 @@ def main():
     path = Path(opts.output)
     if path.exists() or path.is_symlink():
         raise ValueError("Refuse to overwrite feed output")
-    feed = build_feed(opts.catalog, opts.commit)
+    excluded = []
+    feed = build_feed(opts.catalog, opts.commit, excluded_partial_cohort=excluded)
     data = canonical(feed)
     if len(data) > 2 * 1024 * 1024:
         raise ValueError("Signed Catalog feed exceeds 2MiB reader cap")
     with path.open("xb") as output:
         output.write(data)
+    for name, missing in excluded:
+        print(
+            f"CATALOG_FEED_EXCLUDED_PARTIAL_COHORT={name} MISSING_MAJORS={','.join(missing)}",
+            file=sys.stderr,
+        )
     count = sum(len(r["packages"]) for e in feed["extensions"] for r in e["releases"])
     print(f"CATALOG_FEED_READY={count} HASH={hashlib.sha256(data).hexdigest()} "
           f"ASSET={path.name} SIGNED=false PUBLISH=DENY")

@@ -10,6 +10,7 @@ from functools import cache
 from pathlib import Path
 
 if __package__:
+    from . import identity_records
     from .release_inventory import (
         ASSET,
         CENTRAL_REPOSITORY,
@@ -24,6 +25,7 @@ if __package__:
         version_for,
     )
 else:
+    import identity_records
     from release_inventory import (
         ASSET,
         CENTRAL_REPOSITORY,
@@ -101,7 +103,7 @@ def _require_schema_v1(ledger):
         )
 
 
-def resolve_release_source(ledger, release) -> ReleaseSource:
+def resolve_release_source(ledger, release, *, central_only: bool = False) -> ReleaseSource:
     """Resolve and validate the row-level distribution source for a ledger release."""
     _require_schema_v1(ledger)
     name = ledger.get("name")
@@ -109,8 +111,14 @@ def resolve_release_source(ledger, release) -> ReleaseSource:
         raise LedgerTripleError("H07_TRIPLE_CONTRADICTION", "Invalid ledger extension name")
     top_repo = ledger.get("repository")
     top_repo_id = ledger.get("repositoryId")
-    expected_top_repo = f"pgextwin/{name}"
-    if top_repo != expected_top_repo or type(top_repo_id) is not int or top_repo_id <= 0:
+    expected_top_repo = CENTRAL_REPOSITORY if central_only else f"pgextwin/{name}"
+    if central_only:
+        if top_repo != CENTRAL_REPOSITORY or type(top_repo_id) is not int or top_repo_id != CENTRAL_REPOSITORY_ID:
+            raise LedgerTripleError(
+                "V04_REPOSITORY_MISMATCH",
+                f"Central-only top-level ledger repository must be '{CENTRAL_REPOSITORY}' with repositoryId {CENTRAL_REPOSITORY_ID}",
+            )
+    elif top_repo != expected_top_repo or type(top_repo_id) is not int or top_repo_id <= 0:
         raise LedgerTripleError(
             "V04_REPOSITORY_MISMATCH",
             f"Top-level ledger repository must be '{expected_top_repo}' with positive repositoryId",
@@ -131,6 +139,11 @@ def resolve_release_source(ledger, release) -> ReleaseSource:
         raise LedgerTripleError("V06_RELEASE_TAG_MISMATCH", "Release row is missing releaseTag")
 
     if not has_repo:
+        if central_only:
+            raise LedgerTripleError(
+                "V04_REPOSITORY_MISMATCH",
+                f"Central-only extension '{name}' release row must explicitly specify central repository and repositoryId",
+            )
         if "/" in tag or not ASSET.fullmatch(tag):
             raise LedgerTripleError(
                 "V06_RELEASE_TAG_MISMATCH",
@@ -171,7 +184,7 @@ def resolve_release_source(ledger, release) -> ReleaseSource:
             inferred_from_top_level=False,
         )
 
-    if row_repo == expected_top_repo:
+    if not central_only and row_repo == expected_top_repo:
         if row_repo_id != top_repo_id:
             raise LedgerTripleError(
                 "V04_REPOSITORY_MISMATCH",
@@ -448,10 +461,11 @@ def verify_release_triple(
     expected_packaging_commit: str | None = None,
     require_marker: bool | None = None,
     require_target_commitish: bool = True,
+    central_only: bool = False,
 ):
     """Verify (repository, packagingCommit, releaseTag) triple without cross-route fallback."""
     row = select_release(ledger, release_id=release_id, release_tag=release_tag)
-    src = resolve_release_source(ledger, row)
+    src = resolve_release_source(ledger, row, central_only=central_only)
     name = ledger["name"]
     tag = row["releaseTag"]
 
@@ -534,7 +548,7 @@ def verify_release_triple(
     }
 
 
-def validate_ledger_semantics(ledger, *, expected_name=None):
+def validate_ledger_semantics(ledger, *, expected_name=None, central_only: bool = False):
     """Validate all ledger rows (latest + history) under unified PR-C1 semantics."""
     _require_schema_v1(ledger)
     name = ledger.get("name")
@@ -545,13 +559,14 @@ def validate_ledger_semantics(ledger, *, expected_name=None):
             "H07_TRIPLE_CONTRADICTION",
             f"Ledger name '{name}' does not match expected extension '{expected_name}'",
         )
-    if ledger.get("repository") != f"pgextwin/{name}":
+    expected_repo = CENTRAL_REPOSITORY if central_only else f"pgextwin/{name}"
+    if ledger.get("repository") != expected_repo:
         raise LedgerTripleError(
             "V04_REPOSITORY_MISMATCH",
-            f"Top-level ledger repository must be 'pgextwin/{name}'",
+            f"Top-level ledger repository must be '{expected_repo}'",
         )
     repo_id = ledger.get("repositoryId")
-    if type(repo_id) is not int or repo_id <= 0:
+    if type(repo_id) is not int or repo_id <= 0 or (central_only and repo_id != CENTRAL_REPOSITORY_ID):
         raise LedgerTripleError("V04_REPOSITORY_MISMATCH", "Top-level repositoryId must be a positive integer")
 
     releases = ledger.get("releases")
@@ -571,7 +586,7 @@ def validate_ledger_semantics(ledger, *, expected_name=None):
     seen_versions = set()
     resolved = []
     for rel in releases:
-        src = resolve_release_source(ledger, rel)
+        src = resolve_release_source(ledger, rel, central_only=central_only)
         tag = rel["releaseTag"]
         rel_id = rel.get("releaseId")
         if type(rel_id) is not int or rel_id <= 0:
@@ -623,16 +638,16 @@ def validate_ledger_semantics(ledger, *, expected_name=None):
     return resolved
 
 
-def assert_legacy_rows_preserved(before_ledger: dict, after_ledger: dict):
+def assert_legacy_rows_preserved(before_ledger: dict, after_ledger: dict, *, central_only: bool = False):
     """Ensure existing legacy rows are never mutated when new rows are appended."""
-    validate_ledger_semantics(before_ledger)
-    validate_ledger_semantics(after_ledger, expected_name=before_ledger["name"])
+    validate_ledger_semantics(before_ledger, central_only=central_only)
+    validate_ledger_semantics(after_ledger, expected_name=before_ledger["name"], central_only=central_only)
 
     before_latest_id = before_ledger["latestReleaseId"]
     after_by_id = {rel["releaseId"]: rel for rel in after_ledger["releases"]}
 
     for old_rel in before_ledger["releases"]:
-        old_src = resolve_release_source(before_ledger, old_rel)
+        old_src = resolve_release_source(before_ledger, old_rel, central_only=central_only)
         if old_src.route != "legacy":
             continue
         rid = old_rel["releaseId"]
@@ -794,10 +809,17 @@ def pin_release(
     return pinned
 
 
-def ledger_record(record, repository_id, latest, history):
+def ledger_record(record, repository_id, latest, history, *, central_only: bool = False):
     metadata = {key: value for key, value in record.items() if key not in
                 ("schemaVersion", "upstream", "latest", "postgresql", "releaseInventory")}
-    if latest.get("repository") == CENTRAL_REPOSITORY:
+    if central_only:
+        if type(repository_id) is not int or repository_id != CENTRAL_REPOSITORY_ID:
+            raise LedgerTripleError(
+                "V04_REPOSITORY_MISMATCH",
+                f"Central-only ledger requires repositoryId {CENTRAL_REPOSITORY_ID}, got {repository_id!r}",
+            )
+        metadata["repository"] = CENTRAL_REPOSITORY
+    elif latest.get("repository") == CENTRAL_REPOSITORY:
         metadata["repository"] = f"pgextwin/{record['name']}"
     upstream = {"repository": record["upstream"]["repository"]}
     packages = {row["pgMajor"] for row in latest["packages"]}
@@ -816,10 +838,10 @@ def ledger_record(record, repository_id, latest, history):
     }
 
 
-def website_record(ledger):
+def website_record(ledger, *, central_only: bool = False):
     """Keep the public extensions/<name>.json Catalog v2 contract."""
     latest = current_release(ledger)
-    src = resolve_release_source(ledger, latest)
+    src = resolve_release_source(ledger, latest, central_only=central_only)
     tag, repo = latest["releaseTag"], src.repository
     upstream = {"repository": ledger["upstream"]["repository"]}
     packages = latest["packages"]
@@ -1001,6 +1023,7 @@ def classify_release_route(
     *,
     has_central_rows: bool | None = None,
     catalog_state: dict | None = None,
+    central_only: bool = False,
 ) -> str:
     """Classify a package ledger release row into its single H-01..H-08 verification route.
 
@@ -1039,11 +1062,21 @@ def classify_release_route(
     name = ledger.get("name")
     top_repo = ledger.get("repository")
     top_repo_id = ledger.get("repositoryId")
+    if central_only:
+        top_repo_ok = (
+            top_repo == CENTRAL_REPOSITORY
+            and type(top_repo_id) is int
+            and top_repo_id == CENTRAL_REPOSITORY_ID
+        )
+    else:
+        top_repo_ok = (
+            top_repo == f"pgextwin/{name}"
+            and _is_positive_int(top_repo_id)
+        )
     if (
         not isinstance(name, str)
         or not NAME.fullmatch(name)
-        or top_repo != f"pgextwin/{name}"
-        or not _is_positive_int(top_repo_id)
+        or not top_repo_ok
     ):
         return "H-07"
 
@@ -1094,7 +1127,7 @@ def classify_release_route(
                 )
             return "H-02"
 
-        if row_repo == top_repo:
+        if not central_only and row_repo == top_repo:
             if row_repo_id != top_repo_id:
                 return "H-07"
             if "/" in tag or not ASSET.fullmatch(tag):
@@ -1104,10 +1137,16 @@ def classify_release_route(
                 )
             return "H-03" if has_central_rows else "H-01"
 
+        if central_only and row_repo == f"pgextwin/{name}":
+            return "H-07"
+
         raise LedgerTripleError(
             "C2_ROUTE_UNCLASSIFIED",
             f"Unclassified release row repository {row_repo!r} for extension '{name}'",
         )
+
+    if central_only:
+        return "H-07"
 
     if "/" in tag or not ASSET.fullmatch(tag):
         raise LedgerTripleError(
@@ -1203,6 +1242,7 @@ def verify_central_receipt_binding(
     receipt_ledger: dict | None = None,
     receipt_release: dict | None = None,
     receipt_catalog_commit: str | None = None,
+    central_only: bool = False,
 ) -> None:
     """Independently verify central T0-T3 manifest, ledger triple, and CLI DOWNLOAD-INFO.json binding.
 
@@ -1253,7 +1293,7 @@ def verify_central_receipt_binding(
     else:
         eff_receipt_commit = catalog_commit
 
-    route = classify_release_route(ledger, release)
+    route = classify_release_route(ledger, release, central_only=central_only)
     if route != "H-02":
         raise LedgerTripleError(
             "C2_CENTRAL_ROUTE_REQUIRED",
@@ -1283,7 +1323,7 @@ def verify_central_receipt_binding(
                 if isinstance(exc, LedgerTripleError):
                     raise
                 raise LedgerTripleError("C2_INVALID_INPUT", f"Invalid receipt_ledger: {exc}") from exc
-        receipt_route = classify_release_route(receipt_ledger, eff_receipt_release)
+        receipt_route = classify_release_route(receipt_ledger, eff_receipt_release, central_only=central_only)
         if receipt_route != "H-02":
             raise LedgerTripleError(
                 "C2_CENTRAL_ROUTE_REQUIRED",
@@ -1355,6 +1395,7 @@ def verify_central_receipt_binding(
                 expected_packaging_commit=protected_main_sha,
                 require_marker=True,
                 require_target_commitish=True,
+                central_only=central_only,
             )
         except LedgerTripleError as exc:
             raise LedgerTripleError(
@@ -1610,11 +1651,15 @@ def main():
         parser.error("Invalid extension name")
     filename = name + ".json"
     ledger = read_record(Path(DIRECTORY) / filename)
+    identity_path = Path(identity_records.IDENTITIES_DIR_NAME) / filename
+    central_only = False
+    if identity_path.is_file() and not identity_path.is_symlink():
+        central_only = identity_records.is_central_only_identity(read_record(identity_path))
     try:
-        validate_ledger_semantics(ledger, expected_name=name)
+        validate_ledger_semantics(ledger, expected_name=name, central_only=central_only)
     except ValueError as exc:
         parser.error(str(exc))
-    sys.stdout.buffer.write(json_bytes(website_record(ledger)))
+    sys.stdout.buffer.write(json_bytes(website_record(ledger, central_only=central_only)))
 
 
 if __name__ == "__main__":

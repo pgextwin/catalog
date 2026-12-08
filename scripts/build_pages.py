@@ -24,8 +24,9 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 if __package__:
-    from . import package_ledger  # noqa: E402
+    from . import identity_records, package_ledger  # noqa: E402
 else:
+    import identity_records  # noqa: E402
     import package_ledger  # noqa: E402
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -407,11 +408,15 @@ def project_distribution_from_identity(
     derived["displayName"] = identity.get("displayName", name)
     derived["description"] = identity["description"]
     derived["upstream"]["repository"] = identity["upstreamRepository"]
+    central_only = identity_records.is_central_only_identity(identity)
+    expected_dist_repo = identity_records.expected_distribution_repository(name, identity)
+    if dist.get("repository") != expected_dist_repo:
+        raise ValueError(f"Identity distribution repository mismatch for {name}")
     if release_source is not None and release_source.route == "central":
-        if dist.get("repository") != f"pgextwin/{name}":
-            raise ValueError(f"Identity distribution repository mismatch for {name}")
         derived["repository"] = release_source.repository
     else:
+        if central_only:
+            raise ValueError(f"Central-only extension {name} must use central release source")
         derived["repository"] = dist["repository"]
     derived["license"] = dist["license"]
     if "externalSourceRegistry" in dist:
@@ -445,13 +450,21 @@ def load_distributed_records(repo_root: Path, catalog_paths: dict) -> list[dict]
     pkg_dir = repo_root / catalog_paths["packagesDir"]
     id_dir = repo_root / catalog_paths["identitiesDir"]
     for name in names:
+        identity = read_json(id_dir / f"{name}.json")
+        central_only = identity_records.is_central_only_identity(identity)
+        expected_top_repo = identity_records.expected_distribution_repository(name, identity)
         ledger = package_ledger.read_record(pkg_dir / f"{name}.json")
-        if ledger.get("name") != name or ledger.get("repository") != f"pgextwin/{name}":
+        if (
+            ledger.get("name") != name
+            or ledger.get("repository") != expected_top_repo
+            or (central_only and ledger.get("repositoryId") != package_ledger.CENTRAL_REPOSITORY_ID)
+        ):
             raise ValueError(f"Package ledger identity mismatch for {name}")
         latest_row = package_ledger.current_release(ledger)
-        release_source = package_ledger.resolve_release_source(ledger, latest_row)
-        projected = package_ledger.website_record(ledger)
-        identity = read_json(id_dir / f"{name}.json")
+        release_source = package_ledger.resolve_release_source(
+            ledger, latest_row, central_only=central_only
+        )
+        projected = package_ledger.website_record(ledger, central_only=central_only)
         identity_derived = project_distribution_from_identity(
             name,
             identity,

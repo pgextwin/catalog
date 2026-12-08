@@ -147,11 +147,14 @@ def validate_landscape(root=ROOT):
             if isinstance(name, str):
                 implemented.add(name)
             dist = identity.get("distribution")
+            central_only = identity_records.is_central_only_identity(identity)
+            expected_repo = identity_records.expected_distribution_repository(path.stem, identity)
             if (
                 path.stem not in available
                 or intake.get("distributionAllowed") is not True
                 or not isinstance(dist, dict)
-                or dist.get("repository") != f"pgextwin/{path.stem}"
+                or (central_only and intake.get("registrationSource") != "first-release-registry")
+                or dist.get("repository") != expected_repo
                 or dist.get("ledgerPath") != f"{identity_records.PACKAGES_DIR_NAME}/{path.stem}.json"
             ):
                 add_error(f"{path.name}: invalid distribution catalog reference")
