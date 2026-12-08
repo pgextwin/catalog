@@ -17,7 +17,7 @@
     "ledgerPath": "packages/pg_textsearch.json"
   },
   "research": {
-    "lastReviewed": "2026-12-09",
+    "lastReviewed": "2026-12-08",
     "evidenceUrls": [
       "https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1",
       "https://github.com/timescale/pg_textsearch"
