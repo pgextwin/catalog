@@ -40,6 +40,25 @@ def _v3_index(names):
 
 
 def _ledger(name, release_id, tag="v1.0-windows.1", published_at="2026-10-20T01:00:00Z"):
+    ident = mod.DISTRIBUTED_IDENTITIES.get(name)
+    central_only = mod.identity_records.is_central_only_identity(ident)
+    if central_only:
+        central_tag = f"{name}/{tag}" if "/" not in tag else tag
+        return {
+            "schemaVersion": 1,
+            "name": name,
+            "repository": mod.package_ledger.CENTRAL_REPOSITORY,
+            "repositoryId": mod.package_ledger.CENTRAL_REPOSITORY_ID,
+            "latestReleaseId": release_id,
+            "releases": [{
+                "repository": mod.package_ledger.CENTRAL_REPOSITORY,
+                "repositoryId": mod.package_ledger.CENTRAL_REPOSITORY_ID,
+                "releaseId": release_id,
+                "releaseTag": central_tag,
+                "publishedAt": published_at,
+                "packages": [],
+            }],
+        }
     return {
         "schemaVersion": 1,
         "name": name,
@@ -57,10 +76,18 @@ def _ledger(name, release_id, tag="v1.0-windows.1", published_at="2026-10-20T01:
 def fixture():
     index = _v3_index(NAMES)
     records = {name: _ledger(name, i + 1) for i, name in enumerate(NAMES)}
-    published = {name: [
-        {"id": i + 1, "tag_name": "v1.0-windows.1", "draft": False,
-         "prerelease": False, "published_at": "2026-10-20T01:00:00Z"}
-    ] for i, name in enumerate(NAMES)}
+    published = {
+        name: [
+            {
+                "id": i + 1,
+                "tag_name": records[name]["releases"][0]["releaseTag"],
+                "draft": False,
+                "prerelease": False,
+                "published_at": "2026-10-20T01:00:00Z",
+            }
+        ]
+        for i, name in enumerate(NAMES)
+    }
     return index, records, published, []
 
 

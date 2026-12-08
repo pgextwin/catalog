@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_textsearch",
+  "displayName": "pg_textsearch",
+  "description": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "pg_textsearch"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "bm25-index-ranking-and-scan",
+        "description": "Preload pg_textsearch via shared_preload_libraries, run CREATE EXTENSION pg_textsearch, verify pg_textsearch.library_version and the bm25 access method, create a bm25 index with text_config='english', verify BM25 <@> ranking and Boolean @@ filtering return expected documents and EXPLAIN uses an Index Scan on the bm25 index.",
+        "evidence": [
+          "sql-result",
+          "query-plan"
+        ],
+        "postgresqlMajors": [
+          17,
+          18,
+          19
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pg_textsearch/tests/test-contract.json",
+    "commit": "c935b4e7b897934e1426d44c3300db099ddf1d35"
+  },
+  "upstream": {
+    "repository": "timescale/pg_textsearch"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 473972584,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_textsearch/v1.6.1-windows.1",
+      "releaseId": 473972584,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-08T15:55:10Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "17",
+          "version": "1.6.1",
+          "asset": "pg_textsearch-v1.6.1-pg17-windows-x64.zip",
+          "assetId": 851151898,
+          "sha256": "beea5751d204f624cc30fbf593ef80c0c9cb26e0dc1d8de526519363ca2b4041",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/c935b4e7b897934e1426d44c3300db099ddf1d35/extensions/pg_textsearch/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/c935b4e7b897934e1426d44c3300db099ddf1d35/extensions/pg_textsearch/licenses/NOTICE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_textsearch-v1.6.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_textsearch/v1.6.1-windows.1/pg_textsearch-v1.6.1-pg17-windows-x64.spdx.json",
+              "sha256": "9ccf8f7900865ae69fe9312475d9018f2543cde746d9e2fbe835240fc5ebd7fb"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.6.1",
+          "asset": "pg_textsearch-v1.6.1-pg18-windows-x64.zip",
+          "assetId": 851151951,
+          "sha256": "0510c68a79389f85618589d90660f9d81a7c91b4ce13f17d12c2a3b3e410aa73",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/c935b4e7b897934e1426d44c3300db099ddf1d35/extensions/pg_textsearch/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/c935b4e7b897934e1426d44c3300db099ddf1d35/extensions/pg_textsearch/licenses/NOTICE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_textsearch-v1.6.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_textsearch/v1.6.1-windows.1/pg_textsearch-v1.6.1-pg18-windows-x64.spdx.json",
+              "sha256": "f365b91f21b7864d40a403bf437f9cc806d351ebe7727be1888d4f5ea3491ff1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.6.1",
+          "asset": "pg_textsearch-v1.6.1-pg19-windows-x64.zip",
+          "assetId": 851152025,
+          "sha256": "ed20e54bd4b8d15553c963d6a9305f04a8d0e9eff39d99965c61fdedeaaca093",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/c935b4e7b897934e1426d44c3300db099ddf1d35/extensions/pg_textsearch/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/c935b4e7b897934e1426d44c3300db099ddf1d35/extensions/pg_textsearch/licenses/NOTICE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_textsearch-v1.6.1-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_textsearch/v1.6.1-windows.1/pg_textsearch-v1.6.1-pg19-windows-x64.spdx.json",
+              "sha256": "4a1e6aaa9072851cb44df1ec1ad622a45816203754e0c04124533c7c99634834"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -351,9 +351,12 @@ if (File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "index.json")))
     using var feedCohort = StrictJson.Parse(File.ReadAllBytes("config/cli-feed-majors.json"));
     var feedMajors = feedCohort.RootElement.GetProperty("postgresqlMajors").EnumerateArray()
         .Select(major => major.GetString()).ToArray();
-    Check(feedMajors.Length > 0 && records.All(record =>
-        feedMajors.All(major => record.Versions.Any(version => version.Major == major))),
-        "actual local Catalog covers all configured feed majors");
+    Check(feedMajors.Length > 0 &&
+        records.Where(record => record.Name != "pg_textsearch").All(record =>
+            feedMajors.All(major => record.Versions.Any(version => version.Major == major))) &&
+        records.Single(record => record.Name == "pg_textsearch").Versions
+            .Select(v => v.Major).SequenceEqual(["17", "18", "19"]),
+        "actual local Catalog covers all configured feed majors for full-cohort extensions and PG17-19 for pg_textsearch");
 }
 await BatchDownloadTests.RunAsync(Check);
 await AuthenticatedCatalogHeadTests.RunAsync(Check);

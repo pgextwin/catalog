@@ -127,6 +127,13 @@
     "ja": "SQL実行計画の統計情報を収集する拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_textsearch.distribution": {
+    "extension": "pg_textsearch",
+    "purpose": "distribution",
+    "sourceEn": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
+    "sourceBlobSha256": "56cb358a35864d74eaecf931c85b69d6283fd79e13d8ac91ee61e85daa739bb2",
+    "ja": "PostgreSQL 17〜19向けのBM25ランク付き全文検索拡張機能（PostgreSQL 15〜16は上流非対応。shared_preload_librariesへの設定とサーバー再起動が必要）。"
+  },
   "pg_track_settings.distribution": {
     "extension": "pg_track_settings",
     "purpose": "distribution",
@@ -342,6 +349,13 @@
     "sourceBlobSha256": "3639ce1eb2a5c4870a8b51612877e4030d00dae9359bf1ddfa4e138843688b39",
     "ja": "SQL実行計画の統計情報を収集する拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_textsearch.landscape": {
+    "extension": "pg_textsearch",
+    "purpose": "landscape",
+    "sourceEn": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
+    "sourceBlobSha256": "56cb358a35864d74eaecf931c85b69d6283fd79e13d8ac91ee61e85daa739bb2",
+    "ja": "PostgreSQL 17〜19向けのBM25ランク付き全文検索拡張機能（PostgreSQL 15〜16は上流非対応。shared_preload_librariesへの設定とサーバー再起動が必要）。"
   },
   "pg_track_settings.landscape": {
     "extension": "pg_track_settings",
