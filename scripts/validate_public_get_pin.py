@@ -104,6 +104,9 @@ def validate_document(doc, dirname, *, now, source="pg_trickle",
     if source == "portalcorp_pgvector":
         validate_portalcorp_records(rows)
         return "ACTIVE" if issued <= now < expiry else "EXPIRED_ARCHIVE_DOWNLOAD_DENY"
+    if source == "pglogical":
+        validate_pglogical_records(rows)
+        return "ACTIVE" if issued <= now < expiry else "EXPIRED_ARCHIVE_DOWNLOAD_DENY"
     if source == "qualified_cohort":
         # Old five/seven runs remain immutable archives. The current eleven-asset
         # cohort has a separate exact source, PG ABI, asset and rights allowlist.
@@ -208,6 +211,55 @@ def validate_portalcorp_records(rows):
                     for k in ("targetEnvironment", "noticeTreatment", "dependencyTreatment"))
             and "https://github.com/pgvector/pgvector/blob/v0.8.0/LICENSE"
                 in row["noticeTreatment"], "portalcorp runtime or source NOTICE missing")
+
+
+def validate_pglogical_records(rows):
+    """Exactly four owner-signed community pglogical 2.4.8-w1 ZIPs (PG15-18)."""
+    pins = {
+        "15": (541766450, 176749,
+               "ff60107d6adef9a5b61dc2b78214f8ac9831a8df8f230a9cd9c90e7f7d3ebef2"),
+        "16": (541766449, 176275,
+               "be599b6d3171cbb4d12d26bab51f909cb179af3ad7b4b6768c5fb89f4dec1157"),
+        "17": (541766446, 176170,
+               "3cba8b233db52835ca62586d337132c816c42237151716e57dfa28a860633d7b"),
+        "18": (541766448, 176460,
+               "1f69a4528b506a1bda01b8171f83d44268bbefe08b0adab49e00788c26d52eb3"),
+    }
+    require(type(rows) is list and len(rows) == 4,
+            "unexpected owner-signed pglogical cohort length")
+    for pg, row in zip(("15", "16", "17", "18"), rows):
+        require(type(row) is dict and set(row) == ROW_KEYS,
+                "unexpected original pglogical record keys")
+        aid, size, sha = pins[pg]
+        name = f"pglogical-2.4.8-pg{pg}-w1-x64.zip"
+        for key, val in (
+            ("sourceGroup", "external"), ("extension", "pglogical"), ("pgMajor", pg),
+            ("sourceRepo", "semihkiroglu/pglogical-windows"), ("repositoryId", 1324318750),
+            ("releaseTag", "2.4.8-w1"), ("releaseId", 381578857),
+            ("assetName", name), ("assetId", aid), ("originalBytes", size),
+            ("originalSha256", sha),
+            ("originalProviderUrl",
+             f"https://github.com/semihkiroglu/pglogical-windows/releases/download/2.4.8-w1/{name}"),
+            ("licenseUrl",
+             "https://github.com/semihkiroglu/pglogical-windows/blob/2.4.8-w1/LICENSE"),
+            ("approvedOperation", OP), ("downloadAuthorized", True),
+            ("mirrorAuthorized", False),
+        ):
+            require(type(row[key]) is type(val) and row[key] == val,
+                    "unknown signed pglogical exact-asset source: " + key)
+        require(all(type(row[k]) is str and len(row[k]) >= 100
+                    for k in ("noticeTreatment", "dependencyTreatment"))
+                and type(row["targetEnvironment"]) is str
+                and len(row["targetEnvironment"]) >= 60
+                and "PostgreSQL " + pg in row["targetEnvironment"]
+                and "Windows x64" in row["targetEnvironment"]
+                and "https://github.com/2ndQuadrant/pglogical/blob/REL2_4_8/COPYRIGHT"
+                    in row["noticeTreatment"]
+                and "https://github.com/semihkiroglu/pglogical-windows/blob/2.4.8-w1/THIRD_PARTY_NOTICES.md"
+                    in row["noticeTreatment"]
+                and "semihkiroglu/pglogical-windows" in row["dependencyTreatment"]
+                and "33683623757" in row["dependencyTreatment"],
+                "unreviewed pglogical PG ABI/NOTICE/provenance in signed record")
 
 
 def validate_reviewed_pg18_records(rows):
@@ -425,7 +477,8 @@ def scan(root, *, now, online=True, all_online=False):
         return []
     require(parent.is_dir() and not parent.is_symlink(), "unsafe source pin parent")
     names = {x.name for x in parent.iterdir()}
-    require(bool(names) and names <= {"pg_trickle", "hypopg", "portalcorp_pgvector", "qualified_cohort"},
+    require(bool(names) and names <= {"pg_trickle", "hypopg", "portalcorp_pgvector",
+                                      "qualified_cohort", "pglogical"},
             "unknown or unapproved signed original provider")
     outputs = []
     for source_name in sorted(names):

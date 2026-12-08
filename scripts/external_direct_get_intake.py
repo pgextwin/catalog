@@ -120,7 +120,8 @@ def validate_intake(doc):
         require(runtime["repository"] == "pgextwin/catalog"
                 and type(runtime["runId"]) is int and runtime["runId"] > 0
                 and type(runtime["runAttempt"]) is int and runtime["runAttempt"] == 1
-                and runtime["event"] == "push" and runtime["conclusion"] == "success"
+                and runtime["event"] in ("push", "pull_request")
+                and runtime["conclusion"] == "success"
                 and type(runtime["headSha"]) is str
                 and SHA40.fullmatch(runtime["headSha"]) is not None
                 and type(runtime["scope"]) is str
