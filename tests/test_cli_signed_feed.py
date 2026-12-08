@@ -744,6 +744,77 @@ class FormalizedV3FeedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cli_signed_feed.catalog_names(v3_repo, package_ledger.DIRECTORY)
 
+    def test_v3_partial_cohort_central_only_extension_is_excluded_safely(self):
+        import copy
+        from scripts import identity_records
+
+        v3_repo, v3_sha, _, _, cli_signed_feed, package_ledger = self._build_temp_repos()
+        admissions = package_ledger.git_admissions(v3_repo)
+        baseline = cli_signed_feed.build_feed(v3_repo, v3_sha, load_admission=admissions)
+        baseline_bytes = cli_signed_feed.canonical(baseline)
+
+        partial_id = {
+            "schemaVersion": 1,
+            "name": "pg_partial_central",
+            "upstreamRepository": "example/pg_partial_central",
+            "description": "Synthetic PG17-19 central-only extension",
+            "intake": {
+                "class": "distributed",
+                "distributionAllowed": True,
+                "registrationSource": "first-release-registry",
+                "expectedUpstreamRepository": "example/pg_partial_central",
+                "sealedUpstream": True,
+            },
+            "distribution": {
+                "repository": package_ledger.CENTRAL_REPOSITORY,
+                "centralOnly": True,
+                "license": "PostgreSQL",
+                "ledgerPath": "packages/pg_partial_central.json",
+            },
+            "research": {
+                "lastReviewed": "2026-12-08",
+                "evidenceUrls": ["https://github.com/example/pg_partial_central"],
+                "windowsBinarySources": [],
+            },
+        }
+        orafce_ledger = package_ledger.read_record(v3_repo / "packages" / "orafce.json")
+        partial_ledger = copy.deepcopy(orafce_ledger)
+        partial_ledger["name"] = "pg_partial_central"
+        partial_ledger["displayName"] = "pg_partial_central"
+        partial_ledger["repository"] = package_ledger.CENTRAL_REPOSITORY
+        partial_ledger["repositoryId"] = package_ledger.CENTRAL_REPOSITORY_ID
+        partial_ledger["upstream"] = {"repository": "example/pg_partial_central"}
+        rel = partial_ledger["releases"][0]
+        rel["releaseTag"] = "pg_partial_central/v1.0.0-windows.1"
+        rel["releaseId"] = 999111222
+        partial_ledger["latestReleaseId"] = 999111222
+        rel["repository"] = package_ledger.CENTRAL_REPOSITORY
+        rel["repositoryId"] = package_ledger.CENTRAL_REPOSITORY_ID
+        rel["packages"] = [
+            {
+                **p,
+                "version": "1.0.0",
+                "asset": f"pg_partial_central-v1.0.0-pg{p['pgMajor']}-windows-x64.zip",
+                "assetId": 999111220 + int(p["pgMajor"]),
+            }
+            for p in rel["packages"]
+            if p["pgMajor"] in ("17", "18", "19")
+        ]
+        (v3_repo / "identities" / "pg_partial_central.json").write_bytes(package_ledger.json_bytes(partial_id))
+        (v3_repo / "packages" / "pg_partial_central.json").write_bytes(package_ledger.json_bytes(partial_ledger))
+        all_ids = {
+            p.stem: package_ledger.read_record(p)
+            for p in sorted((v3_repo / "identities").glob("*.json"))
+        }
+        (v3_repo / "index.json").write_bytes(package_ledger.json_bytes(identity_records.build_index_v3(all_ids)))
+
+        excluded = []
+        feed = cli_signed_feed.build_feed(
+            v3_repo, v3_sha, load_admission=admissions, excluded_partial_cohort=excluded
+        )
+        self.assertEqual(excluded, [("pg_partial_central", ["15", "16"])])
+        self.assertEqual(cli_signed_feed.canonical(feed), baseline_bytes)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,9 +47,11 @@ public static class AuthenticatedLatestReleasePins
         var result = new List<ReleasePins>();
         foreach (var extension in names.OrderBy(x => x.Name, StringComparer.Ordinal))
         {
+            var isCentralOnly = ReadCentralOnlyIdentity(snapshot.CatalogPath, extension.Name);
             var recordFile = Path.Combine(snapshot.CatalogPath, "packages", extension.Name + ".json");
             using var recordDoc = StrictJson.Parse(File.ReadAllBytes(recordFile));
-            var (tag, targetRepo, targetRepoId, packagesByMajor) = ReadLatestLedgerPackages(recordDoc.RootElement, extension.Name);
+            var (tag, targetRepo, targetRepoId, packagesByMajor) = ReadLatestLedgerPackages(
+                recordDoc.RootElement, extension.Name, isCentralOnly);
             if (!PinnedReleaseSelector.SafeReleaseTag(tag, targetRepo, extension.Name))
                 throw new InvalidDataException("Unsafe Catalog-selected release tag");
 
@@ -122,17 +124,48 @@ public static class AuthenticatedLatestReleasePins
         return result;
     }
 
+    private static bool ReadCentralOnlyIdentity(string catalogPath, string expectedName)
+    {
+        var identityFile = Path.Combine(catalogPath, "identities", expectedName + ".json");
+        if (!File.Exists(identityFile))
+            return false;
+        using var doc = StrictJson.Parse(File.ReadAllBytes(identityFile));
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty("distribution", out var dist) ||
+            dist.ValueKind != JsonValueKind.Object ||
+            !dist.TryGetProperty("centralOnly", out var centralOnlyEl))
+            return false;
+        if (centralOnlyEl.ValueKind == JsonValueKind.False)
+            return false;
+        if (centralOnlyEl.ValueKind != JsonValueKind.True)
+            throw new InvalidDataException("Invalid centralOnly marker in Catalog identity: " + expectedName);
+        if (!root.TryGetProperty("schemaVersion", out var schema) ||
+            schema.ValueKind != JsonValueKind.Number || !schema.TryGetInt32(out var ver) || ver != 1 ||
+            !root.TryGetProperty("name", out var nameEl) || nameEl.GetString() != expectedName ||
+            !root.TryGetProperty("intake", out var intake) || intake.ValueKind != JsonValueKind.Object ||
+            !intake.TryGetProperty("class", out var cls) || cls.GetString() != "distributed" ||
+            !intake.TryGetProperty("distributionAllowed", out var allowed) || allowed.ValueKind != JsonValueKind.True ||
+            !intake.TryGetProperty("registrationSource", out var regSrc) || regSrc.GetString() != "first-release-registry" ||
+            !dist.TryGetProperty("repository", out var repoEl) || repoEl.GetString() != PinnedReleaseSelector.CentralRepository ||
+            !dist.TryGetProperty("ledgerPath", out var ledgerEl) || ledgerEl.GetString() != "packages/" + expectedName + ".json")
+            throw new InvalidDataException("Invalid central-only Catalog identity: " + expectedName);
+        return true;
+    }
+
     private static (string Tag, string Repository, long RepositoryId, Dictionary<string, (string Asset, string Sha256)> Packages)
-        ReadLatestLedgerPackages(JsonElement record, string expectedName)
+        ReadLatestLedgerPackages(JsonElement record, string expectedName, bool isCentralOnly)
     {
         var legacyRepo = "pgextwin/" + expectedName;
+        var expectedTopRepo = isCentralOnly ? PinnedReleaseSelector.CentralRepository : legacyRepo;
         if (record.ValueKind != JsonValueKind.Object ||
             !record.TryGetProperty("schemaVersion", out var schema) ||
             schema.ValueKind != JsonValueKind.Number || !schema.TryGetInt32(out var ver) || ver != 1 ||
             !record.TryGetProperty("name", out var nameEl) || nameEl.GetString() != expectedName ||
-            !record.TryGetProperty("repository", out var repoEl) || repoEl.GetString() != legacyRepo ||
+            !record.TryGetProperty("repository", out var repoEl) || repoEl.GetString() != expectedTopRepo ||
             !record.TryGetProperty("repositoryId", out var topRepoIdEl) ||
             topRepoIdEl.ValueKind != JsonValueKind.Number || !topRepoIdEl.TryGetInt64(out var topRepoId) || topRepoId <= 0 ||
+            (isCentralOnly && topRepoId != PinnedReleaseSelector.CentralRepositoryId) ||
             !record.TryGetProperty("latestReleaseId", out var latestIdEl) ||
             latestIdEl.ValueKind != JsonValueKind.Number || !latestIdEl.TryGetInt64(out var latestId) || latestId <= 0 ||
             !record.TryGetProperty("unavailableMajors", out var unavailEl) || unavailEl.ValueKind != JsonValueKind.Array ||
@@ -179,6 +212,8 @@ public static class AuthenticatedLatestReleasePins
         long targetRepoId;
         if (!hasRowRepo)
         {
+            if (isCentralOnly)
+                throw new InvalidDataException("Central-only Catalog ledger release must specify central repository: " + expectedName);
             if (!PinnedReleaseSelector.SafeAssetName(tag))
                 throw new InvalidDataException("Legacy Catalog release tag cannot contain slash: " + expectedName);
             targetRepo = legacyRepo;
@@ -199,7 +234,7 @@ public static class AuthenticatedLatestReleasePins
                 targetRepo = PinnedReleaseSelector.CentralRepository;
                 targetRepoId = PinnedReleaseSelector.CentralRepositoryId;
             }
-            else if (rowRepo == legacyRepo)
+            else if (!isCentralOnly && rowRepo == legacyRepo)
             {
                 if (rowRepoId != topRepoId || !PinnedReleaseSelector.SafeAssetName(tag))
                     throw new InvalidDataException("Invalid explicit legacy ledger release repository or tag: " + expectedName);

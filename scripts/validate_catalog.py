@@ -191,7 +191,7 @@ def validate_runtime_and_capabilities(record, errors):
         )
 
 
-def validate_record_semantics(name, record):
+def validate_record_semantics(name, record, *, central_only=False):
     errors = []
     if record.get("schemaVersion") != 2:
         errors.append("schemaVersion must be 2")
@@ -257,7 +257,12 @@ def validate_record_semantics(name, record):
     source = record.get("capabilitiesSource", {})
     record_repo = record.get("repository")
     expected_ext_repo = f"pgextwin/{name}"
-    if record_repo == package_ledger.CENTRAL_REPOSITORY:
+    if central_only:
+        if source.get("repository") != package_ledger.CENTRAL_REPOSITORY:
+            errors.append(
+                "capabilitiesSource.repository must be pgextwin/build for central-only extension"
+            )
+    elif record_repo == package_ledger.CENTRAL_REPOSITORY:
         if source.get("repository") not in (expected_ext_repo, package_ledger.CENTRAL_REPOSITORY):
             errors.append(
                 "capabilitiesSource.repository must match extension or central repository"
@@ -397,6 +402,7 @@ def verify_release(
     expected_packaging_commit=None,
     manifest_package=None,
     require_packaging_commit=False,
+    central_only=False,
 ):
     repository = record["repository"]
     latest = record["latest"]
@@ -466,6 +472,7 @@ def verify_release(
                         or expected_packaging_commit is not None
                         or manifest_package is not None
                     ),
+                    central_only=central_only,
                 )
             else:
                 route = "central" if is_central else "legacy"
@@ -722,8 +729,18 @@ def validate_identities(root=ROOT):
                 if not isinstance(dist, dict):
                     errors.append(f"{rel_path}.distribution: missing object on distributed identity")
                 else:
-                    if dist.get("repository") != f"pgextwin/{name}":
-                        errors.append(f"{rel_path}.distribution.repository: must be pgextwin/{name}")
+                    central_only = identity_records.is_central_only_identity(identity)
+                    if central_only and reg_source != "first-release-registry":
+                        errors.append(
+                            f"{rel_path}.distribution.centralOnly: only first-release-registry extensions may be centralOnly"
+                        )
+                    if central_only and name in verified_release_record.SEALED_FIRST_RELEASE_UPSTREAM:
+                        errors.append(
+                            f"{rel_path}.distribution.centralOnly: sealed legacy-repo extension cannot be centralOnly"
+                        )
+                    expected_dist_repo = identity_records.expected_distribution_repository(name, identity)
+                    if dist.get("repository") != expected_dist_repo:
+                        errors.append(f"{rel_path}.distribution.repository: must be {expected_dist_repo}")
                     if dist.get("ledgerPath") != f"{package_ledger.DIRECTORY}/{name}.json":
                         errors.append(
                             f"{rel_path}.distribution.ledgerPath: must be {package_ledger.DIRECTORY}/{name}.json"
@@ -876,7 +893,8 @@ def validate_identity_distribution(name: str, identity: dict, projected: dict, *
             f"{rel_path}.upstreamRepository: differs from {package_ledger.DIRECTORY}/{name}.json"
         )
 
-    expected_repo = f"pgextwin/{name}"
+    central_only = identity_records.is_central_only_identity(identity)
+    expected_repo = identity_records.expected_distribution_repository(name, identity)
     if dist.get("repository") != expected_repo:
         errors.append(
             f"{rel_path}.distribution.repository: differs from {package_ledger.DIRECTORY}/{name}.json"
@@ -889,12 +907,13 @@ def validate_identity_distribution(name: str, identity: dict, projected: dict, *
     else:
         try:
             latest_src = package_ledger.resolve_release_source(
-                ledger, package_ledger.current_release(ledger)
+                ledger, package_ledger.current_release(ledger), central_only=central_only
             )
         except ValueError:
             latest_src = None
         if (
             ledger.get("repository") != expected_repo
+            or (central_only and ledger.get("repositoryId") != package_ledger.CENTRAL_REPOSITORY_ID)
             or latest_src is None
             or projected.get("repository") != latest_src.repository
         ):
@@ -918,7 +937,7 @@ def validate_identity_distribution(name: str, identity: dict, projected: dict, *
 
 
 
-def validate_ledger_routes(ledger, *, catalog_state=None):
+def validate_ledger_routes(ledger, *, catalog_state=None, central_only=False):
     """Classify every release row in a ledger and reject H-04/H-07/H-08/unclassified rows (V-08)."""
     errors = []
     if type(ledger) is not dict:
@@ -938,6 +957,7 @@ def validate_ledger_routes(ledger, *, catalog_state=None):
                 rel,
                 has_central_rows=has_central_rows,
                 catalog_state=catalog_state,
+                central_only=central_only,
             )
         except package_ledger.LedgerTripleError as exc:
             errors.append(f"release route classification failed for {tag!r}: {exc}")
@@ -1008,18 +1028,19 @@ def validate_catalog(verify_remote=False, root=ROOT):
             errors.append(f"{id_rel}: {exc}")
             continue
 
+        central_only = identity_records.is_central_only_identity(identity)
         try:
             ledger_path = ledger_dir / f"{name}.json"
             ledger = package_ledger.read_record(ledger_path)
-            route_errors = validate_ledger_routes(ledger)
+            route_errors = validate_ledger_routes(ledger, central_only=central_only)
             if route_errors:
                 errors.extend(
                     f"{package_ledger.DIRECTORY}/{name}.json: {message}"
                     for message in route_errors
                 )
             ledger_validator.validate(ledger)
-            package_ledger.validate_ledger_semantics(ledger, expected_name=name)
-            record = package_ledger.website_record(ledger)
+            package_ledger.validate_ledger_semantics(ledger, expected_name=name, central_only=central_only)
+            record = package_ledger.website_record(ledger, central_only=central_only)
         except (ValueError, KeyError, TypeError, OSError) as exc:
             errors.append(f"{package_ledger.DIRECTORY}/{name}.json: {exc}")
             continue
@@ -1028,13 +1049,13 @@ def validate_catalog(verify_remote=False, root=ROOT):
             continue
 
         errors.extend(validate_identity_distribution(name, identity, record, ledger=ledger))
-        records[name] = (record, package_ledger.current_release(ledger), ledger)
+        records[name] = (record, package_ledger.current_release(ledger), ledger, central_only)
         errors.extend(
             schema_errors(extension_schema, record, f"{package_ledger.DIRECTORY}/{name}.json")
         )
         errors.extend(
             f"{package_ledger.DIRECTORY}/{name}.json: {message}"
-            for message in validate_record_semantics(name, record)
+            for message in validate_record_semantics(name, record, central_only=central_only)
         )
 
     errors.extend(validate_identities(root))
@@ -1042,7 +1063,7 @@ def validate_catalog(verify_remote=False, root=ROOT):
 
     if verify_remote:
         token = os.environ.get("GITHUB_TOKEN")
-        for name, (record, pinned, ledger) in records.items():
+        for name, (record, pinned, ledger, central_only) in records.items():
             try:
                 source_errors = verify_capability_source(record, token)
                 errors.extend(
@@ -1055,7 +1076,9 @@ def validate_catalog(verify_remote=False, root=ROOT):
                 )
 
             try:
-                release_errors = verify_release(record, token, pinned, ledger=ledger)
+                release_errors = verify_release(
+                    record, token, pinned, ledger=ledger, central_only=central_only
+                )
                 errors.extend(
                     f"{package_ledger.DIRECTORY}/{name}.json: remote release verification: {message}"
                     for message in release_errors

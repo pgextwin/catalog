@@ -29,6 +29,8 @@ internal static class AuthenticatedCatalogHeadTests
         public bool OptionalPg19;
         public bool CentralHypopg;
         public bool CentralIdentityRepo;
+        public bool CentralOnlyFuture;
+        public bool UnmarkedCentralTopRepo;
         public int LedgerSchemaVersion = 1;
         public List<string> RequestedRawPaths = [];
         public List<string> RequestedApiPaths = [];
@@ -132,6 +134,41 @@ internal static class AuthenticatedCatalogHeadTests
                         tag_name = cTag,
                         draft = DraftRelease,
                         published_at = "2026-11-29T00:00:00Z",
+                        assets
+                    });
+                }
+                else if (repoName == "build" && req.RequestUri.AbsoluteUri.EndsWith(
+                    "/repos/pgextwin/build/releases/tags/future_registered%2Fv1.0.0-windows.1", StringComparison.Ordinal))
+                {
+                    var assets = new List<object>();
+                    long assetId = 950;
+                    const string cTag = "future_registered/v1.0.0-windows.1";
+                    foreach (var major in new[] { "14", "15", "16", "17", "18" })
+                    {
+                        var asset = "future_registered-v1-pg" + major + "-windows-x64.zip";
+                        assets.Add(new
+                        {
+                            id = ++assetId,
+                            name = asset,
+                            state = "uploaded",
+                            browser_download_url = "https://github.com/pgextwin/build/releases/download/" + cTag + "/" + asset,
+                            digest = "sha256:" + new string('a', 64)
+                        });
+                    }
+                    assets.Add(new
+                    {
+                        id = ++assetId,
+                        name = "SHA256SUMS.txt",
+                        state = "uploaded",
+                        browser_download_url = "https://github.com/pgextwin/build/releases/download/" + cTag + "/SHA256SUMS.txt",
+                        digest = "sha256:" + new string('c', 64)
+                    });
+                    body = JsonSerializer.Serialize(new
+                    {
+                        id = 9998,
+                        tag_name = cTag,
+                        draft = DraftRelease,
+                        published_at = "2026-12-08T15:55:10Z",
                         assets
                     });
                 }
@@ -242,6 +279,29 @@ internal static class AuthenticatedCatalogHeadTests
                             distributionAllowed = false
                         }
                     })
+                    : CentralOnlyFuture && name == "future_registered"
+                    ? JsonSerializer.Serialize(new
+                    {
+                        schemaVersion = 1,
+                        name = identityName,
+                        upstreamRepository = "example/" + name,
+                        description = "synthetic",
+                        intake = new
+                        {
+                            @class = "distributed",
+                            distributionAllowed = true,
+                            registrationSource = "first-release-registry",
+                            expectedUpstreamRepository = "example/" + name,
+                            sealedUpstream = true
+                        },
+                        distribution = new
+                        {
+                            repository = PinnedReleaseSelector.CentralRepository,
+                            centralOnly = true,
+                            license = "PostgreSQL",
+                            ledgerPath = "packages/" + name + ".json"
+                        }
+                    })
                     : JsonSerializer.Serialize(new
                     {
                         schemaVersion = 1,
@@ -287,6 +347,7 @@ internal static class AuthenticatedCatalogHeadTests
                     }
                 }).ToArray();
                 var isCentralRow = CentralHypopg && name == "hypopg";
+                var isCentralOnlyFuture = (CentralOnlyFuture || UnmarkedCentralTopRepo) && name == "future_registered";
                 object releaseRow = isCentralRow
                     ? new
                     {
@@ -295,6 +356,17 @@ internal static class AuthenticatedCatalogHeadTests
                         releaseTag = "hypopg/v1.4.6-windows.1",
                         releaseId = 9999L,
                         publishedAt = "2026-11-29T00:00:00Z",
+                        checksumsAsset = "SHA256SUMS.txt",
+                        packages
+                    }
+                    : isCentralOnlyFuture
+                    ? new
+                    {
+                        repository = PinnedReleaseSelector.CentralRepository,
+                        repositoryId = PinnedReleaseSelector.CentralRepositoryId,
+                        releaseTag = "future_registered/v1.0.0-windows.1",
+                        releaseId = 9998L,
+                        publishedAt = "2026-12-08T15:55:10Z",
                         checksumsAsset = "SHA256SUMS.txt",
                         packages
                     }
@@ -312,12 +384,12 @@ internal static class AuthenticatedCatalogHeadTests
                     name = BadRecord ? "not_" + name : name,
                     displayName = name,
                     description = "synthetic",
-                    repository = "pgextwin/" + name,
+                    repository = isCentralOnlyFuture ? PinnedReleaseSelector.CentralRepository : "pgextwin/" + name,
                     license = "PostgreSQL",
                     architecture = "x64",
                     upstream = new { repository = "example/" + name },
-                    repositoryId = 4242L,
-                    latestReleaseId = isCentralRow ? 9999L : 5678L,
+                    repositoryId = isCentralOnlyFuture ? PinnedReleaseSelector.CentralRepositoryId : 4242L,
+                    latestReleaseId = isCentralRow ? 9999L : (isCentralOnlyFuture ? 9998L : 5678L),
                     unavailableMajors = Array.Empty<string>(),
                     releases = new[] { releaseRow }
                 });
@@ -454,6 +526,26 @@ internal static class AuthenticatedCatalogHeadTests
                     "B-2: authenticated pin resolver retains legacy pgextwin/<name> rows alongside central rows");
                 check(mixed.RequestedApiPaths.Any(p => p == "/repos/pgextwin/build/releases/tags/hypopg%2Fv1.4.6-windows.1"),
                     "B-1: authenticated pin resolver URL-encodes central slash tag for GitHub REST tags API");
+            }
+
+            // Central-only extension with top-level pgextwin/build + centralOnly=true identity
+            using (var centralOnly = new FixtureHandler { Majors = ["15", "16", "17", "18"], AddUnknown = true, CentralOnlyFuture = true })
+            {
+                using var snapshot = await AuthenticatedCatalogHead.AcquireAsync(parent, centralOnly);
+                var plan = await AuthenticatedLatestReleasePins.ResolveAsync(snapshot, "18", centralOnly);
+                var futurePin = plan.Single(p => p.Extension == "future_registered");
+                check(futurePin.Repository == PinnedReleaseSelector.CentralRepository &&
+                      futurePin.RepositoryId == PinnedReleaseSelector.CentralRepositoryId &&
+                      futurePin.Tag == "future_registered/v1.0.0-windows.1" &&
+                      futurePin.ReleaseId == 9998,
+                    "central-only extension resolves pins from top-level pgextwin/build");
+            }
+            using (var unmarkedCentral = new FixtureHandler { Majors = ["15", "16", "17", "18"], AddUnknown = true, UnmarkedCentralTopRepo = true })
+            {
+                var denied = false;
+                try { using var snapshot = await AuthenticatedCatalogHead.AcquireAsync(parent, unmarkedCentral); }
+                catch (InvalidDataException) { denied = true; }
+                check(denied, "unmarked extension claiming top-level pgextwin/build fails closed");
             }
 
             // B-3: unknown ledger schemaVersion fails closed

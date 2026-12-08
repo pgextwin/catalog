@@ -11,6 +11,23 @@ INDEX_FILENAME = "index.json"
 PACKAGES_DIR_NAME = "packages"
 IDENTITY_SCHEMA_REL = Path("schema") / "identity.schema.json"
 INDEX_V3_SCHEMA_REL = Path("schema") / "index-v3.schema.json"
+CENTRAL_REPOSITORY = "pgextwin/build"
+CENTRAL_REPOSITORY_ID = 1405931353
+
+
+def is_central_only_identity(identity: dict | None) -> bool:
+    """Return True iff a distributed identity explicitly declares centralOnly=true."""
+    if type(identity) is not dict:
+        return False
+    dist = identity.get("distribution")
+    return type(dist) is dict and dist.get("centralOnly") is True
+
+
+def expected_distribution_repository(name: str, identity: dict | None = None) -> str:
+    """Return the required top-level repository for an extension given its identity."""
+    if is_central_only_identity(identity):
+        return CENTRAL_REPOSITORY
+    return f"pgextwin/{name}"
 
 KNOWN_RESEARCH_ONLY_IDS = frozenset({
     "http",

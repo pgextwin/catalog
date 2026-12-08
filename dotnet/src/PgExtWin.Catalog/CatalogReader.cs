@@ -15,6 +15,8 @@ public sealed record CatalogEntry(string Name, string DisplayName, string Descri
 /// </summary>
 public static class CatalogReader
 {
+    private const string CentralRepository = "pgextwin/build";
+    private const long CentralRepositoryId = 1405931353;
     private static readonly Regex SafeName = new(@"\A[a-z][a-z0-9_]*\z", RegexOptions.CultureInvariant);
     private static readonly Regex SafeMajor = new(@"\A[1-9][0-9]*\z", RegexOptions.CultureInvariant);
 
@@ -50,15 +52,27 @@ public static class CatalogReader
         var entries = new List<CatalogEntry>();
         foreach (var name in ordered)
         {
+            var isCentralOnly = ReadCentralOnlyIdentity(full, name);
+            var expectedRepo = isCentralOnly ? CentralRepository : "pgextwin/" + name;
             using var record = Read(Path.Combine(pkgPath, name + ".json"));
             var r = record.RootElement;
             if (r.ValueKind != JsonValueKind.Object ||
                 Int(r, "schemaVersion") != 1 || String(r, "name") != name ||
-                String(r, "repository") != "pgextwin/" + name ||
+                String(r, "repository") != expectedRepo ||
+                (isCentralOnly && PositiveLong(r, "repositoryId") != CentralRepositoryId) ||
                 String(r, "architecture") != "x64")
                 throw new InvalidDataException("Catalog record identity mismatch: " + name);
 
             var latest = SelectLatestRelease(r, name);
+            if (isCentralOnly &&
+                (!latest.TryGetProperty("repository", out var latestRepoEl) ||
+                 latestRepoEl.ValueKind != JsonValueKind.String ||
+                 latestRepoEl.GetString() != CentralRepository ||
+                 !latest.TryGetProperty("repositoryId", out var latestRepoIdEl) ||
+                 latestRepoIdEl.ValueKind != JsonValueKind.Number ||
+                 !latestRepoIdEl.TryGetInt64(out var latestRepoId) ||
+                 latestRepoId != CentralRepositoryId))
+                throw new InvalidDataException("Central-only Catalog latest release mismatch: " + name);
             var unavailable = ParseUnavailableMajors(r, name);
             var upstream = r.GetProperty("upstream");
             if (upstream.ValueKind != JsonValueKind.Object)
@@ -252,6 +266,37 @@ public static class CatalogReader
             r.TryGetProperty("displayName", out var display) ? display.GetString() ?? name : name,
             r.TryGetProperty("description", out var desc) ? desc.GetString() ?? "" : "",
             releaseTag, preload, versions);
+    }
+
+    private static bool ReadCentralOnlyIdentity(string full, string name)
+    {
+        var identityPath = Path.Combine(full, "identities", name + ".json");
+        if (!File.Exists(identityPath))
+            return false;
+        using var doc = Read(identityPath);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty("distribution", out var dist) ||
+            dist.ValueKind != JsonValueKind.Object ||
+            !dist.TryGetProperty("centralOnly", out var centralOnlyEl))
+            return false;
+        if (centralOnlyEl.ValueKind == JsonValueKind.False)
+            return false;
+        if (centralOnlyEl.ValueKind != JsonValueKind.True)
+            throw new InvalidDataException("Invalid centralOnly marker in Catalog identity: " + name);
+        if (!root.TryGetProperty("schemaVersion", out var schemaEl) ||
+            schemaEl.ValueKind != JsonValueKind.Number || !schemaEl.TryGetInt32(out var ver) || ver != 1 ||
+            !root.TryGetProperty("name", out var nameEl) || nameEl.GetString() != name ||
+            !root.TryGetProperty("intake", out var intake) ||
+            intake.ValueKind != JsonValueKind.Object ||
+            !intake.TryGetProperty("class", out var clsEl) || clsEl.GetString() != "distributed" ||
+            !intake.TryGetProperty("distributionAllowed", out var allowed) ||
+            allowed.ValueKind != JsonValueKind.True ||
+            !intake.TryGetProperty("registrationSource", out var regSrcEl) || regSrcEl.GetString() != "first-release-registry" ||
+            !dist.TryGetProperty("repository", out var distRepoEl) || distRepoEl.GetString() != CentralRepository ||
+            !dist.TryGetProperty("ledgerPath", out var ledgerPathEl) || ledgerPathEl.GetString() != "packages/" + name + ".json")
+            throw new InvalidDataException("Invalid central-only Catalog identity: " + name);
+        return true;
     }
 
     private static JsonDocument Read(string path)

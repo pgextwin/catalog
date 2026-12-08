@@ -14,10 +14,25 @@ import json
 from pathlib import Path
 import re
 
-from verified_release_record import ALLOWED, Denied, require
+if __package__:
+    from . import identity_records, package_ledger
+    from .verified_release_record import ALLOWED, INTAKE_ALLOWED, Denied, require
+else:
+    import identity_records
+    import package_ledger
+    from verified_release_record import ALLOWED, INTAKE_ALLOWED, Denied, require
 
 TAG = re.compile(r"^v[A-Za-z0-9][A-Za-z0-9._-]{0,110}-windows\.[1-9][0-9]*$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _matches_tag(name: str, tag: object, *, central_only: bool) -> bool:
+    if type(tag) is not str:
+        return False
+    if central_only:
+        match = package_ledger.CENTRAL_TAG.fullmatch(tag)
+        return bool(match and match.group(1) == name)
+    return TAG.fullmatch(tag) is not None
 
 
 def published_at(value):
@@ -38,10 +53,27 @@ def classify(record, releases, *, pending_tags=(), identity=None):
     an incomplete Release history. Pending tags must come from API-verified
     open Catalog proposals, never PR titles or bodies.
     """
-    require(type(record) is dict and record.get("schemaVersion") == 1
+    central_only = identity_records.is_central_only_identity(identity)
+    if central_only:
+        require(
+            type(record) is dict
+            and record.get("schemaVersion") == 1
+            and record.get("name") in INTAKE_ALLOWED
+            and record.get("name") not in ALLOWED
+            and record.get("repository") == package_ledger.CENTRAL_REPOSITORY
+            and record.get("repositoryId") == package_ledger.CENTRAL_REPOSITORY_ID,
+            "central-only record does not match registered central repository identity",
+        )
+        expected_upstream_map = INTAKE_ALLOWED
+    else:
+        require(
+            type(record) is dict
+            and record.get("schemaVersion") == 1
             and record.get("name") in ALLOWED
             and record.get("repository") == "pgextwin/" + record["name"],
-            "record is not one of the fourteen named repositories")
+            "record is not one of the fourteen named repositories",
+        )
+        expected_upstream_map = ALLOWED
     name = record["name"]
     latest_id = record.get("latestReleaseId")
     ledger_releases = record.get("releases")
@@ -56,8 +88,7 @@ def classify(record, releases, *, pending_tags=(), identity=None):
     current = matches[0]
     require("admission" not in current and "legacyInventoryCommit" not in current,
             "Catalog current Release is missing or malformed")
-    require(type(current.get("releaseTag")) is str
-            and TAG.fullmatch(current["releaseTag"]) is not None,
+    require(_matches_tag(name, current.get("releaseTag"), central_only=central_only),
             "Catalog current Release is missing or malformed")
     current_time = published_at(current.get("publishedAt"))
     if identity is not None:
@@ -68,8 +99,8 @@ def classify(record, releases, *, pending_tags=(), identity=None):
         require(type(intake) is dict
                 and intake.get("class") == "distributed"
                 and intake.get("distributionAllowed") is True
-                and intake.get("expectedUpstreamRepository") == ALLOWED[name]
-                and identity.get("upstreamRepository") == ALLOWED[name],
+                and intake.get("expectedUpstreamRepository") == expected_upstream_map[name]
+                and identity.get("upstreamRepository") == expected_upstream_map[name],
                 "identity intake is not an authorized distributed repository")
         dist = identity.get("distribution")
         require(type(dist) is dict
@@ -79,7 +110,7 @@ def classify(record, releases, *, pending_tags=(), identity=None):
     require(type(releases) is list and 0 < len(releases) < 100,
             "missing or potentially unpaginated Release history")
     require(type(pending_tags) in (list, tuple, set, frozenset)
-            and all(type(tag) is str and TAG.fullmatch(tag) for tag in pending_tags)
+            and all(_matches_tag(name, tag, central_only=central_only) for tag in pending_tags)
             and len(set(pending_tags)) == len(pending_tags),
             "ambiguous or untrusted pending proposal tags")
     stable = []
@@ -92,8 +123,10 @@ def classify(record, releases, *, pending_tags=(), identity=None):
         seen.add(tag)
         if release.get("draft") is True or release.get("prerelease") is True:
             continue
+        if central_only and not _matches_tag(name, tag, central_only=True):
+            continue
         require(release.get("draft") is False and release.get("prerelease") is False
-                and TAG.fullmatch(tag) is not None
+                and _matches_tag(name, tag, central_only=central_only)
                 and isinstance(release.get("target_commitish"), str)
                 and SHA.fullmatch(release["target_commitish"]) is not None
                 and isinstance(release.get("assets"), list)

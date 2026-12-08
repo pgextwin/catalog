@@ -16,8 +16,9 @@ import sys
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 if __package__:
-    from . import package_ledger
+    from . import identity_records, package_ledger
     from .verified_release_record import (
+        DISTRIBUTED_IDENTITIES,
         Denied as RecordDenied,
         FIRST_RELEASE,
         FIRST_RELEASE_SOURCES,
@@ -25,8 +26,10 @@ if __package__:
         read_identity,
     )
 else:
+    import identity_records
     import package_ledger
     from verified_release_record import (
+        DISTRIBUTED_IDENTITIES,
         Denied as RecordDenied,
         FIRST_RELEASE,
         FIRST_RELEASE_SOURCES,
@@ -54,7 +57,7 @@ def _is_central_tag(name: str, tag: object) -> bool:
     return bool(match and match.group(1) == name)
 
 
-def _resolve_current_route(name: str, record: dict, current: dict) -> str:
+def _resolve_current_route(name: str, record: dict, current: dict, *, central_only: bool = False) -> str:
     """Resolve current ledger row route ('central' or 'legacy'); fail-closed on contradictions."""
     has_repo = "repository" in current
     has_repo_id = "repositoryId" in current
@@ -64,6 +67,10 @@ def _resolve_current_route(name: str, record: dict, current: dict) -> str:
     )
     tag = current.get("releaseTag")
     if not has_repo:
+        require(
+            not central_only,
+            "central-only Catalog Release row must explicitly declare central repository: " + name,
+        )
         require(
             type(tag) is str and TAG.fullmatch(tag),
             "missing or malformed current Catalog Release identity",
@@ -83,7 +90,7 @@ def _resolve_current_route(name: str, record: dict, current: dict) -> str:
         )
         return "central"
 
-    if row_repo == "pgextwin/" + name:
+    if not central_only and row_repo == "pgextwin/" + name:
         top_repo_id = record.get("repositoryId")
         require(
             type(row_repo_id) is int
@@ -100,23 +107,27 @@ def _resolve_current_route(name: str, record: dict, current: dict) -> str:
     raise Denied("unsupported repository on current Catalog Release row: " + name)
 
 
-def release_source_repository(name: str, record: dict | None) -> str:
+def release_source_repository(name: str, record: dict | None, *, identity: dict | None = None) -> str:
     """Return the GitHub repository to collect public Releases from for an extension."""
+    effective_identity = identity if identity is not None else DISTRIBUTED_IDENTITIES.get(name)
+    central_only = identity_records.is_central_only_identity(effective_identity)
     if record is None:
-        return "pgextwin/" + name
+        return package_ledger.CENTRAL_REPOSITORY if central_only else "pgextwin/" + name
+    expected_repo = identity_records.expected_distribution_repository(name, effective_identity)
     require(
         type(record) is dict
         and record.get("name") == name
         and type(record.get("schemaVersion")) is int
         and record["schemaVersion"] == 1
-        and record.get("repository") == "pgextwin/" + name,
+        and record.get("repository") == expected_repo
+        and (not central_only or record.get("repositoryId") == package_ledger.CENTRAL_REPOSITORY_ID),
         "invalid current Catalog record: " + name,
     )
     try:
         current = package_ledger.current_release(record)
     except (ValueError, KeyError, TypeError) as exc:
         raise Denied("invalid current Catalog package ledger: " + name) from exc
-    route = _resolve_current_route(name, record, current)
+    route = _resolve_current_route(name, record, current, central_only=central_only)
     return package_ledger.CENTRAL_REPOSITORY if route == "central" else "pgextwin/" + name
 
 
@@ -182,13 +193,25 @@ def discover(index, records, published, open_prs, *, manual=None, identities=Non
         name, tag = manual
         require(name in INTAKE_ALLOWED and type(tag) is str,
                 "manual target outside signed Catalog verifier allowlist")
-        if TAG.fullmatch(tag):
+        manual_ident = (
+            identities[name]
+            if type(identities) is dict and name in identities
+            else DISTRIBUTED_IDENTITIES.get(name)
+        )
+        manual_central_only = identity_records.is_central_only_identity(manual_ident)
+        if not manual_central_only and TAG.fullmatch(tag):
             return {"include": [{"extension": name, "release_tag": tag}]}
         is_central_manual = (
-            type(records) is dict
-            and name in records
-            and release_source_repository(name, records[name]) == package_ledger.CENTRAL_REPOSITORY
-            and _is_central_tag(name, tag)
+            _is_central_tag(name, tag)
+            and (
+                manual_central_only
+                or (
+                    type(records) is dict
+                    and name in records
+                    and release_source_repository(name, records[name], identity=manual_ident)
+                    == package_ledger.CENTRAL_REPOSITORY
+                )
+            )
         )
         require(is_central_manual, "manual target outside signed Catalog verifier allowlist")
         return {"include": [{"extension": name, "release_tag": tag}]}
@@ -202,34 +225,44 @@ def discover(index, records, published, open_prs, *, manual=None, identities=Non
     result = []
     for name in sorted(INTAKE_ALLOWED):
         is_initial = name not in indexed
-        is_central = False
+        ident_for_name = (
+            identities[name]
+            if identities is not None and name in identities
+            else DISTRIBUTED_IDENTITIES.get(name)
+        )
+        central_only = identity_records.is_central_only_identity(ident_for_name)
+        is_central = central_only
         if not is_initial:
             if identities is not None:
                 ident = identities[name]
                 intake = ident.get("intake") if type(ident) is dict else None
                 dist = ident.get("distribution") if type(ident) is dict else None
+                expected_repo = identity_records.expected_distribution_repository(name, ident)
                 require(
                     type(ident) is dict and type(ident.get("schemaVersion")) is int
                     and ident["schemaVersion"] == 1 and ident.get("name") == name
                     and type(intake) is dict and intake.get("class") == "distributed"
                     and intake.get("distributionAllowed") is True
                     and intake.get("expectedUpstreamRepository") == ident.get("upstreamRepository") == INTAKE_ALLOWED[name]
-                    and type(dist) is dict and dist.get("repository") == "pgextwin/" + name
+                    and type(dist) is dict and dist.get("repository") == expected_repo
                     and dist.get("ledgerPath") == f"{package_ledger.DIRECTORY}/{name}.json",
                     "invalid current Catalog identity: " + name,
                 )
+            else:
+                expected_repo = identity_records.expected_distribution_repository(name, ident_for_name)
             record = records[name]
             require(type(record) is dict and record.get("name") == name
                     and type(record.get("schemaVersion")) is int
                     and record["schemaVersion"] == 1
-                    and record.get("repository") == "pgextwin/" + name,
+                    and record.get("repository") == expected_repo
+                    and (not central_only or record.get("repositoryId") == package_ledger.CENTRAL_REPOSITORY_ID),
                     "invalid current Catalog record: " + name)
             try:
                 current = package_ledger.current_release(record)
             except (ValueError, KeyError, TypeError) as exc:
                 raise Denied("invalid current Catalog package ledger: " + name) from exc
             require(type(current) is dict, "missing or malformed current Catalog Release identity")
-            route = _resolve_current_route(name, record, current)
+            route = _resolve_current_route(name, record, current, central_only=central_only)
             is_central = route == "central"
             require(type(current.get("publishedAt")) is str
                     and DATE.fullmatch(current["publishedAt"]),
@@ -338,7 +371,9 @@ def main():
             central_cache = None
             releases = {}
             for name in sorted(INTAKE_ALLOWED):
-                target_repo = release_source_repository(name, records.get(name))
+                target_repo = release_source_repository(
+                    name, records.get(name), identity=identities.get(name)
+                )
                 if target_repo == package_ledger.CENTRAL_REPOSITORY:
                     if central_cache is None:
                         central_cache = api.get(
