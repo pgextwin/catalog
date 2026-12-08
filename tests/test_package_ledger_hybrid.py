@@ -286,18 +286,22 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, expected_code, str(ctx.exception))
 
     def test_tc1_01_all_26_real_ledgers_pass_extended_schema_and_semantics(self):
+        from scripts import identity_records
+
         paths = sorted((ROOT / "packages").glob("*.json"))
-        self.assertEqual(len(paths), 26)
+        self.assertEqual(len(paths), 27)
         for path in paths:
             with self.subTest(ledger=path.name):
                 ledger = package_ledger.read_record(path)
+                identity = package_ledger.read_record(ROOT / "identities" / path.name)
+                central_only = identity_records.is_central_only_identity(identity)
                 self.ledger_validator.validate(ledger)
                 sources = package_ledger.validate_ledger_semantics(
-                    ledger, expected_name=path.stem
+                    ledger, expected_name=path.stem, central_only=central_only
                 )
                 if path.stem in {"pg_permissions", "pgaudit", "pgtap", "hypopg", "pg_partman", "plpgsql_check", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack"}:
                     self.assertEqual({src.route for src in sources}, {"legacy", "central"})
-                elif path.stem in {"pg_bigm", "pg_track_settings", "pg_profile", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_variables", "pg_store_plans", "pg_cron", "pg_ivm"}:
+                elif path.stem in {"pg_bigm", "pg_track_settings", "pg_profile", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_variables", "pg_store_plans", "pg_cron", "pg_ivm", "pg_textsearch"}:
                     self.assertEqual({src.route for src in sources}, {"central"})
                 else:
                     self.assertTrue(all(src.route == "legacy" for src in sources))
@@ -924,7 +928,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         )
         errors, count = validate_catalog.validate_catalog(verify_remote=False, root=tmp)
         self.assertEqual(errors, [])
-        self.assertEqual(count, 26)
+        self.assertEqual(count, 27)
 
     def test_tc1_15_validate_catalog_negatives_nc1_24_nc1_25_nc1_26(self):
         # NC1-24: history row corruption must not slip past validate_catalog
@@ -1241,7 +1245,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         # ledger still projects a legacy repository via the CLI; the legacy
         # projection path is covered by tc1_09 (pin_release) and the
         # website_record unit tests.
-        for central_ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack"):
+        for central_ext in ("pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pg_textsearch"):
             proc_central_real = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "package_ledger.py"), central_ext],
                 cwd=ROOT,
@@ -1271,8 +1275,13 @@ class PackageLedgerHybridTests(unittest.TestCase):
         head_sha = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip()
-        feed = cli_signed_feed.build_feed(ROOT, head_sha)
+        excluded = []
+        feed = cli_signed_feed.build_feed(ROOT, head_sha, excluded_partial_cohort=excluded)
+        # Option A: pg_textsearch (PG17-19 only) is explicitly excluded from the v3 feed
+        # so shipped CLI clients only see the 26 full-cohort extensions.
+        self.assertEqual(excluded, [("pg_textsearch", ["15", "16"])])
         self.assertEqual(len(feed["extensions"]), 26)
+        self.assertNotIn("pg_textsearch", {e["extension"] for e in feed["extensions"]})
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
                 if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):

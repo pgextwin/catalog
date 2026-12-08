@@ -482,13 +482,19 @@ class IdentityLedgerContractTests(unittest.TestCase):
             self.assertEqual(parsed, package_ledger.website_record(package_ledger.read_record(root / "packages" / "pg_hint_plan.json")))
 
     def test_candidate_from_identity_and_ledger_accepts_all_live_central_ledgers(self):
+        from scripts import identity_records
+
         for ledger_path in sorted((self.ROOT / "packages").glob("*.json")):
             name = ledger_path.stem
             with self.subTest(extension=name):
                 identity = json.loads((self.ROOT / "identities" / f"{name}.json").read_text("utf-8"))
                 ledger = package_ledger.read_record(ledger_path)
+                central_only = identity_records.is_central_only_identity(identity)
                 candidate = candidate_from_identity_and_ledger(identity, ledger)
-                self.assertEqual(candidate, package_ledger.website_record(ledger))
+                self.assertEqual(
+                    candidate,
+                    package_ledger.website_record(ledger, central_only=central_only),
+                )
                 self.assertEqual(candidate["repository"], package_ledger.CENTRAL_REPOSITORY)
 
     def test_map_verified_release_central_route_and_rejects_mismatched_tag_or_urls(self):

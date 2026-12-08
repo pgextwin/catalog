@@ -183,6 +183,13 @@
     "ja": "shared_preload_librariesで事前読み込み後、実際のSQLに対する記録済み実行計画と実行回数を確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_textsearch:bm25-index-ranking-and-scan:79b783a7d69c6e47ad2f38b7ce278f7233604ae49c97d2ed11eeef5eb246f348": {
+    "extension": "pg_textsearch",
+    "scenarioId": "bm25-index-ranking-and-scan",
+    "sourceEn": "Preload pg_textsearch via shared_preload_libraries, run CREATE EXTENSION pg_textsearch, verify pg_textsearch.library_version and the bm25 access method, create a bm25 index with text_config='english', verify BM25 <@> ranking and Boolean @@ filtering return expected documents and EXPLAIN uses an Index Scan on the bm25 index.",
+    "sourceBlobSha256": "79b783a7d69c6e47ad2f38b7ce278f7233604ae49c97d2ed11eeef5eb246f348",
+    "ja": "shared_preload_librariesでpg_textsearchを事前ロードし、CREATE EXTENSION pg_textsearchを実行してpg_textsearch.library_versionとbm25アクセスメソッドを確認します。text_config='english'でbm25インデックスを作成し、BM25の<@>ランキングと@@ブール検索が期待どおりの文書を返すこと、およびEXPLAINでbm25インデックスのIndex Scanが使われることを検証します。"
+  },
   "pg_track_settings:snapshot-and-settings-query:6fe6f8a9be40372c7ed1befd4e2096d4e5a1d422bbbdea44087b2e4d395fc7bc": {
     "extension": "pg_track_settings",
     "scenarioId": "snapshot-and-settings-query",

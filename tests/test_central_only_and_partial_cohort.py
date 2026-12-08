@@ -271,7 +271,7 @@ class CentralOnlySupportTests(unittest.TestCase):
 
             errors, count = validate_catalog.validate_catalog(verify_remote=False, root=root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 27)
+            self.assertEqual(count, 28)
             self.assertEqual(validate_landscape.validate_landscape(root), [])
 
             records = build_pages.load_distributed_records(
@@ -412,7 +412,12 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
     def test_pg17_19_central_extension_excluded_and_26_baseline_feed_byte_identical(self):
         head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         admissions = package_ledger.git_admissions(ROOT)
-        baseline_feed = cli_signed_feed.build_feed(ROOT, head_sha, load_admission=admissions)
+        baseline_excluded = []
+        baseline_feed = cli_signed_feed.build_feed(
+            ROOT, head_sha, load_admission=admissions, excluded_partial_cohort=baseline_excluded
+        )
+        self.assertEqual(baseline_excluded, [("pg_textsearch", ["15", "16"])])
+        self.assertEqual(len(baseline_feed["extensions"]), 26)
         baseline_bytes = cli_signed_feed.canonical(baseline_feed)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -427,7 +432,10 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
             feed = cli_signed_feed.build_feed(
                 root, head_sha, load_admission=admissions, excluded_partial_cohort=excluded
             )
-            self.assertEqual(excluded, [("pg_synth_central", ["15", "16"])])
+            self.assertEqual(
+                excluded,
+                [("pg_synth_central", ["15", "16"]), ("pg_textsearch", ["15", "16"])],
+            )
             self.assertEqual(cli_signed_feed.canonical(feed), baseline_bytes)
             self.assertNotIn("pg_synth_central", {e["extension"] for e in feed["extensions"]})
             # Shipped-CLI v0.7.0 safety invariant: every included extension covers all required majors.

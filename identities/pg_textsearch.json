@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_textsearch",
+  "upstreamRepository": "timescale/pg_textsearch",
+  "description": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "timescale/pg_textsearch",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pg_textsearch.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-08",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1",
+      "https://github.com/timescale/pg_textsearch"
+    ],
+    "windowsBinarySources": []
+  }
+}

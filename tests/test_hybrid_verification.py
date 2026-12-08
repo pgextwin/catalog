@@ -393,7 +393,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
             )
             errors, count = validate_catalog.validate_catalog(verify_remote=False, root=tmp_root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 26)
+            self.assertEqual(count, 27)
             self.assertEqual(
                 package_ledger.classify_release_route(hybrid, central_row), "H-02"
             )
@@ -554,18 +554,26 @@ class HybridVerificationPositiveTests(unittest.TestCase):
         )
 
     def test_tc2_04_all_26_real_ledgers_classify_cleanly(self):
+        from scripts import identity_records
+
         ledger_paths = sorted((ROOT / "packages").glob("*.json"))
-        self.assertEqual(len(ledger_paths), 26)
+        self.assertEqual(len(ledger_paths), 27)
         total_rows = 0
         central_count = 0
         for path in ledger_paths:
             ledger = package_ledger.read_record(path)
-            self.assertEqual(validate_catalog.validate_ledger_routes(ledger), [])
+            identity = package_ledger.read_record(ROOT / "identities" / path.name)
+            central_only = identity_records.is_central_only_identity(identity)
+            self.assertEqual(
+                validate_catalog.validate_ledger_routes(ledger, central_only=central_only), []
+            )
             has_central = any(
                 rel.get("repository") == CENTRAL_REPO for rel in ledger["releases"]
             )
             for rel in ledger["releases"]:
-                route = package_ledger.classify_release_route(ledger, rel)
+                route = package_ledger.classify_release_route(
+                    ledger, rel, central_only=central_only
+                )
                 if rel.get("repository") == CENTRAL_REPO:
                     self.assertEqual(route, "H-02", msg=f"{path.name} {rel['releaseTag']}")
                     central_count += 1
@@ -574,8 +582,8 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 else:
                     self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
                 total_rows += 1
-        self.assertEqual(central_count, 26)
-        self.assertEqual(total_rows, 37)
+        self.assertEqual(central_count, 27)
+        self.assertEqual(total_rows, 38)
 
     def test_tc2_05_v09_workflow_static_invariants(self):
         wf_path = ROOT / ".github" / "workflows" / "cli-v09-fixed-cli-measurement.yml"

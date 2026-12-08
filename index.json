@@ -20,6 +20,7 @@
     "pg_squeeze",
     "pg_stat_monitor",
     "pg_store_plans",
+    "pg_textsearch",
     "pg_track_settings",
     "pg_variables",
     "pg_wait_sampling",
@@ -147,6 +148,12 @@
       "path": "identities/pg_store_plans.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pg_store_plans.json"
+    },
+    {
+      "name": "pg_textsearch",
+      "path": "identities/pg_textsearch.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pg_textsearch.json"
     },
     {
       "name": "pg_track_settings",

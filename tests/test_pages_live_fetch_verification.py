@@ -170,9 +170,11 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
         self.assertTrue(all(a["verified"] for a in result["assets"]))
 
     def test_tc3_05_real_26_ledgers_pass_projection_and_delta_checks(self):
+        from scripts import identity_records
+
         inputs_cfg = json.loads((ROOT / "site" / "inputs.json").read_text(encoding="utf-8"))
         dist_records = build_pages.load_distributed_records(ROOT, inputs_cfg["catalogPaths"])
-        self.assertEqual(len(dist_records), 26)
+        self.assertEqual(len(dist_records), 27)
 
         index = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
         records = {
@@ -187,9 +189,14 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
         for name in sorted(catalog_auto_delta.INTAKE_ALLOWED):
             if name in records:
                 cur = package_ledger.current_release(records[name])
-                expected_repo = package_ledger.resolve_release_source(records[name], cur).repository
+                central_only = identity_records.is_central_only_identity(identities[name])
+                expected_repo = package_ledger.resolve_release_source(
+                    records[name], cur, central_only=central_only
+                ).repository
                 self.assertEqual(
-                    catalog_auto_delta.release_source_repository(name, records[name]),
+                    catalog_auto_delta.release_source_repository(
+                        name, records[name], identity=identities[name]
+                    ),
                     expected_repo,
                 )
                 published[name] = [{
@@ -218,7 +225,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                 out_dir,
                 effective_date="2026-11-29",
             )
-            self.assertEqual(manifest["counts"]["distributedExtensions"], 26)
+            self.assertEqual(manifest["counts"]["distributedExtensions"], 27)
             ja_html = (out_dir / "ja" / "index.html").read_text(encoding="utf-8")
             en_html = (out_dir / "en" / "index.html").read_text(encoding="utf-8")
             expected_url = (
@@ -409,7 +416,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                     if relative == "repos/pgextwin/catalog/pulls?state=open&base=main&per_page=100":
                         return []
                     if relative == f"repos/{CENTRAL_REPO}/releases?per_page=100":
-                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"] + published["pg_ivm"] + published["orafce"] + published["pg_stat_monitor"] + published["pldebugger"] + published["pg_hint_plan"] + published["pg_repack"]
+                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"] + published["pg_ivm"] + published["orafce"] + published["pg_stat_monitor"] + published["pldebugger"] + published["pg_hint_plan"] + published["pg_repack"] + published["pg_textsearch"]
                     ext_name = relative.split("/")[2]
                     return published[ext_name]
 

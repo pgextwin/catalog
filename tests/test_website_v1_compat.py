@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import package_ledger
+from scripts import identity_records, package_ledger
 from scripts.cli_signed_feed import build_feed, verify_ledger_admission
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,8 +22,11 @@ class WebsiteV1CompatibilityTests(unittest.TestCase):
         self.assertTrue({"pg_bigm","pg_cron","pg_hint_plan","pg_ivm","pg_qualstats","pg_repack","pgaudit","set_user","plpgsql_check"}.issubset(set(index["extensions"])))
 
         for name in index["extensions"]:
+            identity = package_ledger.read_record(ROOT / "identities" / f"{name}.json")
+            central_only = identity_records.is_central_only_identity(identity)
             record = package_ledger.website_record(
-                package_ledger.read_record(ROOT / "packages" / f"{name}.json")
+                package_ledger.read_record(ROOT / "packages" / f"{name}.json"),
+                central_only=central_only,
             )
 
             self.assertTrue(record["displayName"])
@@ -34,7 +37,12 @@ class WebsiteV1CompatibilityTests(unittest.TestCase):
             self.assertEqual("x64", record["architecture"])
             self.assertTrue(record["latest"]["releaseTag"])
 
-            supported_majors = range(14, 19) if "14" in record["postgresql"] else range(15, 19)
+            if name == "pg_textsearch":
+                # PG17-19 only upstream; PG15-16 unsupported.
+                self.assertEqual(set(record["postgresql"]), {"17", "18", "19"})
+                supported_majors = range(17, 20)
+            else:
+                supported_majors = range(14, 19) if "14" in record["postgresql"] else range(15, 19)
             for major in map(str, supported_majors):
                 info = record["postgresql"][major]
                 if info["available"] is False:
@@ -91,8 +99,11 @@ class WebsiteV1CompatibilityTests(unittest.TestCase):
     def test_lifecycle_remains_external(self):
         index = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
         for name in index["extensions"]:
+            identity = package_ledger.read_record(ROOT / "identities" / f"{name}.json")
+            central_only = identity_records.is_central_only_identity(identity)
             record = package_ledger.website_record(
-                package_ledger.read_record(ROOT / "packages" / f"{name}.json")
+                package_ledger.read_record(ROOT / "packages" / f"{name}.json"),
+                central_only=central_only,
             )
             self.assertNotIn("maintained", record)
             self.assertNotIn("eol", record)
