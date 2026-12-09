@@ -1,4 +1,11 @@
 {
+  "h3.distribution": {
+    "extension": "h3",
+    "purpose": "distribution",
+    "sourceEn": "Uber H3 hexagonal hierarchical geospatial indexing extension for PostgreSQL (no preload required; SQL default_version unreleased; h3_postgis excluded due to PostGIS dependency)",
+    "sourceBlobSha256": "69f46fafd82a956cdbfb5b9846fe7f8ccd72c43123c45677bff7eeb66dff1ae7",
+    "ja": "Uber H3 六角形階層空間インデックスをPostgreSQLで扱う拡張機能（事前ロード不要、SQL default_version unreleased、h3_postgisはPostGIS依存のため対象外）。"
+  },
   "hypopg.distribution": {
     "extension": "hypopg",
     "purpose": "distribution",
@@ -219,6 +226,13 @@
     "sourceBlobSha256": "580e6655fbd320b396a0aec159ad6c2d58748606ed315a7a8ae545216432bf48",
     "ja": "論理デコードの結果をJSONで出力するプラグイン。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "h3.landscape": {
+    "extension": "h3",
+    "purpose": "landscape",
+    "sourceEn": "Uber H3 hexagonal hierarchical geospatial indexing extension for PostgreSQL (no preload required; SQL default_version unreleased; h3_postgis excluded due to PostGIS dependency)",
+    "sourceBlobSha256": "69f46fafd82a956cdbfb5b9846fe7f8ccd72c43123c45677bff7eeb66dff1ae7",
+    "ja": "Uber H3 六角形階層空間インデックスをPostgreSQLで扱う拡張機能（事前ロード不要、SQL default_version unreleased、h3_postgisはPostGIS依存のため対象外）。"
   },
   "hypopg.landscape": {
     "extension": "hypopg",

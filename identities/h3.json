@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "h3",
+  "upstreamRepository": "zachasme/h3-pg",
+  "description": "Uber H3 hexagonal hierarchical geospatial indexing extension for PostgreSQL (no preload required; SQL default_version unreleased; h3_postgis excluded due to PostGIS dependency)",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "zachasme/h3-pg",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "Apache-2.0",
+    "ledgerPath": "packages/h3.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-09",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/h3/v4.2.3-windows.1",
+      "https://github.com/zachasme/h3-pg"
+    ],
+    "windowsBinarySources": []
+  }
+}

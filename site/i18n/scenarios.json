@@ -1,4 +1,11 @@
 {
+  "h3:h3-indexing-hierarchy-and-grid-traversal:f5a267a7584815c1af2eb030f72ecaa9b61d4b0ef6660416af8511fb2ff65c89": {
+    "extension": "h3",
+    "scenarioId": "h3-indexing-hierarchy-and-grid-traversal",
+    "sourceEn": "Creates h3 without preloading, verifies installed extension version and h3_get_extension_version(), and exercises coordinate indexing, cell inspection, hierarchy parent lookup, and grid disk/distance queries.",
+    "sourceBlobSha256": "f5a267a7584815c1af2eb030f72ecaa9b61d4b0ef6660416af8511fb2ff65c89",
+    "ja": "事前ロードなしでh3を作成し、導入済み拡張バージョンとh3_get_extension_version()を確認したうえで、座標インデックス化・セル検査・親セル階層参照・グリッドディスクおよび距離クエリを検証します。"
+  },
   "hypopg:hypothetical-index-changes-plan:4273c885497816d01ba8b8f5fce5683f3488c4773ab9ecaa7fd0127a3a07aa44": {
     "extension": "hypopg",
     "scenarioId": "hypothetical-index-changes-plan",

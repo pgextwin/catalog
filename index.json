@@ -3,6 +3,7 @@
   "identitiesDir": "identities",
   "packagesDir": "packages",
   "extensions": [
+    "h3",
     "hypopg",
     "odbc_fdw",
     "orafce",
@@ -34,6 +35,12 @@
     "wal2json"
   ],
   "identities": [
+    {
+      "name": "h3",
+      "path": "identities/h3.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/h3.json"
+    },
     {
       "name": "http",
       "path": "identities/http.json",
