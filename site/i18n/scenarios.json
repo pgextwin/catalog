@@ -1,4 +1,11 @@
 {
+  "duckdb_fdw:duckdb-fdw-runtime-and-foreign-table-query:2d1b9af66dd4f8863e33e0ae3669112bac9b4ed0225bfca7205816926ce24138": {
+    "extension": "duckdb_fdw",
+    "scenarioId": "duckdb-fdw-runtime-and-foreign-table-query",
+    "sourceEn": "Creates SQL version 2.0.2 without preloading, verifies duckdb_fdw_version() against pinned DuckDB v2.0.1 and runtime compatibility status, executes DDL/DML via duckdb_execute(), and queries rows through a DuckDB foreign table.",
+    "sourceBlobSha256": "2d1b9af66dd4f8863e33e0ae3669112bac9b4ed0225bfca7205816926ce24138",
+    "ja": "事前ロードなしでSQLバージョン2.0.2を作成し、duckdb_fdw_version()がピン留めされたDuckDB v2.0.1と一致することおよびランタイム互換性ステータスを確認したうえで、duckdb_execute()でDDL/DMLを実行し、DuckDB外部テーブル経由で行を照会します。"
+  },
   "h3:h3-indexing-hierarchy-and-grid-traversal:f5a267a7584815c1af2eb030f72ecaa9b61d4b0ef6660416af8511fb2ff65c89": {
     "extension": "h3",
     "scenarioId": "h3-indexing-hierarchy-and-grid-traversal",

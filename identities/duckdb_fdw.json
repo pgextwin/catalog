@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "duckdb_fdw",
+  "upstreamRepository": "alitrack/duckdb_fdw",
+  "description": "DuckDB Foreign Data Wrapper for PostgreSQL (no preload required; bundles pinned DuckDB v2.0.1 Windows x64 shared library)",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "alitrack/duckdb_fdw",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "MIT",
+    "ledgerPath": "packages/duckdb_fdw.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-09",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/duckdb_fdw/v2.0.2-windows.1",
+      "https://github.com/alitrack/duckdb_fdw"
+    ],
+    "windowsBinarySources": []
+  }
+}

@@ -1,4 +1,11 @@
 {
+  "duckdb_fdw.distribution": {
+    "extension": "duckdb_fdw",
+    "purpose": "distribution",
+    "sourceEn": "DuckDB Foreign Data Wrapper for PostgreSQL (no preload required; bundles pinned DuckDB v2.0.1 Windows x64 shared library)",
+    "sourceBlobSha256": "5b2b6e00753548eecfa5d49ee7310170e299441052455e47c07b92c831c41a6e",
+    "ja": "PostgreSQL用のDuckDB外部データラッパー（事前ロード不要、ピン留めされたDuckDB v2.0.1 Windows x64共有ライブラリを同梱）。"
+  },
   "h3.distribution": {
     "extension": "h3",
     "purpose": "distribution",
@@ -226,6 +233,13 @@
     "sourceBlobSha256": "580e6655fbd320b396a0aec159ad6c2d58748606ed315a7a8ae545216432bf48",
     "ja": "論理デコードの結果をJSONで出力するプラグイン。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "duckdb_fdw.landscape": {
+    "extension": "duckdb_fdw",
+    "purpose": "landscape",
+    "sourceEn": "DuckDB Foreign Data Wrapper for PostgreSQL (no preload required; bundles pinned DuckDB v2.0.1 Windows x64 shared library)",
+    "sourceBlobSha256": "5b2b6e00753548eecfa5d49ee7310170e299441052455e47c07b92c831c41a6e",
+    "ja": "PostgreSQL用のDuckDB外部データラッパー（事前ロード不要、ピン留めされたDuckDB v2.0.1 Windows x64共有ライブラリを同梱）。"
   },
   "h3.landscape": {
     "extension": "h3",

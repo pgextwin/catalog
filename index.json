@@ -3,6 +3,7 @@
   "identitiesDir": "identities",
   "packagesDir": "packages",
   "extensions": [
+    "duckdb_fdw",
     "h3",
     "hypopg",
     "odbc_fdw",
@@ -35,6 +36,12 @@
     "wal2json"
   ],
   "identities": [
+    {
+      "name": "duckdb_fdw",
+      "path": "identities/duckdb_fdw.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/duckdb_fdw.json"
+    },
     {
       "name": "h3",
       "path": "identities/h3.json",

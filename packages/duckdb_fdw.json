@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "name": "duckdb_fdw",
+  "displayName": "duckdb_fdw",
+  "description": "DuckDB Foreign Data Wrapper for PostgreSQL (no preload required; bundles pinned DuckDB v2.0.1 Windows x64 shared library)",
+  "repository": "pgextwin/build",
+  "license": "MIT",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "duckdb-fdw-runtime-and-foreign-table-query",
+        "description": "Creates SQL version 2.0.2 without preloading, verifies duckdb_fdw_version() against pinned DuckDB v2.0.1 and runtime compatibility status, executes DDL/DML via duckdb_execute(), and queries rows through a DuckDB foreign table.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/duckdb_fdw/tests/test-contract.json",
+    "commit": "cc79ff22016e5827bba66ba7bd1080ad34c2295f"
+  },
+  "upstream": {
+    "repository": "alitrack/duckdb_fdw"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 475790293,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "duckdb_fdw/v2.0.2-windows.1",
+      "releaseId": 475790293,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-09T20:37:33Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.0.2",
+          "asset": "duckdb_fdw-v2.0.2-pg15-windows-x64.zip",
+          "assetId": 857153622,
+          "sha256": "9358a884c264992c6a93a50ead771e4c720250ef9b61ec8d80783c7868879cf2",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE-duckdb"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "duckdb_fdw-v2.0.2-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/duckdb_fdw/v2.0.2-windows.1/duckdb_fdw-v2.0.2-pg15-windows-x64.spdx.json",
+              "sha256": "60eee1875f31d4cab4b045781a4dc1cae23147bc87a790713c8e12f6174d5a23"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.0.2",
+          "asset": "duckdb_fdw-v2.0.2-pg16-windows-x64.zip",
+          "assetId": 857153688,
+          "sha256": "0bf1bf68264cbdee7d01b7f153456b63c4092b79013cb1ad7853f1850ea27b43",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE-duckdb"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "duckdb_fdw-v2.0.2-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/duckdb_fdw/v2.0.2-windows.1/duckdb_fdw-v2.0.2-pg16-windows-x64.spdx.json",
+              "sha256": "e23dc97e504fac1cbbb26736edfe408e730dc7a6380215b5a5812879cff42f00"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.0.2",
+          "asset": "duckdb_fdw-v2.0.2-pg17-windows-x64.zip",
+          "assetId": 857153729,
+          "sha256": "f96a35ad061f7383adb70047959703a11b73010869d641545d931c05da92a3b1",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE-duckdb"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "duckdb_fdw-v2.0.2-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/duckdb_fdw/v2.0.2-windows.1/duckdb_fdw-v2.0.2-pg17-windows-x64.spdx.json",
+              "sha256": "c2c2623c3ceeef0d2dfb2636fab5d13d619a9d8002df911a1114d754ec07d0c1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.0.2",
+          "asset": "duckdb_fdw-v2.0.2-pg18-windows-x64.zip",
+          "assetId": 857153772,
+          "sha256": "b36745219e61468301532df5521d19c612b393c7757efbcd78b8f48a25bbcde1",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE-duckdb"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "duckdb_fdw-v2.0.2-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/duckdb_fdw/v2.0.2-windows.1/duckdb_fdw-v2.0.2-pg18-windows-x64.spdx.json",
+              "sha256": "562e4e7405a957babf4763ffc372491f26ebafad52f0cfbe2c70620cfb666e88"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "2.0.2",
+          "asset": "duckdb_fdw-v2.0.2-pg19-windows-x64.zip",
+          "assetId": 857153798,
+          "sha256": "644da3ce93049ac7b574311ff3e77d8f3470945cfec6cb4e46835cc6b3f3f70c",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/cc79ff22016e5827bba66ba7bd1080ad34c2295f/extensions/duckdb_fdw/licenses/LICENSE-duckdb"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "duckdb_fdw-v2.0.2-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/duckdb_fdw/v2.0.2-windows.1/duckdb_fdw-v2.0.2-pg19-windows-x64.spdx.json",
+              "sha256": "ad6e35f41ffda74ba133e9aa520078f35bfa1ef61a9febebf88b48fca117c4fa"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
