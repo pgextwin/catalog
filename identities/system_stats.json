@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "system_stats",
+  "upstreamRepository": "EnterpriseDB/system_stats",
+  "description": "OS-level CPU, memory, disk, network, and process monitoring extension for PostgreSQL (no preload required; SQL default_version 4.0; grant monitor_system_stats to non-superusers)",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "EnterpriseDB/system_stats",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL License",
+    "ledgerPath": "packages/system_stats.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-09",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/system_stats/v4.1-windows.1",
+      "https://github.com/EnterpriseDB/system_stats"
+    ],
+    "windowsBinarySources": []
+  }
+}

@@ -276,6 +276,13 @@
     "ja": "current_userを指定ロールへ切り替えて元の管理者に戻し、状態変更とサーバーログの切替記録を検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "system_stats:system-stats-wmi-and-win32-queries:e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b": {
+    "extension": "system_stats",
+    "scenarioId": "system-stats-wmi-and-win32-queries",
+    "sourceEn": "Creates SQL version 4.0 without preloading, verifies the monitor_system_stats role, and invokes all 10 pg_sys_* monitoring functions on Windows.",
+    "sourceBlobSha256": "e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b",
+    "ja": "事前ロードなしでSQLバージョン4.0を作成し、monitor_system_statsロールを確認したうえで、Windows上の全10個のpg_sys_*監視関数を実行して検証します。"
+  },
   "wal2json:logical-dml-json:9be590e70ac6fbb687a95b8b6ae110d4ef2348ff7e0ab53a7f0f362cd27d4562": {
     "extension": "wal2json",
     "scenarioId": "logical-dml-json",

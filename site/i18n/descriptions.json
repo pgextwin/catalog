@@ -205,6 +205,13 @@
     "ja": "監査と権限管理の保護機構を備えたPostgreSQLユーザー切替機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "system_stats.distribution": {
+    "extension": "system_stats",
+    "purpose": "distribution",
+    "sourceEn": "OS-level CPU, memory, disk, network, and process monitoring extension for PostgreSQL (no preload required; SQL default_version 4.0; grant monitor_system_stats to non-superusers)",
+    "sourceBlobSha256": "c9ec4287fc7d8f780e0f4ccaa799403caeb20e7b3a3378d69a96c7f3f0411294",
+    "ja": "OSレベルのCPU・メモリ・ディスク・ネットワーク・プロセス統計を監視するPostgreSQL拡張機能（事前ロード不要、SQL default_version 4.0、非スーパーユーザーにはmonitor_system_statsロールを付与）。"
+  },
   "wal2json.distribution": {
     "extension": "wal2json",
     "purpose": "distribution",
@@ -458,6 +465,13 @@
     "sourceBlobSha256": "fe6aabed24d3b3e131b2b9e940dfce3efe85039f4d4cf2ceb42cb552c0bcbc2e",
     "ja": "権限を制御したユーザー切替。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "system_stats.landscape": {
+    "extension": "system_stats",
+    "purpose": "landscape",
+    "sourceEn": "OS-level CPU, memory, disk, network, and process monitoring extension for PostgreSQL (no preload required; SQL default_version 4.0; grant monitor_system_stats to non-superusers)",
+    "sourceBlobSha256": "c9ec4287fc7d8f780e0f4ccaa799403caeb20e7b3a3378d69a96c7f3f0411294",
+    "ja": "OSレベルのCPU・メモリ・ディスク・ネットワーク・プロセス統計を監視するPostgreSQL拡張機能（事前ロード不要、SQL default_version 4.0、非スーパーユーザーにはmonitor_system_statsロールを付与）。"
   },
   "timescaledb.landscape": {
     "extension": "timescaledb",

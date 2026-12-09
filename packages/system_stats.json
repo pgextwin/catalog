@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "name": "system_stats",
+  "displayName": "system_stats",
+  "description": "OS-level CPU, memory, disk, network, and process monitoring extension for PostgreSQL (no preload required; SQL default_version 4.0; grant monitor_system_stats to non-superusers)",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL License",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "system-stats-wmi-and-win32-queries",
+        "description": "Creates SQL version 4.0 without preloading, verifies the monitor_system_stats role, and invokes all 10 pg_sys_* monitoring functions on Windows.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/system_stats/tests/test-contract.json",
+    "commit": "3e395da1c75f6aa1b66cc5306e555db4a25fa74e"
+  },
+  "upstream": {
+    "repository": "EnterpriseDB/system_stats"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 475387767,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "system_stats/v4.1-windows.1",
+      "releaseId": 475387767,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-09T15:18:39Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "4.1",
+          "asset": "system_stats-v4.1-pg15-windows-x64.zip",
+          "assetId": 855937840,
+          "sha256": "39330970d9c1c6c33394929068c8fbcb3bb180541ed0d810e6fa0cf54cc4a445",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/3e395da1c75f6aa1b66cc5306e555db4a25fa74e/extensions/system_stats/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "system_stats-v4.1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/system_stats/v4.1-windows.1/system_stats-v4.1-pg15-windows-x64.spdx.json",
+              "sha256": "43d70dd0412acb101a4e3f5c45d1bf3247de044ae57c7e4bd77242844f9d50f1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "4.1",
+          "asset": "system_stats-v4.1-pg16-windows-x64.zip",
+          "assetId": 855937919,
+          "sha256": "8f4fc07d6bbd1d19d35f7aaae73b4c66e106d88551a402469cf5155b295ce2f6",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/3e395da1c75f6aa1b66cc5306e555db4a25fa74e/extensions/system_stats/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "system_stats-v4.1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/system_stats/v4.1-windows.1/system_stats-v4.1-pg16-windows-x64.spdx.json",
+              "sha256": "55fb379472115c7423e9948a1a258cd80cec81552e684ebd958d6aff2c3707ff"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "4.1",
+          "asset": "system_stats-v4.1-pg17-windows-x64.zip",
+          "assetId": 855937976,
+          "sha256": "37033f8c8ead91e9348fec9d7e2cb63723813c99118bb1a263ea14e897697b07",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/3e395da1c75f6aa1b66cc5306e555db4a25fa74e/extensions/system_stats/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "system_stats-v4.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/system_stats/v4.1-windows.1/system_stats-v4.1-pg17-windows-x64.spdx.json",
+              "sha256": "ddeabbc226b16a7431f54bdf7b382a1290567d690f28d4447ee39a5d1675f6e0"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "4.1",
+          "asset": "system_stats-v4.1-pg18-windows-x64.zip",
+          "assetId": 855938017,
+          "sha256": "93ad4b1c66c550d90d6f35ca1a618998ceea37e4d6e29983532eb60dfcdddb88",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/3e395da1c75f6aa1b66cc5306e555db4a25fa74e/extensions/system_stats/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "system_stats-v4.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/system_stats/v4.1-windows.1/system_stats-v4.1-pg18-windows-x64.spdx.json",
+              "sha256": "67d90c60325721f44d16d8c4e3e7b53e00b5f0fc838a93111667ab7e3d63f63a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "4.1",
+          "asset": "system_stats-v4.1-pg19-windows-x64.zip",
+          "assetId": 855938102,
+          "sha256": "eee40212b77a4491c6bb5e04fd6b710709f4a9862023df333ecc5f5b0ecd13c5",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/3e395da1c75f6aa1b66cc5306e555db4a25fa74e/extensions/system_stats/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "system_stats-v4.1-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/system_stats/v4.1-windows.1/system_stats-v4.1-pg19-windows-x64.spdx.json",
+              "sha256": "70dfafffeb253d50b79c4ff0c975fb7ff280ed45390463536f31de5122a13dd2"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
