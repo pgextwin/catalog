@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "name": "powa",
+  "displayName": "powa",
+  "description": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "pg_stat_statements",
+      "powa"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": true,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "covered",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "preload-bgworker-snapshot-and-c-srf",
+        "description": "Preloads pg_stat_statements and powa via shared_preload_libraries, creates the default powa database and runs CREATE EXTENSION powa CASCADE verifying SQL version 5.3.0, activates the PoWA background worker via powa.frequency reload and confirms PoWA - collector connects, executes powa_take_snapshot(), verifies powa_functions and powa_servers metadata, and invokes C SRFs powa_stat_user_functions() and powa_stat_all_rel().",
+        "evidence": [
+          "sql-result",
+          "background-worker-side-effect"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/powa/tests/test-contract.json",
+    "commit": "eb700273d839af6a8a159d284cfa3a9dbf0dfa82"
+  },
+  "upstream": {
+    "repository": "powa-team/powa-archivist"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 475894852,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "powa/v5.3.0-windows.1",
+      "releaseId": 475894852,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-09T22:15:08Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "5.3.0",
+          "asset": "powa-REL_5_3_0-pg15-windows-x64.zip",
+          "assetId": 857500519,
+          "sha256": "ca0054ac4cc24c6f98e68365ec250f3fd254b2f762f67dbf45bb96481469dc64",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/eb700273d839af6a8a159d284cfa3a9dbf0dfa82/extensions/powa/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "powa-REL_5_3_0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/powa/v5.3.0-windows.1/powa-REL_5_3_0-pg15-windows-x64.spdx.json",
+              "sha256": "fb63c0d04f2abd10219bac92e271ac4ad52ab7e1e5a7add8c9cc604e9fee3ebe"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "5.3.0",
+          "asset": "powa-REL_5_3_0-pg16-windows-x64.zip",
+          "assetId": 857500554,
+          "sha256": "64efea43653a30aa67c1f5644c13e4cfa72902323cf5701d5dcb660a066df033",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/eb700273d839af6a8a159d284cfa3a9dbf0dfa82/extensions/powa/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "powa-REL_5_3_0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/powa/v5.3.0-windows.1/powa-REL_5_3_0-pg16-windows-x64.spdx.json",
+              "sha256": "9cf7b4b5bcd49ad8fe04c5e44ac1800b8e69cb240f57cd302c381b2e6465debc"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "5.3.0",
+          "asset": "powa-REL_5_3_0-pg17-windows-x64.zip",
+          "assetId": 857500593,
+          "sha256": "a935aa26cd49a2203b125533e7236712ed684427375e07c6a9983c1098dabc9c",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/eb700273d839af6a8a159d284cfa3a9dbf0dfa82/extensions/powa/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "powa-REL_5_3_0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/powa/v5.3.0-windows.1/powa-REL_5_3_0-pg17-windows-x64.spdx.json",
+              "sha256": "df9daf1e5b31e3bd00639c085fc6474a4c25f1474d81ec9e1134d4c0758218df"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "5.3.0",
+          "asset": "powa-REL_5_3_0-pg18-windows-x64.zip",
+          "assetId": 857500626,
+          "sha256": "eaae001da54aeb4c40e93701b50d89383b634ef54b37c94c735221d7a6c2027e",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/eb700273d839af6a8a159d284cfa3a9dbf0dfa82/extensions/powa/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "powa-REL_5_3_0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/powa/v5.3.0-windows.1/powa-REL_5_3_0-pg18-windows-x64.spdx.json",
+              "sha256": "b2bf09aca97b68aa482ae7bbd87137105d8663573b4c819395368dc0ba5c309e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "5.3.0",
+          "asset": "powa-REL_5_3_0-pg19-windows-x64.zip",
+          "assetId": 857500661,
+          "sha256": "8850aa06ed2bfb9f1475ada20b48b375eaf4cdf5f7d34c11886700a8936cce61",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/eb700273d839af6a8a159d284cfa3a9dbf0dfa82/extensions/powa/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "powa-REL_5_3_0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/powa/v5.3.0-windows.1/powa-REL_5_3_0-pg19-windows-x64.spdx.json",
+              "sha256": "52f38799f3383c3c343eac3002afb2bb3e2746e3ccd20a729b6a35465ee9607a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

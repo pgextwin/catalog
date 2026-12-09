@@ -31,6 +31,7 @@
     "pgtap",
     "pldebugger",
     "plpgsql_check",
+    "powa",
     "set_user",
     "system_stats",
     "wal2json"
@@ -238,6 +239,12 @@
       "name": "postgis",
       "path": "identities/postgis.json",
       "intakeClass": "research-only"
+    },
+    {
+      "name": "powa",
+      "path": "identities/powa.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/powa.json"
     },
     {
       "name": "set_user",

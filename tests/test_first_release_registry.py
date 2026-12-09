@@ -25,7 +25,7 @@ class ProtectedInitialRegistryTests(unittest.TestCase):
 
     def test_historical_and_third_wave_sources_unchanged(self):
         self.assertEqual(len(ALLOWED), 14)
-        self.assertEqual(len(FIRST_RELEASE_SOURCES), 17)
+        self.assertEqual(len(FIRST_RELEASE_SOURCES), 18)
         self.assertEqual(set(FIRST_RELEASE), set(FIRST_RELEASE_SOURCES))
         self.assertEqual(set(INTAKE_ALLOWED), set(ALLOWED) | set(FIRST_RELEASE_SOURCES))
         self.assertEqual(set(INTAKE_ALLOWED) & RESEARCH_ONLY, set())

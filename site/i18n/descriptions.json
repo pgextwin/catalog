@@ -211,6 +211,13 @@
     "ja": "PL/pgSQL関数の静的解析と問題診断を行う拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "powa.distribution": {
+    "extension": "powa",
+    "purpose": "distribution",
+    "sourceEn": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
+    "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
+    "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
+  },
   "set_user.distribution": {
     "extension": "set_user",
     "purpose": "distribution",
@@ -485,6 +492,13 @@
     "sourceBlobSha256": "4952fc7d77995dfece25567283b165936289eb06bfcdbe693619147100e47060",
     "ja": "地理空間データ型とGIS関数。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "powa.landscape": {
+    "extension": "powa",
+    "purpose": "landscape",
+    "sourceEn": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
+    "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
+    "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
   },
   "set_user.landscape": {
     "extension": "set_user",
