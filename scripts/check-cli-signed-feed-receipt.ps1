@@ -55,6 +55,22 @@ function Get-CentralLedgerLatestAtCommit([string]$Commit, [string]$Extension, [h
     return $latest
 }
 
+function Test-CentralOnlyIdentity($Identity, [string]$Extension) {
+    return (
+        $null -ne $Identity -and
+        ($Identity.schemaVersion -is [int] -or $Identity.schemaVersion -is [long]) -and
+        $Identity.schemaVersion -eq 1 -and
+        $Identity.name -ceq $Extension -and
+        $null -ne $Identity.intake -and
+        $Identity.intake.class -ceq 'distributed' -and
+        ($Identity.intake.distributionAllowed -is [bool] -and $Identity.intake.distributionAllowed) -and
+        $Identity.intake.registrationSource -ceq 'first-release-registry' -and
+        $null -ne $Identity.distribution -and
+        ($Identity.distribution.centralOnly -is [bool] -and $Identity.distribution.centralOnly) -and
+        $Identity.distribution.repository -ceq 'pgextwin/build'
+    )
+}
+
 $catalog = "https://raw.githubusercontent.com/pgextwin/catalog/$Source"
 $cohort = Invoke-RestMethod -Uri "$catalog/config/cli-feed-majors.json"
 $required = [string[]]@($cohort.postgresqlMajors)
@@ -66,24 +82,60 @@ $extensions = @($Receipt.packages.extension | Sort-Object -Unique)
 $optional = [string]$cohort.optionalPostgresqlMajor
 if ($optional) {
     $index = Invoke-RestMethod -Uri "$catalog/index.json"
-    $extensions = $index.extensions
+    $extensions = @($index.extensions)
 }
-$expected = @(
-    foreach ($extension in $extensions) {
-        foreach ($major in $required) { "$extension|$major" }
-    }
-)
+$allowedWindow = @($required)
+if ($optional) {
+    $allowedWindow += $optional
+}
+$firstRequired = [int]$required[0]
+$expected = @()
 $lastMajor = $required[-1]
 $centralLatestByExtension = @{}
+$centralLedgerByExtension = @{}
 # A namespaced receipt tag also triggers ledger lookup when there is no optional cohort.
 $hasNamespacedTag = $FetchCentralManifest -and ($Receipt.packages.releaseTag -like '*/*')
 if ($optional -or $CentralManifestPath -or $hasNamespacedTag) {
-    # Check the optional subset and detect central-route rows against immutable Catalog ledgers at $Source.
+    # Check the optional subset, exclude Option A partial-cohort central extensions,
+    # and detect central-route rows against immutable Catalog ledgers at $Source.
     foreach ($extension in $extensions) {
         $ledger = Invoke-RestMethod -Uri "$catalog/packages/$extension.json"
         $latest = Get-LatestCatalogRelease $ledger $extension
-        if ($latest.repository -ceq 'pgextwin/build') {
+        $isCentral = $latest.repository -ceq 'pgextwin/build'
+        $latestMajors = @()
+        $seenMajors = @{}
+        foreach ($pkg in @($latest.packages)) {
+            if ($pkg.pgMajor -isnot [string] -or $pkg.pgMajor -cnotmatch '^[1-9][0-9]*$') {
+                throw "Invalid PG major in Catalog ledger for $extension"
+            }
+            if ($seenMajors.ContainsKey($pkg.pgMajor)) {
+                throw "Duplicate PG$($pkg.pgMajor) package row in Catalog ledger for $extension"
+            }
+            $seenMajors[$pkg.pgMajor] = $true
+            $latestMajors += $pkg.pgMajor
+        }
+        $unexpectedMajors = @($latestMajors | Where-Object {
+            $_ -cnotin $allowedWindow -and !([int]$_ -ge 14 -and [int]$_ -lt $firstRequired)
+        })
+        if ($unexpectedMajors.Count -gt 0) {
+            throw "Incomplete or unexpected latest signed-feed cohort in Catalog ledger for $extension"
+        }
+        $missingRequired = @($required | Where-Object { !$seenMajors.ContainsKey($_) })
+        if ($missingRequired.Count -gt 0) {
+            $inWindow = @($latestMajors | Where-Object { $_ -cin $allowedWindow })
+            if ($isCentral -and $inWindow.Count -gt 0) {
+                # Option A: cli_signed_feed.py excludes valid partial-cohort central-route
+                # extensions from the v3 feed to keep shipped v0.7.0 CLI clients compatible.
+                continue
+            }
+            throw "Incomplete or unexpected latest signed-feed cohort in Catalog ledger for $extension"
+        }
+        foreach ($major in $required) {
+            $expected += "$extension|$major"
+        }
+        if ($isCentral) {
             $centralLatestByExtension[$extension] = $latest
+            $centralLedgerByExtension[$extension] = $ledger
         }
         if ($optional) {
             $optionalRows = @($latest.packages | Where-Object { $_.pgMajor -is [string] -and $_.pgMajor -ceq $optional })
@@ -100,10 +152,17 @@ if ($optional -or $CentralManifestPath -or $hasNamespacedTag) {
             }
         }
     }
+} else {
+    $expected = @(
+        foreach ($extension in $extensions) {
+            foreach ($major in $required) { "$extension|$major" }
+        }
+    )
 }
 
 $actual = @($Receipt.packages | ForEach-Object { "$($_.extension)|$($_.pgMajor)" })
-if ($Receipt.zipCount -ne $actual.Count -or
+if ($expected.Count -lt 1 -or
+    $Receipt.zipCount -ne $actual.Count -or
     (($actual | Sort-Object) -join ',') -cne (($expected | Sort-Object) -join ',') -or
     (Split-Path $Folder -Leaf) -cne "pgextwin-pg$($required[0])-$lastMajor") {
     throw 'Signed Catalog cohort and actual ZIP matrix differ'
@@ -140,6 +199,7 @@ if ($centralLatestByExtension.Count -gt 0) {
     }
 
     $previousSource = $null
+    $previousExtensions = $null
     $centralLedgerCache = @{}
     foreach ($extKey in $centralLatestByExtension.Keys) {
         $centralLedgerCache["$Source|$extKey"] = $centralLatestByExtension[$extKey]
@@ -160,7 +220,8 @@ if ($centralLatestByExtension.Count -gt 0) {
             if (!$liveManifest) {
                 throw "Missing central manifest for central-route extension $extName"
             }
-            # Phase A has no entry yet for an extension that just moved from its legacy repository.
+            # Phase A has no entry yet for an extension that just moved from its legacy repository
+            # or a brand-new central-only extension registered for the first time at $Source.
             if ($null -eq $previousSource) {
                 $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/catalog/commits/$Source" @githubApiParams
                 $previousSource = [string]($commit.parents | Select-Object -First 1).sha
@@ -168,12 +229,35 @@ if ($centralLatestByExtension.Count -gt 0) {
                     throw "Cannot determine the previous Catalog commit for $Source"
                 }
             }
-            $previousLedger = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/pgextwin/catalog/$previousSource/packages/$extName.json" -ErrorAction Stop -TimeoutSec 30
-            $previousLatest = Get-LatestCatalogRelease $previousLedger $extName
-            if ($previousLatest.releaseTag -cnotmatch '^[^/]+$' -or
-                ($null -ne $previousLatest.PSObject.Properties['repository'] -and
-                    $previousLatest.repository -cne "pgextwin/$extName")) {
-                throw "Missing central manifest for central-route extension $extName"
+            $ledgerRow = $centralLedgerByExtension[$extName]
+            if ($ledgerRow.repository -ceq 'pgextwin/build') {
+                if (!(($ledgerRow.repositoryId -is [int] -or $ledgerRow.repositoryId -is [long]) -and
+                        [long]$ledgerRow.repositoryId -eq 1405931353) -or
+                    @($ledgerRow.releases).Count -ne 1) {
+                    throw "Invalid central-only Catalog ledger for $extName"
+                }
+                $identity = Invoke-RestMethod -Uri "$catalog/identities/$extName.json" -ErrorAction Stop -TimeoutSec 30
+                if (!(Test-CentralOnlyIdentity $identity $extName)) {
+                    throw "Invalid central-only Catalog identity for $extName"
+                }
+                if ($null -eq $previousExtensions) {
+                    $previousIndex = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/pgextwin/catalog/$previousSource/index.json" -ErrorAction Stop -TimeoutSec 30
+                    $previousExtensions = [string[]]@($previousIndex.extensions)
+                    if ($previousExtensions.Count -lt 1) {
+                        throw "Invalid previous Catalog index at $previousSource"
+                    }
+                }
+                if ($extName -cin $previousExtensions) {
+                    throw "Missing central manifest for central-route extension $extName"
+                }
+            } else {
+                $previousLedger = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/pgextwin/catalog/$previousSource/packages/$extName.json" -ErrorAction Stop -TimeoutSec 30
+                $previousLatest = Get-LatestCatalogRelease $previousLedger $extName
+                if ($previousLatest.releaseTag -cnotmatch '^[^/]+$' -or
+                    ($null -ne $previousLatest.PSObject.Properties['repository'] -and
+                        $previousLatest.repository -cne "pgextwin/$extName")) {
+                    throw "Missing central manifest for central-route extension $extName"
+                }
             }
 
             $release = Invoke-RestMethod -Uri "https://api.github.com/repos/pgextwin/build/releases/$($latestRow.releaseId)" @githubApiParams
