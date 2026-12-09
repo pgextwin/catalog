@@ -335,7 +335,7 @@ function main() {
     return projectLandscapeRecord(identity);
   });
 
-  // Expected Landscape displayed IDs (50)
+  // Expected Landscape displayed IDs (51)
   const expectedLandscapeIds = new Set(distIndex.identities.map((entry) => entry.name));
   for (const [name, dec] of Object.entries(decisionsCfg.decisions)) {
     if (dec.displayName) expectedLandscapeIds.add(name);
@@ -368,22 +368,22 @@ function main() {
   runCheck("baseline_counts_and_pins", () => {
     assert.equal(sha256Bytes(pgSnapBytes), inputs.postgresqlLifecycle.snapshotSha256);
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
-    assert.equal(distRecords.length, 30);
-    assert.equal(landscapeRegistry.length, 38);
+    assert.equal(distRecords.length, 31);
+    assert.equal(landscapeRegistry.length, 39);
     assert.equal(directRecords.length, 24);
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
-    assert.equal(expectedLandscapeIds.size, 50);
-    assert.equal(filtersData.extensions.length, 30);
-    assert.equal(filtersData.landscape.length, 50);
-    assert.equal(manifest.counts.distributedExtensions, 30);
-    assert.equal(manifest.counts.landscapeRegistry, 38);
-    assert.equal(manifest.counts.landscapeDisplayed, 50);
+    assert.equal(expectedLandscapeIds.size, 51);
+    assert.equal(filtersData.extensions.length, 31);
+    assert.equal(filtersData.landscape.length, 51);
+    assert.equal(manifest.counts.distributedExtensions, 31);
+    assert.equal(manifest.counts.landscapeRegistry, 39);
+    assert.equal(manifest.counts.landscapeDisplayed, 51);
     return {
-      distributed: 30,
-      landscapeRegistry: 38,
-      landscapeDisplayed: 50,
+      distributed: 31,
+      landscapeRegistry: 39,
+      landscapeDisplayed: 51,
       externalDirect: 24,
       externalStandalone: standaloneRecords.length,
     };
@@ -415,15 +415,15 @@ function main() {
     return { enCliTags: enCliTags.length, jaCliTags: jaCliTags.length, filtersFile: filtersFilename };
   });
 
-  // 3. Distributed extensions (30): IDs, Release/ZIP/evidence links, PG versions/availability, Test Contract
-  runCheck("distributed_extensions_30_parity", () => {
+  // 3. Distributed extensions (31): IDs, Release/ZIP/evidence links, PG versions/availability, Test Contract
+  runCheck("distributed_extensions_31_parity", () => {
     const enCards = splitSectionsById(enHtml, "extension-", "extension-collapse");
     const jaCards = splitSectionsById(jaHtml, "extension-", "extension-collapse");
     const expectedOrder = [...distRecords]
       .sort((a, b) => a.ext.displayName.localeCompare(b.ext.displayName, "en", { sensitivity: "base" }))
       .map((x) => x.ext.name);
-    assert.equal(enCards.size, 30);
-    assert.equal(jaCards.size, 30);
+    assert.equal(enCards.size, 31);
+    assert.equal(jaCards.size, 31);
     assert.deepEqual([...enCards.keys()].sort(), [...distIndex.extensions].sort());
     assert.deepEqual([...jaCards.keys()].sort(), [...distIndex.extensions].sort());
     assert.deepEqual([...enCards.keys()], [...jaCards.keys()], "EN and JA card orders differ");
@@ -550,7 +550,7 @@ function main() {
     assert.ok(odbcJa.includes("翻訳待ち"));
     assert.ok(!odbcJa.includes("日本語の説明は準備中です"));
 
-    // Exact translations check (29 descriptions + 38 scenarios)
+    // Exact translations check (30 descriptions + 39 scenarios)
     let checkedDesc = 0;
     let checkedScen = 0;
     for (const { ext } of distRecords) {
@@ -570,8 +570,8 @@ function main() {
         }
       }
     }
-    assert.equal(checkedDesc, 29);
-    assert.equal(checkedScen, 38);
+    assert.equal(checkedDesc, 30);
+    assert.equal(checkedScen, 39);
     return {
       pgHintPlanPg15_16EnScope: true,
       pgHintPlanPg15_16JaScope: true,
@@ -581,12 +581,12 @@ function main() {
     };
   });
 
-  // 5. Landscape (50 displayed, 38 registry, external 24+3, bundle & license exclusions)
-  runCheck("landscape_50_and_external_routes_parity", () => {
+  // 5. Landscape (51 displayed, 39 registry, external 24+3, bundle & license exclusions)
+  runCheck("landscape_51_and_external_routes_parity", () => {
     const enLand = splitSectionsById(enHtml, "landscape-", "landscape-collapse");
     const jaLand = splitSectionsById(jaHtml, "landscape-", "landscape-collapse");
-    assert.equal(enLand.size, 50);
-    assert.equal(jaLand.size, 50);
+    assert.equal(enLand.size, 51);
+    assert.equal(jaLand.size, 51);
     assert.deepEqual([...enLand.keys()].sort(), [...expectedLandscapeIds].sort());
     assert.deepEqual([...jaLand.keys()].sort(), [...expectedLandscapeIds].sort());
     assert.deepEqual([...enLand.keys()], [...jaLand.keys()], "EN and JA landscape orders differ");
@@ -621,7 +621,7 @@ function main() {
         assert.ok(enLand.get(rec.name).includes(evUrl), `Missing evidence URL on ${rec.name}`);
       }
     }
-    return { displayed: 50, registry: 38, externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
+    return { displayed: 51, registry: 39, externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
   });
 
   // 6. Filter JSON & site.js pure-logic parity (search, PG filter, landscape filters, UTC EOL boundary)
@@ -652,7 +652,7 @@ function main() {
     const standaloneItemNames = new Set(standaloneRecords.map((r) => r.extension || r.item));
     if (standaloneItemNames.has("postgis")) standaloneItemNames.add("pgrouting");
     assert.deepEqual(countByStatus, {
-      implemented: 30,
+      implemented: 31,
       "external-direct": 7,
       "external-standalone": standaloneItemNames.size,
       candidate: 4,
