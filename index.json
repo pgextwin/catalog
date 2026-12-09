@@ -30,6 +30,7 @@
     "pldebugger",
     "plpgsql_check",
     "set_user",
+    "system_stats",
     "wal2json"
   ],
   "identities": [
@@ -229,6 +230,12 @@
       "path": "identities/set_user.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/set_user.json"
+    },
+    {
+      "name": "system_stats",
+      "path": "identities/system_stats.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/system_stats.json"
     },
     {
       "name": "timescaledb",
