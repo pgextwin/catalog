@@ -174,7 +174,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
 
         inputs_cfg = json.loads((ROOT / "site" / "inputs.json").read_text(encoding="utf-8"))
         dist_records = build_pages.load_distributed_records(ROOT, inputs_cfg["catalogPaths"])
-        self.assertEqual(len(dist_records), 31)
+        self.assertEqual(len(dist_records), 32)
 
         index = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
         records = {
@@ -225,7 +225,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                 out_dir,
                 effective_date="2026-11-29",
             )
-            self.assertEqual(manifest["counts"]["distributedExtensions"], 31)
+            self.assertEqual(manifest["counts"]["distributedExtensions"], 32)
             ja_html = (out_dir / "ja" / "index.html").read_text(encoding="utf-8")
             en_html = (out_dir / "en" / "index.html").read_text(encoding="utf-8")
             expected_url = (
@@ -416,7 +416,7 @@ class PagesLiveFetchVerificationTests(unittest.TestCase):
                     if relative == "repos/pgextwin/catalog/pulls?state=open&base=main&per_page=100":
                         return []
                     if relative == f"repos/{CENTRAL_REPO}/releases?per_page=100":
-                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"] + published["pg_ivm"] + published["orafce"] + published["pg_stat_monitor"] + published["pldebugger"] + published["pg_hint_plan"] + published["pg_repack"] + published["pg_textsearch"] + published["pgmq"] + published["system_stats"] + published["h3"] + published["duckdb_fdw"]
+                        return published["pg_permissions"] + published["pgaudit"] + published["pg_track_settings"] + published["pgtap"] + published["pg_profile"] + published["hypopg"] + published["pg_wait_sampling"] + published["pg_failover_slots"] + published["wal2json"] + published["set_user"] + published["pg_show_plans"] + published["pg_qualstats"] + published["odbc_fdw"] + published["pg_squeeze"] + published["pg_partman"] + published["pg_variables"] + published["pg_store_plans"] + published["pg_cron"] + published["plpgsql_check"] + published["pg_ivm"] + published["orafce"] + published["pg_stat_monitor"] + published["pldebugger"] + published["pg_hint_plan"] + published["pg_repack"] + published["pg_textsearch"] + published["pgmq"] + published["system_stats"] + published["h3"] + published["duckdb_fdw"] + published["powa"]
                     ext_name = relative.split("/")[2]
                     return published[ext_name]
 

@@ -282,6 +282,13 @@
     "ja": "関数を実行せずに空テーブルのループで未定義レコードフィールドを検出し、修正後に診断が消えることを確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "powa:preload-bgworker-snapshot-and-c-srf:1332966429c3097ef84e0eae37828142728867d79b7ed8ad76313aa8bda583f2": {
+    "extension": "powa",
+    "scenarioId": "preload-bgworker-snapshot-and-c-srf",
+    "sourceEn": "Preloads pg_stat_statements and powa via shared_preload_libraries, creates the default powa database and runs CREATE EXTENSION powa CASCADE verifying SQL version 5.3.0, activates the PoWA background worker via powa.frequency reload and confirms PoWA - collector connects, executes powa_take_snapshot(), verifies powa_functions and powa_servers metadata, and invokes C SRFs powa_stat_user_functions() and powa_stat_all_rel().",
+    "sourceBlobSha256": "1332966429c3097ef84e0eae37828142728867d79b7ed8ad76313aa8bda583f2",
+    "ja": "shared_preload_librariesでpg_stat_statementsとpowaを事前ロードし、既定のpowaデータベースを作成してCREATE EXTENSION powa CASCADEを実行しSQLバージョン5.3.0を確認します。powa.frequencyのリロードでPoWAバックグラウンドワーカーを有効化してPoWA - collectorの接続を確認し、powa_take_snapshot()の実行、powa_functionsおよびpowa_serversメタデータの検証、さらにC SRFのpowa_stat_user_functions()およびpowa_stat_all_rel()を呼び出します。"
+  },
   "set_user:role-transition-and-reset:9645bead738dd32671a6be1c2c8b863d9e9adc193f8fc37f4c3f2f5fb09afce9": {
     "extension": "set_user",
     "scenarioId": "role-transition-and-reset",

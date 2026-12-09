@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "powa",
+  "upstreamRepository": "powa-team/powa-archivist",
+  "description": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "powa-team/powa-archivist",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/powa.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-09",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/powa/v5.3.0-windows.1",
+      "https://github.com/powa-team/powa-archivist"
+    ],
+    "windowsBinarySources": []
+  }
+}
