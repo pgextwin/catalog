@@ -240,6 +240,273 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
             Assert-Rejected 'Published central release identity differs for demo' $liveCheck
         """)
 
+    def run_ps1(self, script):
+        result = subprocess.run(
+            ["pwsh", "-NoProfile", "-NonInteractive", "-Command", script + "\nexit 0"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
+    def test_partial_cohort_central_extension_excluded_and_invalid_cohorts_rejected(self):
+        self.run_ps1(r"""
+            $ErrorActionPreference = 'Stop'
+            $source = 'a' * 40
+            $sha256 = 'b' * 64
+            $row15 = [pscustomobject]@{
+                extension = 'demo'; pgMajor = '15'; releaseTag = 'demo/v1'; releaseId = 1; assetId = 2
+                sha256 = $sha256; bytes = 42; relativePath = 'pg15/demo-15.zip'
+            }
+            $row16 = [pscustomobject]@{
+                extension = 'demo'; pgMajor = '16'; releaseTag = 'demo/v1'; releaseId = 1; assetId = 3
+                sha256 = $sha256; bytes = 42; relativePath = 'pg16/demo-16.zip'
+            }
+            $receipt = [pscustomobject]@{zipCount = 2; packages = @($row15, $row16)}
+            $demoLatest = [pscustomobject]@{
+                releaseId = 1; releaseTag = 'demo/v1'; repository = 'pgextwin/build'
+                packages = @(
+                    [pscustomobject]@{pgMajor = '15'; sha256 = $sha256; asset = 'demo-15.zip'; assetId = 2},
+                    [pscustomobject]@{pgMajor = '16'; sha256 = $sha256; asset = 'demo-16.zip'; assetId = 3}
+                )
+            }
+            $partialLatest = [pscustomobject]@{
+                releaseId = 10; releaseTag = 'partial/v1'; repository = 'pgextwin/build'
+                packages = @(
+                    [pscustomobject]@{pgMajor = '16'; sha256 = $sha256; asset = 'partial-16.zip'; assetId = 12},
+                    [pscustomobject]@{pgMajor = '17'; sha256 = $sha256; asset = 'partial-17.zip'; assetId = 13}
+                )
+            }
+            $manifest = [pscustomobject]@{
+                extension = 'demo'; schemaVersion = 1; stageStatus = 'COMPLETE_T0_T3'
+                od01Tag = 'demo/v1'; expectedTargetCount = 2
+                entries = @(
+                    [pscustomobject]@{
+                        extension = 'demo'; pgMajor = 15; sha256 = $sha256; size = 42
+                        cliReceipt = [pscustomobject]@{catalogCommit = $source; sha256 = $sha256; bytes = 42; relativePath = 'pg15/demo-15.zip'}
+                        release = [pscustomobject]@{releaseId = 1; tag = 'demo/v1'; assetId = 2; assetName = 'demo-15.zip'; assetSha256 = $sha256; assetSize = 42}
+                    },
+                    [pscustomobject]@{
+                        extension = 'demo'; pgMajor = 16; sha256 = $sha256; size = 42
+                        cliReceipt = [pscustomobject]@{catalogCommit = $source; sha256 = $sha256; bytes = 42; relativePath = 'pg16/demo-16.zip'}
+                        release = [pscustomobject]@{releaseId = 1; tag = 'demo/v1'; assetId = 3; assetName = 'demo-16.zip'; assetSha256 = $sha256; assetSize = 42}
+                    }
+                )
+            }
+            $cohort = [pscustomobject]@{schemaVersion = 1; postgresqlMajors = @('15', '16'); optionalPostgresqlMajor = '17'}
+            $publicManifest = 'https://raw.githubusercontent.com/pgextwin/build/main/evidence/central-manifests/all/central-zip-t0-t3-manifest.json'
+            $responses = @{partialLatest = $partialLatest}
+            function Invoke-RestMethod {
+                [CmdletBinding()] param([string]$Uri, [int]$TimeoutSec)
+                switch ($Uri) {
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/config/cli-feed-majors.json" { $cohort }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/index.json" { [pscustomobject]@{extensions = @('demo', 'partial')} }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/packages/demo.json" {
+                        [pscustomobject]@{schemaVersion = 1; latestReleaseId = 1; releases = @($demoLatest)}
+                    }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/packages/partial.json" {
+                        [pscustomobject]@{schemaVersion = 1; latestReleaseId = $responses.partialLatest.releaseId; releases = @($responses.partialLatest)}
+                    }
+                    $publicManifest { return ,@($manifest) }
+                    default { throw "Unexpected URL $Uri" }
+                }
+            }
+            function Assert-Rejected([string]$Message, [scriptblock]$Check) {
+                try { & $Check } catch {
+                    if ($_.Exception.Message -ne $Message) { throw }
+                    return
+                }
+                throw "Expected rejection: $Message"
+            }
+            $liveCheck = { & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-16' -Receipt $receipt -FetchCentralManifest }
+
+            # Option A partial-cohort central extension (PG16-17 when required is PG15-16, optional PG17)
+            # is excluded from expected matrix, does not extend folder lastMajor to 17, and needs no manifest.
+            & $liveCheck
+
+            # Tampered receipt including the excluded partial-cohort extension must fail closed.
+            $badReceipt = [pscustomobject]@{
+                zipCount = 3
+                packages = @($row15, $row16, [pscustomobject]@{
+                    extension = 'partial'; pgMajor = '16'; releaseTag = 'partial/v1'; releaseId = 10; assetId = 12
+                    sha256 = $sha256; bytes = 42; relativePath = 'pg16/partial-16.zip'
+                })
+            }
+            Assert-Rejected 'Signed Catalog cohort and actual ZIP matrix differ' {
+                & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-16' -Receipt $badReceipt -FetchCentralManifest
+            }
+
+            # Legacy (non-central) partial cohort must still fail closed.
+            $responses.partialLatest = [pscustomobject]@{releaseId = 10; releaseTag = 'v1'; packages = $partialLatest.packages}
+            Assert-Rejected 'Incomplete or unexpected latest signed-feed cohort in Catalog ledger for partial' $liveCheck
+
+            # Central partial cohort with unexpected major outside allowed window (PG20) must fail closed.
+            $responses.partialLatest = [pscustomobject]@{
+                releaseId = 10; releaseTag = 'partial/v1'; repository = 'pgextwin/build'
+                packages = @(
+                    [pscustomobject]@{pgMajor = '16'; sha256 = $sha256; asset = 'partial-16.zip'; assetId = 12},
+                    [pscustomobject]@{pgMajor = '20'; sha256 = $sha256; asset = 'partial-20.zip'; assetId = 14}
+                )
+            }
+            Assert-Rejected 'Incomplete or unexpected latest signed-feed cohort in Catalog ledger for partial' $liveCheck
+
+            # Central partial cohort with zero overlap with allowed window (EOL PG14 only) must fail closed.
+            $responses.partialLatest = [pscustomobject]@{
+                releaseId = 10; releaseTag = 'partial/v1'; repository = 'pgextwin/build'
+                packages = @([pscustomobject]@{pgMajor = '14'; sha256 = $sha256; asset = 'partial-14.zip'; assetId = 11})
+            }
+            Assert-Rejected 'Incomplete or unexpected latest signed-feed cohort in Catalog ledger for partial' $liveCheck
+        """)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
+    def test_first_central_only_registration_uses_published_release_fail_closed(self):
+        self.run_ps1(r"""
+            $ErrorActionPreference = 'Stop'
+            $source = 'a' * 40
+            $previous = 'c' * 40
+            $sha256 = 'b' * 64
+            $row = [pscustomobject]@{
+                extension = 'demo'; pgMajor = '15'; releaseTag = 'demo/v1'; releaseId = 1; assetId = 2
+                sha256 = $sha256; bytes = 42; relativePath = 'pg15/demo.zip'
+            }
+            $receipt = [pscustomobject]@{zipCount = 1; packages = @($row)}
+            $package = [pscustomobject]@{pgMajor = '15'; sha256 = $sha256; asset = 'demo.zip'; assetId = 2}
+            $latest = [pscustomobject]@{releaseId = 1; releaseTag = 'demo/v1'; repository = 'pgextwin/build'; packages = @($package)}
+            $ledger = [pscustomobject]@{
+                schemaVersion = 1; repository = 'pgextwin/build'; repositoryId = 1405931353
+                latestReleaseId = 1; releases = @($latest)
+            }
+            $identity = [pscustomobject]@{
+                schemaVersion = 1; name = 'demo'
+                intake = [pscustomobject]@{class = 'distributed'; distributionAllowed = $true; registrationSource = 'first-release-registry'}
+                distribution = [pscustomobject]@{centralOnly = $true; repository = 'pgextwin/build'}
+            }
+            $previousIndex = [pscustomobject]@{extensions = @('other')}
+            $published = [pscustomobject]@{
+                id = 1; tag_name = 'demo/v1'; draft = $false; prerelease = $false; published_at = '2026-12-08T23:03:38Z'
+                assets = @([pscustomobject]@{id = 2; name = 'demo.zip'; state = 'uploaded'; digest = "sha256:$sha256"; size = 42})
+            }
+            $cohort = [pscustomobject]@{schemaVersion = 1; postgresqlMajors = @('15'); optionalPostgresqlMajor = ''}
+            $publicManifest = 'https://raw.githubusercontent.com/pgextwin/build/main/evidence/central-manifests/all/central-zip-t0-t3-manifest.json'
+            $requests = @{commit = 0; release = 0; identity = 0; prevIndex = 0}
+            function Invoke-RestMethod {
+                [CmdletBinding()] param([string]$Uri, [int]$TimeoutSec)
+                switch ($Uri) {
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/config/cli-feed-majors.json" { $cohort }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/packages/demo.json" { $ledger }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/identities/demo.json" { $requests.identity++; $identity }
+                    "https://api.github.com/repos/pgextwin/catalog/commits/$source" {
+                        $requests.commit++
+                        [pscustomobject]@{sha = $source; parents = @([pscustomobject]@{sha = $previous})}
+                    }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$previous/index.json" { $requests.prevIndex++; $previousIndex }
+                    'https://api.github.com/repos/pgextwin/build/releases/1' { $requests.release++; $published }
+                    $publicManifest { return ,@([pscustomobject]@{extension = 'other'}) }
+                    default { throw "Unexpected URL $Uri" }
+                }
+            }
+            function Assert-Rejected([string]$Message, [scriptblock]$Check) {
+                try { & $Check } catch {
+                    if ($_.Exception.Message -ne $Message) { throw }
+                    return
+                }
+                throw "Expected rejection: $Message"
+            }
+            $liveCheck = { & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-15' -Receipt $receipt -FetchCentralManifest }
+
+            # First registration of a centralOnly extension passes by binding to the published pgextwin/build release.
+            & $liveCheck
+            if ($requests.commit -ne 1 -or $requests.release -ne 1 -or $requests.identity -ne 1 -or $requests.prevIndex -ne 1) {
+                throw 'Expected one commit, release, identity, and previous-index lookup'
+            }
+
+            # Subsequent commits where demo already existed in previous index.json must require a central manifest.
+            $previousIndex.extensions = @('demo', 'other')
+            Assert-Rejected 'Missing central manifest for central-route extension demo' $liveCheck
+            $previousIndex.extensions = @('other')
+
+            # Unmarked or invalid centralOnly identity must fail closed.
+            $identity.distribution.centralOnly = $false
+            Assert-Rejected 'Invalid central-only Catalog identity for demo' $liveCheck
+            $identity.distribution.centralOnly = $true
+            $identity.intake.registrationSource = 'historical-core'
+            Assert-Rejected 'Invalid central-only Catalog identity for demo' $liveCheck
+            $identity.intake.registrationSource = 'first-release-registry'
+
+            # Wrong top-level repositoryId must fail closed.
+            $ledger.repositoryId = 999
+            Assert-Rejected 'Invalid central-only Catalog ledger for demo' $liveCheck
+            $ledger.repositoryId = 1405931353
+
+            # Non-live -CentralManifestPath mode must still require a manifest entry.
+            $manifestFile = New-TemporaryFile
+            try {
+                [pscustomobject]@{extension = 'other'} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $manifestFile.FullName
+                Assert-Rejected 'Missing central manifest for central-route extension demo' {
+                    & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-15' -Receipt $receipt -CentralManifestPath $manifestFile.FullName
+                }
+            } finally { Remove-Item -LiteralPath $manifestFile.FullName }
+
+            # Published release asset digest tamper must fail closed.
+            $published.assets[0].digest = 'sha256:' + ('0' * 64)
+            Assert-Rejected 'Published central release asset and receipt differ for demo|15' $liveCheck
+        """)
+
+    def test_receipt_checker_option_a_and_central_only_static_parity_with_catalog(self):
+        from scripts import cli_signed_feed, package_ledger
+
+        ps1 = (ROOT / "scripts/check-cli-signed-feed-receipt.ps1").read_text(encoding="utf-8")
+        self.assertNotIn("Get-FileHash", ps1)
+        self.assertIn("Test-CentralOnlyIdentity", ps1)
+        self.assertIn("first-release-registry", ps1)
+        self.assertIn("1405931353", ps1)
+        self.assertIn("Incomplete or unexpected latest signed-feed cohort in Catalog ledger for", ps1)
+
+        # Mirror the receipt checker's expected matrix logic on the live Catalog records
+        # and confirm exact parity with cli_signed_feed.build_feed().
+        cohort = json.loads((ROOT / "config/cli-feed-majors.json").read_text(encoding="utf-8"))
+        required = set(cohort["postgresqlMajors"])
+        optional = cohort.get("optionalPostgresqlMajor")
+        allowed = required | ({optional} if optional else set())
+        index = json.loads((ROOT / "index.json").read_text(encoding="utf-8"))
+        expected_pairs = set()
+        excluded = []
+        for ext in index["extensions"]:
+            ledger_doc = json.loads((ROOT / "packages" / f"{ext}.json").read_text(encoding="utf-8"))
+            latest = package_ledger.current_release(ledger_doc)
+            majors = {pkg["pgMajor"] for pkg in latest["packages"]}
+            if not required <= majors:
+                if latest.get("repository") == "pgextwin/build" and (majors & allowed):
+                    excluded.append(ext)
+                    continue
+                self.fail(f"Unexpected non-central partial cohort: {ext}")
+            for major in required:
+                expected_pairs.add((ext, major))
+            if optional and optional in majors:
+                expected_pairs.add((ext, optional))
+
+        head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        feed_excluded = []
+        feed = cli_signed_feed.build_feed(
+            ROOT,
+            head_sha,
+            load_admission=package_ledger.git_admissions(ROOT),
+            excluded_partial_cohort=feed_excluded,
+        )
+        feed_latest_pairs = {
+            (entry["extension"], pkg["pgMajor"])
+            for entry in feed["extensions"]
+            for rel in entry["releases"]
+            if rel["releaseTag"] == entry["latestReleaseTag"]
+            for pkg in rel["packages"]
+        }
+        self.assertEqual(excluded, [name for name, _ in feed_excluded])
+        self.assertIn("pg_textsearch", excluded)
+        self.assertEqual(expected_pairs, feed_latest_pairs)
+        self.assertGreater(len(expected_pairs), 0)
+
     def test_live_smokes_follow_successful_feed_publication(self):
         anonymous, canary = (self.sources[path] for path in FILES[:2])
         self.assertIn('workflows: ["Publish Sigstore-attested public Catalog ZIP selection feed"]', canary)
