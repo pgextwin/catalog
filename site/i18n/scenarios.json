@@ -253,6 +253,27 @@
     "sourceBlobSha256": "79b783a7d69c6e47ad2f38b7ce278f7233604ae49c97d2ed11eeef5eb246f348",
     "ja": "shared_preload_librariesでpg_textsearchを事前ロードし、CREATE EXTENSION pg_textsearchを実行してpg_textsearch.library_versionとbm25アクセスメソッドを確認します。text_config='english'でbm25インデックスを作成し、BM25の<@>ランキングと@@ブール検索が期待どおりの文書を返すこと、およびEXPLAINでbm25インデックスのIndex Scanが使われることを検証します。"
   },
+  "pg_tle:preload-create-extension-and-gucs:0de642882503c761ce3209f0e20421c0de83b2451699bb5385b07279068cf7d8": {
+    "extension": "pg_tle",
+    "scenarioId": "preload-create-extension-and-gucs",
+    "sourceEn": "Preloads pg_tle via shared_preload_libraries, runs CREATE EXTENSION pg_tle verifying SQL version 1.5.3 (resolved through the bundled upgrade chain from 1.1.1) in schema pgtle, and verifies registered pgtle.* GUCs.",
+    "sourceBlobSha256": "0de642882503c761ce3209f0e20421c0de83b2451699bb5385b07279068cf7d8",
+    "ja": "shared_preload_librariesでpg_tleを事前ロードし、CREATE EXTENSION pg_tleを実行してpgtleスキーマにSQLバージョン1.5.3（1.1.1からの同梱アップグレード経路で解決）が作成されることと、登録されたpgtle.* GUCを確認します。"
+  },
+  "pg_tle:tle-base-type-and-cleanup:1e662f54dda6b14dc0142763e2c53e3b493cb0b5b7eacc92a418518d3f763ff6": {
+    "extension": "pg_tle",
+    "scenarioId": "tle-base-type-and-cleanup",
+    "sourceEn": "Verifies pgtle.create_shell_type and pgtle.create_base_type custom datatype registration and clean DROP EXTENSION pg_tle.",
+    "sourceBlobSha256": "1e662f54dda6b14dc0142763e2c53e3b493cb0b5b7eacc92a418518d3f763ff6",
+    "ja": "pgtle.create_shell_typeおよびpgtle.create_base_typeによるカスタムデータ型登録と、DROP EXTENSION pg_tleの正常な終了を検証します。"
+  },
+  "pg_tle:tle-install-upgrade-and-execute:f1effe73f629942b7bef4f174df9c806265be3fffa45388a2dcdcf6b248488bf": {
+    "extension": "pg_tle",
+    "scenarioId": "tle-install-upgrade-and-execute",
+    "sourceEn": "Installs a Trusted Language Extension (1.0) and an update path (1.0 -> 1.1) via pgtle.install_extension and pgtle.install_update_path, verifies pgtle.available_extensions() and pgtle.available_extension_versions(), runs CREATE EXTENSION and ALTER EXTENSION ... UPDATE TO, invokes the TLE SQL function, and cleans up with DROP EXTENSION.",
+    "sourceBlobSha256": "f1effe73f629942b7bef4f174df9c806265be3fffa45388a2dcdcf6b248488bf",
+    "ja": "pgtle.install_extensionとpgtle.install_update_pathを用いてTrusted Language Extension（1.0）と更新経路（1.0 -> 1.1）を登録し、pgtle.available_extensions()およびpgtle.available_extension_versions()を検証した上で、CREATE EXTENSIONとALTER EXTENSION ... UPDATE TOの実行、TLE SQL関数の呼び出し、DROP EXTENSIONによる後片付けを確認します。"
+  },
   "pg_track_settings:snapshot-and-settings-query:6fe6f8a9be40372c7ed1befd4e2096d4e5a1d422bbbdea44087b2e4d395fc7bc": {
     "extension": "pg_track_settings",
     "scenarioId": "snapshot-and-settings-query",

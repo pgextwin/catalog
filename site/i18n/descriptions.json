@@ -169,6 +169,13 @@
     "sourceBlobSha256": "56cb358a35864d74eaecf931c85b69d6283fd79e13d8ac91ee61e85daa739bb2",
     "ja": "PostgreSQL 17〜19向けのBM25ランク付き全文検索拡張機能（PostgreSQL 15〜16は上流非対応。shared_preload_librariesへの設定とサーバー再起動が必要）。"
   },
+  "pg_tle.distribution": {
+    "extension": "pg_tle",
+    "purpose": "distribution",
+    "sourceEn": "Trusted Language Extensions for PostgreSQL (pg_tle) enabling safe installation and management of extensions written in trusted procedural languages such as PL/pgSQL and SQL.",
+    "sourceBlobSha256": "70589188c7d610b4d7e8339d9385082f44e4744145c0a397d961240b4fb16ac6",
+    "ja": "PL/pgSQLやSQLなどの信頼された手続き言語で記述された拡張機能を安全にインストール・管理できるTrusted Language Extensions for PostgreSQL（pg_tle）拡張機能（shared_preload_librariesにpg_tleが必要）。"
+  },
   "pg_track_settings.distribution": {
     "extension": "pg_track_settings",
     "purpose": "distribution",
@@ -461,6 +468,13 @@
     "sourceEn": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
     "sourceBlobSha256": "56cb358a35864d74eaecf931c85b69d6283fd79e13d8ac91ee61e85daa739bb2",
     "ja": "PostgreSQL 17〜19向けのBM25ランク付き全文検索拡張機能（PostgreSQL 15〜16は上流非対応。shared_preload_librariesへの設定とサーバー再起動が必要）。"
+  },
+  "pg_tle.landscape": {
+    "extension": "pg_tle",
+    "purpose": "landscape",
+    "sourceEn": "Trusted Language Extensions for PostgreSQL (pg_tle) enabling safe installation and management of extensions written in trusted procedural languages such as PL/pgSQL and SQL.",
+    "sourceBlobSha256": "70589188c7d610b4d7e8339d9385082f44e4744145c0a397d961240b4fb16ac6",
+    "ja": "PL/pgSQLやSQLなどの信頼された手続き言語で記述された拡張機能を安全にインストール・管理できるTrusted Language Extensions for PostgreSQL（pg_tle）拡張機能（shared_preload_librariesにpg_tleが必要）。"
   },
   "pg_track_settings.landscape": {
     "extension": "pg_track_settings",

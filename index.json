@@ -26,6 +26,7 @@
     "pg_stat_monitor",
     "pg_store_plans",
     "pg_textsearch",
+    "pg_tle",
     "pg_track_settings",
     "pg_variables",
     "pg_wait_sampling",
@@ -189,6 +190,12 @@
       "path": "identities/pg_textsearch.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pg_textsearch.json"
+    },
+    {
+      "name": "pg_tle",
+      "path": "identities/pg_tle.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pg_tle.json"
     },
     {
       "name": "pg_track_settings",

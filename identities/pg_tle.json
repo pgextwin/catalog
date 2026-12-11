@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_tle",
+  "upstreamRepository": "aws/pg_tle",
+  "description": "Trusted Language Extensions for PostgreSQL (pg_tle) enabling safe installation and management of extensions written in trusted procedural languages such as PL/pgSQL and SQL.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "aws/pg_tle",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "Apache-2.0",
+    "ledgerPath": "packages/pg_tle.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-11",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pg_tle/v1.5.3-windows.1",
+      "https://github.com/aws/pg_tle"
+    ],
+    "windowsBinarySources": []
+  }
+}
