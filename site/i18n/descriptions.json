@@ -1,4 +1,11 @@
 {
+  "credcheck.distribution": {
+    "extension": "credcheck",
+    "purpose": "distribution",
+    "sourceEn": "PostgreSQL extension to enforce username and password policies, password history, authentication failure bans, and optional login auditing (requires shared_preload_libraries = 'credcheck').",
+    "sourceBlobSha256": "02f1091d6699eb3c30a4350112bf2475d4f90aed72279787ea49666a55311cd9",
+    "ja": "ユーザー名・パスワードポリシー、パスワード履歴、認証失敗によるロック、任意のログイン監査を強制するPostgreSQL拡張機能（shared_preload_librariesにcredcheckが必要）。"
+  },
   "duckdb_fdw.distribution": {
     "extension": "duckdb_fdw",
     "purpose": "distribution",
@@ -261,6 +268,13 @@
     "sourceBlobSha256": "580e6655fbd320b396a0aec159ad6c2d58748606ed315a7a8ae545216432bf48",
     "ja": "論理デコードの結果をJSONで出力するプラグイン。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "credcheck.landscape": {
+    "extension": "credcheck",
+    "purpose": "landscape",
+    "sourceEn": "PostgreSQL extension to enforce username and password policies, password history, authentication failure bans, and optional login auditing (requires shared_preload_libraries = 'credcheck').",
+    "sourceBlobSha256": "02f1091d6699eb3c30a4350112bf2475d4f90aed72279787ea49666a55311cd9",
+    "ja": "ユーザー名・パスワードポリシー、パスワード履歴、認証失敗によるロック、任意のログイン監査を強制するPostgreSQL拡張機能（shared_preload_librariesにcredcheckが必要）。"
   },
   "duckdb_fdw.landscape": {
     "extension": "duckdb_fdw",

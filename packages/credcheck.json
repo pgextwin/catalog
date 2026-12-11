@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "name": "credcheck",
+  "displayName": "credcheck",
+  "description": "PostgreSQL extension to enforce username and password policies, password history, authentication failure bans, and optional login auditing (requires shared_preload_libraries = 'credcheck').",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "credcheck"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": true,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "covered",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "preload-policy-and-pg-check-password",
+        "description": "Preloads credcheck via shared_preload_libraries, runs CREATE EXTENSION credcheck verifying SQL version 6.0.0, enforces username and password policy GUCs on CREATE USER and pg_check_password(), and verifies both policy rejection and acceptance.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "password-history-reuse-and-auth-ban",
+        "description": "Verifies Win32 file-mapped password history persistence across a clean server restart (credcheck.password_reuse_history, pg_password_history view, reuse rejection, and pg_password_history_reset()) plus authentication failure tracking (credcheck_record_auth_failure(), credcheck_is_banned(), pg_banned_role, and pg_banned_role_reset()).",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "lastlog-bgworker-and-view",
+        "description": "Enables credcheck.lastlog = on, performs a clean server restart, and verifies pg_lastlog records both boot markers and the shutdown marker written by lastlog_bgworker_main's before_shmem_exit handler backed by the Win32 file-mapped store.",
+        "evidence": [
+          "sql-result",
+          "background-worker-side-effect"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/credcheck/tests/test-contract.json",
+    "commit": "4477aa0fdc9679d7711799879020b73113185dc8"
+  },
+  "upstream": {
+    "repository": "HexaCluster/credcheck"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 478690141,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "credcheck/v6.0-windows.1",
+      "releaseId": 478690141,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-11T18:50:52Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "6.0",
+          "asset": "credcheck-v6.0-pg15-windows-x64.zip",
+          "assetId": 866756889,
+          "sha256": "c33cef77dba6158a7912571993b8cf64aa1c8772a865d3e59f3df7290c2502b8",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4477aa0fdc9679d7711799879020b73113185dc8/extensions/credcheck/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "credcheck-v6.0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/credcheck/v6.0-windows.1/credcheck-v6.0-pg15-windows-x64.spdx.json",
+              "sha256": "7bf6cf09c2d1f5d0e7ef29d7fafb7286b7e079122cf85e88d5e30c3fc2d7975a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "6.0",
+          "asset": "credcheck-v6.0-pg16-windows-x64.zip",
+          "assetId": 866756964,
+          "sha256": "95b809076c55a4fca254446f8ce7a9a6fbae45a799ae58d4515c650f2adf9ec2",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4477aa0fdc9679d7711799879020b73113185dc8/extensions/credcheck/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "credcheck-v6.0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/credcheck/v6.0-windows.1/credcheck-v6.0-pg16-windows-x64.spdx.json",
+              "sha256": "466f49eac79add79e163ad1553bc5f5c63f56a307a97858fa18e1c0012589b1b"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "6.0",
+          "asset": "credcheck-v6.0-pg17-windows-x64.zip",
+          "assetId": 866757023,
+          "sha256": "be9aebaa40937c853d69aa9716c647ee08aef9dc1dee5bcd9060e572d5bbeefa",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4477aa0fdc9679d7711799879020b73113185dc8/extensions/credcheck/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "credcheck-v6.0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/credcheck/v6.0-windows.1/credcheck-v6.0-pg17-windows-x64.spdx.json",
+              "sha256": "d36fcaf8fbe49a605101d2790ec7e5effc45e9d9f5fdb035333adc8e38fa22b5"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "6.0",
+          "asset": "credcheck-v6.0-pg18-windows-x64.zip",
+          "assetId": 866757080,
+          "sha256": "9fe6ce384be41da0b26d43dcec67515cb0fbc4753218b9fbfe8de1d76a611af5",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4477aa0fdc9679d7711799879020b73113185dc8/extensions/credcheck/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "credcheck-v6.0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/credcheck/v6.0-windows.1/credcheck-v6.0-pg18-windows-x64.spdx.json",
+              "sha256": "c550821e6a5451490fe5d25f08a3632dbae74a04ffc501d1e6de6ed444444e23"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "6.0",
+          "asset": "credcheck-v6.0-pg19-windows-x64.zip",
+          "assetId": 866757125,
+          "sha256": "d2c4ad2c8241e03d94108accb3d79a930df07152c09510c1dfb3575ac4324041",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4477aa0fdc9679d7711799879020b73113185dc8/extensions/credcheck/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "credcheck-v6.0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/credcheck/v6.0-windows.1/credcheck-v6.0-pg19-windows-x64.spdx.json",
+              "sha256": "6a5761c46e7f0a878d99c4199ff6691ae0f1f93e2d7875d2ab3206d2e60943e5"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

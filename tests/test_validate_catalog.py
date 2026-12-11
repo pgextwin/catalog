@@ -332,7 +332,7 @@ class CatalogIdentitiesConsistencyTests(unittest.TestCase):
         self.assertEqual([], validate_catalog.validate_identities(ROOT))
         errors, count = validate_catalog.validate_catalog(verify_remote=False)
         self.assertEqual([], errors)
-        self.assertEqual(35, count)
+        self.assertEqual(36, count)
 
     def test_fails_when_differing_description_override_is_dropped(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -499,7 +499,7 @@ class CatalogIdentitiesReaderTests(unittest.TestCase):
                 root=root,
             )
             self.assertEqual([], errors)
-            self.assertEqual(35, count)
+            self.assertEqual(36, count)
 
     def test_fails_when_identity_distribution_cross_check_differs_from_ledger(self):
         cases = (

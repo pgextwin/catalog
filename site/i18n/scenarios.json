@@ -1,4 +1,25 @@
 {
+  "credcheck:lastlog-bgworker-and-view:f46acff5338fc5abcde93dc9759a155ac07ce1aad7797cf28db25b5a25c4338d": {
+    "extension": "credcheck",
+    "scenarioId": "lastlog-bgworker-and-view",
+    "sourceEn": "Enables credcheck.lastlog = on, performs a clean server restart, and verifies pg_lastlog records both boot markers and the shutdown marker written by lastlog_bgworker_main's before_shmem_exit handler backed by the Win32 file-mapped store.",
+    "sourceBlobSha256": "f46acff5338fc5abcde93dc9759a155ac07ce1aad7797cf28db25b5a25c4338d",
+    "ja": "credcheck.lastlog = onを有効にしてクリーンなサーバー再起動を行い、Win32ファイルマップドストアを基盤とするlastlog_bgworker_mainのbefore_shmem_exitハンドラーによって書き込まれる起動マーカーおよびシャットダウンマーカーがpg_lastlogに記録されることを検証します。"
+  },
+  "credcheck:password-history-reuse-and-auth-ban:53b32287cd5a61e7912dd726fc609dd775f9b28b64dd2f53b46a3ffe1fb47dd4": {
+    "extension": "credcheck",
+    "scenarioId": "password-history-reuse-and-auth-ban",
+    "sourceEn": "Verifies Win32 file-mapped password history persistence across a clean server restart (credcheck.password_reuse_history, pg_password_history view, reuse rejection, and pg_password_history_reset()) plus authentication failure tracking (credcheck_record_auth_failure(), credcheck_is_banned(), pg_banned_role, and pg_banned_role_reset()).",
+    "sourceBlobSha256": "53b32287cd5a61e7912dd726fc609dd775f9b28b64dd2f53b46a3ffe1fb47dd4",
+    "ja": "クリーンなサーバー再起動をまたぐWin32ファイルマッピングによるパスワード履歴の永続化（credcheck.password_reuse_history、pg_password_historyビュー、再利用拒否、pg_password_history_reset()）と、認証失敗の追跡（credcheck_record_auth_failure()、credcheck_is_banned()、pg_banned_role、pg_banned_role_reset()）を検証します。"
+  },
+  "credcheck:preload-policy-and-pg-check-password:299565e29d9f3b0ef60bb5607d13ec57fcb84ff468b4180e3882475f605ae8c0": {
+    "extension": "credcheck",
+    "scenarioId": "preload-policy-and-pg-check-password",
+    "sourceEn": "Preloads credcheck via shared_preload_libraries, runs CREATE EXTENSION credcheck verifying SQL version 6.0.0, enforces username and password policy GUCs on CREATE USER and pg_check_password(), and verifies both policy rejection and acceptance.",
+    "sourceBlobSha256": "299565e29d9f3b0ef60bb5607d13ec57fcb84ff468b4180e3882475f605ae8c0",
+    "ja": "shared_preload_librariesでcredcheckを事前ロードし、CREATE EXTENSION credcheckでSQLバージョン6.0.0を確認したうえで、CREATE USERおよびpg_check_password()に対するユーザー名・パスワードポリシーGUCの適用と、ポリシー違反の拒否・適合の受理を検証します。"
+  },
   "duckdb_fdw:duckdb-fdw-runtime-and-foreign-table-query:2d1b9af66dd4f8863e33e0ae3669112bac9b4ed0225bfca7205816926ce24138": {
     "extension": "duckdb_fdw",
     "scenarioId": "duckdb-fdw-runtime-and-foreign-table-query",
@@ -13,19 +34,19 @@
     "sourceBlobSha256": "f5a267a7584815c1af2eb030f72ecaa9b61d4b0ef6660416af8511fb2ff65c89",
     "ja": "事前ロードなしでh3を作成し、導入済み拡張バージョンとh3_get_extension_version()を確認したうえで、座標インデックス化・セル検査・親セル階層参照・グリッドディスクおよび距離クエリを検証します。"
   },
-  "http:http-loopback-methods-and-headers:2f9752e8fbbc7702bbbdd78ee8281ae89119b301d6333cce142d1b65b56849c4": {
-    "extension": "http",
-    "scenarioId": "http-loopback-methods-and-headers",
-    "sourceEn": "Creates SQL version 1.7 without preloading, starts a local loopback HTTP test server, and verifies http_get, http_post, http_put, http_patch, http_delete, http_head, custom request/response header parsing, and binary round-trips.",
-    "sourceBlobSha256": "2f9752e8fbbc7702bbbdd78ee8281ae89119b301d6333cce142d1b65b56849c4",
-    "ja": "プリロードなしでSQLバージョン1.7の拡張機能を作成し、ローカルのループバックHTTPテストサーバーを起動して、http_get、http_post、http_put、http_patch、http_delete、http_head、カスタムのリクエスト／レスポンスヘッダー解析、およびバイナリの往復処理を検証します。"
-  },
   "http:http-curlopt-guc-and-utilities:6aa7c0c4541be619c35be6a0dbc70d25e32daf7e4affa2d9021d433ab5805340": {
     "extension": "http",
     "scenarioId": "http-curlopt-guc-and-utilities",
     "sourceEn": "Verifies urlencode(varchar), urlencode(jsonb), text_to_bytea/bytea_to_text, http_set_curlopt/http_list_curlopt/http_reset_curlopt, and http.CURLOPT_TIMEOUT_MS GUC behavior.",
     "sourceBlobSha256": "6aa7c0c4541be619c35be6a0dbc70d25e32daf7e4affa2d9021d433ab5805340",
     "ja": "urlencode(varchar)、urlencode(jsonb)、text_to_bytea／bytea_to_text、http_set_curlopt／http_list_curlopt／http_reset_curlopt、およびhttp.CURLOPT_TIMEOUT_MS GUCの動作を検証します。"
+  },
+  "http:http-loopback-methods-and-headers:2f9752e8fbbc7702bbbdd78ee8281ae89119b301d6333cce142d1b65b56849c4": {
+    "extension": "http",
+    "scenarioId": "http-loopback-methods-and-headers",
+    "sourceEn": "Creates SQL version 1.7 without preloading, starts a local loopback HTTP test server, and verifies http_get, http_post, http_put, http_patch, http_delete, http_head, custom request/response header parsing, and binary round-trips.",
+    "sourceBlobSha256": "2f9752e8fbbc7702bbbdd78ee8281ae89119b301d6333cce142d1b65b56849c4",
+    "ja": "プリロードなしでSQLバージョン1.7の拡張機能を作成し、ローカルのループバックHTTPテストサーバーを起動して、http_get、http_post、http_put、http_patch、http_delete、http_head、カスタムのリクエスト／レスポンスヘッダー解析、およびバイナリの往復処理を検証します。"
   },
   "hypopg:hypothetical-index-changes-plan:4273c885497816d01ba8b8f5fce5683f3488c4773ab9ecaa7fd0127a3a07aa44": {
     "extension": "hypopg",
@@ -97,6 +118,14 @@
     "ja": "SeqScanとIndexScanのヒントにより、EXPLAINの実行計画が指定したスキャン方式へ変化することを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_ivm:immv-definition-retrievable:e87a0fc81a2ea25a8008cf8cde343dcb2b50c38997e4cab99701666221df98cb": {
+    "extension": "pg_ivm",
+    "scenarioId": "immv-definition-retrievable",
+    "sourceEn": "Verifies pgivm.get_immv_def returns the definition of the created IMMV.",
+    "sourceBlobSha256": "e87a0fc81a2ea25a8008cf8cde343dcb2b50c38997e4cab99701666221df98cb",
+    "ja": "pgivm.get_immv_defが作成済みIMMVの定義を返すことを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
   "pg_ivm:immv-reflects-dml:0067bf76102073011b98b57f9108281617ec25b8f7b5c67af22dc441c477cb42": {
     "extension": "pg_ivm",
     "scenarioId": "immv-reflects-dml",
@@ -105,12 +134,12 @@
     "ja": "IMMVを作成し、INSERT・UPDATE・DELETEの変更が行と集計値に即時反映されることを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
-  "pg_ivm:immv-definition-retrievable:e87a0fc81a2ea25a8008cf8cde343dcb2b50c38997e4cab99701666221df98cb": {
-    "extension": "pg_ivm",
-    "scenarioId": "immv-definition-retrievable",
-    "sourceEn": "Verifies pgivm.get_immv_def returns the definition of the created IMMV.",
-    "sourceBlobSha256": "e87a0fc81a2ea25a8008cf8cde343dcb2b50c38997e4cab99701666221df98cb",
-    "ja": "pgivm.get_immv_defが作成済みIMMVの定義を返すことを確認します。",
+  "pg_partman:bgw-automatic-partition-replenishment:059cc6ad03f7c3f757c031ec94539749b88ef8d8cb0c3d25d709c26d3044724e": {
+    "extension": "pg_partman",
+    "scenarioId": "bgw-automatic-partition-replenishment",
+    "sourceEn": "Preload optional Windows background worker and verify an unprivileged maintenance role automatically replenishes a deliberately removed partition on PostgreSQL 14–18.",
+    "sourceBlobSha256": "059cc6ad03f7c3f757c031ec94539749b88ef8d8cb0c3d25d709c26d3044724e",
+    "ja": "PostgreSQL 14〜18で任意機能のWindowsバックグラウンドワーカーを事前ロードし、非管理者の保守ロールが削除済みの子パーティションを自動補充することを確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
   "pg_partman:partition-maintenance-routing:944ff7b2f5fa384317fcb173821bae8752a6f37e3023fa59dd85448b103518fd": {
@@ -127,14 +156,6 @@
     "sourceEn": "Verify SQL partition routing remains functional without loading the optional BGW DLL.",
     "sourceBlobSha256": "546deefcc5311cfd272bcae30de2fa9337e32793b3320b9486155fe1b801a356",
     "ja": "任意のBGW DLLをロードしなくても、SQLによるパーティション振り分けが正しく機能することを検証します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
-  },
-  "pg_partman:bgw-automatic-partition-replenishment:059cc6ad03f7c3f757c031ec94539749b88ef8d8cb0c3d25d709c26d3044724e": {
-    "extension": "pg_partman",
-    "scenarioId": "bgw-automatic-partition-replenishment",
-    "sourceEn": "Preload optional Windows background worker and verify an unprivileged maintenance role automatically replenishes a deliberately removed partition on PostgreSQL 14–18.",
-    "sourceBlobSha256": "059cc6ad03f7c3f757c031ec94539749b88ef8d8cb0c3d25d709c26d3044724e",
-    "ja": "PostgreSQL 14〜18で任意機能のWindowsバックグラウンドワーカーを事前ロードし、非管理者の保守ロールが削除済みの子パーティションを自動補充することを確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
   "pg_permissions:permission-target-and-diffs:076c0c78f6c9d142a03ab98260e67d9c9e603ae1c535f0a7389d3c60302212ee": {
@@ -185,20 +206,20 @@
     "ja": "事前ロードを有効にしてSQL版2.1を作成し、pg_show_plans()とpg_show_plans_qを呼び出します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
-  "pg_squeeze:squeeze-table-with-index-and-toast:c13e783677177a93d12670ec457673515b118ca0f7701872d238b31ded836736": {
-    "extension": "pg_squeeze",
-    "scenarioId": "squeeze-table-with-index-and-toast",
-    "sourceEn": "Creates SQL version 1.9 with shared preload and logical WAL, then runs the upstream table, clustering-index, and TOAST squeeze cases and checks that the data is intact.",
-    "sourceBlobSha256": "c13e783677177a93d12670ec457673515b118ca0f7701872d238b31ded836736",
-    "ja": "事前ロードとWALの論理レベルを有効にしてSQL版1.9を作成します。テーブル、クラスタリング用インデックス、TOASTを対象とする上流のテストを実行し、処理後もデータが保持されることを確認します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
-  },
   "pg_squeeze:autostart-and-stop-scheduler:4a9d50c64b739af8e042380e175bd22920b31316ff349199b36f1e98d7b7aaee": {
     "extension": "pg_squeeze",
     "scenarioId": "autostart-and-stop-scheduler",
     "sourceEn": "Restarts the same cluster with scheduler autostart enabled, observes the worker in pg_stat_activity, then calls squeeze.stop_worker() and waits for the worker to exit.",
     "sourceBlobSha256": "4a9d50c64b739af8e042380e175bd22920b31316ff349199b36f1e98d7b7aaee",
     "ja": "同じクラスタでスケジューラーの自動起動を有効にして再起動します。pg_stat_activityでワーカーを確認し、squeeze.stop_worker()を呼び出して終了を待ちます。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_squeeze:squeeze-table-with-index-and-toast:c13e783677177a93d12670ec457673515b118ca0f7701872d238b31ded836736": {
+    "extension": "pg_squeeze",
+    "scenarioId": "squeeze-table-with-index-and-toast",
+    "sourceEn": "Creates SQL version 1.9 with shared preload and logical WAL, then runs the upstream table, clustering-index, and TOAST squeeze cases and checks that the data is intact.",
+    "sourceBlobSha256": "c13e783677177a93d12670ec457673515b118ca0f7701872d238b31ded836736",
+    "ja": "事前ロードとWALの論理レベルを有効にしてSQL版1.9を作成します。テーブル、クラスタリング用インデックス、TOASTを対象とする上流のテストを実行し、処理後もデータが保持されることを確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
   "pg_stat_monitor:preload-records-time-bucket:7804088453a894315b2b6533f635cfd78e58d5764d8136e4d0170669fb0cc058": {
@@ -317,19 +338,19 @@
     "sourceBlobSha256": "1332966429c3097ef84e0eae37828142728867d79b7ed8ad76313aa8bda583f2",
     "ja": "shared_preload_librariesでpg_stat_statementsとpowaを事前ロードし、既定のpowaデータベースを作成してCREATE EXTENSION powa CASCADEを実行しSQLバージョン5.3.0を確認します。powa.frequencyのリロードでPoWAバックグラウンドワーカーを有効化してPoWA - collectorの接続を確認し、powa_take_snapshot()の実行、powa_functionsおよびpowa_serversメタデータの検証、さらにC SRFのpowa_stat_user_functions()およびpowa_stat_all_rel()を呼び出します。"
   },
-  "rum:rum-fulltext-addon-and-distance-ordering:cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85": {
-    "extension": "rum",
-    "scenarioId": "rum-fulltext-addon-and-distance-ordering",
-    "sourceEn": "Creates SQL version 1.3 without preloading, builds RUM full-text indexes (rum_tsvector_ops, rum_tsvector_addon_ops, rum_tsvector_hash_ops), and verifies @@ matching, <=> distance ordering, and index scan plans.",
-    "sourceBlobSha256": "cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85",
-    "ja": "プリロードなしでSQLバージョン1.3の拡張機能を作成し、RUM全文検索インデックス（rum_tsvector_ops、rum_tsvector_addon_ops、rum_tsvector_hash_ops）を構築して、@@によるマッチング、<=>による距離順ソート、インデックススキャンの実行計画を検証します。"
-  },
   "rum:rum-btree-array-inverse-and-vacuum:a22786a80e301645f3792e69dfe2d5c05189e9fcececeb01cd5420899ee4b64b": {
     "extension": "rum",
     "scenarioId": "rum-btree-array-inverse-and-vacuum",
     "sourceEn": "Verifies RUM B-tree operator classes (int4, timestamp, text), anyarray similarity/containment (rum_anyarray_ops), inverse tsquery indexing (rum_tsquery_ops), and UPDATE/DELETE/VACUUM lifecycle.",
     "sourceBlobSha256": "a22786a80e301645f3792e69dfe2d5c05189e9fcececeb01cd5420899ee4b64b",
     "ja": "RUMのB-tree演算子クラス（int4、timestamp、text）、任意の配列型の類似度・包含判定（rum_anyarray_ops）、逆引きtsqueryインデックス（rum_tsquery_ops）、UPDATE・DELETE・VACUUMの一連の動作を検証します。"
+  },
+  "rum:rum-fulltext-addon-and-distance-ordering:cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85": {
+    "extension": "rum",
+    "scenarioId": "rum-fulltext-addon-and-distance-ordering",
+    "sourceEn": "Creates SQL version 1.3 without preloading, builds RUM full-text indexes (rum_tsvector_ops, rum_tsvector_addon_ops, rum_tsvector_hash_ops), and verifies @@ matching, <=> distance ordering, and index scan plans.",
+    "sourceBlobSha256": "cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85",
+    "ja": "プリロードなしでSQLバージョン1.3の拡張機能を作成し、RUM全文検索インデックス（rum_tsvector_ops、rum_tsvector_addon_ops、rum_tsvector_hash_ops）を構築して、@@によるマッチング、<=>による距離順ソート、インデックススキャンの実行計画を検証します。"
   },
   "set_user:role-transition-and-reset:9645bead738dd32671a6be1c2c8b863d9e9adc193f8fc37f4c3f2f5fb09afce9": {
     "extension": "set_user",
