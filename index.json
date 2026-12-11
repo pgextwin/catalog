@@ -3,6 +3,7 @@
   "identitiesDir": "identities",
   "packagesDir": "packages",
   "extensions": [
+    "credcheck",
     "duckdb_fdw",
     "h3",
     "http",
@@ -40,6 +41,12 @@
     "wal2json"
   ],
   "identities": [
+    {
+      "name": "credcheck",
+      "path": "identities/credcheck.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/credcheck.json"
+    },
     {
       "name": "duckdb_fdw",
       "path": "identities/duckdb_fdw.json",

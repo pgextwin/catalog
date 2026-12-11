@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "credcheck",
+  "upstreamRepository": "HexaCluster/credcheck",
+  "description": "PostgreSQL extension to enforce username and password policies, password history, authentication failure bans, and optional login auditing (requires shared_preload_libraries = 'credcheck').",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "HexaCluster/credcheck",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/credcheck.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-11",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/credcheck/v6.0-windows.1",
+      "https://github.com/HexaCluster/credcheck"
+    ],
+    "windowsBinarySources": []
+  }
+}
