@@ -118,6 +118,27 @@
     "ja": "SeqScanとIndexScanのヒントにより、EXPLAINの実行計画が指定したスキャン方式へ変化することを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_incremental:create-extension-guc-and-sequence-pipeline:ae71a7c925eeacf0c70e7f60d040667fd25b2296d0f9f331d3eda72f224afebf": {
+    "extension": "pg_incremental",
+    "scenarioId": "create-extension-guc-and-sequence-pipeline",
+    "sourceEn": "Runs CREATE EXTENSION pg_incremental without preloading, verifies SQL version 1.6 (resolved via the bundled 1.0 -> 1.6 upgrade chain), verifies incremental.default_file_list_function GUC, and exercises incremental.create_sequence_pipeline, incremental.execute_pipeline, incremental.reset_pipeline, and incremental.drop_pipeline with schedule => NULL.",
+    "sourceBlobSha256": "ae71a7c925eeacf0c70e7f60d040667fd25b2296d0f9f331d3eda72f224afebf",
+    "ja": "事前ロードなしでCREATE EXTENSION pg_incrementalを実行し、SQLバージョン1.6（同梱の1.0 -> 1.6アップグレード経路で解決）とincremental.default_file_list_function GUCを確認した上で、schedule => NULLでincremental.create_sequence_pipeline、incremental.execute_pipeline、incremental.reset_pipeline、incremental.drop_pipelineの一連の動作を検証します。"
+  },
+  "pg_incremental:time-interval-and-file-list-pipelines:a55e36dc1449bc2cf64199bedc3ec577ffb5fb1cc44b04967e1e3d4682e269d5": {
+    "extension": "pg_incremental",
+    "scenarioId": "time-interval-and-file-list-pipelines",
+    "sourceEn": "Exercises incremental.create_time_interval_pipeline, incremental.create_file_list_pipeline with a custom SQL list function, incremental.skip_file, incremental.alter_file_list_pipeline, parallel job execution via CALL incremental.execute_pipeline(name, job_index), and clean DROP EXTENSION pg_incremental.",
+    "sourceBlobSha256": "a55e36dc1449bc2cf64199bedc3ec577ffb5fb1cc44b04967e1e3d4682e269d5",
+    "ja": "incremental.create_time_interval_pipeline、カスタムSQLリスト関数を用いたincremental.create_file_list_pipeline、incremental.skip_file、incremental.alter_file_list_pipeline、CALL incremental.execute_pipeline(name, job_index)による並列ジョブ実行、およびDROP EXTENSION pg_incrementalの正常終了を検証します。"
+  },
+  "pg_incremental:upgrade-1-4-to-1-6:261d9a6cdea1e8e5494a4a4418c9756ec4d895093e765ef04072f7afc02730de": {
+    "extension": "pg_incremental",
+    "scenarioId": "upgrade-1-4-to-1-6",
+    "sourceEn": "Installs pg_incremental VERSION '1.4', runs ALTER EXTENSION pg_incremental UPDATE TO '1.5' and UPDATE TO '1.6', verifies upgraded columns and parallel file list pipeline execution, and cleans up with DROP EXTENSION pg_incremental.",
+    "sourceBlobSha256": "261d9a6cdea1e8e5494a4a4418c9756ec4d895093e765ef04072f7afc02730de",
+    "ja": "pg_incremental VERSION '1.4'をインストールし、ALTER EXTENSION pg_incremental UPDATE TO '1.5'およびUPDATE TO '1.6'を実行して、アップグレード後の列構成と並列ファイルリストパイプライン実行、DROP EXTENSION pg_incrementalによる後片付けを検証します。"
+  },
   "pg_ivm:immv-definition-retrievable:e87a0fc81a2ea25a8008cf8cde343dcb2b50c38997e4cab99701666221df98cb": {
     "extension": "pg_ivm",
     "scenarioId": "immv-definition-retrievable",

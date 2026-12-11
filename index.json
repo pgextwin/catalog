@@ -15,6 +15,7 @@
     "pg_cron",
     "pg_failover_slots",
     "pg_hint_plan",
+    "pg_incremental",
     "pg_ivm",
     "pg_partman",
     "pg_permissions",
@@ -119,6 +120,12 @@
       "path": "identities/pg_hint_plan.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pg_hint_plan.json"
+    },
+    {
+      "name": "pg_incremental",
+      "path": "identities/pg_incremental.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pg_incremental.json"
     },
     {
       "name": "pg_ivm",
