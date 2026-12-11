@@ -21,6 +21,20 @@
     "ja": "同じセッションで仮想インデックスを作成し、実体のインデックスなしでEXPLAINがSeq ScanからIndex Scanへ変化し、リセット後は元の実行計画に戻ることを確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "index_advisor:default-install-and-upgrade-chain:e8b382ff57240223ea91b0b8c42c22c61de672de450995dfa7501fa261ec8a2e": {
+    "extension": "index_advisor",
+    "scenarioId": "default-install-and-upgrade-chain",
+    "sourceEn": "Stages SHA-256-verified hypopg 1.4.6 from pgextwin/build, verifies unversioned CREATE EXTENSION index_advisor CASCADE resolves 0.1.0 -> 0.2.1, and verifies explicit 0.1.0 installation followed by ALTER EXTENSION index_advisor UPDATE reaches 0.2.1.",
+    "sourceBlobSha256": "e8b382ff57240223ea91b0b8c42c22c61de672de450995dfa7501fa261ec8a2e",
+    "ja": "pgextwin/buildのhypopg 1.4.6をSHA-256で照合して配置し、バージョンを指定しないCREATE EXTENSION index_advisor CASCADEが0.1.0から0.2.1までの経路をたどること、および0.1.0を明示的に導入してALTER EXTENSION index_advisor UPDATEを実行すると0.2.1になることを確認します。"
+  },
+  "index_advisor:index-recommendation-and-regression-suite:3b82dba0db3d15dcf4683924cc110e8582e900e619b5d998bf66aa23d8dc1ea3": {
+    "extension": "index_advisor",
+    "scenarioId": "index-recommendation-and-regression-suite",
+    "sourceEn": "Verifies single-table and multi-index join recommendations with cost reduction, non-btree json column tolerance, schema-qualified hypopg_reset() when hypopg is outside search_path, unrelated prepared statement preservation, comment and semicolon handling, unknown parameter type reporting, and PostgREST CTE queries.",
+    "sourceBlobSha256": "3b82dba0db3d15dcf4683924cc110e8582e900e619b5d998bf66aa23d8dc1ea3",
+    "ja": "単一テーブルと複数のインデックスを使う結合でのインデックス推奨とコスト低下、B-treeに対応しないjson列の処理、hypopgがsearch_pathにない場合のスキーマ修飾付きhypopg_reset()、無関係なプリペアドステートメントの保持、コメントとセミコロンの処理、型が不明なパラメーターの報告、PostgRESTのCTEクエリを検証します。"
+  },
   "orafce:oracle-compat-last-day:fc5b1cd026e5b80f2547c50d94edcca52f2c87bcf54cedc831c0832a88c58b67": {
     "extension": "orafce",
     "scenarioId": "oracle-compat-last-day",

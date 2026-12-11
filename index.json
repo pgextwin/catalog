@@ -6,6 +6,7 @@
     "duckdb_fdw",
     "h3",
     "hypopg",
+    "index_advisor",
     "odbc_fdw",
     "orafce",
     "pg_bigm",
@@ -59,6 +60,12 @@
       "path": "identities/hypopg.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/hypopg.json"
+    },
+    {
+      "name": "index_advisor",
+      "path": "identities/index_advisor.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/index_advisor.json"
     },
     {
       "name": "odbc_fdw",
