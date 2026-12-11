@@ -82,6 +82,13 @@
     "ja": "PostgreSQLの実行計画にヒントを与える拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_incremental.distribution": {
+    "extension": "pg_incremental",
+    "purpose": "distribution",
+    "sourceEn": "Incremental data processing extension for PostgreSQL supporting sequence, time-interval, and file-list pipelines with automatic progress tracking and optional pg_cron scheduling.",
+    "sourceBlobSha256": "b06b8e7d12eb3c526c8990aaa7caf217a3aa8a0375fd5796cafd81888439d80b",
+    "ja": "シーケンス・時間間隔・ファイルリストの各パイプラインで自動進捗管理と任意のpg_cronスケジューリングを提供する、PostgreSQL向けの増分データ処理拡張機能（shared_preload_libraries不要）。"
+  },
   "pg_ivm.distribution": {
     "extension": "pg_ivm",
     "purpose": "distribution",
@@ -373,6 +380,13 @@
     "sourceBlobSha256": "2c059a43a9e997634572211cae3d6a1910249d423d9d7ba1707b44139cadb5a3",
     "ja": "クエリプランナーへのヒント指定。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_incremental.landscape": {
+    "extension": "pg_incremental",
+    "purpose": "landscape",
+    "sourceEn": "Incremental data processing extension for PostgreSQL supporting sequence, time-interval, and file-list pipelines with automatic progress tracking and optional pg_cron scheduling.",
+    "sourceBlobSha256": "b06b8e7d12eb3c526c8990aaa7caf217a3aa8a0375fd5796cafd81888439d80b",
+    "ja": "シーケンス・時間間隔・ファイルリストの各パイプラインで自動進捗管理と任意のpg_cronスケジューリングを提供する、PostgreSQL向けの増分データ処理拡張機能（shared_preload_libraries不要）。"
   },
   "pg_ivm.landscape": {
     "extension": "pg_ivm",

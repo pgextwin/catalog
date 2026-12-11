@@ -271,7 +271,7 @@ class CentralOnlySupportTests(unittest.TestCase):
 
             errors, count = validate_catalog.validate_catalog(verify_remote=False, root=root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 39)
+            self.assertEqual(count, 40)
             self.assertEqual(validate_landscape.validate_landscape(root), [])
 
             records = build_pages.load_distributed_records(
@@ -417,7 +417,7 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
             ROOT, head_sha, load_admission=admissions, excluded_partial_cohort=baseline_excluded
         )
         self.assertEqual(baseline_excluded, [("pg_textsearch", ["15", "16"])])
-        self.assertEqual(len(baseline_feed["extensions"]), 37)
+        self.assertEqual(len(baseline_feed["extensions"]), 38)
         baseline_bytes = cli_signed_feed.canonical(baseline_feed)
 
         with tempfile.TemporaryDirectory() as tmp:
