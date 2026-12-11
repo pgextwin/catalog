@@ -21,6 +21,13 @@
     "ja": "実際にインデックスを作成せず、仮想インデックスで実行計画を検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "index_advisor.distribution": {
+    "extension": "index_advisor",
+    "purpose": "distribution",
+    "sourceEn": "PostgreSQL extension that recommends indexes for queries using hypothetical indexes (SQL-only, requires hypopg)",
+    "sourceBlobSha256": "da7c564fac0df255c7c2a3986cecd213a550e495cb65f283a4d387349ec72c04",
+    "ja": "仮想インデックスを使ってクエリに適したインデックスを推奨するPostgreSQL拡張機能（SQL専用、hypopgが必要）。"
+  },
   "orafce.distribution": {
     "extension": "orafce",
     "purpose": "distribution",
@@ -262,6 +269,13 @@
     "sourceBlobSha256": "fe8198ea0348fbd6aad423aac96b0719d53c6078bf4bdc170a6654c200ace428",
     "ja": "実際にインデックスを作成せず、仮想インデックスで実行計画を検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "index_advisor.landscape": {
+    "extension": "index_advisor",
+    "purpose": "landscape",
+    "sourceEn": "PostgreSQL extension that recommends indexes for queries using hypothetical indexes (SQL-only, requires hypopg)",
+    "sourceBlobSha256": "da7c564fac0df255c7c2a3986cecd213a550e495cb65f283a4d387349ec72c04",
+    "ja": "仮想インデックスを使ってクエリに適したインデックスを推奨するPostgreSQL拡張機能（SQL専用、hypopgが必要）。"
   },
   "oracle_fdw.landscape": {
     "extension": "oracle_fdw",

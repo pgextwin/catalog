@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "index_advisor",
+  "displayName": "index_advisor",
+  "description": "PostgreSQL extension that recommends indexes for queries using hypothetical indexes (SQL-only, requires hypopg)",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "default-install-and-upgrade-chain",
+        "description": "Stages SHA-256-verified hypopg 1.4.6 from pgextwin/build, verifies unversioned CREATE EXTENSION index_advisor CASCADE resolves 0.1.0 -> 0.2.1, and verifies explicit 0.1.0 installation followed by ALTER EXTENSION index_advisor UPDATE reaches 0.2.1.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "index-recommendation-and-regression-suite",
+        "description": "Verifies single-table and multi-index join recommendations with cost reduction, non-btree json column tolerance, schema-qualified hypopg_reset() when hypopg is outside search_path, unrelated prepared statement preservation, comment and semicolon handling, unknown parameter type reporting, and PostgREST CTE queries.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/index_advisor/tests/test-contract.json",
+    "commit": "b67a0b7b556735f2d91c514bf9e735bb827a1302"
+  },
+  "upstream": {
+    "repository": "supabase/index_advisor"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 477631975,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "index_advisor/v0.2.1-windows.1",
+      "releaseId": 477631975,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-11T03:25:41Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "0.2.1",
+          "asset": "index_advisor-v0.2.1-pg15-windows-x64.zip",
+          "assetId": 863523791,
+          "sha256": "d0a3538ffba9a7d22cce3b58e7510fafb8a5d1c0e3ed4378e0cda7246b3c341d",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/index_advisor/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "index_advisor-v0.2.1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/index_advisor/v0.2.1-windows.1/index_advisor-v0.2.1-pg15-windows-x64.spdx.json",
+              "sha256": "32768178611ba156f3b15bdb4ac94c3bfface5cbd441b53411f04497f2e7ed10"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "0.2.1",
+          "asset": "index_advisor-v0.2.1-pg16-windows-x64.zip",
+          "assetId": 863523827,
+          "sha256": "f5c76c9184b11af2855351bcc51b06ef569e7f138ac927da14c440e02d074e02",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/index_advisor/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "index_advisor-v0.2.1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/index_advisor/v0.2.1-windows.1/index_advisor-v0.2.1-pg16-windows-x64.spdx.json",
+              "sha256": "03f36425334217536642a49b8b93409939984f0d4c3a652e207d9e89ceae91ae"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "0.2.1",
+          "asset": "index_advisor-v0.2.1-pg17-windows-x64.zip",
+          "assetId": 863523850,
+          "sha256": "105077d5813d22177c660c5f52d48eeb279a835abe71528f9b343d191ae86610",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/index_advisor/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "index_advisor-v0.2.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/index_advisor/v0.2.1-windows.1/index_advisor-v0.2.1-pg17-windows-x64.spdx.json",
+              "sha256": "d6530f4a533bd8f0c2bec5fdd96c3f9c3efa450769152885e1fbcd97832d0c17"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "0.2.1",
+          "asset": "index_advisor-v0.2.1-pg18-windows-x64.zip",
+          "assetId": 863523880,
+          "sha256": "c97690ad785b7dd7cf6969abd1cde527e7a87d1ddd89b1d9cf76ffc0bb2d264c",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/index_advisor/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "index_advisor-v0.2.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/index_advisor/v0.2.1-windows.1/index_advisor-v0.2.1-pg18-windows-x64.spdx.json",
+              "sha256": "bc8a7fe0e57b4495fa282f2f333279763f9da64d2ea2625912a5af6b6491ac38"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "0.2.1",
+          "asset": "index_advisor-v0.2.1-pg19-windows-x64.zip",
+          "assetId": 863523910,
+          "sha256": "4222448c57a3e39ac67457e851a053f92bf2965704a5af9b4d1f2b2d066de6a2",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/index_advisor/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "index_advisor-v0.2.1-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/index_advisor/v0.2.1-windows.1/index_advisor-v0.2.1-pg19-windows-x64.spdx.json",
+              "sha256": "20ef47b3a58e484dfe444d9f308ed64e702ef0958a6e78d50b35ff088bf55027"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
