@@ -40,33 +40,34 @@
   "capabilitiesSource": {
     "repository": "pgextwin/build",
     "path": "extensions/h3/tests/test-contract.json",
-    "commit": "d8decdc79c2070418afd67e8146c1c03b8b1c457"
+    "commit": "baee414bec0f58face0f45db4d87d72a87e45f64"
   },
   "upstream": {
     "repository": "zachasme/h3-pg"
   },
   "repositoryId": 1405931353,
-  "latestReleaseId": 475607070,
+  "latestReleaseId": 478374988,
   "unavailableMajors": [],
   "releases": [
     {
-      "releaseTag": "h3/v4.2.3-windows.1",
-      "releaseId": 475607070,
+      "releaseTag": "h3/v4.2.3-windows.2",
+      "releaseId": 478374988,
       "repository": "pgextwin/build",
       "repositoryId": 1405931353,
-      "publishedAt": "2026-12-09T18:00:46Z",
+      "publishedAt": "2026-12-11T15:10:42Z",
       "checksumsAsset": "SHA256SUMS.txt",
       "packages": [
         {
           "pgMajor": "15",
           "version": "4.2.3",
           "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
-          "assetId": 856568559,
-          "sha256": "0314571460aceae42151aa76b6fcef9582cbcb04ff8ffc1d75f4b095f6d4c610",
+          "assetId": 865910871,
+          "sha256": "5c9ba8c5860ed2f4640efc017b238a98fb9cfc90320ae9a06bca9c9ab987232a",
           "license": {
             "name": "Apache-2.0",
             "evidenceUrls": [
-              "https://github.com/pgextwin/build/blob/d8decdc79c2070418afd67e8146c1c03b8b1c457/extensions/h3/licenses/LICENSE"
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
             ]
           },
           "evidence": {
@@ -76,8 +77,8 @@
             "sbom": {
               "available": true,
               "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.1/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.spdx.json",
-              "sha256": "8bc8e0a922527a6e161e1219861276daf0b0058293cf02b06bec33115f2573a8"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.spdx.json",
+              "sha256": "895bccad9c4fd4bb2064296ddd0f78084fc8de2bfd68140f81eb326b4950bba2"
             },
             "sbomAttestation": {
               "available": true
@@ -91,12 +92,13 @@
           "pgMajor": "16",
           "version": "4.2.3",
           "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
-          "assetId": 856568635,
-          "sha256": "78390815a5833fcdf1a37803341b7005bf0e7f3a781cad7405848053b9c7062a",
+          "assetId": 865910934,
+          "sha256": "b6345c56ddd7b8f11cff06c6f79a0822b32c6600cf6ca78d7bc6f37d6bf51f91",
           "license": {
             "name": "Apache-2.0",
             "evidenceUrls": [
-              "https://github.com/pgextwin/build/blob/d8decdc79c2070418afd67e8146c1c03b8b1c457/extensions/h3/licenses/LICENSE"
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
             ]
           },
           "evidence": {
@@ -106,8 +108,8 @@
             "sbom": {
               "available": true,
               "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.1/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.spdx.json",
-              "sha256": "cf8729d6199142f25a2304ac55767e158116a818b8e9d6048ca08e9c7170d867"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.spdx.json",
+              "sha256": "c22a27384ab903378ae59f4f663ba36528be22856901155e6d22b1df6d787312"
             },
             "sbomAttestation": {
               "available": true
@@ -121,12 +123,13 @@
           "pgMajor": "17",
           "version": "4.2.3",
           "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
-          "assetId": 856568711,
-          "sha256": "d52e26886f1281aa32a0b6c6866ab15587ddcd71423da51c1bb3850a3f997bef",
+          "assetId": 865910980,
+          "sha256": "8427ce45227917ce7af938dcfd2dcb9aa3dd85175c1e2f7db1e49e1f75bb8e03",
           "license": {
             "name": "Apache-2.0",
             "evidenceUrls": [
-              "https://github.com/pgextwin/build/blob/d8decdc79c2070418afd67e8146c1c03b8b1c457/extensions/h3/licenses/LICENSE"
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
             ]
           },
           "evidence": {
@@ -136,8 +139,8 @@
             "sbom": {
               "available": true,
               "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.1/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.spdx.json",
-              "sha256": "bf89d5b47680ee6cda678c25dc7a7cda619e967f478b08a8af6b45283095960e"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.spdx.json",
+              "sha256": "76b8bf0b06a3cbde284959d3551624967ef1fefa1fa7907514f3d2a7cf6671ae"
             },
             "sbomAttestation": {
               "available": true
@@ -151,12 +154,13 @@
           "pgMajor": "18",
           "version": "4.2.3",
           "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
-          "assetId": 856568801,
-          "sha256": "4f88be3a6104b43054f8c196bf2924eeddeed3ff426d98fdf7bd4dfe95fec0e9",
+          "assetId": 865911031,
+          "sha256": "18a78b354c8503dd92d86f24ec975b3b29b84eb80c71843b8b0de52ad32eb3c2",
           "license": {
             "name": "Apache-2.0",
             "evidenceUrls": [
-              "https://github.com/pgextwin/build/blob/d8decdc79c2070418afd67e8146c1c03b8b1c457/extensions/h3/licenses/LICENSE"
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
             ]
           },
           "evidence": {
@@ -166,8 +170,8 @@
             "sbom": {
               "available": true,
               "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.1/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.spdx.json",
-              "sha256": "cd05df47981141c99b264218088bf25879964cc72c8a15ce1571c1921df90fc3"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.spdx.json",
+              "sha256": "f345884a59ca95dd991874b6a3f4fd9100956eaca438aa5793750d3fb473c2a4"
             },
             "sbomAttestation": {
               "available": true
@@ -181,12 +185,13 @@
           "pgMajor": "19",
           "version": "4.2.3",
           "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
-          "assetId": 856568871,
-          "sha256": "25748e605e55e39b72a56dc44059fa75c8881da73839ffb858591e437bbe905a",
+          "assetId": 865911083,
+          "sha256": "95a26a1e12df6b11a3eb2d8dc94b44f887b7aea0470741da084c305f974e6981",
           "license": {
             "name": "Apache-2.0",
             "evidenceUrls": [
-              "https://github.com/pgextwin/build/blob/d8decdc79c2070418afd67e8146c1c03b8b1c457/extensions/h3/licenses/LICENSE"
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
             ]
           },
           "evidence": {
@@ -196,8 +201,8 @@
             "sbom": {
               "available": true,
               "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.spdx.json",
-              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.1/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.spdx.json",
-              "sha256": "f9effa3cfbfec7692fde25861ee5c5eb8a095f8f448b6676c63cc352135a88f2"
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.spdx.json",
+              "sha256": "eab522e775ab2be7f675354d14208562f01ce8a360083e55fe24184d93c7224f"
             },
             "sbomAttestation": {
               "available": true
