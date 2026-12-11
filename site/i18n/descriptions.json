@@ -225,6 +225,13 @@
     "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
     "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
   },
+  "rum.distribution": {
+    "extension": "rum",
+    "purpose": "distribution",
+    "sourceEn": "RUM index access method for fast full-text search with distance ordering.",
+    "sourceBlobSha256": "480c27111a7ce46cb95b45767de5f77891fdcede82d71caf3a66527ec138a1ee",
+    "ja": "距離順ソートに対応する高速な全文検索向けのRUMインデックスアクセスメソッドです。"
+  },
   "set_user.distribution": {
     "extension": "set_user",
     "purpose": "distribution",
@@ -513,6 +520,13 @@
     "sourceEn": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
     "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
     "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
+  },
+  "rum.landscape": {
+    "extension": "rum",
+    "purpose": "landscape",
+    "sourceEn": "RUM index access method for fast full-text search with distance ordering.",
+    "sourceBlobSha256": "480c27111a7ce46cb95b45767de5f77891fdcede82d71caf3a66527ec138a1ee",
+    "ja": "距離順ソートに対応する高速な全文検索向けのRUMインデックスアクセスメソッドです。"
   },
   "set_user.landscape": {
     "extension": "set_user",

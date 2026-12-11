@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "rum",
+  "displayName": "rum",
+  "description": "RUM index access method for fast full-text search with distance ordering.",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "rum-fulltext-addon-and-distance-ordering",
+        "description": "Creates SQL version 1.3 without preloading, builds RUM full-text indexes (rum_tsvector_ops, rum_tsvector_addon_ops, rum_tsvector_hash_ops), and verifies @@ matching, <=> distance ordering, and index scan plans.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "rum-btree-array-inverse-and-vacuum",
+        "description": "Verifies RUM B-tree operator classes (int4, timestamp, text), anyarray similarity/containment (rum_anyarray_ops), inverse tsquery indexing (rum_tsquery_ops), and UPDATE/DELETE/VACUUM lifecycle.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/rum/tests/test-contract.json",
+    "commit": "b67a0b7b556735f2d91c514bf9e735bb827a1302"
+  },
+  "upstream": {
+    "repository": "postgrespro/rum"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 477655387,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "rum/v1.3.15-windows.1",
+      "releaseId": 477655387,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-11T04:00:13Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.3.15",
+          "asset": "rum-1.3.15-pg15-windows-x64.zip",
+          "assetId": 863623101,
+          "sha256": "9e00f3332a9997f86164bbd3c8a6d40a754c2ece65479c1bf49a7d4a7a3b1c20",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/rum/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "rum-1.3.15-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/rum/v1.3.15-windows.1/rum-1.3.15-pg15-windows-x64.spdx.json",
+              "sha256": "9dde3a4504a4ffdf089934310cecc82e2b09554a9dbdeed2c0468110a69c7905"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.3.15",
+          "asset": "rum-1.3.15-pg16-windows-x64.zip",
+          "assetId": 863623146,
+          "sha256": "a5a5cf04f573d33fee4224271a0c2154a589984ca98901c830c137db46f53e5a",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/rum/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "rum-1.3.15-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/rum/v1.3.15-windows.1/rum-1.3.15-pg16-windows-x64.spdx.json",
+              "sha256": "037d64f49b6eefbb4222d68a444adb326624c33efd171fdc16a3e30f9d25c470"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.3.15",
+          "asset": "rum-1.3.15-pg17-windows-x64.zip",
+          "assetId": 863623177,
+          "sha256": "8c5e1b0a5648c9aa3e0579669a6f43a7377f9dc8fc8bf8c1a01eb1f036c684e7",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/rum/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "rum-1.3.15-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/rum/v1.3.15-windows.1/rum-1.3.15-pg17-windows-x64.spdx.json",
+              "sha256": "98cb31428333d71026c90c543d1849734cb656ece07325a4cda1e6c444389aab"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.3.15",
+          "asset": "rum-1.3.15-pg18-windows-x64.zip",
+          "assetId": 863623224,
+          "sha256": "5d64d46747b77c31af41d6aa67a35f83f9d584af6554751738b647f51e9d4598",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/rum/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "rum-1.3.15-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/rum/v1.3.15-windows.1/rum-1.3.15-pg18-windows-x64.spdx.json",
+              "sha256": "1e6df30e4b15c6afce16c5b56404562fcf92a5e1321d795f82c6a654e7c062dd"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.3.15",
+          "asset": "rum-1.3.15-pg19-windows-x64.zip",
+          "assetId": 863623251,
+          "sha256": "ae862bf82023c7299985927a4faa02d4bbf9dfc74aa2fea2d7fe6cc92e8e9c03",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b67a0b7b556735f2d91c514bf9e735bb827a1302/extensions/rum/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "rum-1.3.15-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/rum/v1.3.15-windows.1/rum-1.3.15-pg19-windows-x64.spdx.json",
+              "sha256": "5e39b70af2bfa12070efbbe89c74aef8b5ba95973d77d4c01ff82adc755aad9b"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
