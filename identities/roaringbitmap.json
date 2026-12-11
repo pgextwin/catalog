@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "roaringbitmap",
+  "upstreamRepository": "ChenHuajun/pg_roaringbitmap",
+  "description": "PostgreSQL extension providing compressed 32-bit and 64-bit Roaring Bitmap data types, set operations, aggregates, and B-tree/Hash/GIN indexing based on CRoaring.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "ChenHuajun/pg_roaringbitmap",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "Apache-2.0",
+    "ledgerPath": "packages/roaringbitmap.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-11",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/roaringbitmap/v1.3.0-windows.1",
+      "https://github.com/ChenHuajun/pg_roaringbitmap"
+    ],
+    "windowsBinarySources": []
+  }
+}

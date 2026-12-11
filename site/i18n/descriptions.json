@@ -239,6 +239,13 @@
     "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
     "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
   },
+  "roaringbitmap.distribution": {
+    "extension": "roaringbitmap",
+    "purpose": "distribution",
+    "sourceEn": "PostgreSQL extension providing compressed 32-bit and 64-bit Roaring Bitmap data types, set operations, aggregates, and B-tree/Hash/GIN indexing based on CRoaring.",
+    "sourceBlobSha256": "e2e1d8e73150bcf5b56467c9db505304f8c2d9e2d414e8a3f4e59f22fea4b44b",
+    "ja": "CRoaringに基づく圧縮32ビット・64ビットRoaring Bitmapデータ型、集合演算、集約関数、およびB-tree/Hash/GINインデックスを提供するPostgreSQL拡張機能。"
+  },
   "rum.distribution": {
     "extension": "rum",
     "purpose": "distribution",
@@ -548,6 +555,13 @@
     "sourceEn": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
     "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
     "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
+  },
+  "roaringbitmap.landscape": {
+    "extension": "roaringbitmap",
+    "purpose": "landscape",
+    "sourceEn": "PostgreSQL extension providing compressed 32-bit and 64-bit Roaring Bitmap data types, set operations, aggregates, and B-tree/Hash/GIN indexing based on CRoaring.",
+    "sourceBlobSha256": "e2e1d8e73150bcf5b56467c9db505304f8c2d9e2d414e8a3f4e59f22fea4b44b",
+    "ja": "CRoaringに基づく圧縮32ビット・64ビットRoaring Bitmapデータ型、集合演算、集約関数、およびB-tree/Hash/GINインデックスを提供するPostgreSQL拡張機能。"
   },
   "rum.landscape": {
     "extension": "rum",
