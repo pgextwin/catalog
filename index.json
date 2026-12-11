@@ -35,6 +35,7 @@
     "pldebugger",
     "plpgsql_check",
     "powa",
+    "roaringbitmap",
     "rum",
     "set_user",
     "system_stats",
@@ -262,6 +263,12 @@
       "path": "identities/powa.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/powa.json"
+    },
+    {
+      "name": "roaringbitmap",
+      "path": "identities/roaringbitmap.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/roaringbitmap.json"
     },
     {
       "name": "rum",

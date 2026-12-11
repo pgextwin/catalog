@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "name": "roaringbitmap",
+  "displayName": "roaringbitmap",
+  "description": "PostgreSQL extension providing compressed 32-bit and 64-bit Roaring Bitmap data types, set operations, aggregates, and B-tree/Hash/GIN indexing based on CRoaring.",
+  "repository": "pgextwin/build",
+  "license": "Apache-2.0",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "roaringbitmap-32bit-ops-aggregates-and-indexes",
+        "description": "Creates SQL version 1.3 without preloading, verifies 32-bit roaringbitmap construction, set operations (or/and/andnot/xor/cardinality/rank/index/range), aggregates (rb_build_agg/rb_or_agg/rb_and_agg), rb_group_elements_by_source, GUC roaringbitmap.output_format, and btree/hash/gin index usage.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "roaringbitmap64-ops-aggregates-and-conversion",
+        "description": "Verifies 64-bit roaringbitmap64 construction with values exceeding 32-bit range, set operations, aggregates (rb64_build_agg/rb64_or_agg), rb64_group_elements_by_source, 32-bit/64-bit conversion, and btree/hash/gin operator classes.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "upgrade-1-2-to-1-3",
+        "description": "Verifies the 1.2 -> 1.3 extension upgrade path installs operator classes and rb_typanalyze/rb64_typanalyze cleanly.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/roaringbitmap/tests/test-contract.json",
+    "commit": "7aea0ecf601b2cd7025555b2c4ed735dd9e82ffe"
+  },
+  "upstream": {
+    "repository": "ChenHuajun/pg_roaringbitmap"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 478762997,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "roaringbitmap/v1.3.0-windows.1",
+      "releaseId": 478762997,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-11T19:51:40Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.3.0",
+          "asset": "roaringbitmap-v1.3.0-pg15-windows-x64.zip",
+          "assetId": 866986420,
+          "sha256": "ad37e7e985fc5773ea1e99389ece2384be67dfa08147e4ba72f2b76f2668e8af",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/7aea0ecf601b2cd7025555b2c4ed735dd9e82ffe/extensions/roaringbitmap/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "roaringbitmap-v1.3.0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/roaringbitmap/v1.3.0-windows.1/roaringbitmap-v1.3.0-pg15-windows-x64.spdx.json",
+              "sha256": "9a3a4d43390828141a5166f4c6e97a2f31ce458308976d95dcea328a40db479b"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.3.0",
+          "asset": "roaringbitmap-v1.3.0-pg16-windows-x64.zip",
+          "assetId": 866986510,
+          "sha256": "822562754b026936a819ab1722f56f388536a5d21eefd4e124bc098c96e8c198",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/7aea0ecf601b2cd7025555b2c4ed735dd9e82ffe/extensions/roaringbitmap/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "roaringbitmap-v1.3.0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/roaringbitmap/v1.3.0-windows.1/roaringbitmap-v1.3.0-pg16-windows-x64.spdx.json",
+              "sha256": "f0045cbc769087792e7caa594385f58834a4291d09fd763ba35dc56075b85db9"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.3.0",
+          "asset": "roaringbitmap-v1.3.0-pg17-windows-x64.zip",
+          "assetId": 866986558,
+          "sha256": "d2dd83f73fec1502570c9b410e454bbe32f6924a1f9f88c7f486effbd5d77596",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/7aea0ecf601b2cd7025555b2c4ed735dd9e82ffe/extensions/roaringbitmap/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "roaringbitmap-v1.3.0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/roaringbitmap/v1.3.0-windows.1/roaringbitmap-v1.3.0-pg17-windows-x64.spdx.json",
+              "sha256": "0cade0bdf30010c8f7182dff4ff2e046e6c9c33623079c0ef76b40ab848d14e1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.3.0",
+          "asset": "roaringbitmap-v1.3.0-pg18-windows-x64.zip",
+          "assetId": 866986598,
+          "sha256": "1d3895a323246ae5324b0c4b3d4119c49951bb0bae81d6dd3d1c345a2b6b9fae",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/7aea0ecf601b2cd7025555b2c4ed735dd9e82ffe/extensions/roaringbitmap/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "roaringbitmap-v1.3.0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/roaringbitmap/v1.3.0-windows.1/roaringbitmap-v1.3.0-pg18-windows-x64.spdx.json",
+              "sha256": "f46e26d7ff58fac0aaa17622ef2cf259e9b7c4b6695c39f3880d498c07315550"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.3.0",
+          "asset": "roaringbitmap-v1.3.0-pg19-windows-x64.zip",
+          "assetId": 866986646,
+          "sha256": "3202b7b1af11a0384fa9cbcaccef848f3a7ee7348a6ee847dffaaa8533193bac",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/7aea0ecf601b2cd7025555b2c4ed735dd9e82ffe/extensions/roaringbitmap/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "roaringbitmap-v1.3.0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/roaringbitmap/v1.3.0-windows.1/roaringbitmap-v1.3.0-pg19-windows-x64.spdx.json",
+              "sha256": "b272fbbc69a2040959f865182af7204e35de0ae097804fbe235f11fb8bc47699"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
