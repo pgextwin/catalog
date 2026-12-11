@@ -303,6 +303,20 @@
     "sourceBlobSha256": "1332966429c3097ef84e0eae37828142728867d79b7ed8ad76313aa8bda583f2",
     "ja": "shared_preload_librariesでpg_stat_statementsとpowaを事前ロードし、既定のpowaデータベースを作成してCREATE EXTENSION powa CASCADEを実行しSQLバージョン5.3.0を確認します。powa.frequencyのリロードでPoWAバックグラウンドワーカーを有効化してPoWA - collectorの接続を確認し、powa_take_snapshot()の実行、powa_functionsおよびpowa_serversメタデータの検証、さらにC SRFのpowa_stat_user_functions()およびpowa_stat_all_rel()を呼び出します。"
   },
+  "rum:rum-fulltext-addon-and-distance-ordering:cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85": {
+    "extension": "rum",
+    "scenarioId": "rum-fulltext-addon-and-distance-ordering",
+    "sourceEn": "Creates SQL version 1.3 without preloading, builds RUM full-text indexes (rum_tsvector_ops, rum_tsvector_addon_ops, rum_tsvector_hash_ops), and verifies @@ matching, <=> distance ordering, and index scan plans.",
+    "sourceBlobSha256": "cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85",
+    "ja": "プリロードなしでSQLバージョン1.3の拡張機能を作成し、RUM全文検索インデックス（rum_tsvector_ops、rum_tsvector_addon_ops、rum_tsvector_hash_ops）を構築して、@@によるマッチング、<=>による距離順ソート、インデックススキャンの実行計画を検証します。"
+  },
+  "rum:rum-btree-array-inverse-and-vacuum:a22786a80e301645f3792e69dfe2d5c05189e9fcececeb01cd5420899ee4b64b": {
+    "extension": "rum",
+    "scenarioId": "rum-btree-array-inverse-and-vacuum",
+    "sourceEn": "Verifies RUM B-tree operator classes (int4, timestamp, text), anyarray similarity/containment (rum_anyarray_ops), inverse tsquery indexing (rum_tsquery_ops), and UPDATE/DELETE/VACUUM lifecycle.",
+    "sourceBlobSha256": "a22786a80e301645f3792e69dfe2d5c05189e9fcececeb01cd5420899ee4b64b",
+    "ja": "RUMのB-tree演算子クラス（int4、timestamp、text）、任意の配列型の類似度・包含判定（rum_anyarray_ops）、逆引きtsqueryインデックス（rum_tsquery_ops）、UPDATE・DELETE・VACUUMの一連の動作を検証します。"
+  },
   "set_user:role-transition-and-reset:9645bead738dd32671a6be1c2c8b863d9e9adc193f8fc37f4c3f2f5fb09afce9": {
     "extension": "set_user",
     "scenarioId": "role-transition-and-reset",

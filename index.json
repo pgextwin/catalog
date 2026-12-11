@@ -33,6 +33,7 @@
     "pldebugger",
     "plpgsql_check",
     "powa",
+    "rum",
     "set_user",
     "system_stats",
     "wal2json"
@@ -252,6 +253,12 @@
       "path": "identities/powa.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/powa.json"
+    },
+    {
+      "name": "rum",
+      "path": "identities/rum.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/rum.json"
     },
     {
       "name": "set_user",
