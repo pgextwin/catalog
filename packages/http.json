@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "name": "http",
+  "displayName": "http",
+  "description": "HTTP client for PostgreSQL, allowing web page retrieval and HTTP requests inside the database.",
+  "repository": "pgextwin/build",
+  "license": "MIT",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "http-loopback-methods-and-headers",
+        "description": "Creates SQL version 1.7 without preloading, starts a local loopback HTTP test server, and verifies http_get, http_post, http_put, http_patch, http_delete, http_head, custom request/response header parsing, and binary round-trips.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "http-curlopt-guc-and-utilities",
+        "description": "Verifies urlencode(varchar), urlencode(jsonb), text_to_bytea/bytea_to_text, http_set_curlopt/http_list_curlopt/http_reset_curlopt, and http.CURLOPT_TIMEOUT_MS GUC behavior.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/http/tests/test-contract.json",
+    "commit": "08c30615cadbc43cbaa384593d051887bbd39e2a"
+  },
+  "upstream": {
+    "repository": "pramsey/pgsql-http"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 478522061,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "http/v1.7.2-windows.1",
+      "releaseId": 478522061,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-11T16:51:23Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.7.2",
+          "asset": "http-v1.7.2-pg15-windows-x64.zip",
+          "assetId": 866299535,
+          "sha256": "1ecb91c890dd52e0afa23a9b9800e52498a43a45619b235382662d4950b76573",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE-curl"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "http-v1.7.2-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/http/v1.7.2-windows.1/http-v1.7.2-pg15-windows-x64.spdx.json",
+              "sha256": "c149d4ef1dd19fa0b1f2948f175f68da3fa74643c84a06dcd6d679fa47829801"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.7.2",
+          "asset": "http-v1.7.2-pg16-windows-x64.zip",
+          "assetId": 866299571,
+          "sha256": "8b177999f1d33165a22e043d87e2b603c29a1b242906f869544853353967968f",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE-curl"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "http-v1.7.2-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/http/v1.7.2-windows.1/http-v1.7.2-pg16-windows-x64.spdx.json",
+              "sha256": "b3d956ac9b2b087b787af6f7ef8eb6f1f11026806a1d5d13c41c8ffe97b297c8"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.7.2",
+          "asset": "http-v1.7.2-pg17-windows-x64.zip",
+          "assetId": 866299598,
+          "sha256": "d3fecf35ab2c26176efb5cc931ffb18efe3f66c65993b0e1246c65eb0994f1b0",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE-curl"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "http-v1.7.2-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/http/v1.7.2-windows.1/http-v1.7.2-pg17-windows-x64.spdx.json",
+              "sha256": "ca69fbdf5e65fba18d2463874e6cae2968c893e34171ba2f5544e6a265946aa8"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.7.2",
+          "asset": "http-v1.7.2-pg18-windows-x64.zip",
+          "assetId": 866299640,
+          "sha256": "b1b9bf5aad0f8d0be97c4c879ba7e1724170f8fb19aa0f165e0099486c144926",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE-curl"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "http-v1.7.2-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/http/v1.7.2-windows.1/http-v1.7.2-pg18-windows-x64.spdx.json",
+              "sha256": "7281eade3136ff6dc1e3a1442439a23fdbb06054614dc3406ae97e1fa64309a6"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.7.2",
+          "asset": "http-v1.7.2-pg19-windows-x64.zip",
+          "assetId": 866299705,
+          "sha256": "159a6c1ece1aa527bf4a8f9dfbb50c9d25e3476ac9526cacc5c328a871a11358",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/08c30615cadbc43cbaa384593d051887bbd39e2a/extensions/http/licenses/LICENSE-curl"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "http-v1.7.2-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/http/v1.7.2-windows.1/http-v1.7.2-pg19-windows-x64.spdx.json",
+              "sha256": "3dd21ae06a80ea454405eda420027f6571bfa52013db0803e7957b0ceafa6dc1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

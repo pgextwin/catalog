@@ -30,7 +30,6 @@ def expected_distribution_repository(name: str, identity: dict | None = None) ->
     return f"pgextwin/{name}"
 
 KNOWN_RESEARCH_ONLY_IDS = frozenset({
-    "http",
     "oracle_fdw",
     "pg_sphere",
     "pgroonga",

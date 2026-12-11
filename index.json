@@ -5,6 +5,7 @@
   "extensions": [
     "duckdb_fdw",
     "h3",
+    "http",
     "hypopg",
     "index_advisor",
     "odbc_fdw",
@@ -54,7 +55,8 @@
     {
       "name": "http",
       "path": "identities/http.json",
-      "intakeClass": "research-only"
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/http.json"
     },
     {
       "name": "hypopg",

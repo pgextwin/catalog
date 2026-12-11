@@ -1,4 +1,4 @@
-"""Issue #112: new external http Windows source must remain metadata-only."""
+"""Issue #112: http transitioned to central-only distributed release; external community ZIPs remain unaudited."""
 import json
 import unittest
 from pathlib import Path
@@ -23,33 +23,22 @@ class HttpWindowsResearchBoundaryTests(unittest.TestCase):
             (ROOT / "schema/landscape-extension.schema.json").read_text(encoding="utf-8")
         )
 
-    def test_research_entry_is_schema_valid_but_not_distributed(self):
+    def test_distributed_entry_is_schema_valid_and_central_only(self):
         validator = Draft202012Validator(self.schema, format_checker=FormatChecker())
         self.assertEqual([], list(validator.iter_errors(self.entry)))
         http_entries = [
             item for item in self.catalog["identities"] if item["name"] == "http"
         ]
         self.assertEqual(len(http_entries), 1)
-        self.assertEqual(http_entries[0]["intakeClass"], "research-only")
-        self.assertNotIn("http", self.catalog["extensions"])
-        self.assertNotIn("pgextwinCatalogName", self.entry)
+        self.assertEqual(http_entries[0]["intakeClass"], "distributed")
+        self.assertEqual(http_entries[0]["ledgerPath"], "packages/http.json")
+        self.assertIn("http", self.catalog["extensions"])
+        self.assertEqual(self.entry["pgextwinCatalogName"], "http")
         self.assertEqual(self.entry["name"], "http")
-        self.assertEqual(self.entry["status"], "candidate")
-        self.assertEqual(self.entry["roadmap"]["decision"], "research")
-        with_implemented = dict(self.entry, status="implemented")
-        self.assertNotEqual([], list(validator.iter_errors(with_implemented)))
-
-    def test_independent_community_origin_is_not_a_github_signed_asset(self):
-        source, = self.entry["windowsBinarySources"]
-        self.assertEqual(source["type"], "community")
-        self.assertEqual(source["url"],
-                         "https://www.postgresonline.com/article_pfriendly/371.html")
-        self.assertEqual(source["compatibility"], "manual-verification-required")
-        self.assertIn("NOT authorized", source["notes"])
-        self.assertIn("external HTTPS origin", self.entry["candidateRationale"])
-        self.assertIn("no public pgextwin CLI download", self.entry["candidateRationale"])
-        self.assertIn("libcurl", self.entry["candidateRationale"])
-        self.assertIn("1.7.2", self.entry["currentStableVersion"])
+        self.assertEqual(self.entry["status"], "implemented")
+        self.assertEqual(self.identity["distribution"]["repository"], "pgextwin/build")
+        self.assertTrue(self.identity["distribution"]["centralOnly"])
+        self.assertEqual(self.entry["windowsBinarySources"], [])
 
     def test_audited_per_major_urls_remain_research_only(self):
         doc = (ROOT / "docs/issue-112-http-windows-source-intake.md").read_text(

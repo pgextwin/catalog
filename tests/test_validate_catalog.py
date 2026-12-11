@@ -332,7 +332,7 @@ class CatalogIdentitiesConsistencyTests(unittest.TestCase):
         self.assertEqual([], validate_catalog.validate_identities(ROOT))
         errors, count = validate_catalog.validate_catalog(verify_remote=False)
         self.assertEqual([], errors)
-        self.assertEqual(34, count)
+        self.assertEqual(35, count)
 
     def test_fails_when_differing_description_override_is_dropped(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -370,7 +370,7 @@ class CatalogIdentitiesConsistencyTests(unittest.TestCase):
 
         cases = (
             ("postgis.json", lambda doc: doc["research"].pop("notPlannedReason"), "not-planned reason"),
-            ("http.json", lambda doc: doc["research"].pop("candidateRationale"), "candidate rationale"),
+            ("pgroonga.json", lambda doc: doc["research"].pop("candidateRationale"), "candidate rationale"),
             ("hypopg.json", lambda doc: doc["research"].update(status="implemented"), "status"),
             ("pgvector.json", lambda doc: doc["research"].update(externalSourceRegistry="../bad"), "externalSourceRegistry"),
             (
@@ -413,7 +413,7 @@ class CatalogIdentitiesConsistencyTests(unittest.TestCase):
             root = self._copy_catalog(Path(tmp))
             self._mutate_json(
                 root / "index.json",
-                lambda doc: doc["extensions"].append("http"),
+                lambda doc: doc["extensions"].append("pgroonga"),
             )
             errors = validate_catalog.validate_identities(root)
             self.assertTrue(any("extensions" in err for err in errors), errors)
@@ -499,7 +499,7 @@ class CatalogIdentitiesReaderTests(unittest.TestCase):
                 root=root,
             )
             self.assertEqual([], errors)
-            self.assertEqual(34, count)
+            self.assertEqual(35, count)
 
     def test_fails_when_identity_distribution_cross_check_differs_from_ledger(self):
         cases = (
@@ -540,10 +540,10 @@ class CatalogIdentitiesReaderTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = self._copy_identities_only_catalog(Path(tmp))
-            shutil.copy2(root / "packages" / "hypopg.json", root / "packages" / "http.json")
+            shutil.copy2(root / "packages" / "hypopg.json", root / "packages" / "pgroonga.json")
             self._mutate_json(
                 root / "index.json",
-                lambda doc: doc.update(extensions=sorted([*doc["extensions"], "http"])),
+                lambda doc: doc.update(extensions=sorted([*doc["extensions"], "pgroonga"])),
             )
             errors, _ = validate_catalog.validate_catalog(
                 verify_remote=False, root=root

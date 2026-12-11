@@ -13,6 +13,13 @@
     "sourceBlobSha256": "69f46fafd82a956cdbfb5b9846fe7f8ccd72c43123c45677bff7eeb66dff1ae7",
     "ja": "Uber H3 六角形階層空間インデックスをPostgreSQLで扱う拡張機能（事前ロード不要、SQL default_version unreleased、h3_postgisはPostGIS依存のため対象外）。"
   },
+  "http.distribution": {
+    "extension": "http",
+    "purpose": "distribution",
+    "sourceEn": "HTTP client for PostgreSQL, allowing web page retrieval and HTTP requests inside the database.",
+    "sourceBlobSha256": "b360c7d0e4c0daf83a7d703afe0aa332113ff43bfee19408f7b1e42eb99c5ede",
+    "ja": "PostgreSQL内部からWebページの取得やHTTPリクエストを実行できるHTTPクライアント拡張機能です。"
+  },
   "hypopg.distribution": {
     "extension": "hypopg",
     "purpose": "distribution",
@@ -268,6 +275,13 @@
     "sourceEn": "Uber H3 hexagonal hierarchical geospatial indexing extension for PostgreSQL (no preload required; SQL default_version unreleased; h3_postgis excluded due to PostGIS dependency)",
     "sourceBlobSha256": "69f46fafd82a956cdbfb5b9846fe7f8ccd72c43123c45677bff7eeb66dff1ae7",
     "ja": "Uber H3 六角形階層空間インデックスをPostgreSQLで扱う拡張機能（事前ロード不要、SQL default_version unreleased、h3_postgisはPostGIS依存のため対象外）。"
+  },
+  "http.landscape": {
+    "extension": "http",
+    "purpose": "landscape",
+    "sourceEn": "HTTP client for PostgreSQL, allowing web page retrieval and HTTP requests inside the database.",
+    "sourceBlobSha256": "b360c7d0e4c0daf83a7d703afe0aa332113ff43bfee19408f7b1e42eb99c5ede",
+    "ja": "PostgreSQL内部からWebページの取得やHTTPリクエストを実行できるHTTPクライアント拡張機能です。"
   },
   "hypopg.landscape": {
     "extension": "hypopg",
