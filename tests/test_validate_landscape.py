@@ -181,7 +181,7 @@ class LandscapeTests(unittest.TestCase):
             ("missing Wave 2 order", "hypopg",
              lambda r: r["research"]["roadmap"].pop("order"),
              "order"),
-            ("missing candidate rationale", "http",
+            ("missing candidate rationale", "pgroonga",
              lambda r: r["research"].pop("candidateRationale"),
              "candidate rationale"),
             ("missing not-planned reason", "postgis",

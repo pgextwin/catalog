@@ -368,20 +368,20 @@ function main() {
   runCheck("baseline_counts_and_pins", () => {
     assert.equal(sha256Bytes(pgSnapBytes), inputs.postgresqlLifecycle.snapshotSha256);
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
-    assert.equal(distRecords.length, 34);
+    assert.equal(distRecords.length, 35);
     assert.equal(landscapeRegistry.length, 42);
     assert.equal(directRecords.length, 24);
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
     assert.equal(expectedLandscapeIds.size, 54);
-    assert.equal(filtersData.extensions.length, 34);
+    assert.equal(filtersData.extensions.length, 35);
     assert.equal(filtersData.landscape.length, 54);
-    assert.equal(manifest.counts.distributedExtensions, 34);
+    assert.equal(manifest.counts.distributedExtensions, 35);
     assert.equal(manifest.counts.landscapeRegistry, 42);
     assert.equal(manifest.counts.landscapeDisplayed, 54);
     return {
-      distributed: 34,
+      distributed: 35,
       landscapeRegistry: 42,
       landscapeDisplayed: 54,
       externalDirect: 24,
@@ -415,15 +415,15 @@ function main() {
     return { enCliTags: enCliTags.length, jaCliTags: jaCliTags.length, filtersFile: filtersFilename };
   });
 
-  // 3. Distributed extensions (34): IDs, Release/ZIP/evidence links, PG versions/availability, Test Contract
-  runCheck("distributed_extensions_34_parity", () => {
+  // 3. Distributed extensions (35): IDs, Release/ZIP/evidence links, PG versions/availability, Test Contract
+  runCheck("distributed_extensions_35_parity", () => {
     const enCards = splitSectionsById(enHtml, "extension-", "extension-collapse");
     const jaCards = splitSectionsById(jaHtml, "extension-", "extension-collapse");
     const expectedOrder = [...distRecords]
       .sort((a, b) => a.ext.displayName.localeCompare(b.ext.displayName, "en", { sensitivity: "base" }))
       .map((x) => x.ext.name);
-    assert.equal(enCards.size, 34);
-    assert.equal(jaCards.size, 34);
+    assert.equal(enCards.size, 35);
+    assert.equal(jaCards.size, 35);
     assert.deepEqual([...enCards.keys()].sort(), [...distIndex.extensions].sort());
     assert.deepEqual([...jaCards.keys()].sort(), [...distIndex.extensions].sort());
     assert.deepEqual([...enCards.keys()], [...jaCards.keys()], "EN and JA card orders differ");
@@ -550,7 +550,7 @@ function main() {
     assert.ok(odbcJa.includes("翻訳待ち"));
     assert.ok(!odbcJa.includes("日本語の説明は準備中です"));
 
-    // Exact translations check (33 descriptions + 44 scenarios)
+    // Exact translations check (34 descriptions + 46 scenarios)
     let checkedDesc = 0;
     let checkedScen = 0;
     for (const { ext } of distRecords) {
@@ -570,8 +570,8 @@ function main() {
         }
       }
     }
-    assert.equal(checkedDesc, 33);
-    assert.equal(checkedScen, 44);
+    assert.equal(checkedDesc, 34);
+    assert.equal(checkedScen, 46);
     return {
       pgHintPlanPg15_16EnScope: true,
       pgHintPlanPg15_16JaScope: true,
@@ -652,10 +652,10 @@ function main() {
     const standaloneItemNames = new Set(standaloneRecords.map((r) => r.extension || r.item));
     if (standaloneItemNames.has("postgis")) standaloneItemNames.add("pgrouting");
     assert.deepEqual(countByStatus, {
-      implemented: 34,
+      implemented: 35,
       "external-direct": 7,
       "external-standalone": standaloneItemNames.size,
-      candidate: 4,
+      candidate: 3,
       "license-excluded": 4,
       "not-planned": 3,
     });

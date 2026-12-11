@@ -680,11 +680,11 @@ class FormalizedV3FeedTests(unittest.TestCase):
 
             if mode == "v3":
                 (repo / "identities").mkdir()
-                for ext_name in ("orafce", "http"):
+                for ext_name in ("orafce", "pgroonga"):
                     shutil.copy2(root / "identities" / f"{ext_name}.json", repo / "identities" / f"{ext_name}.json")
                 identities = {
                     "orafce": json.loads((repo / "identities" / "orafce.json").read_text("utf-8")),
-                    "http": json.loads((repo / "identities" / "http.json").read_text("utf-8")),
+                    "pgroonga": json.loads((repo / "identities" / "pgroonga.json").read_text("utf-8")),
                 }
                 v3_idx = identity_records.build_index_v3(identities)
                 (repo / "index.json").write_text(json.dumps(v3_idx, indent=2) + "\n", encoding="utf-8")
@@ -733,7 +733,7 @@ class FormalizedV3FeedTests(unittest.TestCase):
 
         # Promoting research-only into extensions fails closed.
         bad_promote = json.loads(original_idx)
-        bad_promote["extensions"].append("http")
+        bad_promote["extensions"].append("pgroonga")
         idx_path.write_text(json.dumps(bad_promote), encoding="utf-8")
         with self.assertRaises(ValueError):
             cli_signed_feed.catalog_names(v3_repo, package_ledger.DIRECTORY)
