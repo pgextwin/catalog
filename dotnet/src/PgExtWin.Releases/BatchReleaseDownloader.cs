@@ -1,11 +1,10 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using PgExtWin.Catalog;
 
 namespace PgExtWin.Releases;
 
 /// <summary>
-/// Downloads all selected ORIGINAL ZIP assets without repackaging, installing,
+/// Downloads all selected ORIGINAL assets without repackaging, installing,
 /// signing, attesting or granting trust. A staging folder is published by one
 /// directory rename only after every exact-byte SHA256 check succeeds.
 /// </summary>
@@ -39,14 +38,17 @@ public static class BatchReleaseDownloader
         var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var pin in pins)
         {
-            if (!majors.Contains(pin.PgMajor) ||
+            var isStandalone = pin.Origin == "standalone" && pin.PgMajor == "any";
+            var majorDirName = isStandalone ? "any" : "pg" + pin.PgMajor;
+            if ((!isStandalone && !majors.Contains(pin.PgMajor)) ||
                 !System.Text.RegularExpressions.Regex.IsMatch(
                     pin.Extension, @"\A[a-z][a-z0-9_]*\z") ||
                 !PinnedReleaseSelector.SafeAssetName(pin.AssetName) ||
-                !pin.AssetName.StartsWith(pin.Extension + "-", StringComparison.Ordinal) ||
-                !pin.AssetName.EndsWith("-pg" + pin.PgMajor + "-windows-x64.zip", StringComparison.Ordinal) ||
+                (pin.IsPgExtWinOrigin &&
+                 (!pin.AssetName.StartsWith(pin.Extension + "-", StringComparison.Ordinal) ||
+                  !pin.AssetName.EndsWith("-pg" + pin.PgMajor + "-windows-x64.zip", StringComparison.Ordinal))) ||
                 !System.Text.RegularExpressions.Regex.IsMatch(pin.AssetSha256, @"\A[0-9a-f]{64}\z") ||
-                !keys.Add("pg" + pin.PgMajor + "/" + pin.AssetName))
+                !keys.Add(majorDirName + "/" + pin.AssetName))
                 throw new InvalidDataException("Unsafe, duplicate, or mismatched batch ZIP");
         }
 
@@ -63,23 +65,29 @@ public static class BatchReleaseDownloader
             foreach (var pin in pins)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                var isStandalone = pin.Origin == "standalone" && pin.PgMajor == "any";
+                var majorDirName = isStandalone ? "any" : "pg" + pin.PgMajor;
                 progress?.Invoke($"ZIP_START index={rows.Count + 1}/{pins.Count} extension={pin.Extension} pg={pin.PgMajor} asset={pin.AssetName}");
-                var majorDir = Path.Combine(stage, "pg" + pin.PgMajor);
+                var majorDir = Path.Combine(stage, majorDirName);
                 System.IO.Directory.CreateDirectory(majorDir);
                 var receipt = await downloadOne(pin, majorDir, cancellationToken);
                 var expected = Path.Combine(majorDir, pin.AssetName);
+                var expectedAssetId = pin.AssetIds.TryGetValue(pin.AssetName, out var aid) ? aid : 0L;
                 if (!string.Equals(Path.GetFullPath(receipt.FilePath),
                         Path.GetFullPath(expected), StringComparison.OrdinalIgnoreCase) ||
                     receipt.Sha256 != pin.AssetSha256 ||
                     receipt.VerificationLevel != "INTEGRITY_ONLY" ||
                     receipt.RepositoryId != pin.RepositoryId ||
                     receipt.ReleaseId != pin.ReleaseId ||
-                    !pin.AssetIds.TryGetValue(pin.AssetName, out var assetId) ||
-                    receipt.AssetId != assetId)
+                    (pin.IsPgExtWinOrigin && expectedAssetId <= 0) ||
+                    receipt.AssetId != expectedAssetId)
                     throw new InvalidDataException("Batch download receipt identity mismatch");
+                var maxAllowedBytes = pin.AssetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
+                    ? HttpsPinVerifier.ResolveZipProfile(pin.ZipProfile, pin.AssetName).MaxCompressedOriginalBytes
+                    : HttpsPinVerifier.MaxStandaloneBytes;
                 var file = new FileInfo(expected);
                 if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0 ||
-                    file.Length <= 0 || file.Length > PinnedBrowserDownloader.MaxAssetBytes ||
+                    file.Length <= 0 || file.Length > maxAllowedBytes ||
                     file.Length != receipt.Size)
                     throw new InvalidDataException("Invalid batch ZIP size or link");
                 await using var stream = new FileStream(expected, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -91,8 +99,8 @@ public static class BatchReleaseDownloader
                 progress?.Invoke($"ZIP_VERIFIED index={rows.Count + 1}/{pins.Count} extension={pin.Extension} pg={pin.PgMajor} bytes={file.Length} sha256={rehash} trust=INTEGRITY_ONLY");
                 rows.Add(new BatchPackage(
                     pin.Extension, pin.PgMajor, pin.Tag, pin.CatalogCommit,
-                    "pg" + pin.PgMajor + "/" + pin.AssetName,
-                    rehash, file.Length, pin.RepositoryId, pin.ReleaseId, assetId, pin.Version, pin.License));
+                    majorDirName + "/" + pin.AssetName,
+                    rehash, file.Length, pin.RepositoryId, pin.ReleaseId, expectedAssetId, pin.Version, pin.License));
             }
             var info = new BatchDownloadInfo(
                 "pgextwin-cli-batch-download/v1",
