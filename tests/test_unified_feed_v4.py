@@ -120,17 +120,29 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         self.validator.validate(feed)
         self.assertEqual(feed["schemaVersion"], "pgextwin-signed-catalog-feed/v4")
         names = {e["extension"] for e in feed["extensions"]}
-        self.assertEqual(len(names), 50)
+        self.assertEqual(len(names), 57)
         self.assertIn("pg_textsearch", names)
         self.assertIn("timescaledb", names)
+        for ext_name in ("oracle_fdw", "pg_crash", "pg_trickle", "pglogical", "postgis", "pgbouncer", "psqlodbc"):
+            self.assertIn(ext_name, names)
+        self.assertNotIn("pgvector", names)
+        self.assertNotIn("pgroonga", names)
+        by_name = {e["extension"]: e for e in feed["extensions"]}
+        psp = by_name["pg_show_plans"]
+        self.assertEqual({r["origin"] for r in psp["releases"]}, {"central", "external"})
+        postgis = by_name["postgis"]
+        self.assertEqual(postgis["origin"], "external")
+        self.assertEqual(
+            [p["pgMajor"] for p in postgis["releases"][0]["packages"]],
+            ["15", "16", "17", "18", "19"],
+        )
         for entry in feed["extensions"]:
-            self.assertIn(entry["origin"], ("central", "legacy"))
+            self.assertIn(entry["origin"], ("central", "legacy", "external", "standalone"))
             for rel in entry["releases"]:
-                self.assertIn(rel["origin"], ("central", "legacy"))
+                self.assertIn(rel["origin"], ("central", "legacy", "external", "standalone"))
                 for pkg in rel["packages"]:
                     self.assertEqual(pkg["origin"], rel["origin"])
-                    self.assertEqual(pkg["zipProfile"], "standard")
-                    self.assertTrue(pkg["downloadUrl"].startswith("https://github.com/"))
+                    self.assertTrue(pkg["downloadUrl"].startswith("https://"))
                     self.assertIn("strength", pkg["upstreamVerification"])
                     self.assertIn("method", pkg["upstreamVerification"])
 

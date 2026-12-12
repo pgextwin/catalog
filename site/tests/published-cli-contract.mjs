@@ -85,14 +85,14 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
   const pageCommands = commandLines(page);
   const homeCommands = commandLines(home);
   for (const command of [
-    'download pgvector --pg 18',
-    'download pgvector --version 0.8.7 --pg 18',
+    'download oracle_fdw --pg 18',
+    'download oracle_fdw --version 2.9.0 --pg 18',
     'download-all --source external --pg 18 --category extensions',
     'download-all --pg 18'
   ]) {
     assert.ok(pageCommands.includes(command), 'Missing CLI example ' + command + ' (' + locale + ')');
   }
-  for (const command of ['download pgvector --pg 18', 'download-all --pg 18']) {
+  for (const command of ['download oracle_fdw --pg 18', 'download-all --pg 18']) {
     assert.ok(homeCommands.includes(command), 'Missing home CLI example ' + command + ' (' + locale + ')');
   }
   assert.ok(home.includes('CLI v' + cliVersion) && home.includes('cli-home-teaser'), 'Missing CLI home content');
@@ -100,7 +100,7 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
     assert.doesNotMatch(command, /^download-all\b.*\s--(?:extension|version)(?:[=\s]|$)/,
       'Bulk syntax selects a single extension or version (' + locale + ')');
   }
-  assert.ok(page.includes('oracle_fdw 2.9.0') && page.includes('pgvector 0.8.7') &&
+  assert.ok(page.includes('oracle_fdw 2.9.0') && page.includes('pg_show_plans 2.1.8') &&
     page.includes('pg_trickle 0.108.3'), 'External ZIP coverage omitted');
 
   assert.ok(!prohibited.test(page), 'CLI exposes internal terminology (' + locale + ')');

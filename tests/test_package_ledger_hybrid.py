@@ -1278,9 +1278,10 @@ class PackageLedgerHybridTests(unittest.TestCase):
         ).strip()
         excluded = []
         feed = cli_signed_feed.build_feed(ROOT, head_sha, excluded_partial_cohort=excluded)
-        # Unified v4 feed allows partial cohorts: all 50 self-built extensions (including pg_textsearch and timescaledb) are included.
+        # Unified v4 feed includes all 50 self-built extensions plus 5 external and 2 standalone entries (57 total).
         self.assertEqual(excluded, [])
-        self.assertEqual(len(feed["extensions"]), 50)
+        self.assertEqual(len(feed["extensions"]), 57)
+        self.assertEqual(sum(1 for e in feed["extensions"] if e["origin"] in ("central", "legacy")), 50)
         feed_names = {e["extension"] for e in feed["extensions"]}
         self.assertIn("pg_textsearch", feed_names)
         self.assertIn("timescaledb", feed_names)
@@ -1308,6 +1309,8 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertIn("sslutils", feed_names)
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
+                if rel["origin"] in ("external", "standalone"):
+                    continue
                 if rel["releaseTag"].startswith(f"{ext['extension']}/"):
                     self.assertEqual(rel["origin"], "central")
                     self.assertEqual(rel["repository"], CENTRAL_REPO)

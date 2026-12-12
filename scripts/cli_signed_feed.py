@@ -321,8 +321,8 @@ def merge_external_entries(extensions, external_entries):
             continue
         existing = by_name[name]
         existing_tags = {rel["releaseTag"] for rel in existing["releases"]}
-        existing_majors = {
-            (p["pgMajor"], p["version"])
+        existing_keys = {
+            (p["pgMajor"], p["version"], p["asset"])
             for rel in existing["releases"]
             for p in rel["packages"]
         }
@@ -330,10 +330,10 @@ def merge_external_entries(extensions, external_entries):
             if rel["releaseTag"] in existing_tags:
                 raise ValueError(f"{name}: duplicate releaseTag {rel['releaseTag']!r} in hybrid merge")
             for pkg in rel["packages"]:
-                key = (pkg["pgMajor"], pkg["version"])
-                if key in existing_majors:
-                    raise ValueError(f"{name}: duplicate (pgMajor, version) {key!r} in hybrid merge")
-                existing_majors.add(key)
+                key = (pkg["pgMajor"], pkg["version"], pkg["asset"])
+                if key in existing_keys:
+                    raise ValueError(f"{name}: duplicate (pgMajor, version, asset) {key!r} in hybrid merge")
+                existing_keys.add(key)
             existing_tags.add(rel["releaseTag"])
             existing["releases"].append(rel)
         existing["releases"].sort(key=lambda r: r["releaseTag"])
@@ -680,6 +680,26 @@ def build_feed(
             "latestReleaseTag": current["releaseTag"],
             "releases": signed,
         })
+
+    if external_records is None:
+        ext_path = root / "external/direct-get.json"
+        if ext_path.is_file() and not ext_path.is_symlink():
+            ext_doc = strict_object(source_bytes(root, "external/direct-get.json").decode("utf-8"))
+            if ext_doc.get("schemaVersion") != "pgextwin-external-direct-get/v1":
+                raise ValueError("Invalid external/direct-get.json schemaVersion")
+            external_records = ext_doc.get("records")
+        else:
+            external_records = []
+
+    if standalone_records is None:
+        st_path = root / "external/standalone-get.json"
+        if st_path.is_file() and not st_path.is_symlink():
+            st_doc = strict_object(source_bytes(root, "external/standalone-get.json").decode("utf-8"))
+            if st_doc.get("schemaVersion") != "pgextwin-standalone-get/v1":
+                raise ValueError("Invalid external/standalone-get.json schemaVersion")
+            standalone_records = st_doc.get("records")
+        else:
+            standalone_records = []
 
     if external_records:
         ext_entries = build_external_entries(

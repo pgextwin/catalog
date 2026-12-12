@@ -1179,7 +1179,7 @@ def _asset_arch(asset_name: str) -> str:
     return ""
 
 
-def render_cli_included_items(direct_records: list[dict], standalone_records: list[dict], lang: str) -> str:
+def render_cli_included_items(direct_records: list[dict], standalone_records: list[dict], lang: str, hybrid_names: set[str] | None = None) -> str:
     items_html: list[str] = []
 
     # Standalone records sharing category+item+version would render identical
@@ -1205,10 +1205,13 @@ def render_cli_included_items(direct_records: list[dict], standalone_records: li
         else:
             versions = sorted({r["upstreamVersion"] for r in rows})
             ver = versions[0] if len(versions) == 1 else ", ".join(versions)
+            is_hybrid = bool(hybrid_names and ext in hybrid_names)
             if lang == "ja":
-                items_html.append(f"<li>{esc(ext)} {esc(ver)}：PostgreSQL {esc(range_str.replace('–', '～'))}</li>")
+                suffix = "（外部公式版／PG19はpgextwin版）" if is_hybrid else ""
+                items_html.append(f"<li>{esc(ext)} {esc(ver)}：PostgreSQL {esc(range_str.replace('–', '～'))}{suffix}</li>")
             else:
-                items_html.append(f"<li>{esc(ext)} {esc(ver)}: PostgreSQL {esc(range_str)}</li>")
+                suffix = " (official external; PG19 in pgextwin)" if is_hybrid else ""
+                items_html.append(f"<li>{esc(ext)} {esc(ver)}: PostgreSQL {esc(range_str)}{suffix}</li>")
 
     for rec in standalone_records:
         cat = rec["category"]
@@ -1427,6 +1430,7 @@ def render_cli_page(
     pg_lifecycle: dict[str, dict],
     direct_records: list[dict],
     standalone_records: list[dict],
+    hybrid_names: set[str] | None = None,
 ) -> str:
     u = ui[lang]
     c = cli_content["cliPage"][lang]
@@ -1455,7 +1459,7 @@ def render_cli_page(
         f'<div><h4>{esc(ex["title"])}</h4><pre><code>{esc(ex["command"])}</code></pre></div>'
         for ex in c["examples"]
     )
-    included_items_html = render_cli_included_items(direct_records, standalone_records, lang)
+    included_items_html = render_cli_included_items(direct_records, standalone_records, lang, hybrid_names=hybrid_names)
     flow_steps_html = "\n        ".join(
         f'<li><h3>{esc(step["title"])}</h3><p>{step["bodyHtml"]}</p></li>'
         for step in c["flowSteps"]
@@ -1689,6 +1693,7 @@ def build_site(
                 pg_lifecycle=pg_lifecycle,
                 direct_records=direct_records,
                 standalone_records=standalone_records,
+                hybrid_names={r["name"] for r in dist_records},
             )
             record_file(f"{lang}/cli.html", cli_html.encode("utf-8"))
 

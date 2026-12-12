@@ -99,7 +99,7 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
 
     def test_latest_only_selection_and_dynamic_nonempty_batch_bound(self):
         selection = PS.split('if ($row.latest -eq $true) {', 1)[1].split('\n    }', 1)[0]
-        self.assertIn("@{path=$path;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}", selection)
+        self.assertIn("@{path=$path;v4Path=$v4Path;hybrid=$isHybrid;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}", selection)
         self.assertIn("""$major=if ($null -eq $row.pgMajor) { 'any' } else { "pg$($row.pgMajor)" }""", PS)
         self.assertIn("$path=Join-Path 'pgextwin-external-all' $major $row.item $row.assetName", PS)
         self.assertIn('if (-not $selectedPaths.Add($path)) { throw', selection)
@@ -128,17 +128,17 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
         for text in (
             "$row.originalSha256 -cnotmatch '^[0-9a-f]{64}$'",
             '$row.originalBytes -lt 4 -or $row.originalBytes -gt 67108864',
-            "Get-ChildItem -LiteralPath $dest -Recurse -File)",
-            'if ($originals.Count -ne $expected.Count) {',
+            "Get-ChildItem -LiteralPath $dest -Recurse -File",
+            'if ($originals.Count -ne $activeExpected.Count) {',
             'throw "Original cohort completeness mismatch:',
-            'foreach ($pin in $expected)',
+            'foreach ($pin in $activeExpected)',
             '''$path=Join-Path 'pgextwin-external-all' "pg$($row.pgMajor)" $row.extension $row.assetName''',
-            '$path=Join-Path $dest $pin.path',
+            '$path=Join-Path $dest $relPath',
             'if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw',
             'Get-FileHash -LiteralPath $original.FullName -Algorithm SHA256',
             'if ($original.Length -ne $pin.bytes -or $hash -cne $pin.sha) {',
             'throw "Original provider exact byte mismatch',
-            'FILE_COUNT=$($expected.Count) MIRROR=DENY',
+            'FILE_COUNT=$($activeExpected.Count) MIRROR=DENY',
         ):
             self.assertIn(text, PS)
             self.assertLess(PS.index(text), PS.index(PASS) if not text.startswith('FILE_COUNT') else len(PS))
@@ -146,7 +146,7 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
     def test_tokens_removed_and_diagnostics_cannot_be_acceptance(self):
         for token in ('GH_TOKEN', 'GITHUB_TOKEN'):
             self.assertLess(PS.index('Remove-Item Env:' + token), PS.index(COMMAND))
-        failure = PS.split('if ($cliExit -ne 0) {', 1)[1].split('$originals=@(', 1)[0]
+        failure = PS.split('if ($cliExit -ne 0) {', 1)[1].split('$isV4Layout=', 1)[0]
         self.assertIn('ANON_CATALOG_HTTP_DIAGNOSTIC', failure)
         self.assertIn('-TimeoutSec 10 -MaximumRedirection 0', failure)
         self.assertIn('STATUS=UNAVAILABLE (DENY)', failure)

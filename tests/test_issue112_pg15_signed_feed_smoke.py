@@ -516,6 +516,7 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
             for entry in feed["extensions"]
             for rel in entry["releases"]
             if rel["releaseTag"] == entry["latestReleaseTag"]
+            and rel["origin"] in ("central", "legacy")
             for pkg in rel["packages"]
         }
         self.assertEqual(feed_excluded, [])
