@@ -282,6 +282,13 @@
     "sourceBlobSha256": "c9ec4287fc7d8f780e0f4ccaa799403caeb20e7b3a3378d69a96c7f3f0411294",
     "ja": "OSレベルのCPU・メモリ・ディスク・ネットワーク・プロセス統計を監視するPostgreSQL拡張機能（事前ロード不要、SQL default_version 4.0、非スーパーユーザーにはmonitor_system_statsロールを付与）。"
   },
+  "vector.distribution": {
+    "extension": "vector",
+    "purpose": "distribution",
+    "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW and IVFFlat) over single-precision, half-precision, binary, and sparse vectors.",
+    "sourceBlobSha256": "cc328e2fd9d6069bf8ad5e63b14635220c9c5cd1a37e0a54481949021069cf9d",
+    "ja": "単精度・半精度・バイナリ・疎ベクトルに対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供する、PostgreSQL向けオープンソースのベクトル類似検索拡張機能（shared_preload_libraries不要）。"
+  },
   "wal2json.distribution": {
     "extension": "wal2json",
     "purpose": "distribution",
@@ -620,6 +627,13 @@
     "sourceBlobSha256": "a1b870f498156af4048d59daaeb5942aadf8e8622d75c249edb2a348513893c0",
     "ja": "時系列データのハイパーテーブルと圧縮。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "vector.landscape": {
+    "extension": "vector",
+    "purpose": "landscape",
+    "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW and IVFFlat) over single-precision, half-precision, binary, and sparse vectors.",
+    "sourceBlobSha256": "cc328e2fd9d6069bf8ad5e63b14635220c9c5cd1a37e0a54481949021069cf9d",
+    "ja": "単精度・半精度・バイナリ・疎ベクトルに対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供する、PostgreSQL向けオープンソースのベクトル類似検索拡張機能（shared_preload_libraries不要）。"
   },
   "wal2json.landscape": {
     "extension": "wal2json",

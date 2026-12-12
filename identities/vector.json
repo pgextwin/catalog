@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "vector",
+  "upstreamRepository": "pgvector/pgvector",
+  "description": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW and IVFFlat) over single-precision, half-precision, binary, and sparse vectors.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "pgvector/pgvector",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/vector.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/vector/v1.0.0-windows.1",
+      "https://github.com/pgvector/pgvector"
+    ],
+    "windowsBinarySources": []
+  }
+}
