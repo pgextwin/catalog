@@ -430,6 +430,20 @@
     "sourceBlobSha256": "e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b",
     "ja": "事前ロードなしでSQLバージョン4.0を作成し、monitor_system_statsロールを確認したうえで、Windows上の全10個のpg_sys_*監視関数を実行して検証します。"
   },
+  "timeseries:dependency-staging-and-create-extension:40a1983e9de72a2d4cf226fcf19deb6c508324fb889128daf0135526a6665424": {
+    "extension": "timeseries",
+    "scenarioId": "dependency-staging-and-create-extension",
+    "sourceEn": "Stages SHA-256-verified pg_cron 1.6.8 and pg_partman 5.5.1 from pgextwin/build, starts PostgreSQL with shared_preload_libraries=pg_cron, creates pg_partman, pg_cron, and timeseries, verifies pg_extension.extversion is 0.2.1, and confirms partman-maintenance and timeseries-compression cron jobs are registered.",
+    "sourceBlobSha256": "40a1983e9de72a2d4cf226fcf19deb6c508324fb889128daf0135526a6665424",
+    "ja": "pgextwin/buildからSHA-256検証済みのpg_cron 1.6.8およびpg_partman 5.5.1を配置し、shared_preload_libraries=pg_cronでPostgreSQLを起動してpg_partman・pg_cron・timeseriesを作成し、pg_extension.extversionが0.2.1であることとpartman-maintenanceおよびtimeseries-compressionのcronジョブ登録を検証します。"
+  },
+  "timeseries:partition-retention-and-query-helpers:6cac15dd5e42ca403961d101515f59e899a277d065e0f33673bd6a825c0b08c0": {
+    "extension": "timeseries",
+    "scenarioId": "partition-retention-and-query-helpers",
+    "sourceEn": "Exercises enable_ts_table(), ts_config, part_config, ts_part_info, set_ts_retention_policy(), clear_ts_retention_policy(), set_ts_lead_time(), run_maintenance(), first(), last(), locf(), and date_bin_table() on range-partitioned time-series tables, followed by clean DROP EXTENSION teardown.",
+    "sourceBlobSha256": "6cac15dd5e42ca403961d101515f59e899a277d065e0f33673bd6a825c0b08c0",
+    "ja": "レンジパーティション化された時系列テーブルに対してenable_ts_table()、ts_config、part_config、ts_part_info、set_ts_retention_policy()、clear_ts_retention_policy()、set_ts_lead_time()、run_maintenance()、first()、last()、locf()、date_bin_table()の動作を検証し、DROP EXTENSIONによる後片付けを確認します。"
+  },
   "vector:create-extension-and-vector-types:6a1772889bfdd5c125e542fc39e309dc88c7bdb3ffe9fd8f41b606550b91a157": {
     "extension": "vector",
     "scenarioId": "create-extension-and-vector-types",

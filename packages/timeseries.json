@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "name": "timeseries",
+  "displayName": "timeseries",
+  "description": "Pure SQL/PLpgSQL time-series convenience API for PostgreSQL 15–18 built on pg_partman and pg_cron (range partitioning, retention policies, and query helpers; PostgreSQL 19 unsupported upstream).",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-applicable"
+    },
+    "functionalScenarios": [
+      {
+        "id": "dependency-staging-and-create-extension",
+        "description": "Stages SHA-256-verified pg_cron 1.6.8 and pg_partman 5.5.1 from pgextwin/build, starts PostgreSQL with shared_preload_libraries=pg_cron, creates pg_partman, pg_cron, and timeseries, verifies pg_extension.extversion is 0.2.1, and confirms partman-maintenance and timeseries-compression cron jobs are registered.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "partition-retention-and-query-helpers",
+        "description": "Exercises enable_ts_table(), ts_config, part_config, ts_part_info, set_ts_retention_policy(), clear_ts_retention_policy(), set_ts_lead_time(), run_maintenance(), first(), last(), locf(), and date_bin_table() on range-partitioned time-series tables, followed by clean DROP EXTENSION teardown.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/timeseries/tests/test-contract.json",
+    "commit": "fe7db9c4eb665ec451d1b501f3453b99ddb1bb45"
+  },
+  "upstream": {
+    "repository": "ChuckHend/pg_timeseries"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479052487,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "timeseries/v0.2.1-windows.1",
+      "releaseId": 479052487,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T01:20:59Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "0.2.1",
+          "asset": "timeseries-v0.2.1-pg15-windows-x64.zip",
+          "assetId": 868066326,
+          "sha256": "27f1c7a24da59adb2fda386006adb1c7d278ed1c317fe379052fe92e7ca876bb",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/fe7db9c4eb665ec451d1b501f3453b99ddb1bb45/extensions/timeseries/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "timeseries-v0.2.1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/timeseries/v0.2.1-windows.1/timeseries-v0.2.1-pg15-windows-x64.spdx.json",
+              "sha256": "d3e494a09a981393c7804faacb8cbc356bc134b3675abd38e226ac8b52a025ec"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "0.2.1",
+          "asset": "timeseries-v0.2.1-pg16-windows-x64.zip",
+          "assetId": 868066376,
+          "sha256": "a78757729f0fbace70535f83c1d0843d48c71dbded6d49f9f390a5232a914fba",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/fe7db9c4eb665ec451d1b501f3453b99ddb1bb45/extensions/timeseries/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "timeseries-v0.2.1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/timeseries/v0.2.1-windows.1/timeseries-v0.2.1-pg16-windows-x64.spdx.json",
+              "sha256": "6026c0a38d6a34fd3728383cd7559edaca0b05e52a91ffa962b7c4ae18b37e87"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "0.2.1",
+          "asset": "timeseries-v0.2.1-pg17-windows-x64.zip",
+          "assetId": 868066418,
+          "sha256": "036933457cf4c94bb6566ecbf5d287de0f7671c89aff2ce88e643f6d3c3ed28c",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/fe7db9c4eb665ec451d1b501f3453b99ddb1bb45/extensions/timeseries/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "timeseries-v0.2.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/timeseries/v0.2.1-windows.1/timeseries-v0.2.1-pg17-windows-x64.spdx.json",
+              "sha256": "cc18623ebd89859dc6058da2d9b2ac94f3045351a1427f4d742ca008f4d39f68"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "0.2.1",
+          "asset": "timeseries-v0.2.1-pg18-windows-x64.zip",
+          "assetId": 868066456,
+          "sha256": "acd756fab9d1553ef49290eb7285b6ecf52f307bb084b2e6f673353a38c3d627",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/fe7db9c4eb665ec451d1b501f3453b99ddb1bb45/extensions/timeseries/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "timeseries-v0.2.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/timeseries/v0.2.1-windows.1/timeseries-v0.2.1-pg18-windows-x64.spdx.json",
+              "sha256": "9ed95291aef60364de92225924103b06be497005f2b7d5ca5a2347f24b94061a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
