@@ -430,6 +430,20 @@
     "sourceBlobSha256": "e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b",
     "ja": "事前ロードなしでSQLバージョン4.0を作成し、monitor_system_statsロールを確認したうえで、Windows上の全10個のpg_sys_*監視関数を実行して検証します。"
   },
+  "vector:create-extension-and-vector-types:6a1772889bfdd5c125e542fc39e309dc88c7bdb3ffe9fd8f41b606550b91a157": {
+    "extension": "vector",
+    "scenarioId": "create-extension-and-vector-types",
+    "sourceEn": "Runs CREATE EXTENSION vector without preloading, verifies SQL version 1.0.0 and relocatable flag, and exercises vector, halfvec, sparsevec, and bit distance operators, functions (vector_dims, l2_normalize, subvector, binary_quantize), and avg/sum aggregates.",
+    "sourceBlobSha256": "6a1772889bfdd5c125e542fc39e309dc88c7bdb3ffe9fd8f41b606550b91a157",
+    "ja": "事前ロードなしでCREATE EXTENSION vectorを実行してSQLバージョン1.0.0とrelocatable属性を確認し、vector・halfvec・sparsevec・bit型の距離演算子、関数（vector_dims、l2_normalize、subvector、binary_quantize）、およびavg/sum集約関数の動作を検証します。"
+  },
+  "vector:hnsw-and-ivfflat-index-scans:f5f0790e19f39f7f8219f1077edbf25ff6259b3eab7cccb1ed978faf7b39e18e": {
+    "extension": "vector",
+    "scenarioId": "hnsw-and-ivfflat-index-scans",
+    "sourceEn": "Verifies custom GUCs (hnsw.ef_search, ivfflat.probes) registered in _PG_init, builds HNSW (vector, halfvec, sparsevec, bit) and IVFFlat (vector) indexes, executes index-backed nearest-neighbor queries with enable_seqscan = off, and cleans up with DROP EXTENSION vector.",
+    "sourceBlobSha256": "f5f0790e19f39f7f8219f1077edbf25ff6259b3eab7cccb1ed978faf7b39e18e",
+    "ja": "_PG_initで登録されるカスタムGUC（hnsw.ef_search、ivfflat.probes）を確認し、HNSW（vector・halfvec・sparsevec・bit）およびIVFFlat（vector）インデックスを作成してenable_seqscan = offでインデックス使用の最近傍検索を実行し、DROP EXTENSION vectorによる後片付けを検証します。"
+  },
   "wal2json:logical-dml-json:9be590e70ac6fbb687a95b8b6ae110d4ef2348ff7e0ab53a7f0f362cd27d4562": {
     "extension": "wal2json",
     "scenarioId": "logical-dml-json",

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "vector",
+  "displayName": "vector",
+  "description": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW and IVFFlat) over single-precision, half-precision, binary, and sparse vectors.",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-applicable"
+    },
+    "functionalScenarios": [
+      {
+        "id": "create-extension-and-vector-types",
+        "description": "Runs CREATE EXTENSION vector without preloading, verifies SQL version 1.0.0 and relocatable flag, and exercises vector, halfvec, sparsevec, and bit distance operators, functions (vector_dims, l2_normalize, subvector, binary_quantize), and avg/sum aggregates.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "hnsw-and-ivfflat-index-scans",
+        "description": "Verifies custom GUCs (hnsw.ef_search, ivfflat.probes) registered in _PG_init, builds HNSW (vector, halfvec, sparsevec, bit) and IVFFlat (vector) indexes, executes index-backed nearest-neighbor queries with enable_seqscan = off, and cleans up with DROP EXTENSION vector.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/vector/tests/test-contract.json",
+    "commit": "9a63032e150828d4acbcc17a01650bcd2890a48e"
+  },
+  "upstream": {
+    "repository": "pgvector/pgvector"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479008654,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "vector/v1.0.0-windows.1",
+      "releaseId": 479008654,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T00:10:24Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.0.0",
+          "asset": "vector-v1.0.0-pg15-windows-x64.zip",
+          "assetId": 867856007,
+          "sha256": "f23b18a9d88ac6d2a05b7b3e70cce1e3fb457846805e406618d2d157ffbab76d",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9a63032e150828d4acbcc17a01650bcd2890a48e/extensions/vector/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "vector-v1.0.0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg15-windows-x64.spdx.json",
+              "sha256": "dbc4a51aa6594bbe5c4144d06f56506b85035053763386c31c4b82699d28e8f9"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.0.0",
+          "asset": "vector-v1.0.0-pg16-windows-x64.zip",
+          "assetId": 867856051,
+          "sha256": "ee6e36ccd51a8cef49cbeb9d688a35960df78a538cda12e58513352ab709f4ae",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9a63032e150828d4acbcc17a01650bcd2890a48e/extensions/vector/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "vector-v1.0.0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg16-windows-x64.spdx.json",
+              "sha256": "7db68cbd9e4a41f0cedbe761b758839d9b7e1969716171f675111eeee7a3dd7c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.0.0",
+          "asset": "vector-v1.0.0-pg17-windows-x64.zip",
+          "assetId": 867856082,
+          "sha256": "b123198dd1f56d54359d6e197aba258e2aa96d87866a11613eea1f2a0e26726b",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9a63032e150828d4acbcc17a01650bcd2890a48e/extensions/vector/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "vector-v1.0.0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg17-windows-x64.spdx.json",
+              "sha256": "3ef2a97d7f423e1fb1576b45940948c84776944be3cb7ed8fb20a29f4ddd9f5f"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.0.0",
+          "asset": "vector-v1.0.0-pg18-windows-x64.zip",
+          "assetId": 867856124,
+          "sha256": "7feda4ccbc091ff7def9dbbd53f0e24ecc3c6d4165aac18d089ab5ba5ce9faac",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9a63032e150828d4acbcc17a01650bcd2890a48e/extensions/vector/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "vector-v1.0.0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg18-windows-x64.spdx.json",
+              "sha256": "8e2b7617002a0080443bb1ab914b25c2d8f7c6152a46dbf2685abb4ac29f5089"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.0.0",
+          "asset": "vector-v1.0.0-pg19-windows-x64.zip",
+          "assetId": 867856164,
+          "sha256": "18fd89672f055d5fb5345932a74ea47d3e640b1e436c1b454bfe43f4ea976765",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9a63032e150828d4acbcc17a01650bcd2890a48e/extensions/vector/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "vector-v1.0.0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/vector/v1.0.0-windows.1/vector-v1.0.0-pg19-windows-x64.spdx.json",
+              "sha256": "540931a8ea14acf1418a56f76ce8d726b196333fcbcf7ada7ea008f7d29c94db"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
