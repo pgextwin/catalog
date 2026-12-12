@@ -19,11 +19,8 @@ on:
       - '.gitattributes'
       - 'global.json'
       - 'dotnet/**'
-      - 'external/signed-direct-get/**'
       - '.github/workflows/cli-release.yml'
       - '.github/workflows/external-public-get-e2e.yml'
-      - 'scripts/validate_public_get_pin.py'
-      - 'tests/test_validate_public_get_pin.py'
       - 'external/direct-get.json'
       - 'config/cli-external-get-formal-publisher-v1.json'
       - '.github/workflows/cli-candidate.yml'
@@ -58,7 +55,7 @@ jobs:
           if ((& dotnet --version).Trim() -cne '11.0.100') { throw 'Wrong patched SDK' }
           $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Output "R6_CANDIDATE_SHA256=$sha SIZE=$size RELEASE=DENY"
-      - name: Exercise signed feed v3 selection and trust contracts on Windows
+      - name: Exercise signed feed v4 selection and trust contracts on Windows
         if: github.event_name == 'pull_request'
         run: dotnet run --project dotnet/tests/PgExtWin.Contract.Tests --configuration Release -- --signed-feed
       - name: Record bounded exact-byte receipt (not a signature)
@@ -94,23 +91,6 @@ jobs:
         with:
           name: cli-r6-private-candidate
           path: ${{ runner.temp }}/cli-independent
-      - name: Verify signed GET-only metadata bytes on Windows
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $files = @(git ls-files -- 'external/signed-direct-get/')
-          if ($LASTEXITCODE -ne 0) { throw 'Signed metadata inventory failed' }
-          foreach ($file in $files) {
-            $expected = (& git rev-parse "HEAD:$file").Trim()
-            if ($LASTEXITCODE -ne 0) { throw 'Signed metadata Git blob unavailable' }
-            $actual = (& git hash-object --no-filters -- $file).Trim()
-            if ($LASTEXITCODE -ne 0 -or $actual -cne $expected) {
-              throw 'Signed metadata working-tree bytes differ from Git blob'
-            }
-          }
-          Write-Output "WINDOWS_SIGNED_METADATA_BYTE_FIDELITY=PASS FILES=$($files.Count) PROVIDER_GET=NONE"
-
       - name: Parse versioned CLI release PowerShell without executing publication
         if: github.event_name == 'pull_request'
         shell: pwsh
