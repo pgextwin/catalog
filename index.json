@@ -33,6 +33,7 @@
     "pg_variables",
     "pg_wait_sampling",
     "pgaudit",
+    "pgfr_record",
     "pgmq",
     "pgtap",
     "pldebugger",
@@ -236,6 +237,12 @@
       "path": "identities/pgaudit.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pgaudit.json"
+    },
+    {
+      "name": "pgfr_record",
+      "path": "identities/pgfr_record.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pgfr_record.json"
     },
     {
       "name": "pgmq",
