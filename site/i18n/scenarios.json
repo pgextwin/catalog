@@ -349,6 +349,20 @@
     "ja": "DDL・INSERT・SELECTを実行し、サーバーログに対応するDDL・WRITE・READのAUDIT記録があることを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgfr_analyze:dependency-staging-and-create-extension:872bc48161a539d0d19e6f9debf1db4ea57c8b5e488d1a965f5ffd531241c009": {
+    "extension": "pgfr_analyze",
+    "scenarioId": "dependency-staging-and-create-extension",
+    "sourceEn": "Stages SHA-256-verified pg_cron 1.6.8 from pgextwin/build and commit-verified pgfr_record 2.32.1 from the pinned upstream checkout, starts PostgreSQL with shared_preload_libraries=pg_cron,pg_stat_statements, creates pg_cron, pg_stat_statements, pgfr_record, and pgfr_analyze, and verifies pg_extension.extversion is 2.32.1.",
+    "sourceBlobSha256": "872bc48161a539d0d19e6f9debf1db4ea57c8b5e488d1a965f5ffd531241c009",
+    "ja": "pgextwin/buildからSHA-256検証済みのpg_cron 1.6.8とピン留めされた上流チェックアウトからコミット検証済みのpgfr_record 2.32.1を配置し、shared_preload_libraries=pg_cron,pg_stat_statementsでPostgreSQLを起動してpg_cron・pg_stat_statements・pgfr_record・pgfr_analyzeを作成し、pg_extension.extversionが2.32.1であることを確認します。"
+  },
+  "pgfr_analyze:reporting-and-analysis-functions:c6268fbf5084f3d702cff04bbc0d403d5ff40569777a98d2c1a0ff2757b69093": {
+    "extension": "pgfr_analyze",
+    "scenarioId": "reporting-and-analysis-functions",
+    "sourceEn": "Takes a snapshot via pgfr_record.snapshot() and exercises pgfr_analyze.preflight_check(), summary_report(), anomaly_report(), and performance_report(), followed by clean DROP EXTENSION teardown.",
+    "sourceBlobSha256": "c6268fbf5084f3d702cff04bbc0d403d5ff40569777a98d2c1a0ff2757b69093",
+    "ja": "pgfr_record.snapshot()でスナップショットを取得し、pgfr_analyze.preflight_check()・summary_report()・anomaly_report()・performance_report()を実行したうえで、DROP EXTENSIONによる正常な後片付けを確認します。"
+  },
   "pgfr_record:pg-cron-staging-and-create-extension:50d485e5ff23a8b1f84f8b2d45784e7bed7074c2a21eda3afe564aa7a4d69385": {
     "extension": "pgfr_record",
     "scenarioId": "pg-cron-staging-and-create-extension",
