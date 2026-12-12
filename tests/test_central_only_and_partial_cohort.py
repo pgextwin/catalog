@@ -416,8 +416,8 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
         baseline_feed = cli_signed_feed.build_feed(
             ROOT, head_sha, load_admission=admissions, excluded_partial_cohort=baseline_excluded
         )
-        self.assertEqual(baseline_excluded, [("pg_textsearch", ["15", "16"]), ("timeseries", ["19"])])
-        self.assertEqual(len(baseline_feed["extensions"]), 39)
+        self.assertEqual(baseline_excluded, [("pg_textsearch", ["15", "16"])])
+        self.assertEqual(len(baseline_feed["extensions"]), 40)
         baseline_bytes = cli_signed_feed.canonical(baseline_feed)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -434,7 +434,7 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
             )
             self.assertEqual(
                 excluded,
-                [("pg_synth_central", ["15", "16"]), ("pg_textsearch", ["15", "16"]), ("timeseries", ["19"])],
+                [("pg_synth_central", ["15", "16"]), ("pg_textsearch", ["15", "16"])],
             )
             self.assertEqual(cli_signed_feed.canonical(feed), baseline_bytes)
             self.assertNotIn("pg_synth_central", {e["extension"] for e in feed["extensions"]})
