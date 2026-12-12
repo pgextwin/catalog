@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_statviz",
+  "displayName": "pg_statviz",
+  "description": "Pure SQL/PLpgSQL statistics snapshot and time-series analysis extension for PostgreSQL 15–19 installed into the fixed pgstatviz schema (companion Python visualization CLI is not bundled).",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "create-extension-and-metadata",
+        "description": "Creates pg_statviz in a fresh PostgreSQL cluster and verifies extversion is 1.2, extnamespace is pgstatviz, and extrelocatable is false.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "snapshot-collection-and-deletion",
+        "description": "Invokes pgstatviz.snapshot() twice, verifies snapshot rows across pgstatviz.snapshots, conn, buf, conf, db, wal (and io on PG16+), clears all snapshots with pgstatviz.delete_snapshots(), and cleans up with DROP EXTENSION pg_statviz.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pg_statviz/tests/test-contract.json",
+    "commit": "dd048ec9fc81eb56db7bc9f12c4f5b18d30bcd03"
+  },
+  "upstream": {
+    "repository": "vyruss/pg_statviz"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479245353,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_statviz/v1.2.1-windows.1",
+      "releaseId": 479245353,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T07:10:35Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.2.1",
+          "asset": "pg_statviz-v1.2.1-pg15-windows-x64.zip",
+          "assetId": 869036521,
+          "sha256": "06b87355d2efaec6318a22df16bc6ca4b481282bdabcf19a4d728c5c787368d4",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/dd048ec9fc81eb56db7bc9f12c4f5b18d30bcd03/extensions/pg_statviz/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_statviz-v1.2.1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_statviz/v1.2.1-windows.1/pg_statviz-v1.2.1-pg15-windows-x64.spdx.json",
+              "sha256": "7a5e64f976ff41687a273294879ea3e1b8f6840f6d2204adcf136960113a96e7"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.2.1",
+          "asset": "pg_statviz-v1.2.1-pg16-windows-x64.zip",
+          "assetId": 869036555,
+          "sha256": "05ef1c25f38e9b297b9e3444abab27ceda48440851325cb15b305dc8328d0f00",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/dd048ec9fc81eb56db7bc9f12c4f5b18d30bcd03/extensions/pg_statviz/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_statviz-v1.2.1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_statviz/v1.2.1-windows.1/pg_statviz-v1.2.1-pg16-windows-x64.spdx.json",
+              "sha256": "972fe044d33d5e23f6a9f3084f4f7614697ad128978a7888f0a80e3bcf31df11"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.2.1",
+          "asset": "pg_statviz-v1.2.1-pg17-windows-x64.zip",
+          "assetId": 869036581,
+          "sha256": "116865ae43aa7fde2e5795a5f0a85d14fc52d2fadb0c997244ef26c2571f037f",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/dd048ec9fc81eb56db7bc9f12c4f5b18d30bcd03/extensions/pg_statviz/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_statviz-v1.2.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_statviz/v1.2.1-windows.1/pg_statviz-v1.2.1-pg17-windows-x64.spdx.json",
+              "sha256": "23ed044aae8ca6d3288a7351b9c8a17abf263ee88bf2bdc792cd930aac30259d"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.2.1",
+          "asset": "pg_statviz-v1.2.1-pg18-windows-x64.zip",
+          "assetId": 869036611,
+          "sha256": "c6a9a98d0ebe6f9a3f3942a2958de1ef2a269f708b529e454a7d6fccfd0cf62f",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/dd048ec9fc81eb56db7bc9f12c4f5b18d30bcd03/extensions/pg_statviz/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_statviz-v1.2.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_statviz/v1.2.1-windows.1/pg_statviz-v1.2.1-pg18-windows-x64.spdx.json",
+              "sha256": "e3a44860cee748975917179dde5c69803630e67de2a1f02d23a71c1a5eadb0d3"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.2.1",
+          "asset": "pg_statviz-v1.2.1-pg19-windows-x64.zip",
+          "assetId": 869036650,
+          "sha256": "1140e18727396c564ca9c2dfd35750e4fabfcba69bfc9500f640c8c46b417848",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/dd048ec9fc81eb56db7bc9f12c4f5b18d30bcd03/extensions/pg_statviz/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_statviz-v1.2.1-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_statviz/v1.2.1-windows.1/pg_statviz-v1.2.1-pg19-windows-x64.spdx.json",
+              "sha256": "321ef44bed75151cf4ce9745233df021be9eca969140c9fb0d517bcf61a6e730"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -26,6 +26,7 @@
     "pg_show_plans",
     "pg_squeeze",
     "pg_stat_monitor",
+    "pg_statviz",
     "pg_store_plans",
     "pg_textsearch",
     "pg_tle",
@@ -196,6 +197,12 @@
       "path": "identities/pg_stat_monitor.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pg_stat_monitor.json"
+    },
+    {
+      "name": "pg_statviz",
+      "path": "identities/pg_statviz.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pg_statviz.json"
     },
     {
       "name": "pg_store_plans",
