@@ -241,9 +241,10 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
             pkg["zipProfile"] = zip_profile
         if "assetId" in row and row["assetId"] is not None:
             asset_id = row["assetId"]
-            if type(asset_id) is not int or asset_id <= 0:
+            if type(asset_id) is not int or asset_id < 0:
                 raise ValueError(f"{name}: invalid assetId")
-            pkg["assetId"] = asset_id
+            if asset_id > 0:
+                pkg["assetId"] = asset_id
 
         release_tag = row.get("releaseTag") or f"{origin}-{version}"
         if not isinstance(release_tag, str) or not release_tag.strip() or len(release_tag) > 225:
@@ -255,7 +256,7 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
                 "extension": name,
                 "origin": origin,
                 "category": row.get("category") if origin == "standalone" else None,
-                "repositoryId": row.get("repositoryId"),
+                "repositoryId": row.get("repositoryId") if isinstance(row.get("repositoryId"), int) and row.get("repositoryId") > 0 else None,
                 "latestReleaseTag": None,
                 "releases": {},
             },
@@ -275,13 +276,15 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
         if "sourceRepo" in row and row["sourceRepo"]:
             rel["repository"] = row["sourceRepo"]
         if "repositoryId" in row and row["repositoryId"] is not None:
-            if type(row["repositoryId"]) is not int or row["repositoryId"] <= 0:
+            if type(row["repositoryId"]) is not int or row["repositoryId"] < 0:
                 raise ValueError(f"{name}: invalid repositoryId")
-            rel["repositoryId"] = row["repositoryId"]
+            if row["repositoryId"] > 0:
+                rel["repositoryId"] = row["repositoryId"]
         if "releaseId" in row and row["releaseId"] is not None:
-            if type(row["releaseId"]) is not int or row["releaseId"] <= 0:
+            if type(row["releaseId"]) is not int or row["releaseId"] < 0:
                 raise ValueError(f"{name}: invalid releaseId")
-            rel["releaseId"] = row["releaseId"]
+            if row["releaseId"] > 0:
+                rel["releaseId"] = row["releaseId"]
         rel["packages"].append(pkg)
 
     result = []

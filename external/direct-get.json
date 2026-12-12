@@ -216,7 +216,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pglogical",
@@ -283,7 +286,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pglogical",
@@ -350,7 +356,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pglogical",
@@ -417,7 +426,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
@@ -456,7 +468,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
@@ -495,7 +510,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
@@ -534,7 +552,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
@@ -573,7 +594,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
@@ -612,7 +636,10 @@
         "method": "intake-byte-hash-pin",
         "verifiedAt": "2026-12-12T16:00:00Z",
         "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pg_show_plans",
@@ -639,7 +666,10 @@
           "file": "LICENSE",
           "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
         }
-      ]
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pg_show_plans",
@@ -666,7 +696,10 @@
           "file": "LICENSE",
           "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
         }
-      ]
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pg_show_plans",
@@ -693,7 +726,10 @@
           "file": "LICENSE",
           "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
         }
-      ]
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pg_show_plans",
@@ -720,7 +756,10 @@
           "file": "LICENSE",
           "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
         }
-      ]
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     }
   ]
 }
