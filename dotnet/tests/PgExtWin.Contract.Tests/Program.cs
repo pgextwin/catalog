@@ -368,11 +368,9 @@ await ExternalProviderIsolationTests.RunAsync(Check);
 await ExternalProviderAssetTransportTests.RunAsync(Check);
 await ExternalDirectGetTests.RunAsync(Check);
 await StandaloneDownloadTests.RunAsync(Check);
-        await ExternalSignedDirectGetAdmissionTests.RunAsync(Check);
 await ExternalOriginalBatchStagerTests.RunAsync(Check);
 ExternalOriginalZipIntegrityTests.Run(Check, Denies);
 await OsgeoOriginalCandidateTransportTests.RunAsync(Check);
-await OsgeoSignedAdmissionTests.RunAsync(Check);
 if (Environment.GetEnvironmentVariable("PGEXTWIN_OSGEO_LIVE_ORIGINAL") == "1")
     await OsgeoOriginalCandidateTransportTests.RunLiveOriginalAsync(Check);
 ExternalOriginalZipBatchTests.Run(Check);

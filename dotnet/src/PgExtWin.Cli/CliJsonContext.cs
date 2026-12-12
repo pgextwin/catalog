@@ -3,8 +3,8 @@ using PgExtWin.Releases;
 
 namespace PgExtWin.Cli;
 
-// Explicit System.Text.Json metadata is trim-safe and preserves the exact
-// v0.3.x listing response (including false authenticity/authorization flags).
+// Explicit System.Text.Json metadata is trim-safe and preserves exact
+// listing contracts (including explicit authenticity/authorization flags).
 internal sealed record CliCatalogRow(
     string Extension, string PgMajor, string UpstreamVersion,
     string ReleaseTag, string AssetName, string Preload, string Trust);
@@ -27,8 +27,16 @@ internal sealed record CliSourceListEnvelope(
     int Count, List<CliCatalogRow> PgextwinRecords,
     List<CliExternalSourceRow> ExternalCandidates);
 
+internal sealed record CliUnifiedFeedItem(
+    string Name, string Origin, string? Category, string? PgMajor,
+    string Version, string AssetName, string License,
+    string? DownloadUrl, string Sha256, long? Bytes,
+    string? ZipProfile, string? UpstreamVerificationStrength,
+    string? UpstreamVerificationMethod, bool Latest);
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(ExternalDownloadItem[]))]
+[JsonSerializable(typeof(CliUnifiedFeedItem[]))]
 [JsonSerializable(typeof(CliListEnvelope))]
 [JsonSerializable(typeof(CliSourceListEnvelope))]
 internal partial class CliJsonContext : JsonSerializerContext

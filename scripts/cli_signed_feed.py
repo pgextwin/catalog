@@ -5,6 +5,7 @@ The publication workflow runs this projection on the exact protected-main
 commit from a completed-success Validate workflow. The unified v4 wire format
 covers central, legacy, external, and standalone packages with partial-cohort
 support, ZIP profile metadata, and explicit upstream verification metadata.
+Consumed by pgextwin CLI v0.8.0+.
 """
 import argparse
 import base64

@@ -93,10 +93,11 @@ $expected = @()
 $lastMajor = $required[-1]
 $centralLatestByExtension = @{}
 $centralLedgerByExtension = @{}
+$partialCohortCentralExtensions = @{}
 # A namespaced receipt tag also triggers ledger lookup when there is no optional cohort.
 $hasNamespacedTag = $FetchCentralManifest -and ($Receipt.packages.releaseTag -like '*/*')
 if ($optional -or $CentralManifestPath -or $hasNamespacedTag) {
-    # Check the optional subset, exclude Option A partial-cohort central extensions,
+    # Check the optional subset, include v4 partial-cohort central extensions,
     # and detect central-route rows against immutable Catalog ledgers at $Source.
     foreach ($extension in $extensions) {
         $ledger = Invoke-RestMethod -Uri "$catalog/packages/$extension.json"
@@ -124,8 +125,21 @@ if ($optional -or $CentralManifestPath -or $hasNamespacedTag) {
         if ($missingRequired.Count -gt 0) {
             $inWindow = @($latestMajors | Where-Object { $_ -cin $allowedWindow })
             if ($isCentral -and $inWindow.Count -gt 0) {
-                # Option A: cli_signed_feed.py excludes valid partial-cohort central-route
-                # extensions from the v3 feed to keep shipped v0.7.0 CLI clients compatible.
+                # v4 unified signed feed includes valid partial-cohort central-route
+                # extensions (for example pg_textsearch PG17-19 and timescaledb PG16-18).
+                foreach ($major in $inWindow) {
+                    if ($optional -and $major -ceq $optional) {
+                        $unavailable = @($ledger.unavailableMajors | Where-Object { $_ -is [string] -and $_ -ceq $optional })
+                        if ($unavailable.Count -gt 0) {
+                            throw "Conflicting PG$optional availability in Catalog ledger for $extension"
+                        }
+                        $lastMajor = $optional
+                    }
+                    $expected += "$extension|$major"
+                }
+                $centralLatestByExtension[$extension] = $latest
+                $centralLedgerByExtension[$extension] = $ledger
+                $partialCohortCentralExtensions[$extension] = $true
                 continue
             }
             throw "Incomplete or unexpected latest signed-feed cohort in Catalog ledger for $extension"
@@ -247,7 +261,7 @@ if ($centralLatestByExtension.Count -gt 0) {
                         throw "Invalid previous Catalog index at $previousSource"
                     }
                 }
-                if ($extName -cin $previousExtensions) {
+                if ($extName -cin $previousExtensions -and !$partialCohortCentralExtensions.ContainsKey($extName)) {
                     throw "Missing central manifest for central-route extension $extName"
                 }
             } else {

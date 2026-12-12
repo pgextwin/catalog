@@ -5,7 +5,20 @@ using PgExtWin.Core;
 
 namespace PgExtWin.Releases;
 
-// These pins are INPUT from a separately authenticated P1 policy, NOT a signature verdict.
+public sealed record LicenseEvidenceItem(string Url, string File, string Sha256);
+
+public sealed record ReleasePackageLicense(
+    string Name,
+    IReadOnlyList<string> EvidenceUrls,
+    IReadOnlyList<LicenseEvidenceItem>? Evidence = null);
+
+public sealed record UpstreamVerification(
+    string Strength,
+    string Method,
+    string? VerifiedAt = null,
+    string? Notes = null);
+
+// These pins are INPUT from a separately authenticated feed or policy, NOT a signature verdict.
 public sealed record ReleasePins(string Extension, string PgMajor, string Tag,
     string AssetName, string AssetSha256, long RepositoryId, long ReleaseId,
     IReadOnlyDictionary<string, long> AssetIds, string CatalogCommit)
@@ -13,14 +26,22 @@ public sealed record ReleasePins(string Extension, string PgMajor, string Tag,
     private readonly string? repository;
     public string Repository
     {
-        get => repository ?? "pgextwin/" + Extension;
+        get => repository ?? (IsPgExtWinOrigin ? "pgextwin/" + Extension : "");
         init => repository = value;
     }
+    public string Origin { get; init; } = "legacy";
+    public string? Category { get; init; }
     public string? Version { get; init; }
+    public string? DownloadUrl { get; init; }
+    public long? Bytes { get; init; }
+    public string? ZipProfile { get; init; }
     public ReleasePackageLicense? License { get; init; }
-}
+    public UpstreamVerification? UpstreamVerification { get; init; }
+    public bool IsLatest { get; init; } = true;
 
-public sealed record ReleasePackageLicense(string Name, IReadOnlyList<string> EvidenceUrls);
+    public bool IsPgExtWinOrigin => Origin is "central" or "legacy";
+    public bool IsExternalOrigin => Origin is "external" or "standalone";
+}
 
 public static class PinnedReleaseSelector
 {

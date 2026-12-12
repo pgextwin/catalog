@@ -251,10 +251,11 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
-    def test_partial_cohort_central_extension_excluded_and_invalid_cohorts_rejected(self):
+    def test_partial_cohort_central_extension_included_and_invalid_cohorts_rejected(self):
         self.run_ps1(r"""
             $ErrorActionPreference = 'Stop'
             $source = 'a' * 40
+            $previous = 'c' * 40
             $sha256 = 'b' * 64
             $row15 = [pscustomobject]@{
                 extension = 'demo'; pgMajor = '15'; releaseTag = 'demo/v1'; releaseId = 1; assetId = 2
@@ -264,7 +265,15 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
                 extension = 'demo'; pgMajor = '16'; releaseTag = 'demo/v1'; releaseId = 1; assetId = 3
                 sha256 = $sha256; bytes = 42; relativePath = 'pg16/demo-16.zip'
             }
-            $receipt = [pscustomobject]@{zipCount = 2; packages = @($row15, $row16)}
+            $partialRow16 = [pscustomobject]@{
+                extension = 'partial'; pgMajor = '16'; releaseTag = 'partial/v1'; releaseId = 10; assetId = 12
+                sha256 = $sha256; bytes = 42; relativePath = 'pg16/partial-16.zip'
+            }
+            $partialRow17 = [pscustomobject]@{
+                extension = 'partial'; pgMajor = '17'; releaseTag = 'partial/v1'; releaseId = 10; assetId = 13
+                sha256 = $sha256; bytes = 42; relativePath = 'pg17/partial-17.zip'
+            }
+            $receipt = [pscustomobject]@{zipCount = 4; packages = @($row15, $row16, $partialRow16, $partialRow17)}
             $demoLatest = [pscustomobject]@{
                 releaseId = 1; releaseTag = 'demo/v1'; repository = 'pgextwin/build'
                 packages = @(
@@ -277,6 +286,18 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
                 packages = @(
                     [pscustomobject]@{pgMajor = '16'; sha256 = $sha256; asset = 'partial-16.zip'; assetId = 12},
                     [pscustomobject]@{pgMajor = '17'; sha256 = $sha256; asset = 'partial-17.zip'; assetId = 13}
+                )
+            }
+            $partialIdentity = [pscustomobject]@{
+                schemaVersion = 1; name = 'partial'
+                intake = [pscustomobject]@{class = 'distributed'; distributionAllowed = $true; registrationSource = 'first-release-registry'}
+                distribution = [pscustomobject]@{centralOnly = $true; repository = 'pgextwin/build'}
+            }
+            $partialPublished = [pscustomobject]@{
+                id = 10; tag_name = 'partial/v1'; draft = $false; prerelease = $false; published_at = '2026-12-08T23:03:38Z'
+                assets = @(
+                    [pscustomobject]@{id = 12; name = 'partial-16.zip'; state = 'uploaded'; digest = "sha256:$sha256"; size = 42},
+                    [pscustomobject]@{id = 13; name = 'partial-17.zip'; state = 'uploaded'; digest = "sha256:$sha256"; size = 42}
                 )
             }
             $manifest = [pscustomobject]@{
@@ -303,12 +324,18 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
                 switch ($Uri) {
                     "https://raw.githubusercontent.com/pgextwin/catalog/$source/config/cli-feed-majors.json" { $cohort }
                     "https://raw.githubusercontent.com/pgextwin/catalog/$source/index.json" { [pscustomobject]@{extensions = @('demo', 'partial')} }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$previous/index.json" { [pscustomobject]@{extensions = @('demo', 'partial')} }
                     "https://raw.githubusercontent.com/pgextwin/catalog/$source/packages/demo.json" {
                         [pscustomobject]@{schemaVersion = 1; latestReleaseId = 1; releases = @($demoLatest)}
                     }
                     "https://raw.githubusercontent.com/pgextwin/catalog/$source/packages/partial.json" {
-                        [pscustomobject]@{schemaVersion = 1; latestReleaseId = $responses.partialLatest.releaseId; releases = @($responses.partialLatest)}
+                        [pscustomobject]@{schemaVersion = 1; repository = 'pgextwin/build'; repositoryId = 1405931353; latestReleaseId = $responses.partialLatest.releaseId; releases = @($responses.partialLatest)}
                     }
+                    "https://raw.githubusercontent.com/pgextwin/catalog/$source/identities/partial.json" { $partialIdentity }
+                    "https://api.github.com/repos/pgextwin/catalog/commits/$source" {
+                        [pscustomobject]@{sha = $source; parents = @([pscustomobject]@{sha = $previous})}
+                    }
+                    'https://api.github.com/repos/pgextwin/build/releases/10' { $partialPublished }
                     $publicManifest { return ,@($manifest) }
                     default { throw "Unexpected URL $Uri" }
                 }
@@ -320,22 +347,16 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
                 }
                 throw "Expected rejection: $Message"
             }
-            $liveCheck = { & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-16' -Receipt $receipt -FetchCentralManifest }
+            $liveCheck = { & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-17' -Receipt $receipt -FetchCentralManifest }
 
-            # Option A partial-cohort central extension (PG16-17 when required is PG15-16, optional PG17)
-            # is excluded from expected matrix, does not extend folder lastMajor to 17, and needs no manifest.
+            # v4 partial-cohort central extension (PG16-17 when required is PG15-16, optional PG17)
+            # is included in expected matrix, extends folder lastMajor to 17, and verifies via published release when unlisted in manifest.
             & $liveCheck
 
-            # Tampered receipt including the excluded partial-cohort extension must fail closed.
-            $badReceipt = [pscustomobject]@{
-                zipCount = 3
-                packages = @($row15, $row16, [pscustomobject]@{
-                    extension = 'partial'; pgMajor = '16'; releaseTag = 'partial/v1'; releaseId = 10; assetId = 12
-                    sha256 = $sha256; bytes = 42; relativePath = 'pg16/partial-16.zip'
-                })
-            }
+            # Tampered receipt omitting the partial-cohort extension must fail closed.
+            $missingPartialReceipt = [pscustomobject]@{zipCount = 2; packages = @($row15, $row16)}
             Assert-Rejected 'Signed Catalog cohort and actual ZIP matrix differ' {
-                & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-16' -Receipt $badReceipt -FetchCentralManifest
+                & ./scripts/check-cli-signed-feed-receipt.ps1 -Source $source -Folder 'pgextwin-pg15-16' -Receipt $missingPartialReceipt -FetchCentralManifest
             }
 
             # Legacy (non-central) partial cohort must still fail closed.

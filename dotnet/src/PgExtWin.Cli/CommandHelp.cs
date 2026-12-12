@@ -5,8 +5,8 @@ internal static class CommandHelp
     public static void WriteOverview() => Console.Error.WriteLine("""
         pgextwin — browse and download Windows x64 PostgreSQL packages
 
-          pgextwin list                  List available external packages.
-          pgextwin search TERM           Search available external packages.
+          pgextwin list                  List available packages from the signed Catalog feed.
+          pgextwin search TERM           Search available packages in the signed Catalog feed.
           pgextwin download ITEM         Download one named item.
           pgextwin download-all          Download a selection in bulk.
           pgextwin verify external       Check local provider ZIPs against a review ledger.
@@ -29,45 +29,43 @@ internal static class CommandHelp
         var help = command switch
         {
             "list" => """
-                List available packages or browse a local Catalog.
+                List available packages from the signed unified Catalog feed (v4) or a local Catalog.
 
-                  pgextwin list [--source external] [--category CATEGORY] [--pg MAJOR|all] [--format text|json]
+                  pgextwin list [--source pgextwin|external|all] [--category CATEGORY] [--pg MAJOR|all] [--format text|json]
                   pgextwin list --catalog-dir DIR [--source pgextwin|external|all] [--pg MAJOR|all] [--format text|json]
 
+                --source filters origins (pgextwin=central/legacy, external=external/standalone, all=all origins).
                 Categories are extensions, spatial, tools, and drivers.
-                External packages are listed by default. Local Catalog rows show unsigned metadata.
                 Omit --pg to include all recorded majors. Major-independent packages match any major.
                 """,
             "search" => """
-                Search available packages or a local Catalog for TERM.
+                Search available packages in the signed unified Catalog feed (v4) or a local Catalog for TERM.
 
-                  pgextwin search TERM [--source external] [--category CATEGORY] [--pg MAJOR|all] [--format text|json]
+                  pgextwin search TERM [--source pgextwin|external|all] [--category CATEGORY] [--pg MAJOR|all] [--format text|json]
                   pgextwin search TERM --catalog-dir DIR [--source pgextwin|external|all] [--pg MAJOR|all] [--format text|json]
 
+                --source filters origins (pgextwin=central/legacy, external=external/standalone, all=all origins).
                 Categories are extensions, spatial, tools, and drivers.
-                External packages are searched by default. Local Catalog rows show unsigned metadata.
                 Omit --pg to include all recorded majors. Major-independent packages match any major.
                 """,
             "download" => """
-                Download one named item for the selected PostgreSQL target.
+                Download one named item for the selected PostgreSQL target from the signed unified Catalog feed (v4).
 
-                  pgextwin download ITEM [--source external] [--version EXACT] [--pg MAJOR|all] [--category CATEGORY] [--output DIR]
+                  pgextwin download ITEM [--source pgextwin|external|all] [--version EXACT] [--pg MAJOR|all] [--category CATEGORY] [--output DIR]
                   pgextwin download ITEM --source pgextwin --pg MAJOR [--version EXACT] [--output DIR]
 
-                Named downloads default to external. Omit --pg to include all recorded majors.
-                pgextwin downloads use the signed Catalog feed.
+                --source filters origins in the signed Catalog feed (pgextwin=central/legacy, external=external/standalone, all=all).
                 --version selects an exact recorded version. The default is the version marked latest in the Catalog.
                 Categories are extensions, spatial, tools, and drivers.
                 Use an existing output directory. The default is the current directory.
                 """,
             "download-all" => """
-                Download a selection of packages in bulk.
+                Download a selection of packages in bulk from the signed unified Catalog feed (v4).
 
-                  pgextwin download-all [--source pgextwin] --pg MAJOR|all [--output DIR] [--latest]
-                  pgextwin download-all --source external [--pg MAJOR|all] [--category CATEGORY] [--output DIR]
+                  pgextwin download-all [--source pgextwin|external|all] --pg MAJOR|all [--category CATEGORY] [--output DIR] [--latest]
 
-                With no source or category specified, bulk downloads use the latest signed pgextwin Catalog feed.
-                External downloads default to all recorded majors. Categories are extensions, spatial, tools, and drivers.
+                With no source or category specified, bulk downloads select pgextwin (central/legacy) packages from the signed Catalog feed.
+                --source filters origins (pgextwin, external, all). Categories are extensions, spatial, tools, and drivers.
                 Use download ITEM [--version EXACT] to select one recorded version.
                 Use an existing output directory. The default is the current directory.
                 """,
