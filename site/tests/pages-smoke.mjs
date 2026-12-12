@@ -239,8 +239,8 @@ async function main() {
       landCount: document.querySelectorAll("#landscape-grid article").length,
       zipLinks: document.querySelectorAll("#extensions a.download-link").length
     }))()`);
-    assert.equal(noJsVisible.extCount, 45);
-    assert.equal(noJsVisible.landCount, 64);
+    assert.equal(noJsVisible.extCount, 46);
+    assert.equal(noJsVisible.landCount, 65);
     assert.ok(noJsVisible.zipLinks > 0);
     await send("Emulation.setScriptExecutionDisabled", { value: false });
 
