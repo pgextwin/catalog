@@ -229,6 +229,13 @@
     "ja": "PostgreSQLのセッション操作とオブジェクト操作を詳細に監査記録する拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgbouncer_fdw.distribution": {
+    "extension": "pgbouncer_fdw",
+    "purpose": "distribution",
+    "sourceEn": "Pure SQL/PLpgSQL Foreign Data Wrapper interface for monitoring and managing PgBouncer statistics and admin commands on PostgreSQL 15–19 (requires bundled contrib dblink).",
+    "sourceBlobSha256": "58c1fd83694099751996a09bbf6e30d3749513731f09cda015178312d780c48a",
+    "ja": "PgBouncerの統計情報監視および管理コマンド実行をSQLから行うためのPostgreSQL 15〜19対応純SQL/PLpgSQL外部データラッパー拡張機能（PostgreSQL標準contribのdblinkが必要）。"
+  },
   "pgfaceting.distribution": {
     "extension": "pgfaceting",
     "purpose": "distribution",
@@ -584,6 +591,13 @@
     "sourceBlobSha256": "7710e744fbd800b5e74db9c5fe7e6dc3fe1bb4949855c55642ff6f2c0987a1c0",
     "ja": "監査ログ取得。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pgbouncer_fdw.landscape": {
+    "extension": "pgbouncer_fdw",
+    "purpose": "landscape",
+    "sourceEn": "Pure SQL/PLpgSQL Foreign Data Wrapper interface for monitoring and managing PgBouncer statistics and admin commands on PostgreSQL 15–19 (requires bundled contrib dblink).",
+    "sourceBlobSha256": "58c1fd83694099751996a09bbf6e30d3749513731f09cda015178312d780c48a",
+    "ja": "PgBouncerの統計情報監視および管理コマンド実行をSQLから行うためのPostgreSQL 15〜19対応純SQL/PLpgSQL外部データラッパー拡張機能（PostgreSQL標準contribのdblinkが必要）。"
   },
   "pgfaceting.landscape": {
     "extension": "pgfaceting",

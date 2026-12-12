@@ -363,6 +363,20 @@
     "ja": "DDL・INSERT・SELECTを実行し、サーバーログに対応するDDL・WRITE・READのAUDIT記録があることを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgbouncer_fdw:dblink-dependency-and-extension-objects:3873f1baa091579c925a8ec3d6b25a5c7e19b456d78114104c68711b69de4f66": {
+    "extension": "pgbouncer_fdw",
+    "scenarioId": "dblink-dependency-and-extension-objects",
+    "sourceEn": "Verifies that CREATE EXTENSION pgbouncer_fdw fails when bundled contrib dblink is absent, succeeds via CREATE EXTENSION pgbouncer_fdw CASCADE at version 1.4.0, populates pgbouncer_fdw_targets with the default 'pgbouncer' row, registers all 12 monitoring views, and revokes PUBLIC EXECUTE on all 11 pgbouncer_command_* functions.",
+    "sourceBlobSha256": "3873f1baa091579c925a8ec3d6b25a5c7e19b456d78114104c68711b69de4f66",
+    "ja": "PostgreSQL標準contribのdblinkが未作成の場合はCREATE EXTENSION pgbouncer_fdwが失敗し、CREATE EXTENSION pgbouncer_fdw CASCADEでバージョン1.4.0として正常作成されること、pgbouncer_fdw_targetsにデフォルトの'pgbouncer'行が登録されること、12個すべての監視ビューが登録されること、および11個すべてのpgbouncer_command_*関数からPUBLIC EXECUTE権限が剥奪されることを検証します。"
+  },
+  "pgbouncer_fdw:fdw-server-integration-and-view-execution:6e00b1bc1713099a9e92566ede4ffff16abd951e481a7f47fa4e426628302c07": {
+    "extension": "pgbouncer_fdw",
+    "scenarioId": "fdw-server-integration-and-view-execution",
+    "sourceEn": "Creates a dblink_fdw foreign server and user mapping, verifies target host management in pgbouncer_fdw_targets, executes core monitoring views with active targets disabled to validate PL/pgSQL view execution without a live PgBouncer daemon, and confirms clean teardown.",
+    "sourceBlobSha256": "6e00b1bc1713099a9e92566ede4ffff16abd951e481a7f47fa4e426628302c07",
+    "ja": "dblink_fdw外部サーバーとユーザーマッピングを作成し、pgbouncer_fdw_targetsでのターゲットホスト管理を検証したうえで、アクティブなターゲットを無効化した状態で主要監視ビューを実行し、稼働中のPgBouncerデーモンなしでPL/pgSQLビューが実行できることとクリーンな後片付けを確認します。"
+  },
   "pgfaceting:create-extension-and-metadata:b6c92ead2f72c68053f2641a43eb0d15664941bb8789f5c5d2ea691a5639c961": {
     "extension": "pgfaceting",
     "scenarioId": "create-extension-and-metadata",

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "pgbouncer_fdw",
+  "displayName": "pgbouncer_fdw",
+  "description": "Pure SQL/PLpgSQL Foreign Data Wrapper interface for monitoring and managing PgBouncer statistics and admin commands on PostgreSQL 15–19 (requires bundled contrib dblink).",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "dblink-dependency-and-extension-objects",
+        "description": "Verifies that CREATE EXTENSION pgbouncer_fdw fails when bundled contrib dblink is absent, succeeds via CREATE EXTENSION pgbouncer_fdw CASCADE at version 1.4.0, populates pgbouncer_fdw_targets with the default 'pgbouncer' row, registers all 12 monitoring views, and revokes PUBLIC EXECUTE on all 11 pgbouncer_command_* functions.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "fdw-server-integration-and-view-execution",
+        "description": "Creates a dblink_fdw foreign server and user mapping, verifies target host management in pgbouncer_fdw_targets, executes core monitoring views with active targets disabled to validate PL/pgSQL view execution without a live PgBouncer daemon, and confirms clean teardown.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pgbouncer_fdw/tests/test-contract.json",
+    "commit": "65a5baeed6bd4bc3e4e368cbbc0c323a6f4d09c4"
+  },
+  "upstream": {
+    "repository": "CrunchyData/pgbouncer_fdw"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479320830,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pgbouncer_fdw/v1.4.0-windows.1",
+      "releaseId": 479320830,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T09:00:28Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.4.0",
+          "asset": "pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip",
+          "assetId": 869353022,
+          "sha256": "50d7c5051013e029c02f6da9b86d9877f4011cd93fc3b2eb97a828b7855d07d8",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/65a5baeed6bd4bc3e4e368cbbc0c323a6f4d09c4/extensions/pgbouncer_fdw/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgbouncer_fdw-v1.4.0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgbouncer_fdw/v1.4.0-windows.1/pgbouncer_fdw-v1.4.0-pg15-windows-x64.spdx.json",
+              "sha256": "cec835f0702c2770bd4ce5e76b5fee3bcbb3b814e123670efea37a993ff983b9"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.4.0",
+          "asset": "pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip",
+          "assetId": 869353070,
+          "sha256": "0c506440b85973e7437aa69156df2787103fd68997194bcf3a752b712792fe75",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/65a5baeed6bd4bc3e4e368cbbc0c323a6f4d09c4/extensions/pgbouncer_fdw/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgbouncer_fdw-v1.4.0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgbouncer_fdw/v1.4.0-windows.1/pgbouncer_fdw-v1.4.0-pg16-windows-x64.spdx.json",
+              "sha256": "0f4badf32697c638fa078f5599242793eec92d19da8dc42aca5edc04ce8af180"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.4.0",
+          "asset": "pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip",
+          "assetId": 869353108,
+          "sha256": "1110c4925b99624a71d35b45cc267a032a2650f1b8745ff778f21d6a88ddcaf5",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/65a5baeed6bd4bc3e4e368cbbc0c323a6f4d09c4/extensions/pgbouncer_fdw/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgbouncer_fdw-v1.4.0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgbouncer_fdw/v1.4.0-windows.1/pgbouncer_fdw-v1.4.0-pg17-windows-x64.spdx.json",
+              "sha256": "7632abce244c9f7f3c0cbb36bd1d7fa012ee786482e671392a12d75430320b1d"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.4.0",
+          "asset": "pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip",
+          "assetId": 869353130,
+          "sha256": "0208bc1759c344f29e873e97f8040d89de9db7ec67bf9d9974f257a850b4238f",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/65a5baeed6bd4bc3e4e368cbbc0c323a6f4d09c4/extensions/pgbouncer_fdw/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgbouncer_fdw-v1.4.0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgbouncer_fdw/v1.4.0-windows.1/pgbouncer_fdw-v1.4.0-pg18-windows-x64.spdx.json",
+              "sha256": "77674d5c4997241d2317ae83e7fa9524b18c455ce4c102a2b7693c03f71b8b28"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.4.0",
+          "asset": "pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip",
+          "assetId": 869353152,
+          "sha256": "07361337216a2b48bcc142bb5588f9f21ab41759ef4fc5510ae6cafc0b562f1e",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/65a5baeed6bd4bc3e4e368cbbc0c323a6f4d09c4/extensions/pgbouncer_fdw/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgbouncer_fdw-v1.4.0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgbouncer_fdw/v1.4.0-windows.1/pgbouncer_fdw-v1.4.0-pg19-windows-x64.spdx.json",
+              "sha256": "995e5c0e296239685849a98759a4aff5cc9b6aeb4e2ec48eb75e46cc951bea60"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

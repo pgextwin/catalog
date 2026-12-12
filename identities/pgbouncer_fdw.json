@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pgbouncer_fdw",
+  "upstreamRepository": "CrunchyData/pgbouncer_fdw",
+  "description": "Pure SQL/PLpgSQL Foreign Data Wrapper interface for monitoring and managing PgBouncer statistics and admin commands on PostgreSQL 15–19 (requires bundled contrib dblink).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "CrunchyData/pgbouncer_fdw",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pgbouncer_fdw.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pgbouncer_fdw/v1.4.0-windows.1",
+      "https://github.com/CrunchyData/pgbouncer_fdw"
+    ],
+    "windowsBinarySources": []
+  }
+}
