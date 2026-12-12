@@ -349,6 +349,20 @@
     "ja": "DDL・INSERT・SELECTを実行し、サーバーログに対応するDDL・WRITE・READのAUDIT記録があることを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgfr_record:pg-cron-staging-and-create-extension:50d485e5ff23a8b1f84f8b2d45784e7bed7074c2a21eda3afe564aa7a4d69385": {
+    "extension": "pgfr_record",
+    "scenarioId": "pg-cron-staging-and-create-extension",
+    "sourceEn": "Stages SHA-256-verified pg_cron 1.6.8 from pgextwin/build, starts PostgreSQL with shared_preload_libraries=pg_cron,pg_stat_statements, creates pg_cron, pg_stat_statements, and pgfr_record, verifies pg_extension.extversion is 2.32.1, and confirms pgfr_* cron jobs are scheduled.",
+    "sourceBlobSha256": "50d485e5ff23a8b1f84f8b2d45784e7bed7074c2a21eda3afe564aa7a4d69385",
+    "ja": "pgextwin/buildからSHA-256検証済みのpg_cron 1.6.8を配置し、shared_preload_libraries=pg_cron,pg_stat_statementsでPostgreSQLを起動してpg_cron・pg_stat_statements・pgfr_recordを作成し、pg_extension.extversionが2.32.1であることとpgfr_* cronジョブがスケジュールされていることを確認します。"
+  },
+  "pgfr_record:snapshot-health-check-and-enable-disable:cf9091111c74feb6cee32a72c26c889132bbc661ba6195eac944567fa3c583db": {
+    "extension": "pgfr_record",
+    "scenarioId": "snapshot-health-check-and-enable-disable",
+    "sourceEn": "Exercises pgfr_record.snapshot(), pgfr_record.health_check(), pgfr_record.disable(), and pgfr_record.enable(), verifies snapshots table rows and cron.job state transitions, followed by clean DROP EXTENSION teardown.",
+    "sourceBlobSha256": "cf9091111c74feb6cee32a72c26c889132bbc661ba6195eac944567fa3c583db",
+    "ja": "pgfr_record.snapshot()・pgfr_record.health_check()・pgfr_record.disable()・pgfr_record.enable()を実行し、スナップショットテーブルの行とcron.jobの状態遷移を検証したうえで、DROP EXTENSIONによる正常な後片付けを確認します。"
+  },
   "pgmq:queue-send-read-vt-archive-delete:cbdd06af9f895bf34b696e8b2dbf364a850ee0fd5561b073bc3d3c36b2a872b6": {
     "extension": "pgmq",
     "scenarioId": "queue-send-read-vt-archive-delete",
