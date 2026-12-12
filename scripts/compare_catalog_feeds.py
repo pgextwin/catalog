@@ -31,16 +31,33 @@ PLACEHOLDER = "0" * 40
 
 def assert_own_checkout(feed, commit):
     """The payload must name its own checkout at the root and at the
-    unique latest Release admission of every extension."""
+    latest Release admission of every extension (allowing hybrid multi-origin
+    current releases admitted at the same commit)."""
     if feed.get("catalogCommit") != commit:
         raise ValueError("Feed root does not name its own checkout commit")
     for extension in feed["extensions"]:
-        latest = [row for row in extension["releases"]
-                  if row["admission"].get("catalogCommit") == commit]
-        if len(latest) != 1 or latest[0]["releaseTag"] != extension["latestReleaseTag"]:
+        current_rows = [
+            row for row in extension["releases"]
+            if row["admission"].get("catalogCommit") == commit
+        ]
+        latest_matches = [
+            row for row in current_rows
+            if row["releaseTag"] == extension["latestReleaseTag"]
+        ]
+        if len(latest_matches) != 1:
             raise ValueError(
                 f"{extension['extension']}: latest Release admission does not "
                 "uniquely name the checkout commit")
+        # Non-latest releases at the same checkout commit are only valid for
+        # hybrid entries (external/standalone releases merged alongside central).
+        for row in current_rows:
+            if row["releaseTag"] != extension["latestReleaseTag"] and row.get("origin") not in (
+                "external",
+                "standalone",
+            ):
+                raise ValueError(
+                    f"{extension['extension']}: non-latest Release admission unexpectedly "
+                    "names the checkout commit")
 
 
 def normalized(feed, commit):

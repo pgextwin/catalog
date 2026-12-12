@@ -15,13 +15,14 @@ from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 from referencing import Registry, Resource
 
 try:
-    from scripts import identity_records, package_ledger, verified_release_record
-    from scripts.release_inventory import match_zip, release_assets
+    from scripts import cli_signed_feed, identity_records, package_ledger, verified_release_record
+    from scripts.release_inventory import ASSET, match_zip, release_assets
 except ModuleNotFoundError:
+    import cli_signed_feed
     import identity_records
     import package_ledger
     import verified_release_record
-    from release_inventory import match_zip, release_assets
+    from release_inventory import ASSET, match_zip, release_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTENSION_SCHEMA_PATH = ROOT / "schema" / "extension.schema.json"
@@ -969,6 +970,138 @@ def validate_ledger_routes(ledger, *, catalog_state=None, central_only=False):
     return errors
 
 
+EXTERNAL_DIRECT_GET_REL = "external/direct-get.json"
+EXTERNAL_STANDALONE_GET_REL = "external/standalone-get.json"
+CATALOG_FEED_V4_SCHEMA_REL = "schema/catalog-feed-v4.schema.json"
+EXTERNAL_NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+EXTERNAL_MAJOR_RE = re.compile(r"^[1-9][0-9]?$")
+
+
+def validate_external_record_list(doc, *, label, kind):
+    """Validate URL, SHA-256, bytes, zipProfile, upstreamVerification, and license evidence for external records."""
+    errors = []
+    if not isinstance(doc, dict):
+        return [f"{label}: top-level JSON must be an object"]
+    expected_schema = (
+        "pgextwin-standalone-get/v1" if kind == "standalone" else "pgextwin-external-direct-get/v1"
+    )
+    if doc.get("schemaVersion") != expected_schema:
+        errors.append(f"{label}: schemaVersion must be {expected_schema!r}")
+    records = doc.get("records")
+    if not isinstance(records, list) or not records:
+        errors.append(f"{label}: records must be a non-empty list")
+        return errors
+
+    seen_urls = set()
+    seen_keys = set()
+    for idx, row in enumerate(records):
+        prefix = f"{label}:records[{idx}]"
+        if not isinstance(row, dict):
+            errors.append(f"{prefix}: record must be an object")
+            continue
+        name_field = "item" if kind == "standalone" else "extension"
+        name = row.get(name_field)
+        if not isinstance(name, str) or not EXTERNAL_NAME_RE.fullmatch(name):
+            errors.append(f"{prefix}.{name_field}: invalid identifier {name!r}")
+
+        major = row.get("pgMajor")
+        if kind == "standalone":
+            if major is not None:
+                errors.append(f"{prefix}.pgMajor: standalone record must set pgMajor to null")
+            category = row.get("category")
+            if not isinstance(category, str) or not category.strip():
+                errors.append(f"{prefix}.category: standalone record requires non-empty category")
+        else:
+            if not isinstance(major, str) or not EXTERNAL_MAJOR_RE.fullmatch(major):
+                errors.append(f"{prefix}.pgMajor: invalid PostgreSQL major {major!r}")
+
+        version = row.get("upstreamVersion")
+        if not isinstance(version, str) or not version.strip():
+            errors.append(f"{prefix}.upstreamVersion: must be a non-empty string")
+
+        asset = row.get("assetName")
+        if not isinstance(asset, str) or not ASSET.fullmatch(asset):
+            errors.append(f"{prefix}.assetName: invalid asset filename {asset!r}")
+            asset_for_url = None
+        else:
+            asset_for_url = asset
+
+        url = row.get("originalProviderUrl")
+        try:
+            cli_signed_feed.validate_https_url(
+                url, label=f"{prefix}.originalProviderUrl", expected_asset=asset_for_url
+            )
+            if url in seen_urls:
+                errors.append(f"{prefix}.originalProviderUrl: duplicate URL {url}")
+            else:
+                seen_urls.add(url)
+        except ValueError as exc:
+            errors.append(str(exc))
+
+        digest = row.get("originalSha256")
+        if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
+            errors.append(f"{prefix}.originalSha256: must be 64 lowercase hex")
+
+        size = row.get("originalBytes")
+        if type(size) is not int or size <= 0 or size > 2_147_483_648:
+            errors.append(f"{prefix}.originalBytes: must be a positive integer (<= 2GiB)")
+
+        if "zipProfile" in row:
+            try:
+                cli_signed_feed.normalize_zip_profile(row.get("zipProfile"), asset=asset or "")
+            except ValueError as exc:
+                errors.append(f"{prefix}.zipProfile: {exc}")
+
+        if "upstreamVerification" in row:
+            try:
+                cli_signed_feed.normalize_upstream_verification(
+                    row.get("upstreamVerification"),
+                    default=cli_signed_feed.DEFAULT_EXTERNAL_UPSTREAM_VERIFICATION,
+                )
+            except ValueError as exc:
+                errors.append(f"{prefix}.upstreamVerification: {exc}")
+
+        try:
+            cli_signed_feed.normalize_external_license(
+                row.get("license"),
+                row.get("licenseEvidence"),
+                label=prefix,
+            )
+        except ValueError as exc:
+            errors.append(str(exc))
+
+        if isinstance(name, str) and isinstance(version, str) and isinstance(asset, str):
+            key = (name, major, version, asset)
+            if key in seen_keys:
+                errors.append(f"{prefix}: duplicate external record key {key}")
+            else:
+                seen_keys.add(key)
+
+    return errors
+
+
+def validate_external_catalog_files(root: Path) -> list[str]:
+    """Validate external/direct-get.json and external/standalone-get.json when present."""
+    errors: list[str] = []
+    for rel, kind in (
+        (EXTERNAL_DIRECT_GET_REL, "external"),
+        (EXTERNAL_STANDALONE_GET_REL, "standalone"),
+    ):
+        file_path = root / rel
+        if not file_path.exists():
+            continue
+        if file_path.is_symlink() or not file_path.is_file():
+            errors.append(f"{rel}: must be a regular file")
+            continue
+        try:
+            doc = package_ledger.read_record(file_path)
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            errors.append(f"{rel}: {exc}")
+            continue
+        errors.extend(validate_external_record_list(doc, label=rel, kind=kind))
+    return errors
+
+
 def validate_catalog(verify_remote=False, root=ROOT):
     root = Path(root)
     extension_schema = load_json(root / "schema" / "extension.schema.json")
@@ -982,6 +1115,9 @@ def validate_catalog(verify_remote=False, root=ROOT):
     Draft202012Validator.check_schema(ledger_schema)
     Draft202012Validator.check_schema(identity_schema)
     Draft202012Validator.check_schema(index_v3_schema)
+    feed_v4_schema_path = root / CATALOG_FEED_V4_SCHEMA_REL
+    if feed_v4_schema_path.is_file() and not feed_v4_schema_path.is_symlink():
+        Draft202012Validator.check_schema(load_json(feed_v4_schema_path))
 
     index_name = identity_records.INDEX_FILENAME
     index_path = root / index_name
@@ -1059,6 +1195,7 @@ def validate_catalog(verify_remote=False, root=ROOT):
         )
 
     errors.extend(validate_identities(root))
+    errors.extend(validate_external_catalog_files(root))
     errors = list(dict.fromkeys(errors))
 
     if verify_remote:

@@ -66,7 +66,7 @@ class WebsiteV1CompatibilityTests(unittest.TestCase):
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         with patch("urllib.request.urlopen", side_effect=AssertionError("unexpected HTTP request")):
             feed = build_feed(ROOT, commit)
-        self.assertEqual(feed["schemaVersion"], "pgextwin-signed-catalog-zip-feed/v3")
+        self.assertEqual(feed["schemaVersion"], "pgextwin-signed-catalog-feed/v4")
         self.assertNotIn("14", feed["postgresqlMajors"])
         entries = {entry["extension"]: entry for entry in feed["extensions"]}
         for entry in entries.values():

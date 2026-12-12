@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Exact approved Catalog -> single read-only public ZIP feed (v3) builder.
+"""Exact approved Catalog -> unified signed public feed (v4) builder.
 
 The publication workflow runs this projection on the exact protected-main
-commit from a completed-success Validate workflow. The v3 wire format stays
-compatible with published CLI versions.
+commit from a completed-success Validate workflow. The unified v4 wire format
+covers central, legacy, external, and standalone packages with partial-cohort
+support, ZIP profile metadata, and explicit upstream verification metadata.
 """
 import argparse
 import base64
@@ -11,11 +12,13 @@ import hashlib
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 EXTENSION = re.compile(r"[a-z][a-z0-9_]*\Z")
 SHA40 = re.compile(r"[0-9a-f]{40}\Z")
+UTC_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z")
 LIMIT = 2_000_000
 if __package__:
     from . import identity_records, package_ledger as ledger
@@ -26,8 +29,36 @@ else:
     from release_inventory import ASSET, license_for, match_zip, release_assets, version_for
 
 
-SCHEMA = "pgextwin-signed-catalog-zip-feed/v3"
+SCHEMA = "pgextwin-signed-catalog-feed/v4"
 OPTIONAL_MAJOR = "optionalPostgresqlMajor"
+ORIGINS = ("central", "legacy", "external", "standalone")
+ZIP_PROFILES = ("standard", "large-bundle")
+UPSTREAM_VERIFICATION_STRENGTHS = (
+    "sigstore-attested",
+    "detached-signature",
+    "checksum-verified",
+    "https-pin-only",
+)
+UPSTREAM_VERIFICATION_METHODS = (
+    "pgextwin-central-ci",
+    "pgextwin-legacy-ci",
+    "upstream-sigstore",
+    "upstream-pgp",
+    "upstream-sha256",
+    "intake-byte-hash-pin",
+)
+CENTRAL_UPSTREAM_VERIFICATION = {
+    "strength": "sigstore-attested",
+    "method": "pgextwin-central-ci",
+}
+LEGACY_UPSTREAM_VERIFICATION = {
+    "strength": "checksum-verified",
+    "method": "pgextwin-legacy-ci",
+}
+DEFAULT_EXTERNAL_UPSTREAM_VERIFICATION = {
+    "strength": "https-pin-only",
+    "method": "intake-byte-hash-pin",
+}
 # Membership is the exact protected Catalog index used by authenticated,
 # successful main CI and the pinned signer. Retirement may shrink that index;
 # nonempty/resource/identifier checks do not prescribe historical membership.
@@ -36,6 +67,276 @@ MAX_MAJOR = 32
 
 
 strict_object = ledger.strict_object
+
+
+def validate_https_url(url, *, label="url", expected_asset=None):
+    if not isinstance(url, str) or not url or len(url) > 1024:
+        raise ValueError(f"{label}: invalid HTTPS URL")
+    if any(ch.isspace() or ord(ch) < 32 for ch in url):
+        raise ValueError(f"{label}: URL contains whitespace or control characters")
+    parsed = urllib.parse.urlsplit(url)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.fragment
+    ):
+        raise ValueError(f"{label}: URL must be a clean https:// URL without userinfo or fragment")
+    segments = [seg for seg in parsed.path.split("/") if seg]
+    if not segments or any(seg in (".", "..") for seg in segments):
+        raise ValueError(f"{label}: URL path must not be empty or contain traversal segments")
+    if expected_asset is not None and urllib.parse.unquote(segments[-1]) != expected_asset:
+        raise ValueError(f"{label}: URL filename does not match asset {expected_asset!r}")
+    return url
+
+
+def normalize_upstream_verification(raw, *, default):
+    if raw is None:
+        return dict(default)
+    if type(raw) is not dict:
+        raise ValueError("upstreamVerification must be an object")
+    allowed = {"strength", "method", "verifiedAt", "notes"}
+    if not {"strength", "method"}.issubset(raw) or not set(raw).issubset(allowed):
+        raise ValueError("upstreamVerification has missing or unsupported fields")
+    strength = raw["strength"]
+    method = raw["method"]
+    if strength not in UPSTREAM_VERIFICATION_STRENGTHS:
+        raise ValueError(f"Unsupported upstreamVerification.strength: {strength!r}")
+    if method not in UPSTREAM_VERIFICATION_METHODS:
+        raise ValueError(f"Unsupported upstreamVerification.method: {method!r}")
+    result = {"strength": strength, "method": method}
+    if "verifiedAt" in raw:
+        verified_at = raw["verifiedAt"]
+        if not isinstance(verified_at, str) or not UTC_TIMESTAMP.fullmatch(verified_at):
+            raise ValueError("upstreamVerification.verifiedAt must be an ISO-8601 UTC timestamp")
+        result["verifiedAt"] = verified_at
+    if "notes" in raw:
+        notes = raw["notes"]
+        if not isinstance(notes, str) or not notes.strip() or len(notes) > 300:
+            raise ValueError("upstreamVerification.notes must be a non-empty string (<= 300 chars)")
+        result["notes"] = notes
+    return result
+
+
+def normalize_zip_profile(raw, *, asset):
+    is_zip = asset.lower().endswith(".zip")
+    if raw is None:
+        return "standard" if is_zip else None
+    if raw not in ZIP_PROFILES:
+        raise ValueError(f"Unsupported zipProfile: {raw!r}")
+    return raw
+
+
+def normalize_external_license(name, evidence_rows, *, label="license"):
+    if not isinstance(name, str) or not name.strip() or len(name) > 200:
+        raise ValueError(f"{label}: missing or invalid license name")
+    if not isinstance(evidence_rows, list) or not evidence_rows or len(evidence_rows) > 32:
+        raise ValueError(f"{label}: licenseEvidence must be a non-empty list")
+    evidence = []
+    evidence_urls = []
+    seen_urls = set()
+    for index, row in enumerate(evidence_rows):
+        if type(row) is not dict or set(row) != {"url", "file", "sha256"}:
+            raise ValueError(f"{label}.licenseEvidence[{index}]: must have url, file, and sha256")
+        url = validate_https_url(row["url"], label=f"{label}.licenseEvidence[{index}].url")
+        file_name = row["file"]
+        digest = row["sha256"]
+        if not isinstance(file_name, str) or not file_name.strip() or len(file_name) > 260:
+            raise ValueError(f"{label}.licenseEvidence[{index}].file: invalid filename")
+        if not isinstance(digest, str) or not ledger.SHA64.fullmatch(digest):
+            raise ValueError(f"{label}.licenseEvidence[{index}].sha256: must be 64 lowercase hex")
+        evidence.append({"url": url, "file": file_name, "sha256": digest})
+        if url not in seen_urls:
+            seen_urls.add(url)
+            evidence_urls.append(url)
+    return {
+        "name": name,
+        "evidenceUrls": evidence_urls,
+        "evidence": evidence,
+    }
+
+
+def build_external_entries(records, commit, allowed_window, *, origin, first_major=15):
+    """Build unified v4 entries from validated external or standalone records."""
+    if origin not in ("external", "standalone"):
+        raise ValueError(f"Unsupported external origin: {origin!r}")
+    if not isinstance(records, list):
+        raise ValueError(f"{origin}: records must be a list")
+
+    grouped = {}
+    seen_urls = set()
+    seen_keys = set()
+    for index, row in enumerate(records):
+        if type(row) is not dict:
+            raise ValueError(f"{origin}[{index}]: record must be an object")
+        name_field = "item" if origin == "standalone" else "extension"
+        name = row.get(name_field) or row.get("extension")
+        if not isinstance(name, str) or len(name) > 64 or not EXTENSION.fullmatch(name):
+            raise ValueError(f"{origin}[{index}]: invalid identifier {name!r}")
+
+        major = row.get("pgMajor")
+        if origin == "standalone":
+            if major is not None:
+                raise ValueError(f"{name}: standalone record must have pgMajor=null")
+        else:
+            if not isinstance(major, str) or not ledger.MAJOR.fullmatch(major):
+                raise ValueError(f"{name}: invalid external pgMajor {major!r}")
+            if major not in allowed_window:
+                if 14 <= int(major) < first_major:
+                    continue
+                raise ValueError(f"{name}: unexpected external pgMajor {major!r}")
+
+        version = row.get("upstreamVersion")
+        if not isinstance(version, str) or not version.strip() or len(version) > 128:
+            raise ValueError(f"{name}: invalid upstreamVersion")
+        asset = row.get("assetName")
+        if not isinstance(asset, str) or not ASSET.fullmatch(asset):
+            raise ValueError(f"{name}: invalid assetName {asset!r}")
+        url = validate_https_url(
+            row.get("originalProviderUrl"),
+            label=f"{name}.originalProviderUrl",
+            expected_asset=asset,
+        )
+        if url in seen_urls:
+            raise ValueError(f"{name}: duplicate originalProviderUrl {url}")
+        seen_urls.add(url)
+
+        digest = row.get("originalSha256")
+        if not isinstance(digest, str) or not ledger.SHA64.fullmatch(digest):
+            raise ValueError(f"{name}: invalid originalSha256")
+        size = row.get("originalBytes")
+        if type(size) is not int or size <= 0 or size > 2_147_483_648:
+            raise ValueError(f"{name}: invalid originalBytes")
+
+        pkg_key = (name, major, version, asset)
+        if pkg_key in seen_keys:
+            raise ValueError(f"{name}: duplicate external package {pkg_key}")
+        seen_keys.add(pkg_key)
+
+        zip_profile = normalize_zip_profile(row.get("zipProfile"), asset=asset)
+        upstream_verification = normalize_upstream_verification(
+            row.get("upstreamVerification"),
+            default=DEFAULT_EXTERNAL_UPSTREAM_VERIFICATION,
+        )
+        license_obj = normalize_external_license(
+            row.get("license"),
+            row.get("licenseEvidence"),
+            label=name,
+        )
+
+        pkg = {
+            "origin": origin,
+            "pgMajor": major,
+            "version": version,
+            "asset": asset,
+            "downloadUrl": url,
+            "sha256": digest,
+            "bytes": size,
+            "license": license_obj,
+            "upstreamVerification": upstream_verification,
+        }
+        if zip_profile is not None:
+            pkg["zipProfile"] = zip_profile
+        if "assetId" in row and row["assetId"] is not None:
+            asset_id = row["assetId"]
+            if type(asset_id) is not int or asset_id <= 0:
+                raise ValueError(f"{name}: invalid assetId")
+            pkg["assetId"] = asset_id
+
+        release_tag = row.get("releaseTag") or f"{origin}-{version}"
+        if not isinstance(release_tag, str) or not release_tag.strip() or len(release_tag) > 225:
+            raise ValueError(f"{name}: invalid releaseTag")
+
+        entry = grouped.setdefault(
+            name,
+            {
+                "extension": name,
+                "origin": origin,
+                "category": row.get("category") if origin == "standalone" else None,
+                "repositoryId": row.get("repositoryId"),
+                "latestReleaseTag": None,
+                "releases": {},
+            },
+        )
+        if row.get("latest") is True or entry["latestReleaseTag"] is None:
+            entry["latestReleaseTag"] = release_tag
+
+        rel = entry["releases"].setdefault(
+            release_tag,
+            {
+                "origin": origin,
+                "releaseTag": release_tag,
+                "admission": {"catalogCommit": commit},
+                "packages": [],
+            },
+        )
+        if "sourceRepo" in row and row["sourceRepo"]:
+            rel["repository"] = row["sourceRepo"]
+        if "repositoryId" in row and row["repositoryId"] is not None:
+            if type(row["repositoryId"]) is not int or row["repositoryId"] <= 0:
+                raise ValueError(f"{name}: invalid repositoryId")
+            rel["repositoryId"] = row["repositoryId"]
+        if "releaseId" in row and row["releaseId"] is not None:
+            if type(row["releaseId"]) is not int or row["releaseId"] <= 0:
+                raise ValueError(f"{name}: invalid releaseId")
+            rel["releaseId"] = row["releaseId"]
+        rel["packages"].append(pkg)
+
+    result = []
+    for name in sorted(grouped):
+        raw_entry = grouped[name]
+        releases = []
+        for tag in sorted(raw_entry["releases"]):
+            rel = raw_entry["releases"][tag]
+            rel["packages"].sort(
+                key=lambda p: (
+                    int(p["pgMajor"]) if p["pgMajor"] is not None else -1,
+                    p["asset"],
+                )
+            )
+            releases.append(rel)
+        out = {
+            "extension": name,
+            "origin": raw_entry["origin"],
+            "latestReleaseTag": raw_entry["latestReleaseTag"],
+            "releases": releases,
+        }
+        if raw_entry["category"]:
+            out["category"] = raw_entry["category"]
+        if raw_entry["repositoryId"] is not None:
+            out["repositoryId"] = raw_entry["repositoryId"]
+        result.append(out)
+    return result
+
+
+def merge_external_entries(extensions, external_entries):
+    """Merge external/standalone entries into extensions, supporting hybrid per-major entries."""
+    by_name = {entry["extension"]: entry for entry in extensions}
+    for ext in external_entries:
+        name = ext["extension"]
+        if name not in by_name:
+            by_name[name] = ext
+            continue
+        existing = by_name[name]
+        existing_tags = {rel["releaseTag"] for rel in existing["releases"]}
+        existing_majors = {
+            (p["pgMajor"], p["version"])
+            for rel in existing["releases"]
+            for p in rel["packages"]
+        }
+        for rel in ext["releases"]:
+            if rel["releaseTag"] in existing_tags:
+                raise ValueError(f"{name}: duplicate releaseTag {rel['releaseTag']!r} in hybrid merge")
+            for pkg in rel["packages"]:
+                key = (pkg["pgMajor"], pkg["version"])
+                if key in existing_majors:
+                    raise ValueError(f"{name}: duplicate (pgMajor, version) {key!r} in hybrid merge")
+                existing_majors.add(key)
+            existing_tags.add(rel["releaseTag"])
+            existing["releases"].append(rel)
+        existing["releases"].sort(key=lambda r: r["releaseTag"])
+    return [by_name[name] for name in sorted(by_name)]
 
 
 def source_bytes(root, relative):
@@ -263,8 +564,17 @@ def _read_central_only_flag(root: Path, name: str, *, require_identity: bool) ->
     return central_only
 
 
-def build_feed(root, commit, load=None, *, load_admission=None, excluded_partial_cohort=None):
-    """Build v3 from the protected ledger. Explicit loaders support v2 replay."""
+def build_feed(
+    root,
+    commit,
+    load=None,
+    *,
+    load_admission=None,
+    excluded_partial_cohort=None,
+    external_records=None,
+    standalone_records=None,
+):
+    """Build unified v4 feed from the protected ledger and optional external/standalone records."""
     if load is not None:
         return build_legacy_feed(root, commit, load, load_admission=load_admission)
 
@@ -280,7 +590,6 @@ def build_feed(root, commit, load=None, *, load_admission=None, excluded_partial
     latest = [ledger.current_release(record) for record in records]
     allowed_window = set(majors) | ({configured_optional} if configured_optional else set())
     extensions = []
-    excluded = []
     for name, record, current in zip(names, records, latest, strict=True):
         central_only = _read_central_only_flag(root, name, require_identity=require_identities)
         ledger.validate_ledger_semantics(record, expected_name=name, central_only=central_only)
@@ -293,9 +602,15 @@ def build_feed(root, commit, load=None, *, load_admission=None, excluded_partial
             raise ValueError("Unsafe Catalog ledger identity")
         signed = []
         tags, release_ids, asset_ids, versions = set(), set(), set(), set()
-        skip_for_v3_partial_cohort = False
+        latest_origin = None
         for release in sorted(record["releases"], key=lambda row: row["releaseTag"]):
             src = ledger.resolve_release_source(record, release, central_only=central_only)
+            release_origin = "central" if src.route == "central" else "legacy"
+            upstream_verification = (
+                dict(CENTRAL_UPSTREAM_VERIFICATION)
+                if release_origin == "central"
+                else dict(LEGACY_UPSTREAM_VERIFICATION)
+            )
             tag, release_id = release["releaseTag"], release["releaseId"]
             if (tag in tags or type(release_id) is not int or
                     release_id <= 0 or release_id in release_ids or not release["packages"]):
@@ -303,6 +618,8 @@ def build_feed(root, commit, load=None, *, load_admission=None, excluded_partial
             tags.add(tag)
             release_ids.add(release_id)
             current_release = release is current
+            if current_release:
+                latest_origin = release_origin
             if not current_release:
                 verify_ledger_admission(
                     name,
@@ -329,47 +646,64 @@ def build_feed(root, commit, load=None, *, load_admission=None, excluded_partial
                 versions.add((major, version))
                 asset_ids.add(asset_id)
                 if major in allowed_window:
-                    packages.append({field: row[field] for field in ledger.ZIP_FIELDS})
+                    download_url = f"https://github.com/{src.repository}/releases/download/{tag}/{asset}"
+                    pkg_entry = {field: row[field] for field in ledger.ZIP_FIELDS}
+                    pkg_entry.update({
+                        "origin": release_origin,
+                        "downloadUrl": download_url,
+                        "zipProfile": "standard",
+                        "upstreamVerification": dict(upstream_verification),
+                    })
+                    packages.append(pkg_entry)
             if current_release:
                 if any(major not in allowed_window and not 14 <= int(major) < int(majors[0])
                        for major in release_majors):
                     raise ValueError(f"{name}: incomplete or unexpected latest signed-feed cohort")
-                if not set(majors) <= release_majors:
-                    # Option A backward compatibility for shipped v3 CLI clients (v0.7.0):
-                    # SignedPublicCatalogFeed.cs requires every extension present in the v3
-                    # feed to cover all required majors in config/cli-feed-majors.json.
-                    # Exclude central-route extensions whose valid latest release covers a
-                    # strict subset of the allowed window (e.g. PG17-19 only); malformed rows,
-                    # bad digests, duplicate assets, and unexpected majors still fail closed.
-                    if src.route == "central" and (release_majors & allowed_window):
-                        excluded.append((name, sorted(set(majors) - release_majors, key=int)))
-                        skip_for_v3_partial_cohort = True
-                    else:
-                        raise ValueError(f"{name}: incomplete or unexpected latest signed-feed cohort")
+                if not (release_majors & allowed_window):
+                    raise ValueError(f"{name}: incomplete or unexpected latest signed-feed cohort")
             if packages:
                 admission = {"catalogCommit": commit} if current_release else release["admission"]
-                if src.route == "central":
-                    signed.append({
-                        "releaseTag": tag,
-                        "releaseId": release_id,
-                        "repository": src.repository,
-                        "repositoryId": src.repository_id,
-                        "admission": admission,
-                        "packages": packages,
-                    })
-                else:
-                    signed.append({
-                        "releaseTag": tag,
-                        "releaseId": release_id,
-                        "admission": admission,
-                        "packages": packages,
-                    })
-        if not skip_for_v3_partial_cohort:
-            extensions.append({"extension": name, "repositoryId": repository_id,
-                               "latestReleaseTag": current["releaseTag"], "releases": signed})
+                signed.append({
+                    "origin": release_origin,
+                    "releaseTag": tag,
+                    "releaseId": release_id,
+                    "repository": src.repository,
+                    "repositoryId": src.repository_id,
+                    "admission": admission,
+                    "packages": packages,
+                })
+        extensions.append({
+            "extension": name,
+            "origin": latest_origin,
+            "repositoryId": repository_id,
+            "latestReleaseTag": current["releaseTag"],
+            "releases": signed,
+        })
+
+    if external_records:
+        ext_entries = build_external_entries(
+            external_records,
+            commit,
+            allowed_window,
+            origin="external",
+            first_major=int(majors[0]),
+        )
+        extensions = merge_external_entries(extensions, ext_entries)
+
+    if standalone_records:
+        standalone_entries = build_external_entries(
+            standalone_records,
+            commit,
+            allowed_window,
+            origin="standalone",
+            first_major=int(majors[0]),
+        )
+        extensions = merge_external_entries(extensions, standalone_entries)
 
     if not extensions:
-        raise ValueError("Signed Catalog feed contains no full-cohort extensions")
+        raise ValueError("Signed Catalog feed contains no extensions")
+    if len(extensions) > MAX_FLEET:
+        raise ValueError(f"Signed Catalog feed exceeds max fleet capacity ({MAX_FLEET})")
 
     optional = (
         configured_optional
@@ -392,7 +726,7 @@ def build_feed(root, commit, load=None, *, load_admission=None, excluded_partial
             entry["releases"] = [rel for rel in entry["releases"] if rel["packages"]]
 
     if excluded_partial_cohort is not None:
-        excluded_partial_cohort.extend(excluded)
+        excluded_partial_cohort.clear()
 
     return feed_document(commit, majors, optional, extensions)
 
@@ -479,16 +813,35 @@ def build_legacy_feed(root, commit, load, *, load_admission=None):
                 if tag != latest_tag and "assetId" not in pg:
                     raise ValueError("Missing Catalog historical ZIP asset ID")
                 asset_id = match_zip(repo, tag, major, pg, assets)
+                download_url = f"https://github.com/{repo}/releases/download/{tag}/{pg['asset']}"
                 packages.append({
-                    "pgMajor": major, "version": version, "asset": pg["asset"],
-                    "assetId": asset_id, "sha256": pg["sha256"], "license": license_info,
+                    "origin": "legacy",
+                    "pgMajor": major,
+                    "version": version,
+                    "asset": pg["asset"],
+                    "assetId": asset_id,
+                    "downloadUrl": download_url,
+                    "sha256": pg["sha256"],
+                    "zipProfile": "standard",
+                    "license": license_info,
+                    "upstreamVerification": dict(LEGACY_UPSTREAM_VERIFICATION),
                 })
             signed.append({
-                "releaseTag": tag, "releaseId": release_id, "admission": {"catalogCommit": admission},
+                "origin": "legacy",
+                "releaseTag": tag,
+                "releaseId": release_id,
+                "repository": repo,
+                "repositoryId": repository_id,
+                "admission": {"catalogCommit": admission},
                 "packages": packages,
             })
-        extensions.append({"extension": name, "repositoryId": repository_id,
-                           "latestReleaseTag": latest_tag, "releases": signed})
+        extensions.append({
+            "extension": name,
+            "origin": "legacy",
+            "repositoryId": repository_id,
+            "latestReleaseTag": latest_tag,
+            "releases": signed,
+        })
 
     return feed_document(commit, majors, optional if optional in supported else None, extensions)
 
@@ -524,18 +877,12 @@ def main():
     path = Path(opts.output)
     if path.exists() or path.is_symlink():
         raise ValueError("Refuse to overwrite feed output")
-    excluded = []
-    feed = build_feed(opts.catalog, opts.commit, excluded_partial_cohort=excluded)
+    feed = build_feed(opts.catalog, opts.commit)
     data = canonical(feed)
     if len(data) > 2 * 1024 * 1024:
         raise ValueError("Signed Catalog feed exceeds 2MiB reader cap")
     with path.open("xb") as output:
         output.write(data)
-    for name, missing in excluded:
-        print(
-            f"CATALOG_FEED_EXCLUDED_PARTIAL_COHORT={name} MISSING_MAJORS={','.join(missing)}",
-            file=sys.stderr,
-        )
     count = sum(len(r["packages"]) for e in feed["extensions"] for r in e["releases"])
     print(f"CATALOG_FEED_READY={count} HASH={hashlib.sha256(data).hexdigest()} "
           f"ASSET={path.name} SIGNED=false PUBLISH=DENY")

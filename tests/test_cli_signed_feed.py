@@ -272,7 +272,8 @@ class SignedFeedTests(unittest.TestCase):
                              "catalog-feed-v2" in call or "matching-refs" in call or
                              "ref=refs/heads/" in call for call in calls))
 
-        latest(feed["extensions"][0])["packages"].pop(0)
+        # Partial cohort is allowed in v4, but an empty package list must still fail closed.
+        latest(feed["extensions"][0])["packages"].clear()
         with self.assertRaises(AssertionError):
             verify(feed)
         # A v1-shaped body is no longer a valid published feed.
@@ -400,7 +401,11 @@ gh() {
         self.assertEqual(latest(feed["extensions"][0])["packages"][0]["assetId"], 100)
         raw = canonical(feed)
         self.assertEqual(raw, canonical(json.loads(raw)))
-        self.assertNotIn("downloadUrl", latest(feed["extensions"][0])["packages"][0])
+        pkg0 = latest(feed["extensions"][0])["packages"][0]
+        self.assertEqual(pkg0["origin"], "legacy")
+        self.assertEqual(pkg0["zipProfile"], "standard")
+        self.assertTrue(pkg0["downloadUrl"].startswith("https://github.com/pgextwin/"))
+        self.assertEqual(pkg0["upstreamVerification"]["strength"], "checksum-verified")
         self.assertNotIn("checksumsAssetId", latest(feed["extensions"][0]))
 
     def test_reject_missing_or_moved_release(self):
@@ -489,7 +494,14 @@ gh() {
         before = build_feed(self.root, SHA, load, load_admission=self.load_admission)
         extension = before["extensions"][0]
         self.assertEqual([r["releaseTag"] for r in extension["releases"]], ["v0", "v1"])
-        self.assertEqual(extension["releases"][0], data["releaseInventory"]["history"][0])
+        hist_rel = extension["releases"][0]
+        expected_hist = data["releaseInventory"]["history"][0]
+        self.assertEqual(hist_rel["releaseTag"], expected_hist["releaseTag"])
+        self.assertEqual(hist_rel["releaseId"], expected_hist["releaseId"])
+        self.assertEqual(hist_rel["admission"], expected_hist["admission"])
+        self.assertEqual(hist_rel["origin"], "legacy")
+        self.assertEqual(hist_rel["repository"], "pgextwin/hypopg")
+        self.assertEqual(hist_rel["packages"][0]["sha256"], expected_hist["packages"][0]["sha256"])
         self.assertEqual(latest(extension)["admission"]["catalogCommit"], SHA)
         self.assertEqual(calls.count(("pgextwin/hypopg", "/releases/tags/v0")), 1)
         self.assertEqual(calls.count(("pgextwin/hypopg", "/releases/tags/v1")), 1)
@@ -618,10 +630,10 @@ gh() {
                                 text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         output = notes.read_text()
-        self.assertIn("14 Catalog-approved extensions", output)
+        self.assertIn("14 Catalog-approved entries", output)
         self.assertIn("70 latest, 71 total including history", output)
         self.assertIn("PostgreSQL majors 14, 15, 16, 17, 18", output)
-        self.assertIn("元ZIPは最新版70件、履歴を含めて計71件", output)
+        self.assertIn("パッケージは最新版70件、履歴を含めて計71件", output)
         self.assertIn("INTEGRITY_ONLY", output)
         self.assertLess(output.index("## English"), output.index("## 日本語"))
 
@@ -812,8 +824,11 @@ class FormalizedV3FeedTests(unittest.TestCase):
         feed = cli_signed_feed.build_feed(
             v3_repo, v3_sha, load_admission=admissions, excluded_partial_cohort=excluded
         )
-        self.assertEqual(excluded, [("pg_partial_central", ["15", "16"])])
-        self.assertEqual(cli_signed_feed.canonical(feed), baseline_bytes)
+        self.assertEqual(excluded, [])
+        self.assertEqual([e["extension"] for e in feed["extensions"]], ["orafce", "pg_partial_central"])
+        partial_entry = next(e for e in feed["extensions"] if e["extension"] == "pg_partial_central")
+        self.assertEqual(partial_entry["origin"], "central")
+        self.assertEqual([p["pgMajor"] for p in partial_entry["releases"][0]["packages"]], ["17", "18", "19"])
 
 
 if __name__ == "__main__":

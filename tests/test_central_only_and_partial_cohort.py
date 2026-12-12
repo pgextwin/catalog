@@ -416,9 +416,10 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
         baseline_feed = cli_signed_feed.build_feed(
             ROOT, head_sha, load_admission=admissions, excluded_partial_cohort=baseline_excluded
         )
-        self.assertEqual(baseline_excluded, [("pg_textsearch", ["15", "16"]), ("timescaledb", ["15"])])
-        self.assertEqual(len(baseline_feed["extensions"]), 48)
-        baseline_bytes = cli_signed_feed.canonical(baseline_feed)
+        self.assertEqual(baseline_excluded, [])
+        self.assertEqual(len(baseline_feed["extensions"]), 50)
+        self.assertIn("pg_textsearch", {e["extension"] for e in baseline_feed["extensions"]})
+        self.assertIn("timescaledb", {e["extension"] for e in baseline_feed["extensions"]})
 
         with tempfile.TemporaryDirectory() as tmp:
             root = self._copy_catalog(Path(tmp))
@@ -432,19 +433,14 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
             feed = cli_signed_feed.build_feed(
                 root, head_sha, load_admission=admissions, excluded_partial_cohort=excluded
             )
-            self.assertEqual(
-                excluded,
-                [("pg_synth_central", ["15", "16"]), ("pg_textsearch", ["15", "16"]), ("timescaledb", ["15"])],
+            self.assertEqual(excluded, [])
+            self.assertEqual(len(feed["extensions"]), 51)
+            synth = next(e for e in feed["extensions"] if e["extension"] == "pg_synth_central")
+            self.assertEqual(synth["origin"], "central")
+            latest = next(
+                r for r in synth["releases"] if r["releaseTag"] == synth["latestReleaseTag"]
             )
-            self.assertEqual(cli_signed_feed.canonical(feed), baseline_bytes)
-            self.assertNotIn("pg_synth_central", {e["extension"] for e in feed["extensions"]})
-            # Shipped-CLI v0.7.0 safety invariant: every included extension covers all required majors.
-            required = set(feed["postgresqlMajors"])
-            for entry in feed["extensions"]:
-                latest = next(
-                    r for r in entry["releases"] if r["releaseTag"] == entry["latestReleaseTag"]
-                )
-                self.assertTrue(required <= {p["pgMajor"] for p in latest["packages"]})
+            self.assertEqual([p["pgMajor"] for p in latest["packages"]], ["17", "18", "19"])
 
     def test_cli_entrypoint_logs_excluded_partial_cohort_to_stderr(self):
         head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -492,10 +488,10 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
                 text=True,
                 check=True,
             )
-            self.assertIn("CATALOG_FEED_EXCLUDED_PARTIAL_COHORT=pg_synth_central MISSING_MAJORS=15,16", proc.stderr)
+            self.assertEqual(proc.stderr, "")
             self.assertIn("CATALOG_FEED_READY=", proc.stdout)
             emitted = json.loads(out_file.read_text("utf-8"))
-            self.assertEqual([e["extension"] for e in emitted["extensions"]], ["orafce"])
+            self.assertEqual([e["extension"] for e in emitted["extensions"]], ["orafce", "pg_synth_central"])
 
     def test_partial_cohort_still_fails_closed_on_malformed_or_unexpected_majors(self):
         head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -553,8 +549,8 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
                 make_central_only_ledger("pg_synth_central", majors=("17", "18", "19")),
             )
             feed = cli_signed_feed.build_feed(root, head_sha, load_admission=admissions)
-            self.assertEqual([e["extension"] for e in feed["extensions"]], ["pg_store_plans"])
-            self.assertNotIn("optionalPostgresqlMajor", feed)
+            self.assertEqual([e["extension"] for e in feed["extensions"]], ["pg_store_plans", "pg_synth_central"])
+            self.assertEqual(feed.get("optionalPostgresqlMajor"), "19")
 
 
 if __name__ == "__main__":

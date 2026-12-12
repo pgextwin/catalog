@@ -17,7 +17,7 @@ SHA_OLD = "c" * 40
 
 def feed(commit, *, package_sha="d" * 64, historical_commit=SHA_OLD):
     return {
-        "schemaVersion": "pgextwin-signed-catalog-zip-feed/v3",
+        "schemaVersion": "pgextwin-signed-catalog-feed/v4",
         "repository": "pgextwin/catalog",
         "catalogCommit": commit,
         "postgresqlMajors": ["15", "16", "17", "18", "19"],
