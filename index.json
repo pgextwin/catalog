@@ -49,6 +49,7 @@
     "set_user",
     "sslutils",
     "system_stats",
+    "timescaledb",
     "timeseries",
     "vector",
     "wal2json"
@@ -363,7 +364,8 @@
     {
       "name": "timescaledb",
       "path": "identities/timescaledb.json",
-      "intakeClass": "research-only"
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/timescaledb.json"
     },
     {
       "name": "timeseries",

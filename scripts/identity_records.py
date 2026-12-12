@@ -36,7 +36,6 @@ KNOWN_RESEARCH_ONLY_IDS = frozenset({
     "pgrouting",
     "pgvector",
     "postgis",
-    "timescaledb",
 })
 
 # The 12 distributed extensions whose Landscape summary intentionally differs

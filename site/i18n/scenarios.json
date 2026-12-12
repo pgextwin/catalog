@@ -542,6 +542,27 @@
     "sourceBlobSha256": "e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b",
     "ja": "事前ロードなしでSQLバージョン4.0を作成し、monitor_system_statsロールを確認したうえで、Windows上の全10個のpg_sys_*監視関数を実行して検証します。"
   },
+  "timescaledb:apache-only-artifacts-and-license-guc:800f42a1344e22a8e5684aa1903bf891460d7c87a8d08ce64b228674f341f02e": {
+    "extension": "timescaledb",
+    "scenarioId": "apache-only-artifacts-and-license-guc",
+    "sourceEn": "Verifies both timescaledb.dll and timescaledb-2.32.2.dll are installed with zero *tsl* binaries in PgRoot/lib, preloads timescaledb via shared_preload_libraries, runs CREATE EXTENSION timescaledb verifying SQL version 2.32.2, and confirms timescaledb.license defaults to 'apache'.",
+    "sourceBlobSha256": "800f42a1344e22a8e5684aa1903bf891460d7c87a8d08ce64b228674f341f02e",
+    "ja": "timescaledb.dllとtimescaledb-2.32.2.dllがPgRoot/libに配置され*tsl*バイナリが存在しないことを確認し、shared_preload_librariesで事前ロード後にCREATE EXTENSION timescaledbを実行してSQLバージョン2.32.2とtimescaledb.licenseの既定値'apache'を検証します。"
+  },
+  "timescaledb:hypertable-time-bucket-and-chunks:57373f1406a097c0ecac4d55e80bd36af3403eb2195ae86a127c2df7655d5822": {
+    "extension": "timescaledb",
+    "scenarioId": "hypertable-time-bucket-and-chunks",
+    "sourceEn": "Creates a hypertable with create_hypertable(), inserts multi-chunk time-series rows, aggregates with time_bucket(), inspects show_chunks(), and prunes old chunks with drop_chunks().",
+    "sourceBlobSha256": "57373f1406a097c0ecac4d55e80bd36af3403eb2195ae86a127c2df7655d5822",
+    "ja": "create_hypertable()でハイパーテーブルを作成して複数チャンクの時系列データを投入し、time_bucket()による集計、show_chunks()でのチャンク確認、drop_chunks()による古いチャンクの削除を検証します。"
+  },
+  "timescaledb:tsl-features-rejected-and-cleanup:2bb403f017d128b059e6b4b2f830eeb679a8a343e545d4cc80a390bf31177286": {
+    "extension": "timescaledb",
+    "scenarioId": "tsl-features-rejected-and-cleanup",
+    "sourceEn": "Verifies TSL-only functionality (hypertable compression) raises feature_not_supported under the 'apache' license and confirms clean DROP EXTENSION timescaledb CASCADE.",
+    "sourceBlobSha256": "2bb403f017d128b059e6b4b2f830eeb679a8a343e545d4cc80a390bf31177286",
+    "ja": "'apache'ライセンス下でTSL専用機能（ハイパーテーブル圧縮）がfeature_not_supportedエラーになることを確認し、DROP EXTENSION timescaledb CASCADEで正常に削除できることを検証します。"
+  },
   "timeseries:dependency-staging-and-create-extension:40a1983e9de72a2d4cf226fcf19deb6c508324fb889128daf0135526a6665424": {
     "extension": "timeseries",
     "scenarioId": "dependency-staging-and-create-extension",

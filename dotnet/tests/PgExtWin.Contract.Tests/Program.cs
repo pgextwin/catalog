@@ -352,11 +352,13 @@ if (File.Exists(Path.Combine(Directory.GetCurrentDirectory(), "index.json")))
     var feedMajors = feedCohort.RootElement.GetProperty("postgresqlMajors").EnumerateArray()
         .Select(major => major.GetString()).ToArray();
     Check(feedMajors.Length > 0 &&
-        records.Where(record => record.Name != "pg_textsearch").All(record =>
+        records.Where(record => record.Name != "pg_textsearch" && record.Name != "timescaledb").All(record =>
             feedMajors.All(major => record.Versions.Any(version => version.Major == major))) &&
         records.Single(record => record.Name == "pg_textsearch").Versions
-            .Select(v => v.Major).SequenceEqual(["17", "18", "19"]),
-        "actual local Catalog covers all configured feed majors for full-cohort extensions and PG17-19 for pg_textsearch");
+            .Select(v => v.Major).SequenceEqual(["17", "18", "19"]) &&
+        records.Single(record => record.Name == "timescaledb").Versions
+            .Select(v => v.Major).SequenceEqual(["16", "17", "18"]),
+        "actual local Catalog covers all configured feed majors for full-cohort extensions, PG17-19 for pg_textsearch, and PG16-18 for timescaledb");
 }
 await BatchDownloadTests.RunAsync(Check);
 await AuthenticatedCatalogHeadTests.RunAsync(Check);
