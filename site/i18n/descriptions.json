@@ -264,6 +264,13 @@
     "sourceBlobSha256": "b5ed44067c1f1558774ac2d847d92f908a8e6423fb6bd37966719a00531915ec",
     "ja": "PostgreSQL向けの軽量メッセージキュー拡張機能（SQL/PLpgSQLのみで構成され、ネイティブDLLや事前ロードは不要。パーティションキューを使う場合は別途pg_partmanが必要）。"
   },
+  "pgq.distribution": {
+    "extension": "pgq",
+    "purpose": "distribution",
+    "sourceEn": "Generic, lockless, high-performance queue extension for PostgreSQL 15–19 with C low-level and trigger functions (external pgqd ticker daemon is not bundled; schedule pgq.ticker() externally, e.g., with pg_cron).",
+    "sourceBlobSha256": "33906148d8e87aa5d637afd430b647bf71a2cb82d0e19c997ef26e8e6dcd55e6",
+    "ja": "C実装の低レベル関数およびトリガー関数を備えたPostgreSQL 15〜19向け汎用・ロックレス・高性能キュー拡張機能（外部デーモンpgqdは同梱せず、pgq.ticker()等はpg_cron等で外部スケジュールする前提）。"
+  },
   "pgtap.distribution": {
     "extension": "pgtap",
     "purpose": "distribution",
@@ -626,6 +633,13 @@
     "sourceEn": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
     "sourceBlobSha256": "b5ed44067c1f1558774ac2d847d92f908a8e6423fb6bd37966719a00531915ec",
     "ja": "PostgreSQL向けの軽量メッセージキュー拡張機能（SQL/PLpgSQLのみで構成され、ネイティブDLLや事前ロードは不要。パーティションキューを使う場合は別途pg_partmanが必要）。"
+  },
+  "pgq.landscape": {
+    "extension": "pgq",
+    "purpose": "landscape",
+    "sourceEn": "Generic, lockless, high-performance queue extension for PostgreSQL 15–19 with C low-level and trigger functions (external pgqd ticker daemon is not bundled; schedule pgq.ticker() externally, e.g., with pg_cron).",
+    "sourceBlobSha256": "33906148d8e87aa5d637afd430b647bf71a2cb82d0e19c997ef26e8e6dcd55e6",
+    "ja": "C実装の低レベル関数およびトリガー関数を備えたPostgreSQL 15〜19向け汎用・ロックレス・高性能キュー拡張機能（外部デーモンpgqdは同梱せず、pgq.ticker()等はpg_cron等で外部スケジュールする前提）。"
   },
   "pgrouting.landscape": {
     "extension": "pgrouting",

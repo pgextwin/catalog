@@ -39,6 +39,7 @@
     "pgfr_analyze",
     "pgfr_record",
     "pgmq",
+    "pgq",
     "pgtap",
     "pldebugger",
     "plpgsql_check",
@@ -277,6 +278,12 @@
       "path": "identities/pgmq.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pgmq.json"
+    },
+    {
+      "name": "pgq",
+      "path": "identities/pgq.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pgq.json"
     },
     {
       "name": "pgroonga",
