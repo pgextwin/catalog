@@ -229,6 +229,13 @@
     "ja": "PostgreSQLのセッション操作とオブジェクト操作を詳細に監査記録する拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgfaceting.distribution": {
+    "extension": "pgfaceting",
+    "purpose": "distribution",
+    "sourceEn": "Pure SQL/PLpgSQL fast faceting queries extension using roaring bitmap inverted indexes for PostgreSQL 15–19 installed into the fixed faceting schema (requires roaringbitmap, not bundled).",
+    "sourceBlobSha256": "72122808c5fa8e652148c9b19f468499547ac7b583c40ab16ee7f4f747a5d4ac",
+    "ja": "固定スキーマfacetingにインストールされる、Roaring Bitmap転置インデックスによる高速ファセット集計向けのPostgreSQL 15〜19対応純SQL/PLpgSQL拡張機能（roaringbitmapが必要、非同梱）。"
+  },
   "pgfr_analyze.distribution": {
     "extension": "pgfr_analyze",
     "purpose": "distribution",
@@ -577,6 +584,13 @@
     "sourceBlobSha256": "7710e744fbd800b5e74db9c5fe7e6dc3fe1bb4949855c55642ff6f2c0987a1c0",
     "ja": "監査ログ取得。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pgfaceting.landscape": {
+    "extension": "pgfaceting",
+    "purpose": "landscape",
+    "sourceEn": "Pure SQL/PLpgSQL fast faceting queries extension using roaring bitmap inverted indexes for PostgreSQL 15–19 installed into the fixed faceting schema (requires roaringbitmap, not bundled).",
+    "sourceBlobSha256": "72122808c5fa8e652148c9b19f468499547ac7b583c40ab16ee7f4f747a5d4ac",
+    "ja": "固定スキーマfacetingにインストールされる、Roaring Bitmap転置インデックスによる高速ファセット集計向けのPostgreSQL 15〜19対応純SQL/PLpgSQL拡張機能（roaringbitmapが必要、非同梱）。"
   },
   "pgfr_analyze.landscape": {
     "extension": "pgfr_analyze",

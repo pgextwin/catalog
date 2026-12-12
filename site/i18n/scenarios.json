@@ -363,6 +363,20 @@
     "ja": "DDL・INSERT・SELECTを実行し、サーバーログに対応するDDL・WRITE・READのAUDIT記録があることを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgfaceting:create-extension-and-metadata:b6c92ead2f72c68053f2641a43eb0d15664941bb8789f5c5d2ea691a5639c961": {
+    "extension": "pgfaceting",
+    "scenarioId": "create-extension-and-metadata",
+    "sourceEn": "Stages the pinned roaringbitmap runtime dependency, creates roaringbitmap and pgfaceting in a fresh PostgreSQL cluster, and verifies extversion is 0.2.0, extnamespace is faceting, and extrelocatable is false.",
+    "sourceBlobSha256": "b6c92ead2f72c68053f2641a43eb0d15664941bb8789f5c5d2ea691a5639c961",
+    "ja": "ピン留めされたroaringbitmap実行時依存関係を配置し、新規PostgreSQLクラスターでroaringbitmapおよびpgfacetingを作成したうえで、extversionが0.2.0、extnamespaceがfaceting、extrelocatableがfalseであることを検証します。"
+  },
+  "pgfaceting:faceting-lifecycle-and-queries:919e1b57eea329c7f39e5a703c1d360f3cd4bc0dd9bb3fb5c7a0020901acdb42": {
+    "extension": "pgfaceting",
+    "scenarioId": "faceting-lifecycle-and-queries",
+    "sourceEn": "Exercises add_faceting_to_table (plain, datetrunc, array, bucket, and joined facets), populate_facets, add_facets, top_values, count_results with facet_filter, incremental inserts/deletes with merge_deltas, drop_facets, drop_faceting, and DROP EXTENSION cleanup.",
+    "sourceBlobSha256": "919e1b57eea329c7f39e5a703c1d360f3cd4bc0dd9bb3fb5c7a0020901acdb42",
+    "ja": "add_faceting_to_table（plain・datetrunc・array・bucket・joinedファセット）、populate_facets、add_facets、top_values、facet_filter付きcount_results、merge_deltasによる増分挿入・削除、drop_facets、drop_faceting、およびDROP EXTENSIONによる後片付けを検証します。"
+  },
   "pgfr_analyze:dependency-staging-and-create-extension:872bc48161a539d0d19e6f9debf1db4ea57c8b5e488d1a965f5ffd531241c009": {
     "extension": "pgfr_analyze",
     "scenarioId": "dependency-staging-and-create-extension",

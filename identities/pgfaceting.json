@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pgfaceting",
+  "upstreamRepository": "cybertec-postgresql/pgfaceting",
+  "description": "Pure SQL/PLpgSQL fast faceting queries extension using roaring bitmap inverted indexes for PostgreSQL 15–19 installed into the fixed faceting schema (requires roaringbitmap, not bundled).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "cybertec-postgresql/pgfaceting",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "BSD-3-Clause",
+    "ledgerPath": "packages/pgfaceting.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pgfaceting/v0.2.0-windows.1",
+      "https://github.com/cybertec-postgresql/pgfaceting"
+    ],
+    "windowsBinarySources": []
+  }
+}

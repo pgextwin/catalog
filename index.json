@@ -34,6 +34,7 @@
     "pg_variables",
     "pg_wait_sampling",
     "pgaudit",
+    "pgfaceting",
     "pgfr_analyze",
     "pgfr_record",
     "pgmq",
@@ -245,6 +246,12 @@
       "path": "identities/pgaudit.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pgaudit.json"
+    },
+    {
+      "name": "pgfaceting",
+      "path": "identities/pgfaceting.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pgfaceting.json"
     },
     {
       "name": "pgfr_analyze",

@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "pgfaceting",
+  "displayName": "pgfaceting",
+  "description": "Pure SQL/PLpgSQL fast faceting queries extension using roaring bitmap inverted indexes for PostgreSQL 15–19 installed into the fixed faceting schema (requires roaringbitmap, not bundled).",
+  "repository": "pgextwin/build",
+  "license": "BSD-3-Clause",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "create-extension-and-metadata",
+        "description": "Stages the pinned roaringbitmap runtime dependency, creates roaringbitmap and pgfaceting in a fresh PostgreSQL cluster, and verifies extversion is 0.2.0, extnamespace is faceting, and extrelocatable is false.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "faceting-lifecycle-and-queries",
+        "description": "Exercises add_faceting_to_table (plain, datetrunc, array, bucket, and joined facets), populate_facets, add_facets, top_values, count_results with facet_filter, incremental inserts/deletes with merge_deltas, drop_facets, drop_faceting, and DROP EXTENSION cleanup.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pgfaceting/tests/test-contract.json",
+    "commit": "42574aa54b86dcad10256d9b85bf8cd18ffc28b6"
+  },
+  "upstream": {
+    "repository": "cybertec-postgresql/pgfaceting"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479279584,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pgfaceting/v0.2.0-windows.1",
+      "releaseId": 479279584,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T08:11:58Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "0.2.0",
+          "asset": "pgfaceting-v0.2.0-pg15-windows-x64.zip",
+          "assetId": 869211965,
+          "sha256": "58aa89c1c6135369666b7991afcf2d14b4e2a88de8a14d59671a1ddf309387f9",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/42574aa54b86dcad10256d9b85bf8cd18ffc28b6/extensions/pgfaceting/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfaceting-v0.2.0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfaceting/v0.2.0-windows.1/pgfaceting-v0.2.0-pg15-windows-x64.spdx.json",
+              "sha256": "5ec1296dd08cbc6eb0693d30e9a6487a80c830bbc8b2882738775deaa3a56233"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "0.2.0",
+          "asset": "pgfaceting-v0.2.0-pg16-windows-x64.zip",
+          "assetId": 869212017,
+          "sha256": "b3dcc2c73fa26dc8bf4509a87e0da3126f002042118385f0868c693003c0e27f",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/42574aa54b86dcad10256d9b85bf8cd18ffc28b6/extensions/pgfaceting/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfaceting-v0.2.0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfaceting/v0.2.0-windows.1/pgfaceting-v0.2.0-pg16-windows-x64.spdx.json",
+              "sha256": "976e0782f7bdd7fe68c94584b71c6150b348b446edcc830d36a501a891a9cf28"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "0.2.0",
+          "asset": "pgfaceting-v0.2.0-pg17-windows-x64.zip",
+          "assetId": 869212053,
+          "sha256": "819e62a0c43f35d401a01b56c2140decb300bd2a142c2de4a1429e6fc3135a69",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/42574aa54b86dcad10256d9b85bf8cd18ffc28b6/extensions/pgfaceting/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfaceting-v0.2.0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfaceting/v0.2.0-windows.1/pgfaceting-v0.2.0-pg17-windows-x64.spdx.json",
+              "sha256": "c54bcfeea51bb53f893409f6b32c7b2f37cb8e2ac9d555cef06680fedd056bc4"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "0.2.0",
+          "asset": "pgfaceting-v0.2.0-pg18-windows-x64.zip",
+          "assetId": 869212099,
+          "sha256": "32d349ce88e1ac4b930850e439016c5d21be045ede41ff800f13bc42fe9b807e",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/42574aa54b86dcad10256d9b85bf8cd18ffc28b6/extensions/pgfaceting/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfaceting-v0.2.0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfaceting/v0.2.0-windows.1/pgfaceting-v0.2.0-pg18-windows-x64.spdx.json",
+              "sha256": "3b20fd6c1c76c56dfe02f5a773e819109853bb3449be7a99f4155c48588814b7"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "0.2.0",
+          "asset": "pgfaceting-v0.2.0-pg19-windows-x64.zip",
+          "assetId": 869212120,
+          "sha256": "4aebd0f5b11992c8ff985c3fb646d7c9e6306cff2adff37361d3eb8d6fc58a43",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/42574aa54b86dcad10256d9b85bf8cd18ffc28b6/extensions/pgfaceting/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfaceting-v0.2.0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfaceting/v0.2.0-windows.1/pgfaceting-v0.2.0-pg19-windows-x64.spdx.json",
+              "sha256": "3e38fdeca7cc4ddde0a9ef77a30b6fc731b8d881a5c0b775d8dc3318b27f815b"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
