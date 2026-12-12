@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_ivm",
   "upstreamRepository": "sraoss/pg_ivm",
-  "description": "Incremental View Maintenance extension for PostgreSQL.",
+  "description": "Provides Incremental View Maintenance (IMMV), automatically updating materialized views incrementally when base tables change. Requires shared_preload_libraries or session preload.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

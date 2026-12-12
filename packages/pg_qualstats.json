@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_qualstats",
   "displayName": "pg_qualstats",
-  "description": "Predicate statistics collection extension for PostgreSQL.",
+  "description": "Collects statistics on query predicates (WHERE and JOIN conditions) to help identify missing indexes and optimize filter selectivity. Preload via shared_preload_libraries = 'pg_qualstats' is optional (required for global collection).",
   "repository": "pgextwin/pg_qualstats",
   "license": "PostgreSQL-style",
   "architecture": "x64",

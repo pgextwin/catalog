@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_partman",
   "displayName": "pg_partman",
-  "description": "Time-based and ID-based partition maintenance; optional BGW DLL included. SQL features work without preload.",
+  "description": "Automates creation, maintenance, and retention of time-based and ID-based table partitions in PostgreSQL. Optional BGW DLL included; SQL features work without preload, or add pg_partman_bgw to shared_preload_libraries.",
   "repository": "pgextwin/pg_partman",
   "license": "PostgreSQL",
   "architecture": "x64",

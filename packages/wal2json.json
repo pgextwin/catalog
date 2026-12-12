@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "wal2json",
   "displayName": "wal2json",
-  "description": "Logical decoding output plugin emitting JSON",
+  "description": "Logical decoding output plugin that streams PostgreSQL WAL changes as JSON documents for CDC and data replication pipelines. DLL-only plugin (no CREATE EXTENSION or preload required; requires wal_level = logical).",
   "repository": "pgextwin/wal2json",
   "license": "BSD-3-Clause",
   "architecture": "x64",

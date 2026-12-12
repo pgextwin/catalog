@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_track_settings",
   "upstreamRepository": "rjuju/pg_track_settings",
-  "description": "Track PostgreSQL configuration and role setting changes",
+  "description": "Tracks historical changes to PostgreSQL server configuration parameters and per-role/per-database settings over time. SQL-only extension; no preload required.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

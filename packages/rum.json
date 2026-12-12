@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "rum",
   "displayName": "rum",
-  "description": "RUM index access method for fast full-text search with distance ordering.",
+  "description": "Provides the RUM index access method extending GIN with positional and timestamp metadata for fast full-text search with phrase and distance ordering. No preload required.",
   "repository": "pgextwin/build",
   "license": "PostgreSQL",
   "architecture": "x64",

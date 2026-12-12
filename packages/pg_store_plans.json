@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_store_plans",
   "displayName": "pg_store_plans",
-  "description": "SQL execution plan statistics",
+  "description": "Records execution plans and aggregate runtime statistics of executed SQL statements alongside pg_stat_statements for plan regression analysis. Requires shared_preload_libraries = 'pg_store_plans' (PG 15–18).",
   "repository": "pgextwin/pg_store_plans",
   "license": "BSD-3-Clause",
   "architecture": "x64",

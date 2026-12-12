@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_profile",
   "displayName": "pg_profile",
-  "description": "Historical PostgreSQL workload reports",
+  "description": "Collects historical PostgreSQL statistics snapshots and generates HTML workload and performance profile reports (similar to Oracle AWR). SQL-only extension; no preload required (pairs with pg_stat_statements).",
   "repository": "pgextwin/pg_profile",
   "license": "PostgreSQL",
   "architecture": "x64",

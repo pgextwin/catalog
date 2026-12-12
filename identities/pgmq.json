@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pgmq",
   "upstreamRepository": "pgmq/pgmq",
-  "description": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
+  "description": "Lightweight, AWS SQS-style message queue for PostgreSQL with visibility timeouts, dead-letter archiving, and transactional delivery. Pure SQL/PLpgSQL extension; no preload required (install pg_partman separately for partitioned queues).",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

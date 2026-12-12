@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_cron",
   "upstreamRepository": "citusdata/pg_cron",
-  "description": "Cron-based job scheduler for PostgreSQL.",
+  "description": "Runs scheduled SQL commands and maintenance jobs inside PostgreSQL using standard cron syntax via a background worker. Requires shared_preload_libraries = 'pg_cron'.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

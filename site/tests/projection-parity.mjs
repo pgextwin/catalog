@@ -538,19 +538,27 @@ function main() {
     assert.ok(hintJa.includes("PostgreSQL 15–16のみ"));
     assert.ok(!hintJa.includes("PostgreSQL 14〜16"), "Stale PG14-16 translation leaked into pg_hint_plan JA");
     assert.ok(
-      hintJa.includes("Exercises the PostgreSQL 15-16 query-jumble and hint-table compatibility path"),
-      "Missing English original for untranslated pg_hint_plan PG15-16 scenario"
+      hintJa.includes("PostgreSQL 15〜16のクエリジャンブルおよびヒントテーブル互換経路を実行し"),
+      "Missing Japanese translation for pg_hint_plan PG15-16 scenario"
     );
-    assert.ok(hintJa.includes("翻訳待ち"), "Missing translation-pending badge on pg_hint_plan JA");
+    assert.ok(!hintJa.includes("翻訳待ち"), "Unexpected translation-pending badge on pg_hint_plan JA");
 
-    // odbc_fdw untranslated description & scenario must show English + 翻訳待ち (not 日本語の説明は準備中です)
+    // odbc_fdw description & scenario are translated into Japanese (no 翻訳待ち)
     const odbcJa = jaCards.get("odbc_fdw");
-    assert.ok(odbcJa.includes("A PostgreSQL extension that provides a Foreign Data Wrapper"));
-    assert.ok(odbcJa.includes("Creates SQL extension version 0.5.2 and reads typed rows"));
-    assert.ok(odbcJa.includes("翻訳待ち"));
+    assert.ok(odbcJa.includes("ODBC ドライバーマネージャー経由"));
+    assert.ok(odbcJa.includes("SQL Server LocalDBインスタンスから型付きの行を読み取る"));
+    assert.ok(!odbcJa.includes("翻訳待ち"));
     assert.ok(!odbcJa.includes("日本語の説明は準備中です"));
 
-    // Exact translations check (49 descriptions + 81 scenarios)
+    // Upstream alias shown only when upstream repo name differs from extension name
+    assert.ok(enCards.get("http").includes("(upstream: pgsql-http)"));
+    assert.ok(jaCards.get("http").includes("（上流: pgsql-http）"));
+    assert.ok(enCards.get("vector").includes("(upstream: pgvector)"));
+    assert.ok(jaCards.get("vector").includes("（上流: pgvector）"));
+    assert.ok(!enCards.get("hypopg").includes("extension-upstream-alias"));
+    assert.ok(!jaCards.get("hypopg").includes("extension-upstream-alias"));
+
+    // Exact translations check (50 descriptions + 83 scenarios)
     let checkedDesc = 0;
     let checkedScen = 0;
     for (const { ext } of distRecords) {
@@ -570,12 +578,12 @@ function main() {
         }
       }
     }
-    assert.equal(checkedDesc, 49);
-    assert.equal(checkedScen, 81);
+    assert.equal(checkedDesc, 50);
+    assert.equal(checkedScen, 83);
     return {
       pgHintPlanPg15_16EnScope: true,
       pgHintPlanPg15_16JaScope: true,
-      pgHintPlanPendingFallback: true,
+      pgHintPlanPg15_16JaTranslated: true,
       migratedDescriptionsVerified: checkedDesc,
       migratedScenariosVerified: checkedScen,
     };

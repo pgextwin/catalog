@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "timescaledb",
   "displayName": "timescaledb",
-  "description": "Time-series hypertables and time-bucket analytics for PostgreSQL 16–18 (Apache-2.0 edition built with -DAPACHE_ONLY=1; no TSL code or binaries; requires shared_preload_libraries = 'timescaledb').",
+  "description": "Time-series database extension providing automated hypertables and time_bucket analytics for PostgreSQL 16–18. Apache-2.0 edition only (-DAPACHE_ONLY=1, no TSL code); requires shared_preload_libraries = 'timescaledb'.",
   "repository": "pgextwin/build",
   "license": "Apache-2.0",
   "architecture": "x64",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pgfr_analyze",
   "displayName": "pgfr_analyze",
-  "description": "Pure SQL/PLpgSQL reporting and analysis extension for PostgreSQL 15–18 that reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance reports (requires pgfr_record and pg_cron; PostgreSQL 19 unsupported upstream).",
+  "description": "Reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance diagnostics. Pure SQL/PLpgSQL extension; requires pgfr_record and pg_cron (PG 15–18; PG 19 unsupported upstream).",
   "repository": "pgextwin/build",
   "license": "Apache-2.0",
   "architecture": "x64",

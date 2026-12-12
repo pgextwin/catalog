@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_squeeze",
   "displayName": "pg_squeeze",
-  "description": "Removes unused space from a table and optionally sorts tuples according to a particular index",
+  "description": "Automatically removes table bloat online and optionally reorders tuples by an index using logical decoding and a background worker. Requires shared_preload_libraries = 'pg_squeeze' and wal_level = logical.",
   "repository": "pgextwin/pg_squeeze",
   "license": "PostgreSQL",
   "architecture": "x64",

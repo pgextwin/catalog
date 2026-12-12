@@ -6,6 +6,10 @@ PostgreSQL拡張機能の**非公式Windows x64バイナリ**を探す場合は�
 
 このリポジトリは、サイトに掲載するダウンロード情報を管理しています。**ZIPファイルの配布先ではありません。** pgextwin独自ビルドの最新バイナリとリリースノートは、拡張機能名付きタグで[中央buildリポジトリのReleases](https://github.com/pgextwin/build/releases)に公開されます。過去の独自ビルドはアーカイブ済みの個別リポジトリに残っています。外部成果物は元の配布先を維持しているため、カタログのバージョン別リンクをご利用ください。
 
+## 拡張機能名の命名規則
+
+pgextwin の拡張機能名は、上流リポジトリ名ではなく PostgreSQL の拡張機能名（`CREATE EXTENSION` 名・`.control` ファイル名）に合わせています（例: 上流 `pgsql-http` → `http`、`pgvector` → `vector`、`pg_roaringbitmap` → `roaringbitmap`、`pg_timeseries` → `timeseries`）。拡張機能名と上流リポジトリ名が異なるもののみ、サイトや build README で `（上流: <名前>）` として上流名を併記しています。
+
 ## 配布元と詳しい検証情報
 
 利用者向けの配布元は、公式・コミュニティによる **external** と、参考ビルド・

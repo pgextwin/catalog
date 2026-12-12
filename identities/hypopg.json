@@ -3,7 +3,7 @@
   "name": "hypopg",
   "displayName": "HypoPG",
   "upstreamRepository": "HypoPG/hypopg",
-  "description": "Hypothetical index planning without creating indexes",
+  "description": "Creates hypothetical (virtual) indexes to test how the PostgreSQL query planner responds with EXPLAIN without building real indexes on disk. Preload is optional and no disk space is consumed.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

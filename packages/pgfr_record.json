@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pgfr_record",
   "displayName": "pgfr_record",
-  "description": "Pure SQL/PLpgSQL core flight-recorder extension for PostgreSQL 15–18 that periodically captures wait-event, activity, lock, and statement snapshots via pg_cron into lightweight ring-buffer tables (requires pg_cron; PostgreSQL 19 unsupported upstream).",
+  "description": "Server-side flight recorder that periodically captures wait-event, activity, lock, and statement snapshots into lightweight ring-buffer tables. Pure SQL/PLpgSQL extension; requires pg_cron (PG 15–18; PG 19 unsupported upstream).",
   "repository": "pgextwin/build",
   "license": "Apache-2.0",
   "architecture": "x64",

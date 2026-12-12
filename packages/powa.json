@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "powa",
   "displayName": "powa",
-  "description": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
+  "description": "Core archivist extension for PostgreSQL Workload Analyzer (PoWA) that periodically collects and stores performance snapshots across monitoring extensions. Requires shared_preload_libraries = 'pg_stat_statements, powa'.",
   "repository": "pgextwin/build",
   "license": "PostgreSQL",
   "architecture": "x64",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "set_user",
   "displayName": "set_user",
-  "description": "Controlled PostgreSQL user switching with auditing and privilege-management safeguards.",
+  "description": "Enables controlled privilege escalation and role switching (replacing SET ROLE) with audit logging, allowlists/blocklists, and parameter safeguards. Requires shared_preload_libraries = 'set_user'.",
   "repository": "pgextwin/set_user",
   "license": "PostgreSQL License",
   "architecture": "x64",

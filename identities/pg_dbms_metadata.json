@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_dbms_metadata",
   "upstreamRepository": "HexaCluster/pg_dbms_metadata",
-  "description": "Pure SQL/PLpgSQL extension implementing Oracle-compatible DBMS_METADATA DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the fixed dbms_metadata schema for PostgreSQL 15–19.",
+  "description": "Implements Oracle DBMS_METADATA-compatible DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the dbms_metadata schema. Pure SQL/PLpgSQL extension; no native DLL or preload required.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

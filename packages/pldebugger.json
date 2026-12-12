@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pldebugger",
   "displayName": "pldebugger",
-  "description": "Debug PL/pgSQL functions in PostgreSQL",
+  "description": "Server-side debugger (plugin_debugger / pldbgapi) enabling breakpoints, step execution, and variable inspection for PL/pgSQL functions from clients like pgAdmin. Requires shared_preload_libraries = 'plugin_debugger'.",
   "repository": "pgextwin/pldebugger",
   "license": "Artistic-2.0",
   "architecture": "x64",

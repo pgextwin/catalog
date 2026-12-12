@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "roaringbitmap",
   "displayName": "roaringbitmap",
-  "description": "PostgreSQL extension providing compressed 32-bit and 64-bit Roaring Bitmap data types, set operations, aggregates, and B-tree/Hash/GIN indexing based on CRoaring.",
+  "description": "Provides compressed 32-bit and 64-bit Roaring Bitmap data types (roaringbitmap, roaringbitmap64) with fast set operations, aggregates, and B-tree/Hash/GIN indexes. No preload required; built with vendored CRoaring 5.2.2.",
   "repository": "pgextwin/build",
   "license": "Apache-2.0",
   "architecture": "x64",

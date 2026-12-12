@@ -2,413 +2,401 @@
   "credcheck.distribution": {
     "extension": "credcheck",
     "purpose": "distribution",
-    "sourceEn": "PostgreSQL extension to enforce username and password policies, password history, authentication failure bans, and optional login auditing (requires shared_preload_libraries = 'credcheck').",
-    "sourceBlobSha256": "02f1091d6699eb3c30a4350112bf2475d4f90aed72279787ea49666a55311cd9",
-    "ja": "ユーザー名・パスワードポリシー、パスワード履歴、認証失敗によるロック、任意のログイン監査を強制するPostgreSQL拡張機能（shared_preload_librariesにcredcheckが必要）。"
+    "sourceEn": "Enforces username and password policies, password reuse history, authentication failure lockouts, and optional login auditing. Requires shared_preload_libraries = 'credcheck'.",
+    "sourceBlobSha256": "21c1df09de91402995d403331b1273e78db9e448916c05ee3362c7a96e1557b7",
+    "ja": "ユーザー名・パスワードポリシー、パスワード再利用履歴、認証失敗によるロックアウト、任意のログイン監査を強制する拡張機能です。shared_preload_libraries = 'credcheck' の設定が必要です。"
   },
   "duckdb_fdw.distribution": {
     "extension": "duckdb_fdw",
     "purpose": "distribution",
-    "sourceEn": "DuckDB Foreign Data Wrapper for PostgreSQL (no preload required; bundles pinned DuckDB v2.0.1 Windows x64 shared library)",
-    "sourceBlobSha256": "5b2b6e00753548eecfa5d49ee7310170e299441052455e47c07b92c831c41a6e",
-    "ja": "PostgreSQL用のDuckDB外部データラッパー（事前ロード不要、ピン留めされたDuckDB v2.0.1 Windows x64共有ライブラリを同梱）。"
+    "sourceEn": "Foreign Data Wrapper for querying and writing DuckDB databases and analytical files directly from PostgreSQL. No preload required; bundles the pinned DuckDB v2.0.1 Windows x64 runtime.",
+    "sourceBlobSha256": "8cf2c9c20eaa29a08d49041f7566ce57acb07ae2e808d817902929a48c265fae",
+    "ja": "PostgreSQL から DuckDB データベースや分析用ファイルへ直接アクセスできる外部データラッパーです。事前ロード不要で、ピン留めされた DuckDB v2.0.1 Windows x64 ランタイムを同梱します。"
   },
   "h3.distribution": {
     "extension": "h3",
     "purpose": "distribution",
-    "sourceEn": "Uber H3 hexagonal hierarchical geospatial indexing extension for PostgreSQL (no preload required; SQL default_version unreleased; h3_postgis excluded due to PostGIS dependency)",
-    "sourceBlobSha256": "69f46fafd82a956cdbfb5b9846fe7f8ccd72c43123c45677bff7eeb66dff1ae7",
-    "ja": "Uber H3 六角形階層空間インデックスをPostgreSQLで扱う拡張機能（事前ロード不要、SQL default_version unreleased、h3_postgisはPostGIS依存のため対象外）。"
+    "sourceEn": "PostgreSQL bindings for Uber H3 hexagonal hierarchical geospatial indexing, supporting cell conversion, traversal, and hierarchy functions. No preload required; includes h3 only (h3_postgis is excluded due to PostGIS dependency).",
+    "sourceBlobSha256": "49ed7dfda92fe32dda4d75d72986ea269c1eb569b1a743679335e7dda0a4cba2",
+    "ja": "Uber H3 の六角形階層空間インデックスを PostgreSQL で扱う拡張機能で、セル変換・近傍探索・階層操作関数を提供します。事前ロード不要で、h3 のみを収録しています（PostGIS 依存の h3_postgis は対象外）。"
   },
   "http.distribution": {
     "extension": "http",
     "purpose": "distribution",
-    "sourceEn": "HTTP client for PostgreSQL, allowing web page retrieval and HTTP requests inside the database.",
-    "sourceBlobSha256": "b360c7d0e4c0daf83a7d703afe0aa332113ff43bfee19408f7b1e42eb99c5ede",
-    "ja": "PostgreSQL内部からWebページの取得やHTTPリクエストを実行できるHTTPクライアント拡張機能です。"
+    "sourceEn": "HTTP client extension for retrieving web pages and calling REST APIs (GET, POST, PUT, DELETE) directly from SQL. No preload required; statically links libcurl with Windows Schannel TLS.",
+    "sourceBlobSha256": "fb2d4e6cf284ef4746f3b855085310ce77dfdbe0e1a22b403f7a94b704365d48",
+    "ja": "SQL 内から Web ページの取得や REST API 呼び出し（GET・POST・PUT・DELETE）を実行できる HTTP クライアント拡張機能です。事前ロード不要で、Windows Schannel TLS 対応の libcurl を静的リンクしています。"
   },
   "hypopg.distribution": {
     "extension": "hypopg",
     "purpose": "distribution",
-    "sourceEn": "Hypothetical index planning without creating indexes",
-    "sourceBlobSha256": "fe8198ea0348fbd6aad423aac96b0719d53c6078bf4bdc170a6654c200ace428",
-    "ja": "実際にインデックスを作成せず、仮想インデックスで実行計画を検証します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Creates hypothetical (virtual) indexes to test how the PostgreSQL query planner responds with EXPLAIN without building real indexes on disk. Preload is optional and no disk space is consumed.",
+    "sourceBlobSha256": "654df467758f8fa54d674ddd044d8ee958106e7fc9e6a5d9b41685b7688814e8",
+    "ja": "実インデックスを作成せずに仮想インデックスを定義し、EXPLAIN でクエリ実行計画への影響を事前検証できる拡張機能です。事前ロードは任意で、ディスク領域を消費しません。"
   },
   "index_advisor.distribution": {
     "extension": "index_advisor",
     "purpose": "distribution",
-    "sourceEn": "PostgreSQL extension that recommends indexes for queries using hypothetical indexes (SQL-only, requires hypopg)",
-    "sourceBlobSha256": "da7c564fac0df255c7c2a3986cecd213a550e495cb65f283a4d387349ec72c04",
-    "ja": "仮想インデックスを使ってクエリに適したインデックスを推奨するPostgreSQL拡張機能（SQL専用、hypopgが必要）。"
+    "sourceEn": "Analyzes SQL queries and recommends indexes that reduce estimated execution cost by evaluating candidates via hypothetical indexes. SQL-only extension; requires hypopg.",
+    "sourceBlobSha256": "3c3ee81d8ad997cea45a0d86b48262e7f7a4ccb1b3c29057d380fe7f014c8153",
+    "ja": "SQL クエリを解析し、仮想インデックスによるコスト評価を通じて効果的なインデックス候補を推奨する拡張機能です。SQL 専用拡張機能で、hypopg が必要です。"
+  },
+  "odbc_fdw.distribution": {
+    "extension": "odbc_fdw",
+    "purpose": "distribution",
+    "sourceEn": "Foreign Data Wrapper for querying external databases (such as SQL Server, MySQL, or Oracle) through the Windows ODBC Driver Manager. No preload required; requires an appropriate Windows ODBC driver for the target database.",
+    "sourceBlobSha256": "31a60711ce5adc0738d58598d338b5603204548e1b808bc3ebbf241fe6e2206d",
+    "ja": "Windows の ODBC ドライバーマネージャー経由で外部データベース（SQL Server 等）を SQL から参照できる外部データラッパーです。事前ロードは不要ですが、接続先に応じた Windows ODBC ドライバーが必要です。"
   },
   "orafce.distribution": {
     "extension": "orafce",
     "purpose": "distribution",
-    "sourceEn": "Oracle-compatible functions and packages for community PostgreSQL.",
-    "sourceBlobSha256": "01b5b06bed70fabfacf3c59313014d0df252f4ad891224ed864ad52c55b9fb7f",
-    "ja": "コミュニティ版PostgreSQL向けのOracle互換関数とパッケージ。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides Oracle-compatible functions, data types, and packages (such as DBMS_OUTPUT, DBMS_PIPE, UTL_FILE, and NVL/DECODE) to ease migration to PostgreSQL. No preload required.",
+    "sourceBlobSha256": "6ade1d58117851c949fdac5fa2f6ec3a679d5fb1a15c5dc2c33aa32a2e443c9e",
+    "ja": "Oracle 互換の関数・データ型・パッケージ（DBMS_OUTPUT、DBMS_PIPE、UTL_FILE、NVL/DECODE 等）を提供し、Oracle からの移行を支援する拡張機能です。事前ロードは不要です。"
   },
   "pg_bigm.distribution": {
     "extension": "pg_bigm",
     "purpose": "distribution",
-    "sourceEn": "2-gram full text search extension for PostgreSQL.",
-    "sourceBlobSha256": "2bca7ff922df6d6862fd99ecdb92e3bd330a67886744c1a095c173dff46c4b6a",
-    "ja": "PostgreSQL向けの2文字単位の全文検索拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides 2-gram (bigram) full-text search with GIN indexes, accelerating LIKE and substring searches including Japanese and other CJK text. Requires shared_preload_libraries or session preload.",
+    "sourceBlobSha256": "9c3651229ba10c3e9b650ddf96d229c93493f58b91f82897a95ea75cd966ecc0",
+    "ja": "2-gram（バイグラム）方式と GIN インデックスにより、日本語を含むマルチバイト文字列の LIKE・部分一致検索を高速化する全文検索拡張機能です。shared_preload_libraries またはセッション単位の事前ロードが必要です。"
   },
   "pg_cron.distribution": {
     "extension": "pg_cron",
     "purpose": "distribution",
-    "sourceEn": "Cron-based job scheduler for PostgreSQL.",
-    "sourceBlobSha256": "9721cf76b06273c7deda4d118ff3e94cc5d7819bdd0a90978675a390767c9718",
-    "ja": "PostgreSQL向けのcron形式のジョブスケジューラー。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Runs scheduled SQL commands and maintenance jobs inside PostgreSQL using standard cron syntax via a background worker. Requires shared_preload_libraries = 'pg_cron'.",
+    "sourceBlobSha256": "93c6f0d045e9a0025e7c7110c74fbc703ddc12df4e16a4b72f65be25a9b9ef37",
+    "ja": "バックグラウンドワーカーにより、標準的な cron 構文で PostgreSQL 内の SQL コマンドや保守ジョブを定期実行するスケジューラーです。shared_preload_libraries = 'pg_cron' の設定が必要です。"
   },
   "pg_dbms_metadata.distribution": {
     "extension": "pg_dbms_metadata",
     "purpose": "distribution",
-    "sourceEn": "Pure SQL/PLpgSQL extension implementing Oracle-compatible DBMS_METADATA DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the fixed dbms_metadata schema for PostgreSQL 15–19.",
-    "sourceBlobSha256": "29e308138e661c157b84e72e61f7547656934c02cfa82dabed658e0ebc2818b4",
-    "ja": "PostgreSQL 15〜19向けに固定スキーマdbms_metadata上でOracle互換のDBMS_METADATA DDL抽出関数（get_ddl・get_dependent_ddl・get_granted_ddl・set_transform_param）を提供する純SQL/PLpgSQL拡張機能（ネイティブDLL・事前ロード不要）。"
+    "sourceEn": "Implements Oracle DBMS_METADATA-compatible DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the dbms_metadata schema. Pure SQL/PLpgSQL extension; no native DLL or preload required.",
+    "sourceBlobSha256": "ed54793c64820527a7a051702d835e122c3187826f60afb9138f3386fe8af1c6",
+    "ja": "固定スキーマ dbms_metadata 上で Oracle の DBMS_METADATA 互換 DDL 抽出関数（get_ddl、get_dependent_ddl、get_granted_ddl 等）を提供する拡張機能です。純 SQL/PLpgSQL 拡張機能のため、ネイティブ DLL や事前ロードは不要です。"
   },
   "pg_failover_slots.distribution": {
     "extension": "pg_failover_slots",
     "purpose": "distribution",
-    "sourceEn": "Maintain logical replication slots across PostgreSQL failover",
-    "sourceBlobSha256": "1907627ad95d64c3e55334ac282731f9516445bbd5de79ecefcace9c47cd82fc",
-    "ja": "PostgreSQLのフェイルオーバー後も論理レプリケーションスロットを引き継ぎます。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Synchronizes logical replication slots from primary to standby servers so logical subscribers can resume after failover without resynchronization. DLL-only library requiring shared_preload_libraries = 'pg_failover_slots' (no CREATE EXTENSION; PG 15–18).",
+    "sourceBlobSha256": "7d144b9c8dc1eb832b10e060a6bbddcfccd1cefe69d55cba9c797c4c039f0942",
+    "ja": "プライマリからスタンバイへ論理レプリケーションスロットを同期し、フェイルオーバー後も論理レプリケーションを継続できるようにするライブラリです。DLL のみの構成で shared_preload_libraries = 'pg_failover_slots' が必要です（CREATE EXTENSION 不要、PG 15〜18 対応）。"
   },
   "pg_hint_plan.distribution": {
     "extension": "pg_hint_plan",
     "purpose": "distribution",
-    "sourceEn": "Execution-plan hinting extension for PostgreSQL.",
-    "sourceBlobSha256": "46d24747523edacdedcc8539c6085267c1e739262feec5084d9492fb6af676dd",
-    "ja": "PostgreSQLの実行計画にヒントを与える拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Controls PostgreSQL query execution plans—such as scan methods, join order, and join algorithms—using SQL comment hints or a hint table. Preload and CREATE EXTENSION are optional depending on whether session loading or hint tables are used.",
+    "sourceBlobSha256": "a71b11cd7a2fa59df2e70bad69205ad119302bfc19af02e02f5ba9f47b93f1db",
+    "ja": "SQL コメント内のヒント句やヒントテーブルを用いて、スキャン方式・結合順序・結合アルゴリズムなどクエリ実行計画を制御する拡張機能です。事前ロードおよび CREATE EXTENSION は用途に応じて任意です。"
   },
   "pg_incremental.distribution": {
     "extension": "pg_incremental",
     "purpose": "distribution",
-    "sourceEn": "Incremental data processing extension for PostgreSQL supporting sequence, time-interval, and file-list pipelines with automatic progress tracking and optional pg_cron scheduling.",
-    "sourceBlobSha256": "b06b8e7d12eb3c526c8990aaa7caf217a3aa8a0375fd5796cafd81888439d80b",
-    "ja": "シーケンス・時間間隔・ファイルリストの各パイプラインで自動進捗管理と任意のpg_cronスケジューリングを提供する、PostgreSQL向けの増分データ処理拡張機能（shared_preload_libraries不要）。"
+    "sourceEn": "Builds reliable incremental batch processing pipelines over sequences, time intervals, and file lists with automatic progress tracking and optional pg_cron scheduling. No preload required.",
+    "sourceBlobSha256": "190510dec4db5c02ee6ad4af8f86d1137ec51a09d656f55303bf1e844acd457e",
+    "ja": "シーケンス・時間間隔・ファイル一覧を対象に、自動進捗管理と任意の pg_cron 連携を備えた増分バッチ処理パイプラインを構築する拡張機能です。事前ロードは不要です。"
   },
   "pg_ivm.distribution": {
     "extension": "pg_ivm",
     "purpose": "distribution",
-    "sourceEn": "Incremental View Maintenance extension for PostgreSQL.",
-    "sourceBlobSha256": "52522413187c641ad09d97c0136a6904d7957681a0b9ab9b6b00530f2587106b",
-    "ja": "PostgreSQL向けの増分ビュー保守機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides Incremental View Maintenance (IMMV), automatically updating materialized views incrementally when base tables change. Requires shared_preload_libraries or session preload.",
+    "sourceBlobSha256": "596574d10752c5d710ebc3261ce1c89d9db2eb88ae770659d894718c05b2ecfa",
+    "ja": "ベーステーブルの変更時にマテリアライズドビューを自動で差分更新する増分ビュー保守（IMMV）機能を提供する拡張機能です。shared_preload_libraries またはセッション単位の事前ロードが必要です。"
   },
   "pg_partman.distribution": {
     "extension": "pg_partman",
     "purpose": "distribution",
-    "sourceEn": "Time-based and ID-based partition maintenance; optional BGW DLL included. SQL features work without preload.",
-    "sourceBlobSha256": "4fb942252506837884af476e88cd82985a74ab4ebea844168d4d118737217abd",
-    "ja": "時刻・IDに基づくパーティションを管理します。任意機能のBGW DLLを同梱し、SQL機能は事前ロードなしで利用できます。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Automates creation, maintenance, and retention of time-based and ID-based table partitions in PostgreSQL. Optional BGW DLL included; SQL features work without preload, or add pg_partman_bgw to shared_preload_libraries.",
+    "sourceBlobSha256": "39306760f5f00862fe1176c65089ed48eb31ab449ca7d0cf9174a8bfaa3e1f78",
+    "ja": "時刻ベースおよび ID ベースのテーブルパーティションの作成・保守・保持期間管理を自動化する拡張機能です。任意のバックグラウンドワーカー DLL を同梱しており、SQL 機能は事前ロード不要（自動実行時は pg_partman_bgw の事前ロードが必要）です。"
   },
   "pg_permissions.distribution": {
     "extension": "pg_permissions",
     "purpose": "distribution",
-    "sourceEn": "Audit PostgreSQL object permissions",
-    "sourceBlobSha256": "21ecb91dea2ac0a6fe5803a1098d79c74c35f0b46742a82f90c0a99770c766a5",
-    "ja": "PostgreSQLのオブジェクトに付与された権限を監査します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides views and functions to inspect effective database object permissions across roles and verify them against expected permission rules. SQL-only extension; no preload required.",
+    "sourceBlobSha256": "98318326837496c659649a959ddccd4406f778caa5cf9e376e76cf303320bbaf",
+    "ja": "ロールごとのデータベースオブジェクト権限を一覧表示し、期待する権限ポリシーとの差分を検証できるビュー・関数群を提供する拡張機能です。SQL 専用拡張機能で、事前ロードは不要です。"
   },
   "pg_profile.distribution": {
     "extension": "pg_profile",
     "purpose": "distribution",
-    "sourceEn": "Historical PostgreSQL workload reports",
-    "sourceBlobSha256": "e04a33f92f18cea52d8d9c3d44bdd5e9bd7e918f991aa49407b0dbf5f825faa1",
-    "ja": "PostgreSQLの負荷や稼働状況を過去のデータからレポートします。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Collects historical PostgreSQL statistics snapshots and generates HTML workload and performance profile reports (similar to Oracle AWR). SQL-only extension; no preload required (pairs with pg_stat_statements).",
+    "sourceBlobSha256": "bc7c1797164b853faa4cb28c07f7957c3f4de61f74dd291cfc4abb99091251d6",
+    "ja": "PostgreSQL の統計スナップショットを蓄積し、期間比較や負荷分析を行う HTML 形式のパフォーマンスレポート（AWR 風）を生成する拡張機能です。SQL 専用拡張機能で事前ロード不要です（pg_stat_statements との併用推奨）。"
   },
   "pg_qualstats.distribution": {
     "extension": "pg_qualstats",
     "purpose": "distribution",
-    "sourceEn": "Predicate statistics collection extension for PostgreSQL.",
-    "sourceBlobSha256": "7a056e9497e653cedbe426cf670ddcf09ab02bd40e088197d5d17c674f9c351b",
-    "ja": "PostgreSQLの条件式に関する統計情報を収集する拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Collects statistics on query predicates (WHERE and JOIN conditions) to help identify missing indexes and optimize filter selectivity. Preload via shared_preload_libraries = 'pg_qualstats' is optional (required for global collection).",
+    "sourceBlobSha256": "e389cce52f75a5fb96c3313cf0abc078a5f0d9f29611a75d86252c58a5ea2ca1",
+    "ja": "クエリの述語（WHERE 句・JOIN 条件）の出現頻度や選択率の統計を収集し、不足インデックスの発見や条件式最適化を支援する拡張機能です。全体収集には shared_preload_libraries = 'pg_qualstats' が必要です（事前ロードは任意）。"
   },
   "pg_repack.distribution": {
     "extension": "pg_repack",
     "purpose": "distribution",
-    "sourceEn": "Online table and index reorganization utility for PostgreSQL.",
-    "sourceBlobSha256": "8d4eef059b5a88bdf92837ac07b36eabd1ecdaedc562d45b03c3b1691be06222",
-    "ja": "PostgreSQLのテーブルとインデックスをオンラインで再編成するユーティリティ。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Reorganizes tables and indexes online to reclaim bloat and optionally restore cluster order with minimal locking. No preload required; includes both the server DLL and the pg_repack.exe client executable.",
+    "sourceBlobSha256": "92ca661934c1a75d3fe1b6cf6ee90b6e5e3dec20f15fa28beed120786db4e973",
+    "ja": "テーブルやインデックスの肥大化を最小限のロックでオンライン解消し、必要に応じてクラスタ順も再構成する拡張機能です。事前ロード不要で、サーバー DLL と pg_repack.exe クライアント実行ファイルの両方を同梱します。"
   },
   "pg_show_plans.distribution": {
     "extension": "pg_show_plans",
     "purpose": "distribution",
-    "sourceEn": "View execution plans for running PostgreSQL queries",
-    "sourceBlobSha256": "1fa1594428ab9cbe8081ad728b52eb68fe28cd690bc0dca2c91c0a2ee43701c9",
-    "ja": "実行中のPostgreSQLクエリの実行計画を表示します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Exposes the execution plans of currently running PostgreSQL queries via a SQL view in text or JSON format for live troubleshooting. Requires shared_preload_libraries = 'pg_show_plans'.",
+    "sourceBlobSha256": "e699ab2c2cc0666c774fea6a40bf829353ba7be5eb64e4365d16d2e73e0894a1",
+    "ja": "現在実行中のクエリの実行計画を SQL ビュー経由でテキストまたは JSON 形式でリアルタイム参照でき、遅延クエリ調査に役立つ拡張機能です。shared_preload_libraries = 'pg_show_plans' の設定が必要です。"
   },
   "pg_squeeze.distribution": {
     "extension": "pg_squeeze",
     "purpose": "distribution",
-    "sourceEn": "Removes unused space from a table and optionally sorts tuples according to a particular index",
-    "sourceBlobSha256": "1d82897d7b8813417a18d7a6a5669f4a0c224767af3f3444eaefd33b997e3bdd",
-    "ja": "テーブルの空き領域を回収し、必要に応じて指定したインデックス順に行を並べ替えます。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Automatically removes table bloat online and optionally reorders tuples by an index using logical decoding and a background worker. Requires shared_preload_libraries = 'pg_squeeze' and wal_level = logical.",
+    "sourceBlobSha256": "f2231aefeb185cb073e0b13e0ad9d6f56e3f2979b258756b3f910221170ebed0",
+    "ja": "論理デコーディングとバックグラウンドワーカーにより、テーブルの空き領域回収と任意のインデックス順並び替えをオンラインで自動実行する拡張機能です。shared_preload_libraries = 'pg_squeeze' および wal_level = logical が必要です。"
   },
   "pg_stat_monitor.distribution": {
     "extension": "pg_stat_monitor",
     "purpose": "distribution",
-    "sourceEn": "Time-bucketed query statistics for PostgreSQL.",
-    "sourceBlobSha256": "d6fce95a05aab3c240cfff5c429781869f25e67317d6ce07ae3306802e77f803",
-    "ja": "PostgreSQLの時間区間ごとのクエリ統計を収集する拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Collects time-bucketed query performance statistics, execution histograms, client info, and query plans as an enhanced alternative to pg_stat_statements. Requires shared_preload_libraries = 'pg_stat_monitor'.",
+    "sourceBlobSha256": "9ad814fc617438ba035605c261f5d5f37ecf55236c100a4cad9527099bc19007",
+    "ja": "時間バケット単位のクエリ性能統計、実行時間ヒストグラム、クライアント情報、実行計画を収集する pg_stat_statements 拡張型の監視機能です。shared_preload_libraries = 'pg_stat_monitor' の設定が必要です。"
   },
   "pg_statviz.distribution": {
     "extension": "pg_statviz",
     "purpose": "distribution",
-    "sourceEn": "Pure SQL/PLpgSQL statistics snapshot and time-series analysis extension for PostgreSQL 15–19 installed into the fixed pgstatviz schema (companion Python visualization CLI is not bundled).",
-    "sourceBlobSha256": "1e6af0e4589e02eaed533e97871c89b6ef05ce65849ba30afbff5f512d56c022",
-    "ja": "固定スキーマpgstatvizにインストールされるPostgreSQL 15〜19向けの純SQL/PLpgSQL統計スナップショット・時系列分析拡張機能（付属のPython可視化CLIは同梱されません）。"
+    "sourceEn": "Captures time-series snapshots of PostgreSQL internal statistics in the pgstatviz schema for longitudinal performance analysis. Pure SQL/PLpgSQL extension; no preload required (companion Python visualization CLI is not bundled).",
+    "sourceBlobSha256": "4c8279e22365c0e90d78056e181f1c99a33dfdac6da58279d813cc146afe63db",
+    "ja": "PostgreSQL 内部統計の時系列スナップショットを固定スキーマ pgstatviz へ記録し、長期的な性能推移を分析できる拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要です（付属の Python 可視化 CLI は非同梱）。"
   },
   "pg_store_plans.distribution": {
     "extension": "pg_store_plans",
     "purpose": "distribution",
-    "sourceEn": "SQL execution plan statistics",
-    "sourceBlobSha256": "3639ce1eb2a5c4870a8b51612877e4030d00dae9359bf1ddfa4e138843688b39",
-    "ja": "SQL実行計画の統計情報を収集する拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Records execution plans and aggregate runtime statistics of executed SQL statements alongside pg_stat_statements for plan regression analysis. Requires shared_preload_libraries = 'pg_store_plans' (PG 15–18).",
+    "sourceBlobSha256": "4a7704601d3503e17c4c7575e7c044e450554d41e7eb3b5298136a8c6827a378",
+    "ja": "実行された SQL の実行計画と統計情報を記録し、pg_stat_statements と組み合わせて計画変化や性能劣化を分析できる拡張機能です。shared_preload_libraries = 'pg_store_plans' の設定が必要です（PG 15〜18 対応）。"
   },
   "pg_textsearch.distribution": {
     "extension": "pg_textsearch",
     "purpose": "distribution",
-    "sourceEn": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
-    "sourceBlobSha256": "56cb358a35864d74eaecf931c85b69d6283fd79e13d8ac91ee61e85daa739bb2",
-    "ja": "PostgreSQL 17〜19向けのBM25ランク付き全文検索拡張機能（PostgreSQL 15〜16は上流非対応。shared_preload_librariesへの設定とサーバー再起動が必要）。"
+    "sourceEn": "Provides BM25-ranked full-text search indexes for relevance-scored document retrieval in PostgreSQL. Requires shared_preload_libraries = 'pg_textsearch' and a server restart (PG 17–19 only; PG 15–16 unsupported upstream).",
+    "sourceBlobSha256": "5665720bb1efe7ba495da8a0c1b442912aed700128ec42f8acc8e25333f04e63",
+    "ja": "BM25 アルゴリズムによる関連度スコア付き全文検索インデックスを提供する拡張機能です。shared_preload_libraries = 'pg_textsearch' の設定とサーバー再起動が必要です（PG 17〜19 のみ対応、PG 15〜16 は上流非対応）。"
   },
   "pg_tle.distribution": {
     "extension": "pg_tle",
     "purpose": "distribution",
-    "sourceEn": "Trusted Language Extensions for PostgreSQL (pg_tle) enabling safe installation and management of extensions written in trusted procedural languages such as PL/pgSQL and SQL.",
-    "sourceBlobSha256": "70589188c7d610b4d7e8339d9385082f44e4744145c0a397d961240b4fb16ac6",
-    "ja": "PL/pgSQLやSQLなどの信頼された手続き言語で記述された拡張機能を安全にインストール・管理できるTrusted Language Extensions for PostgreSQL（pg_tle）拡張機能（shared_preload_librariesにpg_tleが必要）。"
+    "sourceEn": "Trusted Language Extensions framework enabling database users to safely install and manage extensions written in trusted languages such as SQL and PL/pgSQL. Requires shared_preload_libraries = 'pg_tle'.",
+    "sourceBlobSha256": "517821bd53e1852d31ab5aade8bdd51d5fd7a6101d0ee0b8ed6bc763e0e1e654",
+    "ja": "SQL や PL/pgSQL などの信頼された手続き言語で記述された拡張機能を安全にインストール・管理できる Trusted Language Extensions フレームワークです。shared_preload_libraries = 'pg_tle' の設定が必要です。"
   },
   "pg_track_settings.distribution": {
     "extension": "pg_track_settings",
     "purpose": "distribution",
-    "sourceEn": "Track PostgreSQL configuration and role setting changes",
-    "sourceBlobSha256": "ceef8f4099dd14493f78c905b61f5548bc996fc5ed4293c92de2a27e81491212",
-    "ja": "PostgreSQLの構成とロールごとの設定の変更を記録します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Tracks historical changes to PostgreSQL server configuration parameters and per-role/per-database settings over time. SQL-only extension; no preload required.",
+    "sourceBlobSha256": "ab2ce0454c8fd4390feaf5e09cf1b159289d145d389514c98a7c05affce214d5",
+    "ja": "PostgreSQL のサーバー設定パラメーターおよびロール・データベース単位の設定変更履歴を時系列で記録・参照できる拡張機能です。SQL 専用拡張機能で、事前ロードは不要です。"
   },
   "pg_variables.distribution": {
     "extension": "pg_variables",
     "purpose": "distribution",
-    "sourceEn": "Session variables for PostgreSQL",
-    "sourceBlobSha256": "be561b0d98fe996fa02e956027b5c428242c8aaddd97d5f992d9076edb1287b3",
-    "ja": "PostgreSQLでセッション変数を扱う拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides typed session and package variables—including scalar values and record sets—with optional transactional rollback behavior. No preload required (PG 15–18).",
+    "sourceBlobSha256": "abc45e2a08f3a69e9472ecc7c496e3c98230013cd19d3712a9ceea45c0656d81",
+    "ja": "スカラー値やレコード集合を保持できる型付きセッション変数・パッケージ変数を提供し、トランザクション制御にも対応する拡張機能です。事前ロード不要です（PG 15〜18 対応）。"
   },
   "pg_wait_sampling.distribution": {
     "extension": "pg_wait_sampling",
     "purpose": "distribution",
-    "sourceEn": "Collect sampling statistics for PostgreSQL wait events",
-    "sourceBlobSha256": "fdf925818bd57f05c4552b3fab4946d8ef5567313bf87f81567a036207b6bfac",
-    "ja": "PostgreSQLの待機イベントをサンプリングして統計を集めます。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Samples PostgreSQL wait events via a background worker to build wait-event history and per-query wait profiles for bottleneck diagnosis. Requires shared_preload_libraries = 'pg_wait_sampling'.",
+    "sourceBlobSha256": "54abf293e23081a3cae1efa3cb15c7d43134bf867fde9e40d7491336e6986084",
+    "ja": "バックグラウンドワーカーで PostgreSQL の待機イベントをサンプリングし、待機履歴やクエリ別プロファイルからボトルネックを特定できる拡張機能です。shared_preload_libraries = 'pg_wait_sampling' の設定が必要です。"
   },
   "pgaudit.distribution": {
     "extension": "pgaudit",
     "purpose": "distribution",
-    "sourceEn": "Detailed session and object audit logging for PostgreSQL.",
-    "sourceBlobSha256": "316205e0e1bd463f6279af16a4c9a938946f562e5916068c5ca54a77f81ac6c7",
-    "ja": "PostgreSQLのセッション操作とオブジェクト操作を詳細に監査記録する拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides detailed session and object-level audit logging through PostgreSQL's standard logging facility for security and compliance requirements. Requires shared_preload_libraries = 'pgaudit' (CREATE EXTENSION is optional).",
+    "sourceBlobSha256": "8ddf18a559f79862912d247da90365ab365a12d6abbfc41a940f6f8a2529419e",
+    "ja": "セキュリティやコンプライアンス要件に向けて、PostgreSQL 標準ログへ詳細なセッション監査・オブジェクト監査ログを出力する拡張機能です。shared_preload_libraries = 'pgaudit' の設定が必要です（CREATE EXTENSION は任意）。"
   },
   "pgbouncer_fdw.distribution": {
     "extension": "pgbouncer_fdw",
     "purpose": "distribution",
-    "sourceEn": "Pure SQL/PLpgSQL Foreign Data Wrapper interface for monitoring and managing PgBouncer statistics and admin commands on PostgreSQL 15–19 (requires bundled contrib dblink).",
-    "sourceBlobSha256": "58c1fd83694099751996a09bbf6e30d3749513731f09cda015178312d780c48a",
-    "ja": "PgBouncerの統計情報監視および管理コマンド実行をSQLから行うためのPostgreSQL 15〜19対応純SQL/PLpgSQL外部データラッパー拡張機能（PostgreSQL標準contribのdblinkが必要）。"
+    "sourceEn": "Foreign Data Wrapper interface for querying PgBouncer statistics views and executing PgBouncer admin commands directly via SQL. Pure SQL/PLpgSQL extension; no preload required, requires PostgreSQL contrib dblink.",
+    "sourceBlobSha256": "1bb8ee553215334c89e0cd9a3491293aac152e683dc711597741c97ffbfa3ab5",
+    "ja": "PgBouncer の統計ビュー照会や管理コマンド実行を PostgreSQL の SQL から直接行える外部データラッパー拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要ですが、標準 contrib の dblink が必要です。"
   },
   "pgfaceting.distribution": {
     "extension": "pgfaceting",
     "purpose": "distribution",
-    "sourceEn": "Pure SQL/PLpgSQL fast faceting queries extension using roaring bitmap inverted indexes for PostgreSQL 15–19 installed into the fixed faceting schema (requires roaringbitmap, not bundled).",
-    "sourceBlobSha256": "72122808c5fa8e652148c9b19f468499547ac7b583c40ab16ee7f4f747a5d4ac",
-    "ja": "固定スキーマfacetingにインストールされる、Roaring Bitmap転置インデックスによる高速ファセット集計向けのPostgreSQL 15〜19対応純SQL/PLpgSQL拡張機能（roaringbitmapが必要、非同梱）。"
+    "sourceEn": "Accelerates multi-dimensional faceted search counts using Roaring Bitmap inverted indexes maintained in the faceting schema. Pure SQL/PLpgSQL extension; no preload required, requires roaringbitmap (installed separately).",
+    "sourceBlobSha256": "678f68a20096083ede5a69865b91b983c0346524d667cbbcc5af4d94cb36f35e",
+    "ja": "固定スキーマ faceting 上の Roaring Bitmap 転置インデックスにより、多次元の高速ファセット件数集計を実現する拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要ですが、別途 roaringbitmap が必要です。"
   },
   "pgfr_analyze.distribution": {
     "extension": "pgfr_analyze",
     "purpose": "distribution",
-    "sourceEn": "Pure SQL/PLpgSQL reporting and analysis extension for PostgreSQL 15–18 that reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance reports (requires pgfr_record and pg_cron; PostgreSQL 19 unsupported upstream).",
-    "sourceBlobSha256": "0274888c016e2da1475291090c4b59da1e7b549101e477a501b00fa5ef763d04",
-    "ja": "pgfr_recordが記録したフライトレコーダースナップショットを読み取り、事前チェック・サマリーレポート・異常検知・パフォーマンスレポートを提供するPostgreSQL 15〜18向けの純SQL/PLpgSQL分析・レポート拡張機能（pgfr_recordおよびpg_cronが必要、PostgreSQL 19は上流未対応）。"
+    "sourceEn": "Reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance diagnostics. Pure SQL/PLpgSQL extension; requires pgfr_record and pg_cron (PG 15–18; PG 19 unsupported upstream).",
+    "sourceBlobSha256": "f24aeb7b16f31be63b5d7da072061825b36712ea46d1441dba3d46b4804dcd8b",
+    "ja": "pgfr_record が記録したスナップショットを読み取り、事前チェック・サマリーレポート・異常検知・性能診断を行う分析拡張機能です。純 SQL/PLpgSQL 拡張機能で、pgfr_record と pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
   },
   "pgfr_record.distribution": {
     "extension": "pgfr_record",
     "purpose": "distribution",
-    "sourceEn": "Pure SQL/PLpgSQL core flight-recorder extension for PostgreSQL 15–18 that periodically captures wait-event, activity, lock, and statement snapshots via pg_cron into lightweight ring-buffer tables (requires pg_cron; PostgreSQL 19 unsupported upstream).",
-    "sourceBlobSha256": "56a2eadd33613e6ae97d4a3f65c4a012a1c7d5456d69409a5aa85ae93d6fec84",
-    "ja": "pg_cronを用いて待機イベント・アクティビティ・ロック・ステートメントのスナップショットを軽量なリングバッファテーブルへ定期記録するPostgreSQL 15〜18向けの純SQL/PLpgSQLフライトレコーダーコア拡張機能（pg_cronが必要、PostgreSQL 19は上流未対応）。"
+    "sourceEn": "Server-side flight recorder that periodically captures wait-event, activity, lock, and statement snapshots into lightweight ring-buffer tables. Pure SQL/PLpgSQL extension; requires pg_cron (PG 15–18; PG 19 unsupported upstream).",
+    "sourceBlobSha256": "845ab211fc14a6350021cea1c3f00e74264569fe8ae02d9cc32084e1c625505d",
+    "ja": "待機イベント・アクティビティ・ロック・ステートメントのスナップショットを軽量なリングバッファテーブルへ定期記録するフライトレコーダー拡張機能です。純 SQL/PLpgSQL 拡張機能で、pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
   },
   "pgmq.distribution": {
     "extension": "pgmq",
     "purpose": "distribution",
-    "sourceEn": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
-    "sourceBlobSha256": "b5ed44067c1f1558774ac2d847d92f908a8e6423fb6bd37966719a00531915ec",
-    "ja": "PostgreSQL向けの軽量メッセージキュー拡張機能（SQL/PLpgSQLのみで構成され、ネイティブDLLや事前ロードは不要。パーティションキューを使う場合は別途pg_partmanが必要）。"
+    "sourceEn": "Lightweight, AWS SQS-style message queue for PostgreSQL with visibility timeouts, dead-letter archiving, and transactional delivery. Pure SQL/PLpgSQL extension; no preload required (install pg_partman separately for partitioned queues).",
+    "sourceBlobSha256": "6945fff47f628249bc37a3e72b8da0579da46ee4871134462107210983893bda",
+    "ja": "可視性タイムアウト、アーカイブ、トランザクション連携を備えた AWS SQS 風の軽量メッセージキューを PostgreSQL 内に構築する拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要です（パーティションキュー利用時は別途 pg_partman が必要）。"
   },
   "pgq.distribution": {
     "extension": "pgq",
     "purpose": "distribution",
-    "sourceEn": "Generic, lockless, high-performance queue extension for PostgreSQL 15–19 with C low-level and trigger functions (external pgqd ticker daemon is not bundled; schedule pgq.ticker() externally, e.g., with pg_cron).",
-    "sourceBlobSha256": "33906148d8e87aa5d637afd430b647bf71a2cb82d0e19c997ef26e8e6dcd55e6",
-    "ja": "C実装の低レベル関数およびトリガー関数を備えたPostgreSQL 15〜19向け汎用・ロックレス・高性能キュー拡張機能（外部デーモンpgqdは同梱せず、pgq.ticker()等はpg_cron等で外部スケジュールする前提）。"
+    "sourceEn": "Generic, lockless, high-performance event queue with C low-level and trigger functions for reliable asynchronous processing. No preload required; external pgqd ticker daemon is not bundled (schedule pgq.ticker() externally, e.g., via pg_cron).",
+    "sourceBlobSha256": "948da21da826b8a75cc6c789fa8a7a7aeda0216f86f7e2a3352077cebefecffc",
+    "ja": "C 実装の低レベル関数およびトリガー関数を備えた汎用・ロックレス・高性能イベントキュー拡張機能です。事前ロード不要ですが、外部デーモン pgqd は非同梱のため pgq.ticker() 等を pg_cron 等で外部スケジュールしてください。"
   },
   "pgtap.distribution": {
     "extension": "pgtap",
     "purpose": "distribution",
-    "sourceEn": "TAP-compatible PostgreSQL unit testing",
-    "sourceBlobSha256": "b2ab80dc30b205c3920640615882d76317e9e84651ea9e6df56dac145a7bea47",
-    "ja": "PostgreSQLでTAP形式の単体テストを行う拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Unit testing framework for PostgreSQL providing assertion functions for schemas, queries, and triggers with TAP (Test Anything Protocol) output. SQL-only extension; no preload required.",
+    "sourceBlobSha256": "040dd371c712a647ed3a1f23ccafe0e84bca4820cdb981981984fad401cee6b9",
+    "ja": "スキーマ・クエリ・トリガー向けのアサーション関数を備え、TAP（Test Anything Protocol）形式で結果を出力する単体テストフレームワークです。SQL 専用拡張機能で、事前ロードは不要です。"
   },
   "pldebugger.distribution": {
     "extension": "pldebugger",
     "purpose": "distribution",
-    "sourceEn": "Debug PL/pgSQL functions in PostgreSQL",
-    "sourceBlobSha256": "fcccd7add18e45ceed71da06b272c42a087cf747d2bae7bf5ea3f07ba0b253d0",
-    "ja": "PostgreSQLのPL/pgSQL関数をデバッグします。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Server-side debugger (plugin_debugger / pldbgapi) enabling breakpoints, step execution, and variable inspection for PL/pgSQL functions from clients like pgAdmin. Requires shared_preload_libraries = 'plugin_debugger'.",
+    "sourceBlobSha256": "f990b74cf323269e1c7210f1ea6e047c3fc616c96a03fee34ebc55006ea192fa",
+    "ja": "pgAdmin 等のクライアントから PL/pgSQL 関数のブレークポイント設定・ステップ実行・変数参照を行えるサーバーサイドデバッガー（plugin_debugger / pldbgapi）です。shared_preload_libraries = 'plugin_debugger' の設定が必要です。"
   },
   "plpgsql_check.distribution": {
     "extension": "plpgsql_check",
     "purpose": "distribution",
-    "sourceEn": "Static analysis and diagnostic checks for PL/pgSQL functions.",
-    "sourceBlobSha256": "a3487dea606bc6a55b2e4553168d79a60420eeeec2cbcaebfe8841c8dd784e4a",
-    "ja": "PL/pgSQL関数の静的解析と問題診断を行う拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Static code linter, dependency checker, profiler, and execution tracer for PL/pgSQL functions to catch SQL and type errors before runtime. Preload is optional.",
+    "sourceBlobSha256": "ba5a934df9299f18a3fedeb09f57067eda69a1839449479eaafd87880fecf426",
+    "ja": "PL/pgSQL 関数の静的解析・依存関係検証・プロファイリング・実行トレースを行い、実行前に SQL や型の不整合を検出できる拡張機能です。事前ロードは任意です。"
   },
   "powa.distribution": {
     "extension": "powa",
     "purpose": "distribution",
-    "sourceEn": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
-    "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
-    "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
+    "sourceEn": "Core archivist extension for PostgreSQL Workload Analyzer (PoWA) that periodically collects and stores performance snapshots across monitoring extensions. Requires shared_preload_libraries = 'pg_stat_statements, powa'.",
+    "sourceBlobSha256": "24328ead8a59791115663d6f86a3f55e698045a42365d1fece4558c125da07f9",
+    "ja": "PostgreSQL Workload Analyzer（PoWA）のコア拡張機能で、各種監視拡張のパフォーマンススナップショットを定期収集・蓄積します。shared_preload_libraries に pg_stat_statements と powa の設定が必要です。"
   },
   "roaringbitmap.distribution": {
     "extension": "roaringbitmap",
     "purpose": "distribution",
-    "sourceEn": "PostgreSQL extension providing compressed 32-bit and 64-bit Roaring Bitmap data types, set operations, aggregates, and B-tree/Hash/GIN indexing based on CRoaring.",
-    "sourceBlobSha256": "e2e1d8e73150bcf5b56467c9db505304f8c2d9e2d414e8a3f4e59f22fea4b44b",
-    "ja": "CRoaringに基づく圧縮32ビット・64ビットRoaring Bitmapデータ型、集合演算、集約関数、およびB-tree/Hash/GINインデックスを提供するPostgreSQL拡張機能。"
+    "sourceEn": "Provides compressed 32-bit and 64-bit Roaring Bitmap data types (roaringbitmap, roaringbitmap64) with fast set operations, aggregates, and B-tree/Hash/GIN indexes. No preload required; built with vendored CRoaring 5.2.2.",
+    "sourceBlobSha256": "42ba78e8190581d2612ee8e50159e5b92eb0016a95244e4aa26ec0c358873a43",
+    "ja": "CRoaring 5.2.2 に基づく圧縮 32/64 ビット Roaring Bitmap データ型（roaringbitmap / roaringbitmap64）、高速集合演算・集約関数、B-tree/Hash/GIN インデックスを提供する拡張機能です。事前ロードは不要です。"
   },
   "rum.distribution": {
     "extension": "rum",
     "purpose": "distribution",
-    "sourceEn": "RUM index access method for fast full-text search with distance ordering.",
-    "sourceBlobSha256": "480c27111a7ce46cb95b45767de5f77891fdcede82d71caf3a66527ec138a1ee",
-    "ja": "距離順ソートに対応する高速な全文検索向けのRUMインデックスアクセスメソッドです。"
+    "sourceEn": "Provides the RUM index access method extending GIN with positional and timestamp metadata for fast full-text search with phrase and distance ordering. No preload required.",
+    "sourceBlobSha256": "87634a5ee0c63194938f0f2a685f3aa7e0c1bfe615881fed7e063c4a68ccf44a",
+    "ja": "GIN を拡張して出現位置や追加メタデータを格納し、フレーズ検索や距離順ソートを高速化する RUM インデックスアクセスメソッドです。事前ロードは不要です。"
   },
   "set_user.distribution": {
     "extension": "set_user",
     "purpose": "distribution",
-    "sourceEn": "Controlled PostgreSQL user switching with auditing and privilege-management safeguards.",
-    "sourceBlobSha256": "f1dea06e1f78427fa232f64c4cc828c48a0e6bcbe9bba2c7405acc27c3e20295",
-    "ja": "監査と権限管理の保護機構を備えたPostgreSQLユーザー切替機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Enables controlled privilege escalation and role switching (replacing SET ROLE) with audit logging, allowlists/blocklists, and parameter safeguards. Requires shared_preload_libraries = 'set_user'.",
+    "sourceBlobSha256": "4fba9679279629d3dec49c4084212eee1683e10e9151969559c2ecd7df6635e5",
+    "ja": "監査ログ記録、許可・拒否リスト、パラメーター保護機構を備え、安全なロール切り替えと特権昇格を実現する拡張機能です。shared_preload_libraries = 'set_user' の設定が必要です。"
   },
   "sslutils.distribution": {
     "extension": "sslutils",
     "purpose": "distribution",
-    "sourceEn": "OpenSSL-backed certificate, CSR, and CRL generation utilities for PostgreSQL 15–19 (creates the sslutils_owner role with pg_read_server_files/pg_write_server_files on CREATE EXTENSION sslutils).",
-    "sourceBlobSha256": "12b611840ba3b9face1542b0da304e37bd29d00c86723476141a190f8e6f7528",
-    "ja": "OpenSSLを用いて証明書・CSR・CRLを生成するPostgreSQL 15〜19向けユーティリティ拡張機能（CREATE EXTENSION sslutils実行時にpg_read_server_files/pg_write_server_files権限を持つsslutils_ownerロールを作成）。"
+    "sourceEn": "Provides OpenSSL-backed SQL functions for generating X.509 certificates, CSRs, and CRLs inside PostgreSQL. No preload required; CREATE EXTENSION sslutils creates the sslutils_owner role with server file read/write privileges.",
+    "sourceBlobSha256": "23c22af03d7043a910e3beccc8d397f6025636b26f32dcde453d31053722d190",
+    "ja": "PostgreSQL 内の SQL 関数から OpenSSL を用いて X.509 証明書・CSR・CRL を生成できるユーティリティ拡張機能です。事前ロード不要です（CREATE EXTENSION 時にサーバーファイル読み書き権限を持つ sslutils_owner ロールを作成します）。"
   },
   "system_stats.distribution": {
     "extension": "system_stats",
     "purpose": "distribution",
-    "sourceEn": "OS-level CPU, memory, disk, network, and process monitoring extension for PostgreSQL (no preload required; SQL default_version 4.0; grant monitor_system_stats to non-superusers)",
-    "sourceBlobSha256": "c9ec4287fc7d8f780e0f4ccaa799403caeb20e7b3a3378d69a96c7f3f0411294",
-    "ja": "OSレベルのCPU・メモリ・ディスク・ネットワーク・プロセス統計を監視するPostgreSQL拡張機能（事前ロード不要、SQL default_version 4.0、非スーパーユーザーにはmonitor_system_statsロールを付与）。"
+    "sourceEn": "Exposes OS-level CPU, memory, disk I/O, network, and process metrics through SQL functions for host monitoring. No preload required; grant the monitor_system_stats role to non-superusers.",
+    "sourceBlobSha256": "119b11f5e13301e3698dfa12a28d7eddd70a4133ead076e292857587b902a09e",
+    "ja": "OS レベルの CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を SQL 関数経由で取得できるホスト監視向け拡張機能です。事前ロード不要で、非スーパーユーザーには monitor_system_stats ロールを付与して利用します。"
   },
   "timescaledb.distribution": {
     "extension": "timescaledb",
     "purpose": "distribution",
-    "sourceEn": "Time-series hypertables and time-bucket analytics for PostgreSQL 16–18 (Apache-2.0 edition built with -DAPACHE_ONLY=1; no TSL code or binaries; requires shared_preload_libraries = 'timescaledb').",
-    "sourceBlobSha256": "5ec1a303da8a587bcfa98041575fa8c7d73da46847f631d7f2e43efc7e662ce9",
-    "ja": "PostgreSQL 16〜18向けの時系列ハイパーテーブルおよびtime_bucket分析拡張機能（-DAPACHE_ONLY=1でビルドしたApache-2.0版のみ、TSLコード・バイナリは含まず、shared_preload_libraries = 'timescaledb'が必要）。"
+    "sourceEn": "Time-series database extension providing automated hypertables and time_bucket analytics for PostgreSQL 16–18. Apache-2.0 edition only (-DAPACHE_ONLY=1, no TSL code); requires shared_preload_libraries = 'timescaledb'.",
+    "sourceBlobSha256": "7125f5c1e0cf9fa7385637b6cdfca1597e6967e098d60bfc03556047a9af4c17",
+    "ja": "ハイパーテーブルによる自動パーティショニングと time_bucket 分析を提供する PostgreSQL 16〜18 向け時系列データベース拡張機能です。Apache-2.0 版のみ（-DAPACHE_ONLY=1、TSL 非同梱）で、shared_preload_libraries = 'timescaledb' の設定が必要です。"
   },
   "timeseries.distribution": {
     "extension": "timeseries",
     "purpose": "distribution",
-    "sourceEn": "Pure SQL/PLpgSQL time-series convenience API for PostgreSQL 15–18 built on pg_partman and pg_cron (range partitioning, retention policies, and query helpers; PostgreSQL 19 unsupported upstream).",
-    "sourceBlobSha256": "149fa8d7a7c973df9b99c1efd0c16344f87f3946809168443002292cec6c995f",
-    "ja": "pg_partmanとpg_cronを基盤にレンジパーティショニング・リテンション管理・時系列クエリ補助関数を提供する、PostgreSQL 15〜18向けの純SQL/PLpgSQL時系列データ管理API拡張機能（PostgreSQL 19は上流未検証のため対象外）。"
+    "sourceEn": "Convenience SQL API for time-series range partitioning, retention policies, and analytics helpers built on pg_partman and pg_cron. Pure SQL/PLpgSQL extension; requires pg_partman and pg_cron (PG 15–18; PG 19 unsupported upstream).",
+    "sourceBlobSha256": "edab4fe1c14b2849d09c2f114fbf0d00acdfbb24f94f051c0a4502a37f6f9202",
+    "ja": "pg_partman と pg_cron を基盤に、時系列レンジパーティショニング・リテンション管理・分析補助関数を提供する便利 API 拡張機能です。純 SQL/PLpgSQL 拡張機能で、pg_partman と pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
   },
   "vector.distribution": {
     "extension": "vector",
     "purpose": "distribution",
-    "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW and IVFFlat) over single-precision, half-precision, binary, and sparse vectors.",
-    "sourceBlobSha256": "cc328e2fd9d6069bf8ad5e63b14635220c9c5cd1a37e0a54481949021069cf9d",
-    "ja": "単精度・半精度・バイナリ・疎ベクトルに対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供する、PostgreSQL向けオープンソースのベクトル類似検索拡張機能（shared_preload_libraries不要）。"
+    "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW, IVFFlat) over vector, halfvec, sparsevec, and bit types. No preload required.",
+    "sourceBlobSha256": "3587c97162c4c945c50818bee075b5a567f8e3ab12bbbd1a5cd4c88d81e4a51e",
+    "ja": "単精度・半精度・疎・バイナリベクトル（vector・halfvec・sparsevec・bit）に対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供するベクトル類似検索拡張機能です。事前ロードは不要です。"
   },
   "wal2json.distribution": {
     "extension": "wal2json",
     "purpose": "distribution",
-    "sourceEn": "Logical decoding output plugin emitting JSON",
-    "sourceBlobSha256": "580e6655fbd320b396a0aec159ad6c2d58748606ed315a7a8ae545216432bf48",
-    "ja": "論理デコードの結果をJSONで出力するプラグイン。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Logical decoding output plugin that streams PostgreSQL WAL changes as JSON documents for CDC and data replication pipelines. DLL-only plugin (no CREATE EXTENSION or preload required; requires wal_level = logical).",
+    "sourceBlobSha256": "51286bcf1b9ef8fa0bac17749151bc81641b6f512d7e2afc4fd1e56c250ec88e",
+    "ja": "PostgreSQL の WAL 変更履歴を JSON 形式で出力する論理デコーディング出力プラグインで、CDC やデータ連携に利用できます。DLL のみの構成で CREATE EXTENSION・事前ロードは不要です（wal_level = logical が必要）。"
   },
   "credcheck.landscape": {
     "extension": "credcheck",
     "purpose": "landscape",
-    "sourceEn": "PostgreSQL extension to enforce username and password policies, password history, authentication failure bans, and optional login auditing (requires shared_preload_libraries = 'credcheck').",
-    "sourceBlobSha256": "02f1091d6699eb3c30a4350112bf2475d4f90aed72279787ea49666a55311cd9",
-    "ja": "ユーザー名・パスワードポリシー、パスワード履歴、認証失敗によるロック、任意のログイン監査を強制するPostgreSQL拡張機能（shared_preload_librariesにcredcheckが必要）。"
+    "sourceEn": "Enforces username and password policies, password reuse history, authentication failure lockouts, and optional login auditing. Requires shared_preload_libraries = 'credcheck'.",
+    "sourceBlobSha256": "21c1df09de91402995d403331b1273e78db9e448916c05ee3362c7a96e1557b7",
+    "ja": "ユーザー名・パスワードポリシー、パスワード再利用履歴、認証失敗によるロックアウト、任意のログイン監査を強制する拡張機能です。shared_preload_libraries = 'credcheck' の設定が必要です。"
   },
   "duckdb_fdw.landscape": {
     "extension": "duckdb_fdw",
     "purpose": "landscape",
-    "sourceEn": "DuckDB Foreign Data Wrapper for PostgreSQL (no preload required; bundles pinned DuckDB v2.0.1 Windows x64 shared library)",
-    "sourceBlobSha256": "5b2b6e00753548eecfa5d49ee7310170e299441052455e47c07b92c831c41a6e",
-    "ja": "PostgreSQL用のDuckDB外部データラッパー（事前ロード不要、ピン留めされたDuckDB v2.0.1 Windows x64共有ライブラリを同梱）。"
+    "sourceEn": "Foreign Data Wrapper for querying and writing DuckDB databases and analytical files directly from PostgreSQL. No preload required; bundles the pinned DuckDB v2.0.1 Windows x64 runtime.",
+    "sourceBlobSha256": "8cf2c9c20eaa29a08d49041f7566ce57acb07ae2e808d817902929a48c265fae",
+    "ja": "PostgreSQL から DuckDB データベースや分析用ファイルへ直接アクセスできる外部データラッパーです。事前ロード不要で、ピン留めされた DuckDB v2.0.1 Windows x64 ランタイムを同梱します。"
   },
   "h3.landscape": {
     "extension": "h3",
     "purpose": "landscape",
-    "sourceEn": "Uber H3 hexagonal hierarchical geospatial indexing extension for PostgreSQL (no preload required; SQL default_version unreleased; h3_postgis excluded due to PostGIS dependency)",
-    "sourceBlobSha256": "69f46fafd82a956cdbfb5b9846fe7f8ccd72c43123c45677bff7eeb66dff1ae7",
-    "ja": "Uber H3 六角形階層空間インデックスをPostgreSQLで扱う拡張機能（事前ロード不要、SQL default_version unreleased、h3_postgisはPostGIS依存のため対象外）。"
+    "sourceEn": "PostgreSQL bindings for Uber H3 hexagonal hierarchical geospatial indexing, supporting cell conversion, traversal, and hierarchy functions. No preload required; includes h3 only (h3_postgis is excluded due to PostGIS dependency).",
+    "sourceBlobSha256": "49ed7dfda92fe32dda4d75d72986ea269c1eb569b1a743679335e7dda0a4cba2",
+    "ja": "Uber H3 の六角形階層空間インデックスを PostgreSQL で扱う拡張機能で、セル変換・近傍探索・階層操作関数を提供します。事前ロード不要で、h3 のみを収録しています（PostGIS 依存の h3_postgis は対象外）。"
   },
   "http.landscape": {
     "extension": "http",
     "purpose": "landscape",
-    "sourceEn": "HTTP client for PostgreSQL, allowing web page retrieval and HTTP requests inside the database.",
-    "sourceBlobSha256": "b360c7d0e4c0daf83a7d703afe0aa332113ff43bfee19408f7b1e42eb99c5ede",
-    "ja": "PostgreSQL内部からWebページの取得やHTTPリクエストを実行できるHTTPクライアント拡張機能です。"
+    "sourceEn": "HTTP client extension for retrieving web pages and calling REST APIs (GET, POST, PUT, DELETE) directly from SQL. No preload required; statically links libcurl with Windows Schannel TLS.",
+    "sourceBlobSha256": "fb2d4e6cf284ef4746f3b855085310ce77dfdbe0e1a22b403f7a94b704365d48",
+    "ja": "SQL 内から Web ページの取得や REST API 呼び出し（GET・POST・PUT・DELETE）を実行できる HTTP クライアント拡張機能です。事前ロード不要で、Windows Schannel TLS 対応の libcurl を静的リンクしています。"
   },
   "hypopg.landscape": {
     "extension": "hypopg",
     "purpose": "landscape",
-    "sourceEn": "Hypothetical index planning without creating indexes",
-    "sourceBlobSha256": "fe8198ea0348fbd6aad423aac96b0719d53c6078bf4bdc170a6654c200ace428",
-    "ja": "実際にインデックスを作成せず、仮想インデックスで実行計画を検証します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Creates hypothetical (virtual) indexes to test how the PostgreSQL query planner responds with EXPLAIN without building real indexes on disk. Preload is optional and no disk space is consumed.",
+    "sourceBlobSha256": "654df467758f8fa54d674ddd044d8ee958106e7fc9e6a5d9b41685b7688814e8",
+    "ja": "実インデックスを作成せずに仮想インデックスを定義し、EXPLAIN でクエリ実行計画への影響を事前検証できる拡張機能です。事前ロードは任意で、ディスク領域を消費しません。"
   },
   "index_advisor.landscape": {
     "extension": "index_advisor",
     "purpose": "landscape",
-    "sourceEn": "PostgreSQL extension that recommends indexes for queries using hypothetical indexes (SQL-only, requires hypopg)",
-    "sourceBlobSha256": "da7c564fac0df255c7c2a3986cecd213a550e495cb65f283a4d387349ec72c04",
-    "ja": "仮想インデックスを使ってクエリに適したインデックスを推奨するPostgreSQL拡張機能（SQL専用、hypopgが必要）。"
+    "sourceEn": "Analyzes SQL queries and recommends indexes that reduce estimated execution cost by evaluating candidates via hypothetical indexes. SQL-only extension; requires hypopg.",
+    "sourceBlobSha256": "3c3ee81d8ad997cea45a0d86b48262e7f7a4ccb1b3c29057d380fe7f014c8153",
+    "ja": "SQL クエリを解析し、仮想インデックスによるコスト評価を通じて効果的なインデックス候補を推奨する拡張機能です。SQL 専用拡張機能で、hypopg が必要です。"
+  },
+  "odbc_fdw.landscape": {
+    "extension": "odbc_fdw",
+    "purpose": "landscape",
+    "sourceEn": "Foreign Data Wrapper for querying external databases (such as SQL Server, MySQL, or Oracle) through the Windows ODBC Driver Manager. No preload required; requires an appropriate Windows ODBC driver for the target database.",
+    "sourceBlobSha256": "31a60711ce5adc0738d58598d338b5603204548e1b808bc3ebbf241fe6e2206d",
+    "ja": "Windows の ODBC ドライバーマネージャー経由で外部データベース（SQL Server 等）を SQL から参照できる外部データラッパーです。事前ロードは不要ですが、接続先に応じた Windows ODBC ドライバーが必要です。"
   },
   "oracle_fdw.landscape": {
     "extension": "oracle_fdw",
@@ -445,17 +433,16 @@
   "pg_dbms_metadata.landscape": {
     "extension": "pg_dbms_metadata",
     "purpose": "landscape",
-    "sourceEn": "Pure SQL/PLpgSQL extension implementing Oracle-compatible DBMS_METADATA DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the fixed dbms_metadata schema for PostgreSQL 15–19.",
-    "sourceBlobSha256": "29e308138e661c157b84e72e61f7547656934c02cfa82dabed658e0ebc2818b4",
-    "ja": "PostgreSQL 15〜19向けに固定スキーマdbms_metadata上でOracle互換のDBMS_METADATA DDL抽出関数（get_ddl・get_dependent_ddl・get_granted_ddl・set_transform_param）を提供する純SQL/PLpgSQL拡張機能（ネイティブDLL・事前ロード不要）。"
+    "sourceEn": "Implements Oracle DBMS_METADATA-compatible DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the dbms_metadata schema. Pure SQL/PLpgSQL extension; no native DLL or preload required.",
+    "sourceBlobSha256": "ed54793c64820527a7a051702d835e122c3187826f60afb9138f3386fe8af1c6",
+    "ja": "固定スキーマ dbms_metadata 上で Oracle の DBMS_METADATA 互換 DDL 抽出関数（get_ddl、get_dependent_ddl、get_granted_ddl 等）を提供する拡張機能です。純 SQL/PLpgSQL 拡張機能のため、ネイティブ DLL や事前ロードは不要です。"
   },
   "pg_failover_slots.landscape": {
     "extension": "pg_failover_slots",
     "purpose": "landscape",
-    "sourceEn": "Maintain logical replication slots across PostgreSQL failover",
-    "sourceBlobSha256": "1907627ad95d64c3e55334ac282731f9516445bbd5de79ecefcace9c47cd82fc",
-    "ja": "PostgreSQLのフェイルオーバー後も論理レプリケーションスロットを引き継ぎます。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Synchronizes logical replication slots from primary to standby servers so logical subscribers can resume after failover without resynchronization. DLL-only library requiring shared_preload_libraries = 'pg_failover_slots' (no CREATE EXTENSION; PG 15–18).",
+    "sourceBlobSha256": "7d144b9c8dc1eb832b10e060a6bbddcfccd1cefe69d55cba9c797c4c039f0942",
+    "ja": "プライマリからスタンバイへ論理レプリケーションスロットを同期し、フェイルオーバー後も論理レプリケーションを継続できるようにするライブラリです。DLL のみの構成で shared_preload_libraries = 'pg_failover_slots' が必要です（CREATE EXTENSION 不要、PG 15〜18 対応）。"
   },
   "pg_hint_plan.landscape": {
     "extension": "pg_hint_plan",
@@ -468,9 +455,9 @@
   "pg_incremental.landscape": {
     "extension": "pg_incremental",
     "purpose": "landscape",
-    "sourceEn": "Incremental data processing extension for PostgreSQL supporting sequence, time-interval, and file-list pipelines with automatic progress tracking and optional pg_cron scheduling.",
-    "sourceBlobSha256": "b06b8e7d12eb3c526c8990aaa7caf217a3aa8a0375fd5796cafd81888439d80b",
-    "ja": "シーケンス・時間間隔・ファイルリストの各パイプラインで自動進捗管理と任意のpg_cronスケジューリングを提供する、PostgreSQL向けの増分データ処理拡張機能（shared_preload_libraries不要）。"
+    "sourceEn": "Builds reliable incremental batch processing pipelines over sequences, time intervals, and file lists with automatic progress tracking and optional pg_cron scheduling. No preload required.",
+    "sourceBlobSha256": "190510dec4db5c02ee6ad4af8f86d1137ec51a09d656f55303bf1e844acd457e",
+    "ja": "シーケンス・時間間隔・ファイル一覧を対象に、自動進捗管理と任意の pg_cron 連携を備えた増分バッチ処理パイプラインを構築する拡張機能です。事前ロードは不要です。"
   },
   "pg_ivm.landscape": {
     "extension": "pg_ivm",
@@ -491,18 +478,16 @@
   "pg_permissions.landscape": {
     "extension": "pg_permissions",
     "purpose": "landscape",
-    "sourceEn": "Audit PostgreSQL object permissions",
-    "sourceBlobSha256": "21ecb91dea2ac0a6fe5803a1098d79c74c35f0b46742a82f90c0a99770c766a5",
-    "ja": "PostgreSQLのオブジェクトに付与された権限を監査します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides views and functions to inspect effective database object permissions across roles and verify them against expected permission rules. SQL-only extension; no preload required.",
+    "sourceBlobSha256": "98318326837496c659649a959ddccd4406f778caa5cf9e376e76cf303320bbaf",
+    "ja": "ロールごとのデータベースオブジェクト権限を一覧表示し、期待する権限ポリシーとの差分を検証できるビュー・関数群を提供する拡張機能です。SQL 専用拡張機能で、事前ロードは不要です。"
   },
   "pg_profile.landscape": {
     "extension": "pg_profile",
     "purpose": "landscape",
-    "sourceEn": "Historical PostgreSQL workload reports",
-    "sourceBlobSha256": "e04a33f92f18cea52d8d9c3d44bdd5e9bd7e918f991aa49407b0dbf5f825faa1",
-    "ja": "PostgreSQLの負荷や稼働状況を過去のデータからレポートします。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Collects historical PostgreSQL statistics snapshots and generates HTML workload and performance profile reports (similar to Oracle AWR). SQL-only extension; no preload required (pairs with pg_stat_statements).",
+    "sourceBlobSha256": "bc7c1797164b853faa4cb28c07f7957c3f4de61f74dd291cfc4abb99091251d6",
+    "ja": "PostgreSQL の統計スナップショットを蓄積し、期間比較や負荷分析を行う HTML 形式のパフォーマンスレポート（AWR 風）を生成する拡張機能です。SQL 専用拡張機能で事前ロード不要です（pg_stat_statements との併用推奨）。"
   },
   "pg_qualstats.landscape": {
     "extension": "pg_qualstats",
@@ -523,10 +508,9 @@
   "pg_show_plans.landscape": {
     "extension": "pg_show_plans",
     "purpose": "landscape",
-    "sourceEn": "View execution plans for running PostgreSQL queries",
-    "sourceBlobSha256": "1fa1594428ab9cbe8081ad728b52eb68fe28cd690bc0dca2c91c0a2ee43701c9",
-    "ja": "実行中のPostgreSQLクエリの実行計画を表示します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Exposes the execution plans of currently running PostgreSQL queries via a SQL view in text or JSON format for live troubleshooting. Requires shared_preload_libraries = 'pg_show_plans'.",
+    "sourceBlobSha256": "e699ab2c2cc0666c774fea6a40bf829353ba7be5eb64e4365d16d2e73e0894a1",
+    "ja": "現在実行中のクエリの実行計画を SQL ビュー経由でテキストまたは JSON 形式でリアルタイム参照でき、遅延クエリ調査に役立つ拡張機能です。shared_preload_libraries = 'pg_show_plans' の設定が必要です。"
   },
   "pg_sphere.landscape": {
     "extension": "pg_sphere",
@@ -539,10 +523,9 @@
   "pg_squeeze.landscape": {
     "extension": "pg_squeeze",
     "purpose": "landscape",
-    "sourceEn": "Removes unused space from a table and optionally sorts tuples according to a particular index",
-    "sourceBlobSha256": "1d82897d7b8813417a18d7a6a5669f4a0c224767af3f3444eaefd33b997e3bdd",
-    "ja": "テーブルの空き領域を回収し、必要に応じて指定したインデックス順に行を並べ替えます。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Automatically removes table bloat online and optionally reorders tuples by an index using logical decoding and a background worker. Requires shared_preload_libraries = 'pg_squeeze' and wal_level = logical.",
+    "sourceBlobSha256": "f2231aefeb185cb073e0b13e0ad9d6f56e3f2979b258756b3f910221170ebed0",
+    "ja": "論理デコーディングとバックグラウンドワーカーにより、テーブルの空き領域回収と任意のインデックス順並び替えをオンラインで自動実行する拡張機能です。shared_preload_libraries = 'pg_squeeze' および wal_level = logical が必要です。"
   },
   "pg_stat_monitor.landscape": {
     "extension": "pg_stat_monitor",
@@ -555,55 +538,51 @@
   "pg_statviz.landscape": {
     "extension": "pg_statviz",
     "purpose": "landscape",
-    "sourceEn": "Pure SQL/PLpgSQL statistics snapshot and time-series analysis extension for PostgreSQL 15–19 installed into the fixed pgstatviz schema (companion Python visualization CLI is not bundled).",
-    "sourceBlobSha256": "1e6af0e4589e02eaed533e97871c89b6ef05ce65849ba30afbff5f512d56c022",
-    "ja": "固定スキーマpgstatvizにインストールされるPostgreSQL 15〜19向けの純SQL/PLpgSQL統計スナップショット・時系列分析拡張機能（付属のPython可視化CLIは同梱されません）。"
+    "sourceEn": "Captures time-series snapshots of PostgreSQL internal statistics in the pgstatviz schema for longitudinal performance analysis. Pure SQL/PLpgSQL extension; no preload required (companion Python visualization CLI is not bundled).",
+    "sourceBlobSha256": "4c8279e22365c0e90d78056e181f1c99a33dfdac6da58279d813cc146afe63db",
+    "ja": "PostgreSQL 内部統計の時系列スナップショットを固定スキーマ pgstatviz へ記録し、長期的な性能推移を分析できる拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要です（付属の Python 可視化 CLI は非同梱）。"
   },
   "pg_store_plans.landscape": {
     "extension": "pg_store_plans",
     "purpose": "landscape",
-    "sourceEn": "SQL execution plan statistics",
-    "sourceBlobSha256": "3639ce1eb2a5c4870a8b51612877e4030d00dae9359bf1ddfa4e138843688b39",
-    "ja": "SQL実行計画の統計情報を収集する拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Records execution plans and aggregate runtime statistics of executed SQL statements alongside pg_stat_statements for plan regression analysis. Requires shared_preload_libraries = 'pg_store_plans' (PG 15–18).",
+    "sourceBlobSha256": "4a7704601d3503e17c4c7575e7c044e450554d41e7eb3b5298136a8c6827a378",
+    "ja": "実行された SQL の実行計画と統計情報を記録し、pg_stat_statements と組み合わせて計画変化や性能劣化を分析できる拡張機能です。shared_preload_libraries = 'pg_store_plans' の設定が必要です（PG 15〜18 対応）。"
   },
   "pg_textsearch.landscape": {
     "extension": "pg_textsearch",
     "purpose": "landscape",
-    "sourceEn": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
-    "sourceBlobSha256": "56cb358a35864d74eaecf931c85b69d6283fd79e13d8ac91ee61e85daa739bb2",
-    "ja": "PostgreSQL 17〜19向けのBM25ランク付き全文検索拡張機能（PostgreSQL 15〜16は上流非対応。shared_preload_librariesへの設定とサーバー再起動が必要）。"
+    "sourceEn": "Provides BM25-ranked full-text search indexes for relevance-scored document retrieval in PostgreSQL. Requires shared_preload_libraries = 'pg_textsearch' and a server restart (PG 17–19 only; PG 15–16 unsupported upstream).",
+    "sourceBlobSha256": "5665720bb1efe7ba495da8a0c1b442912aed700128ec42f8acc8e25333f04e63",
+    "ja": "BM25 アルゴリズムによる関連度スコア付き全文検索インデックスを提供する拡張機能です。shared_preload_libraries = 'pg_textsearch' の設定とサーバー再起動が必要です（PG 17〜19 のみ対応、PG 15〜16 は上流非対応）。"
   },
   "pg_tle.landscape": {
     "extension": "pg_tle",
     "purpose": "landscape",
-    "sourceEn": "Trusted Language Extensions for PostgreSQL (pg_tle) enabling safe installation and management of extensions written in trusted procedural languages such as PL/pgSQL and SQL.",
-    "sourceBlobSha256": "70589188c7d610b4d7e8339d9385082f44e4744145c0a397d961240b4fb16ac6",
-    "ja": "PL/pgSQLやSQLなどの信頼された手続き言語で記述された拡張機能を安全にインストール・管理できるTrusted Language Extensions for PostgreSQL（pg_tle）拡張機能（shared_preload_librariesにpg_tleが必要）。"
+    "sourceEn": "Trusted Language Extensions framework enabling database users to safely install and manage extensions written in trusted languages such as SQL and PL/pgSQL. Requires shared_preload_libraries = 'pg_tle'.",
+    "sourceBlobSha256": "517821bd53e1852d31ab5aade8bdd51d5fd7a6101d0ee0b8ed6bc763e0e1e654",
+    "ja": "SQL や PL/pgSQL などの信頼された手続き言語で記述された拡張機能を安全にインストール・管理できる Trusted Language Extensions フレームワークです。shared_preload_libraries = 'pg_tle' の設定が必要です。"
   },
   "pg_track_settings.landscape": {
     "extension": "pg_track_settings",
     "purpose": "landscape",
-    "sourceEn": "Track PostgreSQL configuration and role setting changes",
-    "sourceBlobSha256": "ceef8f4099dd14493f78c905b61f5548bc996fc5ed4293c92de2a27e81491212",
-    "ja": "PostgreSQLの構成とロールごとの設定の変更を記録します。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Tracks historical changes to PostgreSQL server configuration parameters and per-role/per-database settings over time. SQL-only extension; no preload required.",
+    "sourceBlobSha256": "ab2ce0454c8fd4390feaf5e09cf1b159289d145d389514c98a7c05affce214d5",
+    "ja": "PostgreSQL のサーバー設定パラメーターおよびロール・データベース単位の設定変更履歴を時系列で記録・参照できる拡張機能です。SQL 専用拡張機能で、事前ロードは不要です。"
   },
   "pg_variables.landscape": {
     "extension": "pg_variables",
     "purpose": "landscape",
-    "sourceEn": "Session variables for PostgreSQL",
-    "sourceBlobSha256": "be561b0d98fe996fa02e956027b5c428242c8aaddd97d5f992d9076edb1287b3",
-    "ja": "PostgreSQLでセッション変数を扱う拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Provides typed session and package variables—including scalar values and record sets—with optional transactional rollback behavior. No preload required (PG 15–18).",
+    "sourceBlobSha256": "abc45e2a08f3a69e9472ecc7c496e3c98230013cd19d3712a9ceea45c0656d81",
+    "ja": "スカラー値やレコード集合を保持できる型付きセッション変数・パッケージ変数を提供し、トランザクション制御にも対応する拡張機能です。事前ロード不要です（PG 15〜18 対応）。"
   },
   "pg_wait_sampling.landscape": {
     "extension": "pg_wait_sampling",
     "purpose": "landscape",
-    "sourceEn": "Collect sampling statistics for PostgreSQL wait events",
-    "sourceBlobSha256": "fdf925818bd57f05c4552b3fab4946d8ef5567313bf87f81567a036207b6bfac",
-    "ja": "PostgreSQLの待機イベントをサンプリングして統計を集めます。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Samples PostgreSQL wait events via a background worker to build wait-event history and per-query wait profiles for bottleneck diagnosis. Requires shared_preload_libraries = 'pg_wait_sampling'.",
+    "sourceBlobSha256": "54abf293e23081a3cae1efa3cb15c7d43134bf867fde9e40d7491336e6986084",
+    "ja": "バックグラウンドワーカーで PostgreSQL の待機イベントをサンプリングし、待機履歴やクエリ別プロファイルからボトルネックを特定できる拡張機能です。shared_preload_libraries = 'pg_wait_sampling' の設定が必要です。"
   },
   "pgaudit.landscape": {
     "extension": "pgaudit",
@@ -616,44 +595,44 @@
   "pgbouncer_fdw.landscape": {
     "extension": "pgbouncer_fdw",
     "purpose": "landscape",
-    "sourceEn": "Pure SQL/PLpgSQL Foreign Data Wrapper interface for monitoring and managing PgBouncer statistics and admin commands on PostgreSQL 15–19 (requires bundled contrib dblink).",
-    "sourceBlobSha256": "58c1fd83694099751996a09bbf6e30d3749513731f09cda015178312d780c48a",
-    "ja": "PgBouncerの統計情報監視および管理コマンド実行をSQLから行うためのPostgreSQL 15〜19対応純SQL/PLpgSQL外部データラッパー拡張機能（PostgreSQL標準contribのdblinkが必要）。"
+    "sourceEn": "Foreign Data Wrapper interface for querying PgBouncer statistics views and executing PgBouncer admin commands directly via SQL. Pure SQL/PLpgSQL extension; no preload required, requires PostgreSQL contrib dblink.",
+    "sourceBlobSha256": "1bb8ee553215334c89e0cd9a3491293aac152e683dc711597741c97ffbfa3ab5",
+    "ja": "PgBouncer の統計ビュー照会や管理コマンド実行を PostgreSQL の SQL から直接行える外部データラッパー拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要ですが、標準 contrib の dblink が必要です。"
   },
   "pgfaceting.landscape": {
     "extension": "pgfaceting",
     "purpose": "landscape",
-    "sourceEn": "Pure SQL/PLpgSQL fast faceting queries extension using roaring bitmap inverted indexes for PostgreSQL 15–19 installed into the fixed faceting schema (requires roaringbitmap, not bundled).",
-    "sourceBlobSha256": "72122808c5fa8e652148c9b19f468499547ac7b583c40ab16ee7f4f747a5d4ac",
-    "ja": "固定スキーマfacetingにインストールされる、Roaring Bitmap転置インデックスによる高速ファセット集計向けのPostgreSQL 15〜19対応純SQL/PLpgSQL拡張機能（roaringbitmapが必要、非同梱）。"
+    "sourceEn": "Accelerates multi-dimensional faceted search counts using Roaring Bitmap inverted indexes maintained in the faceting schema. Pure SQL/PLpgSQL extension; no preload required, requires roaringbitmap (installed separately).",
+    "sourceBlobSha256": "678f68a20096083ede5a69865b91b983c0346524d667cbbcc5af4d94cb36f35e",
+    "ja": "固定スキーマ faceting 上の Roaring Bitmap 転置インデックスにより、多次元の高速ファセット件数集計を実現する拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要ですが、別途 roaringbitmap が必要です。"
   },
   "pgfr_analyze.landscape": {
     "extension": "pgfr_analyze",
     "purpose": "landscape",
-    "sourceEn": "Pure SQL/PLpgSQL reporting and analysis extension for PostgreSQL 15–18 that reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance reports (requires pgfr_record and pg_cron; PostgreSQL 19 unsupported upstream).",
-    "sourceBlobSha256": "0274888c016e2da1475291090c4b59da1e7b549101e477a501b00fa5ef763d04",
-    "ja": "pgfr_recordが記録したフライトレコーダースナップショットを読み取り、事前チェック・サマリーレポート・異常検知・パフォーマンスレポートを提供するPostgreSQL 15〜18向けの純SQL/PLpgSQL分析・レポート拡張機能（pgfr_recordおよびpg_cronが必要、PostgreSQL 19は上流未対応）。"
+    "sourceEn": "Reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance diagnostics. Pure SQL/PLpgSQL extension; requires pgfr_record and pg_cron (PG 15–18; PG 19 unsupported upstream).",
+    "sourceBlobSha256": "f24aeb7b16f31be63b5d7da072061825b36712ea46d1441dba3d46b4804dcd8b",
+    "ja": "pgfr_record が記録したスナップショットを読み取り、事前チェック・サマリーレポート・異常検知・性能診断を行う分析拡張機能です。純 SQL/PLpgSQL 拡張機能で、pgfr_record と pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
   },
   "pgfr_record.landscape": {
     "extension": "pgfr_record",
     "purpose": "landscape",
-    "sourceEn": "Pure SQL/PLpgSQL core flight-recorder extension for PostgreSQL 15–18 that periodically captures wait-event, activity, lock, and statement snapshots via pg_cron into lightweight ring-buffer tables (requires pg_cron; PostgreSQL 19 unsupported upstream).",
-    "sourceBlobSha256": "56a2eadd33613e6ae97d4a3f65c4a012a1c7d5456d69409a5aa85ae93d6fec84",
-    "ja": "pg_cronを用いて待機イベント・アクティビティ・ロック・ステートメントのスナップショットを軽量なリングバッファテーブルへ定期記録するPostgreSQL 15〜18向けの純SQL/PLpgSQLフライトレコーダーコア拡張機能（pg_cronが必要、PostgreSQL 19は上流未対応）。"
+    "sourceEn": "Server-side flight recorder that periodically captures wait-event, activity, lock, and statement snapshots into lightweight ring-buffer tables. Pure SQL/PLpgSQL extension; requires pg_cron (PG 15–18; PG 19 unsupported upstream).",
+    "sourceBlobSha256": "845ab211fc14a6350021cea1c3f00e74264569fe8ae02d9cc32084e1c625505d",
+    "ja": "待機イベント・アクティビティ・ロック・ステートメントのスナップショットを軽量なリングバッファテーブルへ定期記録するフライトレコーダー拡張機能です。純 SQL/PLpgSQL 拡張機能で、pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
   },
   "pgmq.landscape": {
     "extension": "pgmq",
     "purpose": "landscape",
-    "sourceEn": "Lightweight message queue extension for PostgreSQL (pure SQL/PLpgSQL; no native DLL or preload required; install pg_partman separately for partitioned queues)",
-    "sourceBlobSha256": "b5ed44067c1f1558774ac2d847d92f908a8e6423fb6bd37966719a00531915ec",
-    "ja": "PostgreSQL向けの軽量メッセージキュー拡張機能（SQL/PLpgSQLのみで構成され、ネイティブDLLや事前ロードは不要。パーティションキューを使う場合は別途pg_partmanが必要）。"
+    "sourceEn": "Lightweight, AWS SQS-style message queue for PostgreSQL with visibility timeouts, dead-letter archiving, and transactional delivery. Pure SQL/PLpgSQL extension; no preload required (install pg_partman separately for partitioned queues).",
+    "sourceBlobSha256": "6945fff47f628249bc37a3e72b8da0579da46ee4871134462107210983893bda",
+    "ja": "可視性タイムアウト、アーカイブ、トランザクション連携を備えた AWS SQS 風の軽量メッセージキューを PostgreSQL 内に構築する拡張機能です。純 SQL/PLpgSQL 拡張機能で事前ロード不要です（パーティションキュー利用時は別途 pg_partman が必要）。"
   },
   "pgq.landscape": {
     "extension": "pgq",
     "purpose": "landscape",
-    "sourceEn": "Generic, lockless, high-performance queue extension for PostgreSQL 15–19 with C low-level and trigger functions (external pgqd ticker daemon is not bundled; schedule pgq.ticker() externally, e.g., with pg_cron).",
-    "sourceBlobSha256": "33906148d8e87aa5d637afd430b647bf71a2cb82d0e19c997ef26e8e6dcd55e6",
-    "ja": "C実装の低レベル関数およびトリガー関数を備えたPostgreSQL 15〜19向け汎用・ロックレス・高性能キュー拡張機能（外部デーモンpgqdは同梱せず、pgq.ticker()等はpg_cron等で外部スケジュールする前提）。"
+    "sourceEn": "Generic, lockless, high-performance event queue with C low-level and trigger functions for reliable asynchronous processing. No preload required; external pgqd ticker daemon is not bundled (schedule pgq.ticker() externally, e.g., via pg_cron).",
+    "sourceBlobSha256": "948da21da826b8a75cc6c789fa8a7a7aeda0216f86f7e2a3352077cebefecffc",
+    "ja": "C 実装の低レベル関数およびトリガー関数を備えた汎用・ロックレス・高性能イベントキュー拡張機能です。事前ロード不要ですが、外部デーモン pgqd は非同梱のため pgq.ticker() 等を pg_cron 等で外部スケジュールしてください。"
   },
   "pgrouting.landscape": {
     "extension": "pgrouting",
@@ -666,10 +645,9 @@
   "pgtap.landscape": {
     "extension": "pgtap",
     "purpose": "landscape",
-    "sourceEn": "TAP-compatible PostgreSQL unit testing",
-    "sourceBlobSha256": "b2ab80dc30b205c3920640615882d76317e9e84651ea9e6df56dac145a7bea47",
-    "ja": "PostgreSQLでTAP形式の単体テストを行う拡張機能。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Unit testing framework for PostgreSQL providing assertion functions for schemas, queries, and triggers with TAP (Test Anything Protocol) output. SQL-only extension; no preload required.",
+    "sourceBlobSha256": "040dd371c712a647ed3a1f23ccafe0e84bca4820cdb981981984fad401cee6b9",
+    "ja": "スキーマ・クエリ・トリガー向けのアサーション関数を備え、TAP（Test Anything Protocol）形式で結果を出力する単体テストフレームワークです。SQL 専用拡張機能で、事前ロードは不要です。"
   },
   "pgvector.landscape": {
     "extension": "pgvector",
@@ -682,10 +660,9 @@
   "pldebugger.landscape": {
     "extension": "pldebugger",
     "purpose": "landscape",
-    "sourceEn": "Debug PL/pgSQL functions in PostgreSQL",
-    "sourceBlobSha256": "fcccd7add18e45ceed71da06b272c42a087cf747d2bae7bf5ea3f07ba0b253d0",
-    "ja": "PostgreSQLのPL/pgSQL関数をデバッグします。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Server-side debugger (plugin_debugger / pldbgapi) enabling breakpoints, step execution, and variable inspection for PL/pgSQL functions from clients like pgAdmin. Requires shared_preload_libraries = 'plugin_debugger'.",
+    "sourceBlobSha256": "f990b74cf323269e1c7210f1ea6e047c3fc616c96a03fee34ebc55006ea192fa",
+    "ja": "pgAdmin 等のクライアントから PL/pgSQL 関数のブレークポイント設定・ステップ実行・変数参照を行えるサーバーサイドデバッガー（plugin_debugger / pldbgapi）です。shared_preload_libraries = 'plugin_debugger' の設定が必要です。"
   },
   "plpgsql_check.landscape": {
     "extension": "plpgsql_check",
@@ -706,23 +683,23 @@
   "powa.landscape": {
     "extension": "powa",
     "purpose": "landscape",
-    "sourceEn": "PostgreSQL Workload Analyzer (PoWA) archivist extension for collecting periodic performance snapshots (requires shared_preload_libraries with pg_stat_statements and powa)",
-    "sourceBlobSha256": "61432c7a97a7b22ad6c380d5e27053a3e4f19a5edc78c6a12ab1fa2b939329a5",
-    "ja": "定期的なパフォーマンススナップショットを収集するPostgreSQL Workload Analyzer（PoWA）アーキビスト拡張機能（shared_preload_librariesにpg_stat_statementsとpowaが必要）。"
+    "sourceEn": "Core archivist extension for PostgreSQL Workload Analyzer (PoWA) that periodically collects and stores performance snapshots across monitoring extensions. Requires shared_preload_libraries = 'pg_stat_statements, powa'.",
+    "sourceBlobSha256": "24328ead8a59791115663d6f86a3f55e698045a42365d1fece4558c125da07f9",
+    "ja": "PostgreSQL Workload Analyzer（PoWA）のコア拡張機能で、各種監視拡張のパフォーマンススナップショットを定期収集・蓄積します。shared_preload_libraries に pg_stat_statements と powa の設定が必要です。"
   },
   "roaringbitmap.landscape": {
     "extension": "roaringbitmap",
     "purpose": "landscape",
-    "sourceEn": "PostgreSQL extension providing compressed 32-bit and 64-bit Roaring Bitmap data types, set operations, aggregates, and B-tree/Hash/GIN indexing based on CRoaring.",
-    "sourceBlobSha256": "e2e1d8e73150bcf5b56467c9db505304f8c2d9e2d414e8a3f4e59f22fea4b44b",
-    "ja": "CRoaringに基づく圧縮32ビット・64ビットRoaring Bitmapデータ型、集合演算、集約関数、およびB-tree/Hash/GINインデックスを提供するPostgreSQL拡張機能。"
+    "sourceEn": "Provides compressed 32-bit and 64-bit Roaring Bitmap data types (roaringbitmap, roaringbitmap64) with fast set operations, aggregates, and B-tree/Hash/GIN indexes. No preload required; built with vendored CRoaring 5.2.2.",
+    "sourceBlobSha256": "42ba78e8190581d2612ee8e50159e5b92eb0016a95244e4aa26ec0c358873a43",
+    "ja": "CRoaring 5.2.2 に基づく圧縮 32/64 ビット Roaring Bitmap データ型（roaringbitmap / roaringbitmap64）、高速集合演算・集約関数、B-tree/Hash/GIN インデックスを提供する拡張機能です。事前ロードは不要です。"
   },
   "rum.landscape": {
     "extension": "rum",
     "purpose": "landscape",
-    "sourceEn": "RUM index access method for fast full-text search with distance ordering.",
-    "sourceBlobSha256": "480c27111a7ce46cb95b45767de5f77891fdcede82d71caf3a66527ec138a1ee",
-    "ja": "距離順ソートに対応する高速な全文検索向けのRUMインデックスアクセスメソッドです。"
+    "sourceEn": "Provides the RUM index access method extending GIN with positional and timestamp metadata for fast full-text search with phrase and distance ordering. No preload required.",
+    "sourceBlobSha256": "87634a5ee0c63194938f0f2a685f3aa7e0c1bfe615881fed7e063c4a68ccf44a",
+    "ja": "GIN を拡張して出現位置や追加メタデータを格納し、フレーズ検索や距離順ソートを高速化する RUM インデックスアクセスメソッドです。事前ロードは不要です。"
   },
   "set_user.landscape": {
     "extension": "set_user",
@@ -735,44 +712,43 @@
   "sslutils.landscape": {
     "extension": "sslutils",
     "purpose": "landscape",
-    "sourceEn": "OpenSSL-backed certificate, CSR, and CRL generation utilities for PostgreSQL 15–19 (creates the sslutils_owner role with pg_read_server_files/pg_write_server_files on CREATE EXTENSION sslutils).",
-    "sourceBlobSha256": "12b611840ba3b9face1542b0da304e37bd29d00c86723476141a190f8e6f7528",
-    "ja": "OpenSSLを用いて証明書・CSR・CRLを生成するPostgreSQL 15〜19向けユーティリティ拡張機能（CREATE EXTENSION sslutils実行時にpg_read_server_files/pg_write_server_files権限を持つsslutils_ownerロールを作成）。"
+    "sourceEn": "Provides OpenSSL-backed SQL functions for generating X.509 certificates, CSRs, and CRLs inside PostgreSQL. No preload required; CREATE EXTENSION sslutils creates the sslutils_owner role with server file read/write privileges.",
+    "sourceBlobSha256": "23c22af03d7043a910e3beccc8d397f6025636b26f32dcde453d31053722d190",
+    "ja": "PostgreSQL 内の SQL 関数から OpenSSL を用いて X.509 証明書・CSR・CRL を生成できるユーティリティ拡張機能です。事前ロード不要です（CREATE EXTENSION 時にサーバーファイル読み書き権限を持つ sslutils_owner ロールを作成します）。"
   },
   "system_stats.landscape": {
     "extension": "system_stats",
     "purpose": "landscape",
-    "sourceEn": "OS-level CPU, memory, disk, network, and process monitoring extension for PostgreSQL (no preload required; SQL default_version 4.0; grant monitor_system_stats to non-superusers)",
-    "sourceBlobSha256": "c9ec4287fc7d8f780e0f4ccaa799403caeb20e7b3a3378d69a96c7f3f0411294",
-    "ja": "OSレベルのCPU・メモリ・ディスク・ネットワーク・プロセス統計を監視するPostgreSQL拡張機能（事前ロード不要、SQL default_version 4.0、非スーパーユーザーにはmonitor_system_statsロールを付与）。"
+    "sourceEn": "Exposes OS-level CPU, memory, disk I/O, network, and process metrics through SQL functions for host monitoring. No preload required; grant the monitor_system_stats role to non-superusers.",
+    "sourceBlobSha256": "119b11f5e13301e3698dfa12a28d7eddd70a4133ead076e292857587b902a09e",
+    "ja": "OS レベルの CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を SQL 関数経由で取得できるホスト監視向け拡張機能です。事前ロード不要で、非スーパーユーザーには monitor_system_stats ロールを付与して利用します。"
   },
   "timescaledb.landscape": {
     "extension": "timescaledb",
     "purpose": "landscape",
-    "sourceEn": "Time-series hypertables and time-bucket analytics for PostgreSQL 16–18 (Apache-2.0 edition built with -DAPACHE_ONLY=1; no TSL code or binaries; requires shared_preload_libraries = 'timescaledb').",
-    "sourceBlobSha256": "5ec1a303da8a587bcfa98041575fa8c7d73da46847f631d7f2e43efc7e662ce9",
-    "ja": "PostgreSQL 16〜18向けの時系列ハイパーテーブルおよびtime_bucket分析拡張機能（-DAPACHE_ONLY=1でビルドしたApache-2.0版のみ、TSLコード・バイナリは含まず、shared_preload_libraries = 'timescaledb'が必要）。"
+    "sourceEn": "Time-series database extension providing automated hypertables and time_bucket analytics for PostgreSQL 16–18. Apache-2.0 edition only (-DAPACHE_ONLY=1, no TSL code); requires shared_preload_libraries = 'timescaledb'.",
+    "sourceBlobSha256": "7125f5c1e0cf9fa7385637b6cdfca1597e6967e098d60bfc03556047a9af4c17",
+    "ja": "ハイパーテーブルによる自動パーティショニングと time_bucket 分析を提供する PostgreSQL 16〜18 向け時系列データベース拡張機能です。Apache-2.0 版のみ（-DAPACHE_ONLY=1、TSL 非同梱）で、shared_preload_libraries = 'timescaledb' の設定が必要です。"
   },
   "timeseries.landscape": {
     "extension": "timeseries",
     "purpose": "landscape",
-    "sourceEn": "Pure SQL/PLpgSQL time-series convenience API for PostgreSQL 15–18 built on pg_partman and pg_cron (range partitioning, retention policies, and query helpers; PostgreSQL 19 unsupported upstream).",
-    "sourceBlobSha256": "149fa8d7a7c973df9b99c1efd0c16344f87f3946809168443002292cec6c995f",
-    "ja": "pg_partmanとpg_cronを基盤にレンジパーティショニング・リテンション管理・時系列クエリ補助関数を提供する、PostgreSQL 15〜18向けの純SQL/PLpgSQL時系列データ管理API拡張機能（PostgreSQL 19は上流未検証のため対象外）。"
+    "sourceEn": "Convenience SQL API for time-series range partitioning, retention policies, and analytics helpers built on pg_partman and pg_cron. Pure SQL/PLpgSQL extension; requires pg_partman and pg_cron (PG 15–18; PG 19 unsupported upstream).",
+    "sourceBlobSha256": "edab4fe1c14b2849d09c2f114fbf0d00acdfbb24f94f051c0a4502a37f6f9202",
+    "ja": "pg_partman と pg_cron を基盤に、時系列レンジパーティショニング・リテンション管理・分析補助関数を提供する便利 API 拡張機能です。純 SQL/PLpgSQL 拡張機能で、pg_partman と pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
   },
   "vector.landscape": {
     "extension": "vector",
     "purpose": "landscape",
-    "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW and IVFFlat) over single-precision, half-precision, binary, and sparse vectors.",
-    "sourceBlobSha256": "cc328e2fd9d6069bf8ad5e63b14635220c9c5cd1a37e0a54481949021069cf9d",
-    "ja": "単精度・半精度・バイナリ・疎ベクトルに対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供する、PostgreSQL向けオープンソースのベクトル類似検索拡張機能（shared_preload_libraries不要）。"
+    "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW, IVFFlat) over vector, halfvec, sparsevec, and bit types. No preload required.",
+    "sourceBlobSha256": "3587c97162c4c945c50818bee075b5a567f8e3ab12bbbd1a5cd4c88d81e4a51e",
+    "ja": "単精度・半精度・疎・バイナリベクトル（vector・halfvec・sparsevec・bit）に対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供するベクトル類似検索拡張機能です。事前ロードは不要です。"
   },
   "wal2json.landscape": {
     "extension": "wal2json",
     "purpose": "landscape",
-    "sourceEn": "Logical decoding output plugin emitting JSON",
-    "sourceBlobSha256": "580e6655fbd320b396a0aec159ad6c2d58748606ed315a7a8ae545216432bf48",
-    "ja": "論理デコードの結果をJSONで出力するプラグイン。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Logical decoding output plugin that streams PostgreSQL WAL changes as JSON documents for CDC and data replication pipelines. DLL-only plugin (no CREATE EXTENSION or preload required; requires wal_level = logical).",
+    "sourceBlobSha256": "51286bcf1b9ef8fa0bac17749151bc81641b6f512d7e2afc4fd1e56c250ec88e",
+    "ja": "PostgreSQL の WAL 変更履歴を JSON 形式で出力する論理デコーディング出力プラグインで、CDC やデータ連携に利用できます。DLL のみの構成で CREATE EXTENSION・事前ロードは不要です（wal_level = logical が必要）。"
   }
 }

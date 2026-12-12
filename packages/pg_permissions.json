@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_permissions",
   "displayName": "pg_permissions",
-  "description": "Audit PostgreSQL object permissions",
+  "description": "Provides views and functions to inspect effective database object permissions across roles and verify them against expected permission rules. SQL-only extension; no preload required.",
   "repository": "pgextwin/pg_permissions",
   "license": "PostgreSQL",
   "architecture": "x64",

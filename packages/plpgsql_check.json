@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "plpgsql_check",
   "displayName": "plpgsql_check",
-  "description": "Static analysis and diagnostic checks for PL/pgSQL functions.",
+  "description": "Static code linter, dependency checker, profiler, and execution tracer for PL/pgSQL functions to catch SQL and type errors before runtime. Preload is optional.",
   "repository": "pgextwin/plpgsql_check",
   "license": "MIT",
   "architecture": "x64",
