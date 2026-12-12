@@ -271,7 +271,7 @@ class CentralOnlySupportTests(unittest.TestCase):
 
             errors, count = validate_catalog.validate_catalog(verify_remote=False, root=root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 50)
+            self.assertEqual(count, 51)
             self.assertEqual(validate_landscape.validate_landscape(root), [])
 
             records = build_pages.load_distributed_records(
@@ -416,7 +416,7 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
         baseline_feed = cli_signed_feed.build_feed(
             ROOT, head_sha, load_admission=admissions, excluded_partial_cohort=baseline_excluded
         )
-        self.assertEqual(baseline_excluded, [("pg_textsearch", ["15", "16"])])
+        self.assertEqual(baseline_excluded, [("pg_textsearch", ["15", "16"]), ("timescaledb", ["15"])])
         self.assertEqual(len(baseline_feed["extensions"]), 48)
         baseline_bytes = cli_signed_feed.canonical(baseline_feed)
 
@@ -434,7 +434,7 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
             )
             self.assertEqual(
                 excluded,
-                [("pg_synth_central", ["15", "16"]), ("pg_textsearch", ["15", "16"])],
+                [("pg_synth_central", ["15", "16"]), ("pg_textsearch", ["15", "16"]), ("timescaledb", ["15"])],
             )
             self.assertEqual(cli_signed_feed.canonical(feed), baseline_bytes)
             self.assertNotIn("pg_synth_central", {e["extension"] for e in feed["extensions"]})

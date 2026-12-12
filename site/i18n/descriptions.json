@@ -338,6 +338,13 @@
     "sourceBlobSha256": "c9ec4287fc7d8f780e0f4ccaa799403caeb20e7b3a3378d69a96c7f3f0411294",
     "ja": "OSレベルのCPU・メモリ・ディスク・ネットワーク・プロセス統計を監視するPostgreSQL拡張機能（事前ロード不要、SQL default_version 4.0、非スーパーユーザーにはmonitor_system_statsロールを付与）。"
   },
+  "timescaledb.distribution": {
+    "extension": "timescaledb",
+    "purpose": "distribution",
+    "sourceEn": "Time-series hypertables and time-bucket analytics for PostgreSQL 16–18 (Apache-2.0 edition built with -DAPACHE_ONLY=1; no TSL code or binaries; requires shared_preload_libraries = 'timescaledb').",
+    "sourceBlobSha256": "5ec1a303da8a587bcfa98041575fa8c7d73da46847f631d7f2e43efc7e662ce9",
+    "ja": "PostgreSQL 16〜18向けの時系列ハイパーテーブルおよびtime_bucket分析拡張機能（-DAPACHE_ONLY=1でビルドしたApache-2.0版のみ、TSLコード・バイナリは含まず、shared_preload_libraries = 'timescaledb'が必要）。"
+  },
   "timeseries.distribution": {
     "extension": "timeseries",
     "purpose": "distribution",
@@ -742,10 +749,9 @@
   "timescaledb.landscape": {
     "extension": "timescaledb",
     "purpose": "landscape",
-    "sourceEn": "Timeseries hypertables and compression",
-    "sourceBlobSha256": "a1b870f498156af4048d59daaeb5942aadf8e8622d75c249edb2a348513893c0",
-    "ja": "時系列データのハイパーテーブルと圧縮。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Time-series hypertables and time-bucket analytics for PostgreSQL 16–18 (Apache-2.0 edition built with -DAPACHE_ONLY=1; no TSL code or binaries; requires shared_preload_libraries = 'timescaledb').",
+    "sourceBlobSha256": "5ec1a303da8a587bcfa98041575fa8c7d73da46847f631d7f2e43efc7e662ce9",
+    "ja": "PostgreSQL 16〜18向けの時系列ハイパーテーブルおよびtime_bucket分析拡張機能（-DAPACHE_ONLY=1でビルドしたApache-2.0版のみ、TSLコード・バイナリは含まず、shared_preload_libraries = 'timescaledb'が必要）。"
   },
   "timeseries.landscape": {
     "extension": "timeseries",

@@ -41,6 +41,10 @@ class WebsiteV1CompatibilityTests(unittest.TestCase):
                 # PG17-19 only upstream; PG15-16 unsupported.
                 self.assertEqual(set(record["postgresql"]), {"17", "18", "19"})
                 supported_majors = range(17, 20)
+            elif name == "timescaledb":
+                # PG16-18 only upstream; PG15 and PG19 unsupported.
+                self.assertEqual(set(record["postgresql"]), {"16", "17", "18"})
+                supported_majors = range(16, 19)
             else:
                 supported_majors = range(14, 19) if "14" in record["postgresql"] else range(15, 19)
             for major in map(str, supported_majors):

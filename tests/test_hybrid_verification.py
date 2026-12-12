@@ -393,7 +393,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
             )
             errors, count = validate_catalog.validate_catalog(verify_remote=False, root=tmp_root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 49)
+            self.assertEqual(count, 50)
             self.assertEqual(
                 package_ledger.classify_release_route(hybrid, central_row), "H-02"
             )
@@ -557,7 +557,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
         from scripts import identity_records
 
         ledger_paths = sorted((ROOT / "packages").glob("*.json"))
-        self.assertEqual(len(ledger_paths), 49)
+        self.assertEqual(len(ledger_paths), 50)
         total_rows = 0
         central_count = 0
         for path in ledger_paths:
@@ -582,8 +582,8 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 else:
                     self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
                 total_rows += 1
-        self.assertEqual(central_count, 50)
-        self.assertEqual(total_rows, 61)
+        self.assertEqual(central_count, 51)
+        self.assertEqual(total_rows, 62)
 
     def test_tc2_05_v09_workflow_static_invariants(self):
         wf_path = ROOT / ".github" / "workflows" / "cli-v09-fixed-cli-measurement.yml"

@@ -102,15 +102,6 @@
         "ja": "同梱のEnterpriseDB Limited Use License 2.10は社内での非商用評価に利用を限り、配布を禁止しています。"
       }
     },
-    "timescaledb": {
-      "type": "license-excluded",
-      "displayName": "TimescaleDB",
-      "clearPackagesAndEvidence": true,
-      "reason": {
-        "en": "The reviewed Windows builds include Timescale-licensed (-tsl) components and did not pass pgextwin's license review.",
-        "ja": "確認したWindowsビルドにはTimescale Licenseが適用されるコンポーネント（-tsl）が含まれており、pgextwinのライセンス審査では対象外となりました。"
-      }
-    },
     "postgresql_minor_updates": {
       "type": "not-planned",
       "displayName": {

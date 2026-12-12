@@ -13,7 +13,7 @@ from scripts.verified_release_record import (
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_ONLY = {
     "oracle_fdw", "pg_sphere", "pgroonga",
-    "pgrouting", "pgvector", "postgis", "timescaledb",
+    "pgrouting", "pgvector", "postgis",
 }
 
 
@@ -25,7 +25,7 @@ class ProtectedInitialRegistryTests(unittest.TestCase):
 
     def test_historical_and_third_wave_sources_unchanged(self):
         self.assertEqual(len(ALLOWED), 14)
-        self.assertEqual(len(FIRST_RELEASE_SOURCES), 35)
+        self.assertEqual(len(FIRST_RELEASE_SOURCES), 36)
         self.assertEqual(set(FIRST_RELEASE), set(FIRST_RELEASE_SOURCES))
         self.assertEqual(set(INTAKE_ALLOWED), set(ALLOWED) | set(FIRST_RELEASE_SOURCES))
         self.assertEqual(set(INTAKE_ALLOWED) & RESEARCH_ONLY, set())
