@@ -42,13 +42,6 @@ public static class ExternalOriginalZipIntegrity
         MaxTotalUncompressedBytes: MaxUncompressedBytes,
         MaxEntries: MaxEntries);
 
-    // OSGeo PG18 design profile: 96 MiB original / 96 MiB single entry / 2 GiB total / 25,000 entries.
-    internal static readonly OriginalZipResourceProfile OsgeoPg18Profile = new(
-        MaxCompressedOriginalBytes: 96L * 1024 * 1024,
-        MaxEntryUncompressedBytes: 96L * 1024 * 1024,
-        MaxTotalUncompressedBytes: 2L * 1024 * 1024 * 1024,
-        MaxEntries: 25_000);
-
     internal static OriginalZipResourceProfile StandardProfile => DefaultOriginalProfile;
 
     // Large-bundle ZIP profile (e.g. spatial bundles up to 128 MiB compressed / 320 MiB expanded / 2,000 entries).
@@ -77,19 +70,6 @@ public static class ExternalOriginalZipIntegrity
 
     internal static Receipt Verify(byte[] original, ExternalOriginalPin pin) =>
         VerifyWithProfile(original, pin.OriginalBytes, pin.OriginalSha256, ProfileFor(pin));
-
-    // Exact OSGeo PG18 original ONLY (replaced in place upstream again after
-    // 2026-11-14, re-verified 2026-11-29 for PR #568; prior audits on the
-    // previous bytes do not carry over).
-    // This does not authorize a GET or a Publisher; ordinary GitHub Release ZIP limits remain unchanged.
-    internal static Receipt VerifyOsgeoExactCandidate(
-        byte[] original, long expectedSize, string expectedSha256)
-    {
-        if (expectedSize != 83_605_951L ||
-            expectedSha256 != "c24d2407b4a5b8a7511d8e6f400de0bac8c214d93323b409516eab89bb474077")
-            throw new InvalidDataException("Different OSGeo candidate original DENY");
-        return VerifyWithProfile(original, expectedSize, expectedSha256, OsgeoPg18Profile);
-    }
 
     internal static Receipt VerifyWithProfile(byte[] original, long expectedSize,
         string expectedSha256, OriginalZipResourceProfile profile,

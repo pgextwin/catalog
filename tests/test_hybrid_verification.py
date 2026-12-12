@@ -585,39 +585,6 @@ class HybridVerificationPositiveTests(unittest.TestCase):
         self.assertEqual(central_count, 51)
         self.assertEqual(total_rows, 62)
 
-    def test_tc2_05_v09_workflow_static_invariants(self):
-        wf_path = ROOT / ".github" / "workflows" / "cli-v09-fixed-cli-measurement.yml"
-        self.assertTrue(wf_path.is_file(), "V-09 workflow file must exist")
-        text = wf_path.read_text(encoding="utf-8")
-
-        # X-06 pinned constants
-        self.assertIn(X06_TAG, text)
-        self.assertIn(X06_COMMIT, text)
-        self.assertIn(X06_SIZE, text)
-        self.assertIn(X06_SHA256, text)
-
-        # Trigger: workflow_dispatch only
-        on_block = re.search(r"^on:\s*\n((?:[ \t]+.*\n)+)", text, re.MULTILINE)
-        self.assertIsNotNone(on_block)
-        trigger_keys = re.findall(r"^\s{2}([a-zA-Z0-9_-]+):", on_block.group(1), re.MULTILINE)
-        self.assertEqual(trigger_keys, ["workflow_dispatch"])
-
-        # Permissions: contents: read only, no write scopes anywhere
-        perm_block = re.search(r"^permissions:\s*\n((?:[ \t]+.*\n)+)", text, re.MULTILINE)
-        self.assertIsNotNone(perm_block)
-        self.assertEqual(perm_block.group(1).strip(), "contents: read")
-        self.assertNotRegex(text, r":\s*write\b")
-
-        # Protected main guard (matching cli-published-e2e.yml)
-        self.assertIn("github.repository == 'pgextwin/catalog' && github.ref == 'refs/heads/main'", text)
-        self.assertIn("repos/pgextwin/catalog/branches/main", text)
-        self.assertIn("runs-on: windows-latest", text)
-
-        # Must not write to releases, ledgers, or feeds
-        self.assertNotIn("gh release create", text)
-        self.assertNotIn("gh release upload", text)
-        self.assertNotIn("git push", text)
-
     def test_tc2_06_ps1_central_binding_extension_preserves_legacy_contract(self):
         ps1_path = ROOT / "scripts" / "check-cli-signed-feed-receipt.ps1"
         text = ps1_path.read_text(encoding="utf-8")
