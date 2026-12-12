@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_textsearch",
   "displayName": "pg_textsearch",
-  "description": "BM25 ranked full-text search extension for PostgreSQL 17–19 (PostgreSQL 15–16 unsupported upstream; requires shared_preload_libraries and server restart)",
+  "description": "Provides BM25-ranked full-text search indexes for relevance-scored document retrieval in PostgreSQL. Requires shared_preload_libraries = 'pg_textsearch' and a server restart (PG 17–19 only; PG 15–16 unsupported upstream).",
   "repository": "pgextwin/build",
   "license": "PostgreSQL",
   "architecture": "x64",

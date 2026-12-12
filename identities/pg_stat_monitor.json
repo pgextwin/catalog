@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_stat_monitor",
   "upstreamRepository": "percona/pg_stat_monitor",
-  "description": "Time-bucketed query statistics for PostgreSQL.",
+  "description": "Collects time-bucketed query performance statistics, execution histograms, client info, and query plans as an enhanced alternative to pg_stat_statements. Requires shared_preload_libraries = 'pg_stat_monitor'.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

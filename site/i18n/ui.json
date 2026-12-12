@@ -29,7 +29,7 @@
     "catalogCountTemplate": " ({count} {noun})",
     "extensionSingular": "extension",
     "extensionPlural": "extensions",
-    "catalogHintBody": "Filter by name and PostgreSQL version. Open an extension to find its ZIP, installation requirements, and SHA-256. The CLI verifies the signature of the pgextwin feed.",
+    "catalogHintBody": "Filter by name and PostgreSQL version. Extension names follow the PostgreSQL extension name (CREATE EXTENSION / .control name) rather than the upstream repository name; when they differ, the upstream name is shown as (upstream: ...). Open an extension to find its ZIP, installation requirements, and SHA-256. The CLI verifies the signature of the pgextwin feed.",
     "filtersAria": "Extension filters",
     "searchLabel": "Search extensions",
     "searchPlaceholder": "Name, description, or upstream repository",
@@ -255,7 +255,8 @@
     "releaseLimitationsBody": "pgextwin packages are unofficial. Check PostgreSQL compatibility, provider licenses, and required configuration. Downloading a ZIP does not install it. For third-party packages, consult the original provider's documentation.",
     "prereleaseBadge": "Pre-release",
     "stableBadge": "Release",
-    "translationPending": "Translation pending"
+    "translationPending": "Translation pending",
+    "upstreamAliasTemplate": "(upstream: {upstream})"
   },
   "ja": {
     "languageName": "日本語",
@@ -286,7 +287,7 @@
     "catalogCountTemplate": "（拡張機能 {count}件）",
     "extensionSingular": "extension",
     "extensionPlural": "extensions",
-    "catalogHintBody": "拡張機能名とPostgreSQLのバージョンで絞り込んでください。拡張機能を開くと、対応するZIP、導入要件、SHA-256を確認できます。CLIで取得すると、pgextwinの配布フィードの署名が検証されます。",
+    "catalogHintBody": "拡張機能名とPostgreSQLのバージョンで絞り込んでください。拡張機能名は上流リポジトリ名ではなくPostgreSQLの拡張機能名（CREATE EXTENSION名・.controlファイル名）に合わせており、異なるもののみ（上流: ...）として併記しています。拡張機能を開くと、対応するZIP、導入要件、SHA-256を確認できます。CLIで取得すると、pgextwinの配布フィードの署名が検証されます。",
     "filtersAria": "拡張機能の絞り込み",
     "searchLabel": "拡張機能を検索",
     "searchPlaceholder": "拡張機能名・説明・上流リポジトリ",
@@ -380,7 +381,7 @@
       "unknown": "検証範囲不明"
     },
     "capabilitySourcePrefix": "機能テストの根拠：",
-    "projectLinksAria": "{displayName} project links",
+    "projectLinksAria": "{displayName} のプロジェクトリンク",
     "releasePage": "リリースページ",
     "repository": "リポジトリ",
     "upstream": "上流プロジェクト",
@@ -479,9 +480,9 @@
       "not-supported": "非対応",
       "unknown": "不明",
       "documented": "文書あり",
-      "upstream-ci-probe": "upstream-ci-probe",
+      "upstream-ci-probe": "上流CIで検証",
       "under-review": "調査中",
-      "known-incompatible": "known-incompatible",
+      "known-incompatible": "既知の非互換",
       "build-instructions": "ビルド手順あり",
       "native-binary": "ネイティブバイナリあり",
       "none-identified": "確認できず",
@@ -512,6 +513,7 @@
     "releaseLimitationsBody": "pgextwinの配布物は非公式です。対応するPostgreSQLのバージョン、提供元のライセンス、必要な設定を確認してください。ZIPをダウンロードするだけではインストールされません。外部配布物については、各提供元の案内もご確認ください。",
     "prereleaseBadge": "プレリリース",
     "stableBadge": "リリース",
-    "translationPending": "翻訳待ち"
+    "translationPending": "翻訳待ち",
+    "upstreamAliasTemplate": "（上流: {upstream}）"
   }
 }

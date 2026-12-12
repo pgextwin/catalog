@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "plpgsql_check",
   "upstreamRepository": "okbob/plpgsql_check",
-  "description": "Static analysis and diagnostic checks for PL/pgSQL functions.",
+  "description": "Static code linter, dependency checker, profiler, and execution tracer for PL/pgSQL functions to catch SQL and type errors before runtime. Preload is optional.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

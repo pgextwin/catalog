@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pgtap",
   "displayName": "pgTAP",
-  "description": "TAP-compatible PostgreSQL unit testing",
+  "description": "Unit testing framework for PostgreSQL providing assertion functions for schemas, queries, and triggers with TAP (Test Anything Protocol) output. SQL-only extension; no preload required.",
   "repository": "pgextwin/pgtap",
   "license": "PostgreSQL",
   "architecture": "x64",

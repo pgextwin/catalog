@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "odbc_fdw",
   "displayName": "odbc_fdw",
-  "description": "A PostgreSQL extension that provides a Foreign Data Wrapper for easy and efficient access to ODBC databases",
+  "description": "Foreign Data Wrapper for querying external databases (such as SQL Server, MySQL, or Oracle) through the Windows ODBC Driver Manager. No preload required; requires an appropriate Windows ODBC driver for the target database.",
   "repository": "pgextwin/odbc_fdw",
   "license": "PostgreSQL",
   "architecture": "x64",

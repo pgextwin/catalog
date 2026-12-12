@@ -644,6 +644,18 @@ def build_landscape_browse_records(
     return sort_landscape_records(list(by_name.values()))
 
 
+
+def render_upstream_alias_html(name: str, upstream_repo: str | None, u: dict) -> str:
+    """Return an inline upstream-name badge only when upstream repo name differs from extension name."""
+    if not upstream_repo or "/" not in upstream_repo:
+        return ""
+    repo_short = upstream_repo.rsplit("/", 1)[1].strip()
+    if not repo_short or repo_short.lower() == name.lower():
+        return ""
+    label = format_template(u["upstreamAliasTemplate"], upstream=repo_short)
+    return f' <span class="extension-upstream-alias">{esc(label)}</span>'
+
+
 def render_distribution_card(
     record: dict,
     lang: str,
@@ -897,7 +909,7 @@ def render_distribution_card(
         f'<article class="extension-card" data-extension="{esc(name)}">'
         f'<details class="extension-collapse" name="pgextwin-extension" id="extension-{esc(name)}">'
         f'<summary class="extension-summary">'
-        f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}</span>'
+        f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}{render_upstream_alias_html(name, upstream_repo, u)}</span>'
         f'<span class="extension-description">{desc_html}</span></span>'
         f'<span class="extension-summary-badges">{"".join(summary_badges)}</span>'
         f'<span class="summary-affordance">{esc(u["viewDownloads"])}</span>'
@@ -911,7 +923,7 @@ def render_distribution_card(
         f'<th scope="col">{esc(u["colSupportingArtifacts"])}</th></tr></thead>'
         f'<tbody>{"".join(table_rows)}</tbody></table></div>'
         f'<p class="binary-hint">{esc(u["binaryHint"])}</p></section>'
-        f'<header class="extension-header"><h3>{esc(display_name)}</h3><p>{desc_html}</p></header>'
+        f'<header class="extension-header"><h3>{esc(display_name)}{render_upstream_alias_html(name, upstream_repo, u)}</h3><p>{desc_html}</p></header>'
         f'<h4 class="visually-hidden">{esc(u["overview"])}</h4>'
         f'<dl class="meta">{meta_html}</dl>'
         f'{runtime_html}'
@@ -987,7 +999,8 @@ def render_landscape_card(
     if record.get("roadmap"):
         summary_badges.append(f'<span class="summary-roadmap">{esc(roadmap_label_text)}</span>')
 
-    detail_parts: list[str] = [f"<h3>{esc(display_name)}</h3>"]
+    upstream_alias_html = render_upstream_alias_html(name, record.get("upstreamRepository"), u)
+    detail_parts: list[str] = [f"<h3>{esc(display_name)}{upstream_alias_html}</h3>"]
     if desc_html:
         detail_parts.append(f"<p>{desc_html}</p>")
 
@@ -1142,7 +1155,7 @@ def render_landscape_card(
         f'<article class="extension-card landscape-card" data-landscape="{esc(name)}">'
         f'<details class="landscape-collapse" name="pgextwin-landscape" id="landscape-{esc(name)}">'
         f'<summary class="landscape-summary">'
-        f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}</span>'
+        f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}{upstream_alias_html}</span>'
         + (f'<span class="extension-description">{desc_html}</span>' if desc_html else "")
         + f'</span>'
         f'<span class="extension-summary-badges">{"".join(summary_badges)}</span>'

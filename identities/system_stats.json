@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "system_stats",
   "upstreamRepository": "EnterpriseDB/system_stats",
-  "description": "OS-level CPU, memory, disk, network, and process monitoring extension for PostgreSQL (no preload required; SQL default_version 4.0; grant monitor_system_stats to non-superusers)",
+  "description": "Exposes OS-level CPU, memory, disk I/O, network, and process metrics through SQL functions for host monitoring. No preload required; grant the monitor_system_stats role to non-superusers.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

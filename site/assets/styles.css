@@ -81,6 +81,7 @@ button:disabled { opacity: 0.7; cursor: wait; }
 .extension-collapse[open] > summary, .landscape-collapse[open] > summary { background: var(--surface-2); border-bottom: 1px solid var(--border); }
 .extension-identity { display: grid; gap: 0.2rem; min-width: 0; }
 .extension-title { color: var(--accent); font-size: 1.2rem; font-weight: 850; overflow-wrap: anywhere; }
+.extension-upstream-alias { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
 .extension-description { color: var(--muted); }
 .extension-summary-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .summary-pg, .summary-release, .summary-roadmap, .landscape-status-label { padding: 0.2rem 0.5rem; border: 1px solid var(--border); border-radius: 0.4rem; background: var(--surface-2); font-weight: 700; font-size: 0.84rem; }

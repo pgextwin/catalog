@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_repack",
   "displayName": "pg_repack",
-  "description": "Online table and index reorganization utility for PostgreSQL.",
+  "description": "Reorganizes tables and indexes online to reclaim bloat and optionally restore cluster order with minimal locking. No preload required; includes both the server DLL and the pg_repack.exe client executable.",
   "repository": "pgextwin/pg_repack",
   "license": "BSD-style and PostgreSQL License",
   "architecture": "x64",

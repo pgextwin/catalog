@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_failover_slots",
   "displayName": "pg_failover_slots",
-  "description": "Maintain logical replication slots across PostgreSQL failover",
+  "description": "Synchronizes logical replication slots from primary to standby servers so logical subscribers can resume after failover without resynchronization. DLL-only library requiring shared_preload_libraries = 'pg_failover_slots' (no CREATE EXTENSION; PG 15–18).",
   "repository": "pgextwin/pg_failover_slots",
   "license": "PostgreSQL",
   "architecture": "x64",

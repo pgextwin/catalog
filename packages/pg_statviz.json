@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_statviz",
   "displayName": "pg_statviz",
-  "description": "Pure SQL/PLpgSQL statistics snapshot and time-series analysis extension for PostgreSQL 15–19 installed into the fixed pgstatviz schema (companion Python visualization CLI is not bundled).",
+  "description": "Captures time-series snapshots of PostgreSQL internal statistics in the pgstatviz schema for longitudinal performance analysis. Pure SQL/PLpgSQL extension; no preload required (companion Python visualization CLI is not bundled).",
   "repository": "pgextwin/build",
   "license": "PostgreSQL",
   "architecture": "x64",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_show_plans",
   "displayName": "pg_show_plans",
-  "description": "View execution plans for running PostgreSQL queries",
+  "description": "Exposes the execution plans of currently running PostgreSQL queries via a SQL view in text or JSON format for live troubleshooting. Requires shared_preload_libraries = 'pg_show_plans'.",
   "repository": "pgextwin/pg_show_plans",
   "license": "PostgreSQL",
   "architecture": "x64",

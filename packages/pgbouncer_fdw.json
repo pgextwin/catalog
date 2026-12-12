@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pgbouncer_fdw",
   "displayName": "pgbouncer_fdw",
-  "description": "Pure SQL/PLpgSQL Foreign Data Wrapper interface for monitoring and managing PgBouncer statistics and admin commands on PostgreSQL 15–19 (requires bundled contrib dblink).",
+  "description": "Foreign Data Wrapper interface for querying PgBouncer statistics views and executing PgBouncer admin commands directly via SQL. Pure SQL/PLpgSQL extension; no preload required, requires PostgreSQL contrib dblink.",
   "repository": "pgextwin/build",
   "license": "PostgreSQL",
   "architecture": "x64",

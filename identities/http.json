@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "http",
   "upstreamRepository": "pramsey/pgsql-http",
-  "description": "HTTP client for PostgreSQL, allowing web page retrieval and HTTP requests inside the database.",
+  "description": "HTTP client extension for retrieving web pages and calling REST APIs (GET, POST, PUT, DELETE) directly from SQL. No preload required; statically links libcurl with Windows Schannel TLS.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

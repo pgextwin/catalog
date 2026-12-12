@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_incremental",
   "upstreamRepository": "CrunchyData/pg_incremental",
-  "description": "Incremental data processing extension for PostgreSQL supporting sequence, time-interval, and file-list pipelines with automatic progress tracking and optional pg_cron scheduling.",
+  "description": "Builds reliable incremental batch processing pipelines over sequences, time intervals, and file lists with automatic progress tracking and optional pg_cron scheduling. No preload required.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

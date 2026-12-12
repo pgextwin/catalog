@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "sslutils",
   "upstreamRepository": "EnterpriseDB/sslutils",
-  "description": "OpenSSL-backed certificate, CSR, and CRL generation utilities for PostgreSQL 15–19 (creates the sslutils_owner role with pg_read_server_files/pg_write_server_files on CREATE EXTENSION sslutils).",
+  "description": "Provides OpenSSL-backed SQL functions for generating X.509 certificates, CSRs, and CRLs inside PostgreSQL. No preload required; CREATE EXTENSION sslutils creates the sslutils_owner role with server file read/write privileges.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

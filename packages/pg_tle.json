@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_tle",
   "displayName": "pg_tle",
-  "description": "Trusted Language Extensions for PostgreSQL (pg_tle) enabling safe installation and management of extensions written in trusted procedural languages such as PL/pgSQL and SQL.",
+  "description": "Trusted Language Extensions framework enabling database users to safely install and manage extensions written in trusted languages such as SQL and PL/pgSQL. Requires shared_preload_libraries = 'pg_tle'.",
   "repository": "pgextwin/build",
   "license": "Apache-2.0",
   "architecture": "x64",

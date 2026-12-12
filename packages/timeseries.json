@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "timeseries",
   "displayName": "timeseries",
-  "description": "Pure SQL/PLpgSQL time-series convenience API for PostgreSQL 15–18 built on pg_partman and pg_cron (range partitioning, retention policies, and query helpers; PostgreSQL 19 unsupported upstream).",
+  "description": "Convenience SQL API for time-series range partitioning, retention policies, and analytics helpers built on pg_partman and pg_cron. Pure SQL/PLpgSQL extension; requires pg_partman and pg_cron (PG 15–18; PG 19 unsupported upstream).",
   "repository": "pgextwin/build",
   "license": "PostgreSQL",
   "architecture": "x64",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_wait_sampling",
   "displayName": "pg_wait_sampling",
-  "description": "Collect sampling statistics for PostgreSQL wait events",
+  "description": "Samples PostgreSQL wait events via a background worker to build wait-event history and per-query wait profiles for bottleneck diagnosis. Requires shared_preload_libraries = 'pg_wait_sampling'.",
   "repository": "pgextwin/pg_wait_sampling",
   "license": "PostgreSQL",
   "architecture": "x64",

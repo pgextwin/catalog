@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "orafce",
   "displayName": "orafce",
-  "description": "Oracle-compatible functions and packages for community PostgreSQL.",
+  "description": "Provides Oracle-compatible functions, data types, and packages (such as DBMS_OUTPUT, DBMS_PIPE, UTL_FILE, and NVL/DECODE) to ease migration to PostgreSQL. No preload required.",
   "repository": "pgextwin/orafce",
   "license": "0BSD",
   "architecture": "x64",

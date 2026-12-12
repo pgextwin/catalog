@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "duckdb_fdw",
   "displayName": "duckdb_fdw",
-  "description": "DuckDB Foreign Data Wrapper for PostgreSQL (no preload required; bundles pinned DuckDB v2.0.1 Windows x64 shared library)",
+  "description": "Foreign Data Wrapper for querying and writing DuckDB databases and analytical files directly from PostgreSQL. No preload required; bundles the pinned DuckDB v2.0.1 Windows x64 runtime.",
   "repository": "pgextwin/build",
   "license": "MIT",
   "architecture": "x64",

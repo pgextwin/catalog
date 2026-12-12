@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "vector",
   "upstreamRepository": "pgvector/pgvector",
-  "description": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW and IVFFlat) over single-precision, half-precision, binary, and sparse vectors.",
+  "description": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW, IVFFlat) over vector, halfvec, sparsevec, and bit types. No preload required.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

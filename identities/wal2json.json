@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "wal2json",
   "upstreamRepository": "eulerto/wal2json",
-  "description": "Logical decoding output plugin emitting JSON",
+  "description": "Logical decoding output plugin that streams PostgreSQL WAL changes as JSON documents for CDC and data replication pipelines. DLL-only plugin (no CREATE EXTENSION or preload required; requires wal_level = logical).",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

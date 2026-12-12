@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_bigm",
   "upstreamRepository": "pgbigm/pg_bigm",
-  "description": "2-gram full text search extension for PostgreSQL.",
+  "description": "Provides 2-gram (bigram) full-text search with GIN indexes, accelerating LIKE and substring searches including Japanese and other CJK text. Requires shared_preload_libraries or session preload.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

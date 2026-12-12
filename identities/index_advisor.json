@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "index_advisor",
   "upstreamRepository": "supabase/index_advisor",
-  "description": "PostgreSQL extension that recommends indexes for queries using hypothetical indexes (SQL-only, requires hypopg)",
+  "description": "Analyzes SQL queries and recommends indexes that reduce estimated execution cost by evaluating candidates via hypothetical indexes. SQL-only extension; requires hypopg.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

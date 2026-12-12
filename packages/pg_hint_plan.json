@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pg_hint_plan",
   "displayName": "pg_hint_plan",
-  "description": "Execution-plan hinting extension for PostgreSQL.",
+  "description": "Controls PostgreSQL query execution plans—such as scan methods, join order, and join algorithms—using SQL comment hints or a hint table. Preload and CREATE EXTENSION are optional depending on whether session loading or hint tables are used.",
   "repository": "pgextwin/pg_hint_plan",
   "license": "BSD-style and PostgreSQL-derived notices",
   "architecture": "x64",

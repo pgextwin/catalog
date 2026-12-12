@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "pgaudit",
   "displayName": "pgAudit",
-  "description": "Detailed session and object audit logging for PostgreSQL.",
+  "description": "Provides detailed session and object-level audit logging through PostgreSQL's standard logging facility for security and compliance requirements. Requires shared_preload_libraries = 'pgaudit' (CREATE EXTENSION is optional).",
   "repository": "pgextwin/pgaudit",
   "license": "PostgreSQL License",
   "architecture": "x64",

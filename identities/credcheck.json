@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "credcheck",
   "upstreamRepository": "HexaCluster/credcheck",
-  "description": "PostgreSQL extension to enforce username and password policies, password history, authentication failure bans, and optional login auditing (requires shared_preload_libraries = 'credcheck').",
+  "description": "Enforces username and password policies, password reuse history, authentication failure lockouts, and optional login auditing. Requires shared_preload_libraries = 'credcheck'.",
   "intake": {
     "class": "distributed",
     "distributionAllowed": true,

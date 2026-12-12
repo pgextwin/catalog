@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "h3",
   "displayName": "h3",
-  "description": "Uber H3 hexagonal hierarchical geospatial indexing extension for PostgreSQL (no preload required; SQL default_version unreleased; h3_postgis excluded due to PostGIS dependency)",
+  "description": "PostgreSQL bindings for Uber H3 hexagonal hierarchical geospatial indexing, supporting cell conversion, traversal, and hierarchy functions. No preload required; includes h3 only (h3_postgis is excluded due to PostGIS dependency).",
   "repository": "pgextwin/build",
   "license": "Apache-2.0",
   "architecture": "x64",
