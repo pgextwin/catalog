@@ -1279,10 +1279,11 @@ class PackageLedgerHybridTests(unittest.TestCase):
         feed = cli_signed_feed.build_feed(ROOT, head_sha, excluded_partial_cohort=excluded)
         # Option A: pg_textsearch (PG17-19 only) is explicitly excluded from the v3 feed
         # so shipped CLI clients only see the 33 full-cohort extensions (including pgmq, system_stats, h3, duckdb_fdw, powa, index_advisor, and rum).
-        self.assertEqual(excluded, [("pg_textsearch", ["15", "16"])])
-        self.assertEqual(len(feed["extensions"]), 40)
+        self.assertEqual(excluded, [("pg_textsearch", ["15", "16"]), ("timeseries", ["19"])])
+        self.assertEqual(len(feed["extensions"]), 39)
         feed_names = {e["extension"] for e in feed["extensions"]}
         self.assertNotIn("pg_textsearch", feed_names)
+        self.assertNotIn("timeseries", feed_names)
         self.assertIn("pgmq", feed_names)
         self.assertIn("system_stats", feed_names)
         self.assertIn("h3", feed_names)
@@ -1296,10 +1297,9 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertIn("pg_tle", feed_names)
         self.assertIn("pg_incremental", feed_names)
         self.assertIn("vector", feed_names)
-        self.assertIn("timeseries", feed_names)
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
-                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
+                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
                     self.assertEqual(rel["repository"], CENTRAL_REPO)
                     self.assertEqual(rel["repositoryId"], CENTRAL_REPO_ID)
                 else:
