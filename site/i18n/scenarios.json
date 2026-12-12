@@ -433,6 +433,20 @@
     "sourceBlobSha256": "122b7f4c6b6a31a4e58393c786d42771ff41f3b1abed057b49321f5d39b1ff94",
     "ja": "UNLOGGEDキューの作成とpurge_queue、およびbind_topic・send_topic・read・unbind_topicによるトピックルーティングの動作を検証します。"
   },
+  "pgq:create-extension-queue-lowlevel-and-maintenance:4fcb5657a97b9c46fd364cccd0a17b51f955f279c225c7864ea1836f7b2d3637": {
+    "extension": "pgq",
+    "scenarioId": "create-extension-queue-lowlevel-and-maintenance",
+    "sourceEn": "Runs CREATE EXTENSION pgq as superuser without preloading, verifies SQL version 3.5.2 in pg_catalog, exercises pgq.create_queue, pgq.register_consumer, pgq.insert_event (invoking pgq_lowlevel.dll pgq_insert_event_raw), SQL-driven pgq.ticker(), pgq.next_batch, pgq.get_batch_events, pgq.finish_batch, and pgq.maint_rotate_tables_step1/step2.",
+    "sourceBlobSha256": "4fcb5657a97b9c46fd364cccd0a17b51f955f279c225c7864ea1836f7b2d3637",
+    "ja": "プリロードなしでスーパーユーザーとしてCREATE EXTENSION pgqを実行し、pg_catalog内のSQLバージョン3.5.2を確認したうえで、pgq.create_queue、pgq.register_consumer、pgq.insert_event（pgq_lowlevel.dllのpgq_insert_event_rawを呼び出し）、SQL駆動のpgq.ticker()、pgq.next_batch、pgq.get_batch_events、pgq.finish_batch、およびpgq.maint_rotate_tables_step1/step2の動作を検証します。"
+  },
+  "pgq:trigger-functions-and-cleanup:1639c3a62ed74d02edbca9e2e037bd91b69d538a1075810a836f1347452f0976": {
+    "extension": "pgq",
+    "scenarioId": "trigger-functions-and-cleanup",
+    "sourceEn": "Attaches pgq.jsontriga, pgq.logutriga, and pgq.sqltriga triggers (exercising pgq_triggers.dll) to a test table, executes INSERT/UPDATE/DELETE, verifies all trigger events are queued and consumed in a batch, and cleans up with pgq.unregister_consumer, pgq.drop_queue, and DROP EXTENSION pgq.",
+    "sourceBlobSha256": "1639c3a62ed74d02edbca9e2e037bd91b69d538a1075810a836f1347452f0976",
+    "ja": "テストテーブルにpgq.jsontriga、pgq.logutriga、pgq.sqltrigaの各トリガー（pgq_triggers.dllを使用）を設定してINSERT/UPDATE/DELETEを実行し、すべてのトリガーイベントがキュー投入・バッチ消費されることを検証したうえで、pgq.unregister_consumer、pgq.drop_queue、DROP EXTENSION pgqでクリーンアップします。"
+  },
   "pgtap:tap-positive-negative-assertions:4c1e80feac15f967d2f1dceb8e8a7ecfa1f816e866060e112d81fdc2bec103d9": {
     "extension": "pgtap",
     "scenarioId": "tap-positive-negative-assertions",

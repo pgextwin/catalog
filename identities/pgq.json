@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pgq",
+  "upstreamRepository": "pgq/pgq",
+  "description": "Generic, lockless, high-performance queue extension for PostgreSQL 15–19 with C low-level and trigger functions (external pgqd ticker daemon is not bundled; schedule pgq.ticker() externally, e.g., with pg_cron).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "pgq/pgq",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "ISC",
+    "ledgerPath": "packages/pgq.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pgq/v3.5.2-windows.1",
+      "https://github.com/pgq/pgq"
+    ],
+    "windowsBinarySources": []
+  }
+}
