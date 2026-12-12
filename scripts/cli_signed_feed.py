@@ -241,11 +241,15 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
             pkg["zipProfile"] = zip_profile
         if "assetId" in row and row["assetId"] is not None:
             asset_id = row["assetId"]
-            if type(asset_id) is not int or asset_id <= 0:
+            if type(asset_id) is not int or asset_id < 0:
                 raise ValueError(f"{name}: invalid assetId")
-            pkg["assetId"] = asset_id
+            if asset_id > 0:
+                pkg["assetId"] = asset_id
 
-        release_tag = row.get("releaseTag") or f"{origin}-{version}"
+        if row.get("provider") == "osgeo" and row.get("latest") is True:
+            release_tag = "osgeo-current"
+        else:
+            release_tag = row.get("releaseTag") or f"{origin}-{version}"
         if not isinstance(release_tag, str) or not release_tag.strip() or len(release_tag) > 225:
             raise ValueError(f"{name}: invalid releaseTag")
 
@@ -255,7 +259,7 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
                 "extension": name,
                 "origin": origin,
                 "category": row.get("category") if origin == "standalone" else None,
-                "repositoryId": row.get("repositoryId"),
+                "repositoryId": row.get("repositoryId") if isinstance(row.get("repositoryId"), int) and row.get("repositoryId") > 0 else None,
                 "latestReleaseTag": None,
                 "releases": {},
             },
@@ -275,13 +279,15 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
         if "sourceRepo" in row and row["sourceRepo"]:
             rel["repository"] = row["sourceRepo"]
         if "repositoryId" in row and row["repositoryId"] is not None:
-            if type(row["repositoryId"]) is not int or row["repositoryId"] <= 0:
+            if type(row["repositoryId"]) is not int or row["repositoryId"] < 0:
                 raise ValueError(f"{name}: invalid repositoryId")
-            rel["repositoryId"] = row["repositoryId"]
+            if row["repositoryId"] > 0:
+                rel["repositoryId"] = row["repositoryId"]
         if "releaseId" in row and row["releaseId"] is not None:
-            if type(row["releaseId"]) is not int or row["releaseId"] <= 0:
+            if type(row["releaseId"]) is not int or row["releaseId"] < 0:
                 raise ValueError(f"{name}: invalid releaseId")
-            rel["releaseId"] = row["releaseId"]
+            if row["releaseId"] > 0:
+                rel["releaseId"] = row["releaseId"]
         rel["packages"].append(pkg)
 
     result = []
@@ -321,8 +327,8 @@ def merge_external_entries(extensions, external_entries):
             continue
         existing = by_name[name]
         existing_tags = {rel["releaseTag"] for rel in existing["releases"]}
-        existing_majors = {
-            (p["pgMajor"], p["version"])
+        existing_keys = {
+            (p["pgMajor"], p["version"], p["asset"])
             for rel in existing["releases"]
             for p in rel["packages"]
         }
@@ -330,10 +336,10 @@ def merge_external_entries(extensions, external_entries):
             if rel["releaseTag"] in existing_tags:
                 raise ValueError(f"{name}: duplicate releaseTag {rel['releaseTag']!r} in hybrid merge")
             for pkg in rel["packages"]:
-                key = (pkg["pgMajor"], pkg["version"])
-                if key in existing_majors:
-                    raise ValueError(f"{name}: duplicate (pgMajor, version) {key!r} in hybrid merge")
-                existing_majors.add(key)
+                key = (pkg["pgMajor"], pkg["version"], pkg["asset"])
+                if key in existing_keys:
+                    raise ValueError(f"{name}: duplicate (pgMajor, version, asset) {key!r} in hybrid merge")
+                existing_keys.add(key)
             existing_tags.add(rel["releaseTag"])
             existing["releases"].append(rel)
         existing["releases"].sort(key=lambda r: r["releaseTag"])
@@ -680,6 +686,26 @@ def build_feed(
             "latestReleaseTag": current["releaseTag"],
             "releases": signed,
         })
+
+    if external_records is None:
+        ext_path = root / "external/direct-get.json"
+        if ext_path.is_file() and not ext_path.is_symlink():
+            ext_doc = strict_object(source_bytes(root, "external/direct-get.json").decode("utf-8"))
+            if ext_doc.get("schemaVersion") != "pgextwin-external-direct-get/v1":
+                raise ValueError("Invalid external/direct-get.json schemaVersion")
+            external_records = ext_doc.get("records")
+        else:
+            external_records = []
+
+    if standalone_records is None:
+        st_path = root / "external/standalone-get.json"
+        if st_path.is_file() and not st_path.is_symlink():
+            st_doc = strict_object(source_bytes(root, "external/standalone-get.json").decode("utf-8"))
+            if st_doc.get("schemaVersion") != "pgextwin-standalone-get/v1":
+                raise ValueError("Invalid external/standalone-get.json schemaVersion")
+            standalone_records = st_doc.get("records")
+        else:
+            standalone_records = []
 
     if external_records:
         ext_entries = build_external_entries(

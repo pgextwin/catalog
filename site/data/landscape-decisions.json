@@ -55,8 +55,8 @@
   "decisions": {
     "pgroonga": {
       "reason": {
-        "en": "Waiting for signed evidence linking the Windows package to its upstream build.",
-        "ja": "Windowsパッケージと上流ビルドの対応を示す署名付きの証明を待っています。"
+        "en": "PGroonga 4.1.1 PGP signatures are verified, but third-party license evidence for bundled MRuby components (such as mruby-file-stat in LEGAL) remains unresolved.",
+        "ja": "PGroonga 4.1.1のPGP署名は検証済みですが、同梱MRubyコンポーネント（LEGAL内のmruby-file-stat等）のライセンス根拠が未解決のため分離しています。"
       }
     },
     "pg_lockout": {

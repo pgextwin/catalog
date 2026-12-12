@@ -195,18 +195,16 @@ internal static class ExternalDirectGetTests
         {
             var actual = File.ReadAllBytes("external/direct-get.json");
             var pins = Select(actual, "all");
-            foreach (var extension in new[] { "pglogical", "pg_crash" })
+            foreach (var extension in new[] { "oracle_fdw", "pglogical", "pg_crash", "pg_show_plans" })
                 check(pins.Count(pin => pin.Extension == extension) == 4,
                     "Catalog latest external support covers PG15–18: " + extension);
-            var pg14 = Select(actual, "14");
-            check(pg14.Select(pin => pin.Extension).Order(StringComparer.Ordinal)
-                .SequenceEqual(new[] { "oracle_fdw", "pgvector" }) && pg14.All(pins.Contains),
-                "Previously available PG14 originals are included in both PG14 and all");
-            check(Select(actual, "14", "oracle_fdw", "2.9.0")
-                .Single().AssetId == 442625883 &&
-                Select(actual, "14", "pgvector", "0.8.7")
-                .Single().AssetId == 661612126,
-                "PG14 exact-version selection preserves both previously published asset pins");
+            check(!pins.Any(pin => pin.Extension == "pgvector"),
+                "Community pgvector 0.8.7 is excluded from external direct-get");
+            check(Select(actual, "18", "oracle_fdw", "2.9.0")
+                .Single().AssetId == 442625860 &&
+                Select(actual, "18", "pg_show_plans", "2.1.8")
+                .Single().OriginalBytes == 41_267,
+                "PG18 exact-version selection includes oracle_fdw and CYBERTEC pg_show_plans");
             var postgis = Select(actual, "all", "postgis");
             var pgrouting401 = Select(actual, "all", "pgrouting", "4.0.1");
             var pgrouting403 = Select(actual, "all", "pgrouting", "4.0.3");

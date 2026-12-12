@@ -2,29 +2,6 @@
   "schemaVersion": "pgextwin-external-direct-get/v1",
   "records": [
     {
-      "assetId": 442625883,
-      "assetName": "oracle_fdw-2.9.0-pg14-win64.zip",
-      "extension": "oracle_fdw",
-      "originalBytes": 375533,
-      "originalProviderUrl": "https://github.com/laurenz/oracle_fdw/releases/download/ORACLE_FDW_2_9_0/oracle_fdw-2.9.0-pg14-win64.zip",
-      "originalSha256": "91a9857041c3e78981f4f554fa03cb606ff8cd0347b7cc3e3604b215f9655b2d",
-      "pgMajor": "14",
-      "releaseId": 335861225,
-      "releaseTag": "ORACLE_FDW_2_9_0",
-      "repositoryId": 14332609,
-      "sourceRepo": "laurenz/oracle_fdw",
-      "upstreamVersion": "2.9.0",
-      "license": "PostgreSQL",
-      "latest": true,
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/laurenz/oracle_fdw/blob/ORACLE_FDW_2_9_0/LICENSE",
-          "sha256": "2f370883dd4b98d73835a1dcada925d03917a1fa5dfdc8e99d4f166e2e384174",
-          "file": "LICENSE"
-        }
-      ]
-    },
-    {
       "assetId": 442625869,
       "assetName": "oracle_fdw-2.9.0-pg15-win64.zip",
       "extension": "oracle_fdw",
@@ -45,7 +22,14 @@
           "sha256": "2f370883dd4b98d73835a1dcada925d03917a1fa5dfdc8e99d4f166e2e384174",
           "file": "LICENSE"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "assetId": 442625866,
@@ -68,7 +52,14 @@
           "sha256": "2f370883dd4b98d73835a1dcada925d03917a1fa5dfdc8e99d4f166e2e384174",
           "file": "LICENSE"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "assetId": 442625846,
@@ -91,7 +82,14 @@
           "sha256": "2f370883dd4b98d73835a1dcada925d03917a1fa5dfdc8e99d4f166e2e384174",
           "file": "LICENSE"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "assetId": 442625860,
@@ -114,122 +112,14 @@
           "sha256": "2f370883dd4b98d73835a1dcada925d03917a1fa5dfdc8e99d4f166e2e384174",
           "file": "LICENSE"
         }
-      ]
-    },
-    {
-      "assetId": 661612126,
-      "assetName": "vector.v0.8.7-pg14.zip",
-      "extension": "pgvector",
-      "originalBytes": 174619,
-      "originalProviderUrl": "https://github.com/andreiramani/pgvector_pgsql_windows/releases/download/0.8.7/vector.v0.8.7-pg14.zip",
-      "originalSha256": "51dd3626905d31509e06552d16ddcc8eda2ac47d1e84eb923d2aff9207716ee7",
-      "pgMajor": "14",
-      "releaseId": 419235203,
-      "releaseTag": "0.8.7",
-      "repositoryId": 838202416,
-      "sourceRepo": "andreiramani/pgvector_pgsql_windows",
-      "upstreamVersion": "0.8.7",
-      "license": "PostgreSQL",
-      "latest": true,
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/pgvector/pgvector/blob/v0.8.7/LICENSE",
-          "sha256": "6bba9ebeb73e27477463b05e5ef1bf303bccbddb3db9bbc95905d351604d6a87",
-          "file": "LICENSE"
-        }
-      ]
-    },
-    {
-      "assetId": 661612214,
-      "assetName": "vector.v0.8.7-pg15.zip",
-      "extension": "pgvector",
-      "originalBytes": 174667,
-      "originalProviderUrl": "https://github.com/andreiramani/pgvector_pgsql_windows/releases/download/0.8.7/vector.v0.8.7-pg15.zip",
-      "originalSha256": "33562f2d2bab702a7d6f68b7d53c98e52480eb039c6635164d6b4cfcfdf40cc9",
-      "pgMajor": "15",
-      "releaseId": 419235203,
-      "releaseTag": "0.8.7",
-      "repositoryId": 838202416,
-      "sourceRepo": "andreiramani/pgvector_pgsql_windows",
-      "upstreamVersion": "0.8.7",
-      "license": "PostgreSQL",
-      "latest": true,
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/pgvector/pgvector/blob/v0.8.7/LICENSE",
-          "sha256": "6bba9ebeb73e27477463b05e5ef1bf303bccbddb3db9bbc95905d351604d6a87",
-          "file": "LICENSE"
-        }
-      ]
-    },
-    {
-      "assetId": 661612305,
-      "assetName": "vector.v0.8.7-pg16.zip",
-      "extension": "pgvector",
-      "originalBytes": 174594,
-      "originalProviderUrl": "https://github.com/andreiramani/pgvector_pgsql_windows/releases/download/0.8.7/vector.v0.8.7-pg16.zip",
-      "originalSha256": "69dee8f237966a5b87ec109ec8ed619613432940a8e6150a1d0da627fc0f2f7e",
-      "pgMajor": "16",
-      "releaseId": 419235203,
-      "releaseTag": "0.8.7",
-      "repositoryId": 838202416,
-      "sourceRepo": "andreiramani/pgvector_pgsql_windows",
-      "upstreamVersion": "0.8.7",
-      "license": "PostgreSQL",
-      "latest": true,
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/pgvector/pgvector/blob/v0.8.7/LICENSE",
-          "sha256": "6bba9ebeb73e27477463b05e5ef1bf303bccbddb3db9bbc95905d351604d6a87",
-          "file": "LICENSE"
-        }
-      ]
-    },
-    {
-      "assetId": 661612406,
-      "assetName": "vector.v0.8.7-pg17.zip",
-      "extension": "pgvector",
-      "originalBytes": 174653,
-      "originalProviderUrl": "https://github.com/andreiramani/pgvector_pgsql_windows/releases/download/0.8.7/vector.v0.8.7-pg17.zip",
-      "originalSha256": "acd9d678200e856623f0b7416f6f5d132ef8606a2273ff37f0fdf8a7f2c5d7d2",
-      "pgMajor": "17",
-      "releaseId": 419235203,
-      "releaseTag": "0.8.7",
-      "repositoryId": 838202416,
-      "sourceRepo": "andreiramani/pgvector_pgsql_windows",
-      "upstreamVersion": "0.8.7",
-      "license": "PostgreSQL",
-      "latest": true,
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/pgvector/pgvector/blob/v0.8.7/LICENSE",
-          "sha256": "6bba9ebeb73e27477463b05e5ef1bf303bccbddb3db9bbc95905d351604d6a87",
-          "file": "LICENSE"
-        }
-      ]
-    },
-    {
-      "assetId": 661612613,
-      "assetName": "vector.v0.8.7-pg18.zip",
-      "extension": "pgvector",
-      "originalBytes": 174796,
-      "originalProviderUrl": "https://github.com/andreiramani/pgvector_pgsql_windows/releases/download/0.8.7/vector.v0.8.7-pg18.zip",
-      "originalSha256": "7c4ae0e2b2cb1e547779209a34a7d3f05b82fd7912818bf3d7042266eda87e7d",
-      "pgMajor": "18",
-      "releaseId": 419235203,
-      "releaseTag": "0.8.7",
-      "repositoryId": 838202416,
-      "sourceRepo": "andreiramani/pgvector_pgsql_windows",
-      "upstreamVersion": "0.8.7",
-      "license": "PostgreSQL",
-      "latest": true,
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/pgvector/pgvector/blob/v0.8.7/LICENSE",
-          "sha256": "6bba9ebeb73e27477463b05e5ef1bf303bccbddb3db9bbc95905d351604d6a87",
-          "file": "LICENSE"
-        }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "assetId": 616203967,
@@ -252,7 +142,14 @@
           "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
           "file": "LICENSE"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "extension": "pglogical",
@@ -285,7 +182,14 @@
           "file": "THIRD_PARTY_NOTICES.md",
           "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "extension": "pg_crash",
@@ -293,11 +197,8 @@
       "upstreamVersion": "0.3",
       "latest": true,
       "sourceRepo": "cybertec-postgresql/pg_crash",
-      "repositoryId": 0,
       "releaseTag": "v0.3",
-      "releaseId": 0,
       "assetName": "pg_crash-15-public-v0.3-1.zip",
-      "assetId": 0,
       "originalBytes": 44130,
       "originalSha256": "161401c96ffe585ca51f80a0c7d88f2af1796ee3e39c02d064fd0dce04d524f0",
       "originalProviderUrl": "https://repository.cybertec.at/windows/public/15/extension/pg_crash-15-public-v0.3-1.zip",
@@ -308,7 +209,17 @@
           "file": "LICENSE",
           "sha256": "2f46c1fb5f198a51b9b0e11986ac92a605543d42c41d872823765f59fedfef3e"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pglogical",
@@ -341,7 +252,14 @@
           "file": "THIRD_PARTY_NOTICES.md",
           "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "extension": "pg_crash",
@@ -349,11 +267,8 @@
       "upstreamVersion": "0.3",
       "latest": true,
       "sourceRepo": "cybertec-postgresql/pg_crash",
-      "repositoryId": 0,
       "releaseTag": "v0.3",
-      "releaseId": 0,
       "assetName": "pg_crash-16-public-v0.3-1.zip",
-      "assetId": 0,
       "originalBytes": 44275,
       "originalSha256": "94da1cd1acbe2f146bdb2233a27f2e5a69a1ea5a604bf97575d8c7994f2547c5",
       "originalProviderUrl": "https://repository.cybertec.at/windows/public/16/extension/pg_crash-16-public-v0.3-1.zip",
@@ -364,7 +279,17 @@
           "file": "LICENSE",
           "sha256": "2f46c1fb5f198a51b9b0e11986ac92a605543d42c41d872823765f59fedfef3e"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pglogical",
@@ -397,7 +322,14 @@
           "file": "THIRD_PARTY_NOTICES.md",
           "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "extension": "pg_crash",
@@ -405,11 +337,8 @@
       "upstreamVersion": "0.3",
       "latest": true,
       "sourceRepo": "cybertec-postgresql/pg_crash",
-      "repositoryId": 0,
       "releaseTag": "v0.3",
-      "releaseId": 0,
       "assetName": "pg_crash-17-public-v0.3-1.zip",
-      "assetId": 0,
       "originalBytes": 34325,
       "originalSha256": "808f56bd6c4bf3bc3e526ad5c971535a01fd7909ba71ff7b4dc2359f22590358",
       "originalProviderUrl": "https://repository.cybertec.at/windows/public/17/extension/pg_crash-17-public-v0.3-1.zip",
@@ -420,7 +349,17 @@
           "file": "LICENSE",
           "sha256": "2f46c1fb5f198a51b9b0e11986ac92a605543d42c41d872823765f59fedfef3e"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "extension": "pglogical",
@@ -453,7 +392,14 @@
           "file": "THIRD_PARTY_NOTICES.md",
           "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "extension": "pg_crash",
@@ -461,11 +407,8 @@
       "upstreamVersion": "0.3",
       "latest": true,
       "sourceRepo": "cybertec-postgresql/pg_crash",
-      "repositoryId": 0,
       "releaseTag": "v0.3",
-      "releaseId": 0,
       "assetName": "pg_crash-18-public-v0.3-1.zip",
-      "assetId": 0,
       "originalBytes": 34331,
       "originalSha256": "37b9dbb8e38500efd9264656decb3a60eaf984c50fc7e67b36b61652e7605cb7",
       "originalProviderUrl": "https://repository.cybertec.at/windows/public/18/extension/pg_crash-18-public-v0.3-1.zip",
@@ -476,18 +419,25 @@
           "file": "LICENSE",
           "sha256": "2f46c1fb5f198a51b9b0e11986ac92a605543d42c41d872823765f59fedfef3e"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
       "extension": "postgis",
       "pgMajor": "15",
       "sourceRepo": "postgis/postgis",
-      "repositoryId": 0,
       "releaseTag": "3.6.2",
-      "releaseId": 0,
       "assetName": "postgis-bundle-pg15-3.6.2x64.zip",
-      "assetId": 0,
       "originalBytes": 123986945,
       "originalSha256": "520c3fd7ebf95050d8d89dc1b626f4f43111a3d726f60b73bbbbbd95784688eb",
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg15/archive/postgis-bundle-pg15-3.6.2x64.zip",
@@ -511,18 +461,25 @@
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
         }
-      ]
+      ],
+      "zipProfile": "large-bundle",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
       "extension": "postgis",
       "pgMajor": "16",
       "sourceRepo": "postgis/postgis",
-      "repositoryId": 0,
       "releaseTag": "3.7.0",
-      "releaseId": 0,
       "assetName": "postgis-bundle-pg16-3.7.0x64.zip",
-      "assetId": 0,
       "originalBytes": 83902932,
       "originalSha256": "d7e6f505f44e8ae1668a87b79104713fe39fe8ef3dbb4cee5ece9b32874a654a",
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg16/postgis-bundle-pg16-3.7.0x64.zip",
@@ -546,18 +503,25 @@
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
         }
-      ]
+      ],
+      "zipProfile": "large-bundle",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
       "extension": "postgis",
       "pgMajor": "17",
       "sourceRepo": "postgis/postgis",
-      "repositoryId": 0,
       "releaseTag": "3.7.0",
-      "releaseId": 0,
       "assetName": "postgis-bundle-pg17-3.7.0x64.zip",
-      "assetId": 0,
       "originalBytes": 83936374,
       "originalSha256": "719f633cb69fc847edb8caed5bf2e90e6c2c5f41dad198272ab9e1f4aadaeb76",
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg17/postgis-bundle-pg17-3.7.0x64.zip",
@@ -581,18 +545,25 @@
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
         }
-      ]
+      ],
+      "zipProfile": "large-bundle",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
       "extension": "postgis",
       "pgMajor": "18",
       "sourceRepo": "postgis/postgis",
-      "repositoryId": 0,
       "releaseTag": "3.7.0",
-      "releaseId": 0,
       "assetName": "postgis-bundle-pg18-3.7.0x64.zip",
-      "assetId": 0,
       "originalBytes": 83605951,
       "originalSha256": "c24d2407b4a5b8a7511d8e6f400de0bac8c214d93323b409516eab89bb474077",
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg18/postgis-bundle-pg18-3.7.0x64.zip",
@@ -616,18 +587,25 @@
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
         }
-      ]
+      ],
+      "zipProfile": "large-bundle",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     },
     {
       "provider": "osgeo",
       "extension": "postgis",
       "pgMajor": "19",
       "sourceRepo": "postgis/postgis",
-      "repositoryId": 0,
       "releaseTag": "3.7.0",
-      "releaseId": 0,
       "assetName": "postgis-bundle-pg19-3.7.0x64.zip",
-      "assetId": 0,
       "originalBytes": 83588096,
       "originalSha256": "a5a3d6b6085cd3cb014e76eb8c91b7b53b11353c126e320a31b1c968d18e9a19",
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg19/postgis-bundle-pg19-3.7.0x64.zip",
@@ -651,7 +629,137 @@
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
         }
-      ]
+      ],
+      "zipProfile": "large-bundle",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "OSGeo bundle ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      },
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
+    },
+    {
+      "extension": "pg_show_plans",
+      "pgMajor": "15",
+      "upstreamVersion": "2.1.8",
+      "latest": true,
+      "sourceRepo": "cybertec-postgresql/pg_show_plans",
+      "releaseTag": "cybertec-v2.1.8-1",
+      "assetName": "pg_show_plans-15-public-v2.1.8-1.zip",
+      "originalBytes": 69609,
+      "originalSha256": "9b40d733da7b308d8e8a4cd7b6ee236b924962699967504b1cd524125cc4ac1a",
+      "originalProviderUrl": "https://repository.cybertec.at/windows/public/15/extension/pg_show_plans-15-public-v2.1.8-1.zip",
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC official ZIP bytes, size, and structure verified at intake and pinned by SHA-256 (hybrid with pgextwin central)."
+      },
+      "license": "PostgreSQL",
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/cybertec-postgresql/pg_show_plans/blob/92ecb21f8f2307a4bc7db8f01623599e75930fc2/LICENSE",
+          "file": "LICENSE",
+          "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
+        }
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
+    },
+    {
+      "extension": "pg_show_plans",
+      "pgMajor": "16",
+      "upstreamVersion": "2.1.8",
+      "latest": true,
+      "sourceRepo": "cybertec-postgresql/pg_show_plans",
+      "releaseTag": "cybertec-v2.1.8-1",
+      "assetName": "pg_show_plans-16-public-v2.1.8-1.zip",
+      "originalBytes": 70171,
+      "originalSha256": "eee84e28e3d7d779bb67af5ecb7605451e0eab04e2a9db9960b1c50d0460bd89",
+      "originalProviderUrl": "https://repository.cybertec.at/windows/public/16/extension/pg_show_plans-16-public-v2.1.8-1.zip",
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC official ZIP bytes, size, and structure verified at intake and pinned by SHA-256 (hybrid with pgextwin central)."
+      },
+      "license": "PostgreSQL",
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/cybertec-postgresql/pg_show_plans/blob/92ecb21f8f2307a4bc7db8f01623599e75930fc2/LICENSE",
+          "file": "LICENSE",
+          "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
+        }
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
+    },
+    {
+      "extension": "pg_show_plans",
+      "pgMajor": "17",
+      "upstreamVersion": "2.1.8",
+      "latest": true,
+      "sourceRepo": "cybertec-postgresql/pg_show_plans",
+      "releaseTag": "cybertec-v2.1.8-1",
+      "assetName": "pg_show_plans-17-public-v2.1.8-1.zip",
+      "originalBytes": 41278,
+      "originalSha256": "0335c1d7682424fd6f8ebe093f9c07218389b1b9985decabaa896b7c2b5fdee5",
+      "originalProviderUrl": "https://repository.cybertec.at/windows/public/17/extension/pg_show_plans-17-public-v2.1.8-1.zip",
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC official ZIP bytes, size, and structure verified at intake and pinned by SHA-256 (hybrid with pgextwin central)."
+      },
+      "license": "PostgreSQL",
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/cybertec-postgresql/pg_show_plans/blob/92ecb21f8f2307a4bc7db8f01623599e75930fc2/LICENSE",
+          "file": "LICENSE",
+          "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
+        }
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
+    },
+    {
+      "extension": "pg_show_plans",
+      "pgMajor": "18",
+      "upstreamVersion": "2.1.8",
+      "latest": true,
+      "sourceRepo": "cybertec-postgresql/pg_show_plans",
+      "releaseTag": "cybertec-v2.1.8-1",
+      "assetName": "pg_show_plans-18-public-v2.1.8-1.zip",
+      "originalBytes": 41267,
+      "originalSha256": "d1e9a3200f998945b76a3a7d78774df570b728f02c49a570d7c1944a78c6c491",
+      "originalProviderUrl": "https://repository.cybertec.at/windows/public/18/extension/pg_show_plans-18-public-v2.1.8-1.zip",
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "CYBERTEC official ZIP bytes, size, and structure verified at intake and pinned by SHA-256 (hybrid with pgextwin central)."
+      },
+      "license": "PostgreSQL",
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/cybertec-postgresql/pg_show_plans/blob/92ecb21f8f2307a4bc7db8f01623599e75930fc2/LICENSE",
+          "file": "LICENSE",
+          "sha256": "a6258ba92e55c3ed3eb7c94b629fb85b4454844fced4956325c7eba577e1ffe0"
+        }
+      ],
+      "repositoryId": 0,
+      "releaseId": 0,
+      "assetId": 0
     }
   ]
 }

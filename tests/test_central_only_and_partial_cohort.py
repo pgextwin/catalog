@@ -414,7 +414,12 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
         admissions = package_ledger.git_admissions(ROOT)
         baseline_excluded = []
         baseline_feed = cli_signed_feed.build_feed(
-            ROOT, head_sha, load_admission=admissions, excluded_partial_cohort=baseline_excluded
+            ROOT,
+            head_sha,
+            load_admission=admissions,
+            excluded_partial_cohort=baseline_excluded,
+            external_records=[],
+            standalone_records=[],
         )
         self.assertEqual(baseline_excluded, [])
         self.assertEqual(len(baseline_feed["extensions"]), 50)

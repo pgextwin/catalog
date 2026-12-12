@@ -370,7 +370,7 @@ function main() {
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
     assert.equal(distRecords.length, 50);
     assert.equal(landscapeRegistry.length, 56);
-    assert.equal(directRecords.length, 24);
+    assert.equal(directRecords.length, 22);
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
@@ -384,7 +384,7 @@ function main() {
       distributed: 50,
       landscapeRegistry: 56,
       landscapeDisplayed: 68,
-      externalDirect: 24,
+      externalDirect: directRecords.length,
       externalStandalone: standaloneRecords.length,
     };
   });
@@ -665,7 +665,7 @@ function main() {
       "external-standalone": standaloneItemNames.size,
       candidate: 3,
       "license-excluded": 3,
-      "not-planned": 3,
+      "not-planned": 4,
     });
     const vendorMatches = siteJs.filterLandscape(filtersData.landscape, { lang: "en", sourceType: "vendor" }).map((x) => x.name).sort();
     assert.deepEqual(vendorMatches, ["pg_hint_plan", "pg_repack", "pgaudit"]);

@@ -6,8 +6,8 @@
       "heading": "Download packages with the Windows CLI",
       "commands": [
         {
-          "title": "pgvector for PostgreSQL 18",
-          "command": ".\\pgextwin.exe download pgvector --pg 18"
+          "title": "oracle_fdw for PostgreSQL 18",
+          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
         },
         {
           "title": "pgextwin ZIPs for PostgreSQL 18",
@@ -23,8 +23,8 @@
       "heading": "Windows CLIでパッケージを取得",
       "commands": [
         {
-          "title": "PostgreSQL 18用のpgvector",
-          "command": ".\\pgextwin.exe download pgvector --pg 18"
+          "title": "PostgreSQL 18用のoracle_fdw",
+          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
         },
         {
           "title": "PostgreSQL 18用のpgextwin配布ZIP",
@@ -99,12 +99,12 @@
       "examplesHeading": "Examples",
       "examples": [
         {
-          "title": "Download pgvector for PostgreSQL 18",
-          "command": ".\\pgextwin.exe download pgvector --pg 18"
+          "title": "Download oracle_fdw for PostgreSQL 18",
+          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
         },
         {
-          "title": "Download pgvector 0.8.7 for PostgreSQL 18",
-          "command": ".\\pgextwin.exe download pgvector --version 0.8.7 --pg 18"
+          "title": "Download oracle_fdw 2.9.0 for PostgreSQL 18",
+          "command": ".\\pgextwin.exe download oracle_fdw --version 2.9.0 --pg 18"
         },
         {
           "title": "Download HypoPG 1.4.4 for PostgreSQL 15",
@@ -140,7 +140,7 @@
         }
       ],
       "includedHeading": "Current external selection",
-      "includedFooter": "The CLI reads the current selection from the Catalog’s download records. No expiring approval is needed, and every downloaded file is verified against its pinned SHA-256 and size. Downloads also work on machines without PostgreSQL installed.",
+      "includedFooter": "The CLI reads the current selection from the unified signed Catalog feed v4. Every downloaded file is verified against its pinned SHA-256, size, and archive structure. Downloads also work on machines without PostgreSQL installed.",
       "flowEyebrow": "Three steps to download",
       "flowHeading": "Three steps to download",
       "flowSteps": [
@@ -238,12 +238,12 @@
       "examplesHeading": "コマンド例",
       "examples": [
         {
-          "title": "PostgreSQL 18用のpgvectorを取得",
-          "command": ".\\pgextwin.exe download pgvector --pg 18"
+          "title": "PostgreSQL 18用のoracle_fdwを取得",
+          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
         },
         {
-          "title": "PostgreSQL 18用のpgvector 0.8.7を取得",
-          "command": ".\\pgextwin.exe download pgvector --version 0.8.7 --pg 18"
+          "title": "PostgreSQL 18用のoracle_fdw 2.9.0を取得",
+          "command": ".\\pgextwin.exe download oracle_fdw --version 2.9.0 --pg 18"
         },
         {
           "title": "PostgreSQL 15用のHypoPG 1.4.4を取得",
@@ -279,7 +279,7 @@
         }
       ],
       "includedHeading": "現在の外部ダウンロード対象",
-      "includedFooter": "CLIはカタログの取得レコードから最新の対象一覧を読み込みます。期限付きの許可は不要で、取得したファイルはハッシュとサイズで照合します。PostgreSQLがインストールされていない環境でも、ダウンロードのみに使えます。",
+      "includedFooter": "CLIは統一署名付きカタログフィードv4から最新の対象一覧を読み込みます。取得したファイルはSHA-256、ファイルサイズ、アーカイブ構造で照合します。PostgreSQLがインストールされていない環境でも、ダウンロードのみに使えます。",
       "flowEyebrow": "使い方は3ステップ",
       "flowHeading": "使い方は3ステップ",
       "flowSteps": [

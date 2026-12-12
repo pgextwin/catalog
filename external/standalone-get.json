@@ -23,7 +23,14 @@
           "file": "pgbouncer-1.26.1-windows-x86_64/COPYRIGHT",
           "sha256": "d7388fd779866b8eef57ce88801169027a4ca1e936c7d1ab4e6537eee95c6477"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "item": "psqlodbc",
@@ -47,7 +54,13 @@
           "file": "installer/lgpl.rtf (MSI LicenseAgreementDlg LicenseText)",
           "sha256": "46877f59ecaf27ce07f67f5645b5bec7d9f9628f2e1c047fbd99a3be980870cd"
         }
-      ]
+      ],
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release MSI bytes and size verified at intake and pinned by SHA-256."
+      }
     },
     {
       "item": "psqlodbc",
@@ -71,7 +84,13 @@
           "file": "installer/lgpl.rtf (MSI LicenseAgreementDlg LicenseText)",
           "sha256": "46877f59ecaf27ce07f67f5645b5bec7d9f9628f2e1c047fbd99a3be980870cd"
         }
-      ]
+      ],
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release MSI bytes and size verified at intake and pinned by SHA-256."
+      }
     }
   ]
 }
