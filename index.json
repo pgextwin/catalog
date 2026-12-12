@@ -47,6 +47,7 @@
     "roaringbitmap",
     "rum",
     "set_user",
+    "sslutils",
     "system_stats",
     "timeseries",
     "vector",
@@ -346,6 +347,12 @@
       "path": "identities/set_user.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/set_user.json"
+    },
+    {
+      "name": "sslutils",
+      "path": "identities/sslutils.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/sslutils.json"
     },
     {
       "name": "system_stats",
