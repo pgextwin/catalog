@@ -477,15 +477,10 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
             ledger_doc = json.loads((ROOT / "packages" / f"{ext}.json").read_text(encoding="utf-8"))
             latest = package_ledger.current_release(ledger_doc)
             majors = {pkg["pgMajor"] for pkg in latest["packages"]}
-            if not required <= majors:
-                if latest.get("repository") == "pgextwin/build" and (majors & allowed):
-                    excluded.append(ext)
-                    continue
-                self.fail(f"Unexpected non-central partial cohort: {ext}")
-            for major in required:
+            if not (majors & allowed):
+                self.fail(f"Unexpected empty allowed cohort: {ext}")
+            for major in sorted(majors & allowed, key=int):
                 expected_pairs.add((ext, major))
-            if optional and optional in majors:
-                expected_pairs.add((ext, optional))
 
         head_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         feed_excluded = []
@@ -502,8 +497,9 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
             if rel["releaseTag"] == entry["latestReleaseTag"]
             for pkg in rel["packages"]
         }
-        self.assertEqual(excluded, [name for name, _ in feed_excluded])
-        self.assertIn("pg_textsearch", excluded)
+        self.assertEqual(feed_excluded, [])
+        self.assertIn(("pg_textsearch", "17"), feed_latest_pairs)
+        self.assertIn(("timescaledb", "16"), feed_latest_pairs)
         self.assertEqual(expected_pairs, feed_latest_pairs)
         self.assertGreater(len(expected_pairs), 0)
 

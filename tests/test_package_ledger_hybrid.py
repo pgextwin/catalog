@@ -1109,8 +1109,9 @@ class PackageLedgerHybridTests(unittest.TestCase):
         ext_entry = [e for e in feed["extensions"] if e["extension"] == "pg_permissions"][0]
         self.assertEqual(ext_entry["latestReleaseTag"], "pg_permissions/v1.8-windows.1")
         by_tag = {r["releaseTag"]: r for r in ext_entry["releases"]}
-        self.assertNotIn("repository", by_tag["v1.4.1-windows.2"])
-        self.assertNotIn("repositoryId", by_tag["v1.4.1-windows.2"])
+        self.assertEqual(by_tag["v1.4.1-windows.2"]["origin"], "legacy")
+        self.assertEqual(by_tag["v1.4.1-windows.2"]["repository"], "pgextwin/pg_permissions")
+        self.assertEqual(by_tag["v1.4.1-windows.2"]["repositoryId"], 1458495085)
         self.assertEqual(by_tag["pg_permissions/v1.7-windows.1"]["repository"], CENTRAL_REPO)
         self.assertEqual(by_tag["pg_permissions/v1.7-windows.1"]["repositoryId"], CENTRAL_REPO_ID)
         self.assertEqual(by_tag["pg_permissions/v1.8-windows.1"]["repository"], CENTRAL_REPO)
@@ -1277,13 +1278,12 @@ class PackageLedgerHybridTests(unittest.TestCase):
         ).strip()
         excluded = []
         feed = cli_signed_feed.build_feed(ROOT, head_sha, excluded_partial_cohort=excluded)
-        # Option A: pg_textsearch (PG17-19 only) is explicitly excluded from the v3 feed
-        # so shipped CLI clients only see the 33 full-cohort extensions (including pgmq, system_stats, h3, duckdb_fdw, powa, index_advisor, and rum).
-        self.assertEqual(excluded, [("pg_textsearch", ["15", "16"]), ("timescaledb", ["15"])])
-        self.assertEqual(len(feed["extensions"]), 48)
+        # Unified v4 feed allows partial cohorts: all 50 self-built extensions (including pg_textsearch and timescaledb) are included.
+        self.assertEqual(excluded, [])
+        self.assertEqual(len(feed["extensions"]), 50)
         feed_names = {e["extension"] for e in feed["extensions"]}
-        self.assertNotIn("pg_textsearch", feed_names)
-        self.assertNotIn("timescaledb", feed_names)
+        self.assertIn("pg_textsearch", feed_names)
+        self.assertIn("timescaledb", feed_names)
         self.assertIn("pgmq", feed_names)
         self.assertIn("system_stats", feed_names)
         self.assertIn("h3", feed_names)
@@ -1308,12 +1308,14 @@ class PackageLedgerHybridTests(unittest.TestCase):
         self.assertIn("sslutils", feed_names)
         for ext in feed["extensions"]:
             for rel in ext["releases"]:
-                if ext["extension"] in {"pg_permissions", "pg_bigm", "pgaudit", "pg_track_settings", "pgtap", "pg_profile", "hypopg", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_partman", "pg_variables", "pg_store_plans", "pg_cron", "plpgsql_check", "pg_ivm", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "pg_dbms_metadata", "pgfr_record", "pgfr_analyze", "pg_statviz", "pgfaceting", "pgbouncer_fdw", "pgq", "sslutils"} and rel["releaseTag"].startswith(f"{ext['extension']}/"):
+                if rel["releaseTag"].startswith(f"{ext['extension']}/"):
+                    self.assertEqual(rel["origin"], "central")
                     self.assertEqual(rel["repository"], CENTRAL_REPO)
                     self.assertEqual(rel["repositoryId"], CENTRAL_REPO_ID)
                 else:
-                    self.assertNotIn("repository", rel)
-                    self.assertNotIn("repositoryId", rel)
+                    self.assertEqual(rel["origin"], "legacy")
+                    self.assertEqual(rel["repository"], "pgextwin/" + ext["extension"])
+                    self.assertIsInstance(rel["repositoryId"], int)
 
 
 if __name__ == "__main__":

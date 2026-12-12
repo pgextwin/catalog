@@ -50,6 +50,9 @@ class CatalogFeedPublicationGate(unittest.TestCase):
         self.assertEqual(self.workflow.count("if: needs.gate.outputs.source != ''"), 2)
         self.assertIn("CATALOG_FEED_NOOP_NO_PUBLIC_RECORD_CHANGE", self.workflow)
         self.assertTrue(self.accepted(["config/cli-feed-majors.json"]))
+        self.assertTrue(self.accepted(["scripts/cli_signed_feed.py"]))
+        self.assertTrue(self.accepted(["external/direct-get.json"]))
+        self.assertTrue(self.accepted(["external/standalone-get.json"]))
         self.assertFalse(self.accepted(["tests/test_cli_signed_feed.py"]))
         self.assertLess(
             self.workflow.index("CATALOG_FEED_NOOP_NO_PUBLIC_RECORD_CHANGE"),
