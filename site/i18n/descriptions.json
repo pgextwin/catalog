@@ -282,6 +282,13 @@
     "sourceBlobSha256": "c9ec4287fc7d8f780e0f4ccaa799403caeb20e7b3a3378d69a96c7f3f0411294",
     "ja": "OSレベルのCPU・メモリ・ディスク・ネットワーク・プロセス統計を監視するPostgreSQL拡張機能（事前ロード不要、SQL default_version 4.0、非スーパーユーザーにはmonitor_system_statsロールを付与）。"
   },
+  "timeseries.distribution": {
+    "extension": "timeseries",
+    "purpose": "distribution",
+    "sourceEn": "Pure SQL/PLpgSQL time-series convenience API for PostgreSQL 15–18 built on pg_partman and pg_cron (range partitioning, retention policies, and query helpers; PostgreSQL 19 unsupported upstream).",
+    "sourceBlobSha256": "149fa8d7a7c973df9b99c1efd0c16344f87f3946809168443002292cec6c995f",
+    "ja": "pg_partmanとpg_cronを基盤にレンジパーティショニング・リテンション管理・時系列クエリ補助関数を提供する、PostgreSQL 15〜18向けの純SQL/PLpgSQL時系列データ管理API拡張機能（PostgreSQL 19は上流未検証のため対象外）。"
+  },
   "vector.distribution": {
     "extension": "vector",
     "purpose": "distribution",
@@ -627,6 +634,13 @@
     "sourceBlobSha256": "a1b870f498156af4048d59daaeb5942aadf8e8622d75c249edb2a348513893c0",
     "ja": "時系列データのハイパーテーブルと圧縮。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "timeseries.landscape": {
+    "extension": "timeseries",
+    "purpose": "landscape",
+    "sourceEn": "Pure SQL/PLpgSQL time-series convenience API for PostgreSQL 15–18 built on pg_partman and pg_cron (range partitioning, retention policies, and query helpers; PostgreSQL 19 unsupported upstream).",
+    "sourceBlobSha256": "149fa8d7a7c973df9b99c1efd0c16344f87f3946809168443002292cec6c995f",
+    "ja": "pg_partmanとpg_cronを基盤にレンジパーティショニング・リテンション管理・時系列クエリ補助関数を提供する、PostgreSQL 15〜18向けの純SQL/PLpgSQL時系列データ管理API拡張機能（PostgreSQL 19は上流未検証のため対象外）。"
   },
   "vector.landscape": {
     "extension": "vector",

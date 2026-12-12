@@ -41,6 +41,7 @@
     "rum",
     "set_user",
     "system_stats",
+    "timeseries",
     "vector",
     "wal2json"
   ],
@@ -307,6 +308,12 @@
       "name": "timescaledb",
       "path": "identities/timescaledb.json",
       "intakeClass": "research-only"
+    },
+    {
+      "name": "timeseries",
+      "path": "identities/timeseries.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/timeseries.json"
     },
     {
       "name": "vector",
