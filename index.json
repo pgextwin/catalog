@@ -13,6 +13,7 @@
     "orafce",
     "pg_bigm",
     "pg_cron",
+    "pg_dbms_metadata",
     "pg_failover_slots",
     "pg_hint_plan",
     "pg_incremental",
@@ -110,6 +111,12 @@
       "path": "identities/pg_cron.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pg_cron.json"
+    },
+    {
+      "name": "pg_dbms_metadata",
+      "path": "identities/pg_dbms_metadata.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pg_dbms_metadata.json"
     },
     {
       "name": "pg_failover_slots",

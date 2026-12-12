@@ -102,6 +102,20 @@
     "ja": "バックグラウンドワーカーモードで1秒間隔のcronジョブを登録し、検証用の行が挿入されることを確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_dbms_metadata:create-extension-and-metadata:a8703f5c26cd07079be509db4de364d944898fc13a945ff5f0680a7a575e8628": {
+    "extension": "pg_dbms_metadata",
+    "scenarioId": "create-extension-and-metadata",
+    "sourceEn": "Creates pg_dbms_metadata in a fresh PostgreSQL cluster without any native DLL and verifies extversion is 1.1.0, extnamespace is dbms_metadata, and extrelocatable is false.",
+    "sourceBlobSha256": "a8703f5c26cd07079be509db4de364d944898fc13a945ff5f0680a7a575e8628",
+    "ja": "新規PostgreSQLクラスタにネイティブDLLなしでpg_dbms_metadataを作成し、extversionが1.1.0、extnamespaceがdbms_metadata、extrelocatableがfalseであることを検証します。"
+  },
+  "pg_dbms_metadata:ddl-extraction-and-transform-params:c45204b67c84b25ac7d7b7b97c0ad1c50e9af5dece5f633245e9b897eae0db63": {
+    "extension": "pg_dbms_metadata",
+    "scenarioId": "ddl-extraction-and-transform-params",
+    "sourceEn": "Exercises dbms_metadata.get_ddl (TABLE, VIEW, FUNCTION), dbms_metadata.get_dependent_ddl (INDEX, CONSTRAINT), dbms_metadata.get_granted_ddl (ROLE_GRANT), and dbms_metadata.set_transform_param (SQLTERMINATOR on/DEFAULT), then cleans up with DROP EXTENSION pg_dbms_metadata.",
+    "sourceBlobSha256": "c45204b67c84b25ac7d7b7b97c0ad1c50e9af5dece5f633245e9b897eae0db63",
+    "ja": "dbms_metadata.get_ddl（TABLE・VIEW・FUNCTION）、dbms_metadata.get_dependent_ddl（INDEX・CONSTRAINT）、dbms_metadata.get_granted_ddl（ROLE_GRANT）、dbms_metadata.set_transform_param（SQLTERMINATORのon/DEFAULT）の動作を検証し、DROP EXTENSION pg_dbms_metadataによる後片付けを確認します。"
+  },
   "pg_failover_slots:preload-library-start-worker:36adfe019aa5f81977822858e29a1404645225238a6636d98314a9a7bd13f5a7": {
     "extension": "pg_failover_slots",
     "scenarioId": "preload-library-start-worker",

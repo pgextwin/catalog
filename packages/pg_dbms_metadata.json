@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_dbms_metadata",
+  "displayName": "pg_dbms_metadata",
+  "description": "Pure SQL/PLpgSQL extension implementing Oracle-compatible DBMS_METADATA DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the fixed dbms_metadata schema for PostgreSQL 15–19.",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "create-extension-and-metadata",
+        "description": "Creates pg_dbms_metadata in a fresh PostgreSQL cluster without any native DLL and verifies extversion is 1.1.0, extnamespace is dbms_metadata, and extrelocatable is false.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "ddl-extraction-and-transform-params",
+        "description": "Exercises dbms_metadata.get_ddl (TABLE, VIEW, FUNCTION), dbms_metadata.get_dependent_ddl (INDEX, CONSTRAINT), dbms_metadata.get_granted_ddl (ROLE_GRANT), and dbms_metadata.set_transform_param (SQLTERMINATOR on/DEFAULT), then cleans up with DROP EXTENSION pg_dbms_metadata.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pg_dbms_metadata/tests/test-contract.json",
+    "commit": "ac631245938bcf219103e79726b19ff303b6ea5f"
+  },
+  "upstream": {
+    "repository": "HexaCluster/pg_dbms_metadata"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479109032,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_dbms_metadata/v1.1.0-windows.1",
+      "releaseId": 479109032,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T03:01:09Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.1.0",
+          "asset": "pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip",
+          "assetId": 868339762,
+          "sha256": "ff9f8854ebc25060a48b0cdce2c771560022af1589a2bfc33fd8725b478b5fa2",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ac631245938bcf219103e79726b19ff303b6ea5f/extensions/pg_dbms_metadata/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_dbms_metadata-v1.1.0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_dbms_metadata/v1.1.0-windows.1/pg_dbms_metadata-v1.1.0-pg15-windows-x64.spdx.json",
+              "sha256": "58bf72175490cc694f95f1323645f0eac12bf3d34aaae7f9d0566f1f75aa8a95"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.1.0",
+          "asset": "pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip",
+          "assetId": 868339788,
+          "sha256": "257c2b8955a3bcb5f0df8f4e2c048d7ed893e5af713a13a6f3c9d4012165fcec",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ac631245938bcf219103e79726b19ff303b6ea5f/extensions/pg_dbms_metadata/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_dbms_metadata-v1.1.0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_dbms_metadata/v1.1.0-windows.1/pg_dbms_metadata-v1.1.0-pg16-windows-x64.spdx.json",
+              "sha256": "1763238cba98754d5234bddd121f726c8ef5da0e484a2e20caa11af3a88d92db"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.1.0",
+          "asset": "pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip",
+          "assetId": 868339818,
+          "sha256": "953c7b3339181c1357b11061752b2594d4c31a46039c3830c4a0df78490afa0e",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ac631245938bcf219103e79726b19ff303b6ea5f/extensions/pg_dbms_metadata/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_dbms_metadata-v1.1.0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_dbms_metadata/v1.1.0-windows.1/pg_dbms_metadata-v1.1.0-pg17-windows-x64.spdx.json",
+              "sha256": "156b963cd1f118acad2109873de7a040b91ffbeb0c2f8d47275fcd4dc8cf584b"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.1.0",
+          "asset": "pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip",
+          "assetId": 868339837,
+          "sha256": "ffffd5c3556dcc79ae8ee76ea740a188f3a1aca6ae3cbcacb058d07a5842fb0f",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ac631245938bcf219103e79726b19ff303b6ea5f/extensions/pg_dbms_metadata/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_dbms_metadata-v1.1.0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_dbms_metadata/v1.1.0-windows.1/pg_dbms_metadata-v1.1.0-pg18-windows-x64.spdx.json",
+              "sha256": "35def53670c6c89445eddccbf9e8502af1552a1590953b737211207af0497b55"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.1.0",
+          "asset": "pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip",
+          "assetId": 868339865,
+          "sha256": "9aa6350372ee88c8b6811d3a5b603dab83c50ecbc30439b765d35d17b2a6c43e",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ac631245938bcf219103e79726b19ff303b6ea5f/extensions/pg_dbms_metadata/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_dbms_metadata-v1.1.0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_dbms_metadata/v1.1.0-windows.1/pg_dbms_metadata-v1.1.0-pg19-windows-x64.spdx.json",
+              "sha256": "f647a9f4d5907192071277e5b97c434282b9691de99993be577001d916d50dfd"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
