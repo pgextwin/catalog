@@ -324,6 +324,13 @@
     "ja": "監査と権限管理の保護機構を備えたPostgreSQLユーザー切替機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "sslutils.distribution": {
+    "extension": "sslutils",
+    "purpose": "distribution",
+    "sourceEn": "OpenSSL-backed certificate, CSR, and CRL generation utilities for PostgreSQL 15–19 (creates the sslutils_owner role with pg_read_server_files/pg_write_server_files on CREATE EXTENSION sslutils).",
+    "sourceBlobSha256": "12b611840ba3b9face1542b0da304e37bd29d00c86723476141a190f8e6f7528",
+    "ja": "OpenSSLを用いて証明書・CSR・CRLを生成するPostgreSQL 15〜19向けユーティリティ拡張機能（CREATE EXTENSION sslutils実行時にpg_read_server_files/pg_write_server_files権限を持つsslutils_ownerロールを作成）。"
+  },
   "system_stats.distribution": {
     "extension": "system_stats",
     "purpose": "distribution",
@@ -717,6 +724,13 @@
     "sourceBlobSha256": "fe6aabed24d3b3e131b2b9e940dfce3efe85039f4d4cf2ceb42cb552c0bcbc2e",
     "ja": "権限を制御したユーザー切替。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "sslutils.landscape": {
+    "extension": "sslutils",
+    "purpose": "landscape",
+    "sourceEn": "OpenSSL-backed certificate, CSR, and CRL generation utilities for PostgreSQL 15–19 (creates the sslutils_owner role with pg_read_server_files/pg_write_server_files on CREATE EXTENSION sslutils).",
+    "sourceBlobSha256": "12b611840ba3b9face1542b0da304e37bd29d00c86723476141a190f8e6f7528",
+    "ja": "OpenSSLを用いて証明書・CSR・CRLを生成するPostgreSQL 15〜19向けユーティリティ拡張機能（CREATE EXTENSION sslutils実行時にpg_read_server_files/pg_write_server_files権限を持つsslutils_ownerロールを作成）。"
   },
   "system_stats.landscape": {
     "extension": "system_stats",

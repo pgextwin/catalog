@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "sslutils",
+  "upstreamRepository": "EnterpriseDB/sslutils",
+  "description": "OpenSSL-backed certificate, CSR, and CRL generation utilities for PostgreSQL 15–19 (creates the sslutils_owner role with pg_read_server_files/pg_write_server_files on CREATE EXTENSION sslutils).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "EnterpriseDB/sslutils",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/sslutils.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
+      "https://github.com/EnterpriseDB/sslutils"
+    ],
+    "windowsBinarySources": []
+  }
+}

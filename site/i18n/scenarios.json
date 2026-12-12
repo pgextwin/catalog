@@ -521,6 +521,20 @@
     "ja": "current_userを指定ロールへ切り替えて元の管理者に戻し、状態変更とサーバーログの切替記録を検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "sslutils:create-extension-and-version:29719e1a1b23e598e34ef91c431ec68f5f7117bc07b4a6be89f12a53b2f95214": {
+    "extension": "sslutils",
+    "scenarioId": "create-extension-and-version",
+    "sourceEn": "Runs CREATE EXTENSION sslutils, verifies pg_extension.extversion is 1.4.2, checks sslutils_version(), and confirms the sslutils_owner role is created.",
+    "sourceBlobSha256": "29719e1a1b23e598e34ef91c431ec68f5f7117bc07b4a6be89f12a53b2f95214",
+    "ja": "CREATE EXTENSION sslutilsを実行し、pg_extension.extversionが1.4.2であること、sslutils_version()の返却値、およびsslutils_ownerロールが作成されることを検証します。"
+  },
+  "sslutils:rsa-key-csr-and-self-signed-crt:aa0f74e562453bd3c7c2beb282ce2dc2a1817310a6fa79241be7394b0f098c59": {
+    "extension": "sslutils",
+    "scenarioId": "rsa-key-csr-and-self-signed-crt",
+    "sourceEn": "Generates a 2048-bit RSA private key via openssl_rsa_generate_key(2048), builds a CSR via openssl_rsa_key_to_csr(), issues a self-signed certificate via openssl_csr_to_crt(), and verifies PEM output and expiry checks before DROP EXTENSION sslutils.",
+    "sourceBlobSha256": "aa0f74e562453bd3c7c2beb282ce2dc2a1817310a6fa79241be7394b0f098c59",
+    "ja": "openssl_rsa_generate_key(2048)で2048ビットRSA秘密鍵を生成し、openssl_rsa_key_to_csr()でCSRを作成、openssl_csr_to_crt()で自己署名証明書を発行してPEM出力と有効期限チェックを検証したうえで、DROP EXTENSION sslutilsを実行します。"
+  },
   "system_stats:system-stats-wmi-and-win32-queries:e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b": {
     "extension": "system_stats",
     "scenarioId": "system-stats-wmi-and-win32-queries",

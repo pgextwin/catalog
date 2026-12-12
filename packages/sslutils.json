@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "sslutils",
+  "displayName": "sslutils",
+  "description": "OpenSSL-backed certificate, CSR, and CRL generation utilities for PostgreSQL 15–19 (creates the sslutils_owner role with pg_read_server_files/pg_write_server_files on CREATE EXTENSION sslutils).",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "create-extension-and-version",
+        "description": "Runs CREATE EXTENSION sslutils, verifies pg_extension.extversion is 1.4.2, checks sslutils_version(), and confirms the sslutils_owner role is created.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "rsa-key-csr-and-self-signed-crt",
+        "description": "Generates a 2048-bit RSA private key via openssl_rsa_generate_key(2048), builds a CSR via openssl_rsa_key_to_csr(), issues a self-signed certificate via openssl_csr_to_crt(), and verifies PEM output and expiry checks before DROP EXTENSION sslutils.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/sslutils/tests/test-contract.json",
+    "commit": "9ac20a7254f3c2949b3e19521e4a0a737e5ff04b"
+  },
+  "upstream": {
+    "repository": "EnterpriseDB/sslutils"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479378461,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "sslutils/v1.4.2-windows.1",
+      "releaseId": 479378461,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T10:32:51Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.4.2",
+          "asset": "sslutils-v1.4.2-pg15-windows-x64.zip",
+          "assetId": 869635644,
+          "sha256": "4ba365f2ab736c162d0ae3166e0c1791fcccb520b1dfdb0cbc88d167d5f0ac24",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9ac20a7254f3c2949b3e19521e4a0a737e5ff04b/extensions/sslutils/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "sslutils-v1.4.2-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/sslutils/v1.4.2-windows.1/sslutils-v1.4.2-pg15-windows-x64.spdx.json",
+              "sha256": "91b6ee836373d348281cdbb956ffd01b28bd0a8757512b2db5f9c13df6fdd65f"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.4.2",
+          "asset": "sslutils-v1.4.2-pg16-windows-x64.zip",
+          "assetId": 869635713,
+          "sha256": "f42f9c7a4c2213f305de73aae6b8fdc676bc25aacb13c3683577b1d8be0f787c",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9ac20a7254f3c2949b3e19521e4a0a737e5ff04b/extensions/sslutils/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "sslutils-v1.4.2-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/sslutils/v1.4.2-windows.1/sslutils-v1.4.2-pg16-windows-x64.spdx.json",
+              "sha256": "3136d3f94444fa2650bb7b5cef5e91c7cb957b53b5c3e991d04e2b9881fa2235"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.4.2",
+          "asset": "sslutils-v1.4.2-pg17-windows-x64.zip",
+          "assetId": 869635737,
+          "sha256": "92b28fd3e51ed46b5216247d8bf315d50ed475e2a35019bedcd0f91f7f7babd0",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9ac20a7254f3c2949b3e19521e4a0a737e5ff04b/extensions/sslutils/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "sslutils-v1.4.2-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/sslutils/v1.4.2-windows.1/sslutils-v1.4.2-pg17-windows-x64.spdx.json",
+              "sha256": "b8761d82d686f3099a6be5e8d374626b810e6673b455d4925c0f3f703e83ee64"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.4.2",
+          "asset": "sslutils-v1.4.2-pg18-windows-x64.zip",
+          "assetId": 869635775,
+          "sha256": "fade0377955eefc267980e0aa5ee762a8a9dc5235443b73daa075618b417fc43",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9ac20a7254f3c2949b3e19521e4a0a737e5ff04b/extensions/sslutils/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "sslutils-v1.4.2-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/sslutils/v1.4.2-windows.1/sslutils-v1.4.2-pg18-windows-x64.spdx.json",
+              "sha256": "1db9e124889881a7a32bb728f747cb44435a5b2766a7bf4905a88d2ac7cf28f3"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.4.2",
+          "asset": "sslutils-v1.4.2-pg19-windows-x64.zip",
+          "assetId": 869635842,
+          "sha256": "faecc92820d892dc327edf260de27c7cb010c4268cc88ba0edffcb341dec3b76",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/9ac20a7254f3c2949b3e19521e4a0a737e5ff04b/extensions/sslutils/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "sslutils-v1.4.2-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/sslutils/v1.4.2-windows.1/sslutils-v1.4.2-pg19-windows-x64.spdx.json",
+              "sha256": "fa2473e17aa56913186df6b77cee1fd3926bba32613027717ff649ec68bfc17d"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
