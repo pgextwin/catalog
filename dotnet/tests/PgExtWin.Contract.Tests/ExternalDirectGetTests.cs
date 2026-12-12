@@ -131,7 +131,9 @@ internal static class ExternalDirectGetTests
             row["sourceRepo"] = "postgis/postgis";
             row["releaseTag"] = version;
             row["assetName"] = name;
-            row["originalProviderUrl"] = $"https://download-cache.osgeo.org/postgis/windows/pg{pg}/{name}";
+            row["originalProviderUrl"] = pg == "15"
+                ? $"https://download-cache.osgeo.org/postgis/windows/pg{pg}/archive/{name}"
+                : $"https://download-cache.osgeo.org/postgis/windows/pg{pg}/{name}";
             rows.Add(row);
         }
         var bundles = Select(Bytes(), "all");
@@ -141,6 +143,21 @@ internal static class ExternalDirectGetTests
             Select(Bytes(), "all", "postgis", "3.6.2")
                 .Single() == bundles[0],
             "PostGIS, pgRouting and bulk select the same bundles using their own versions");
+        foreach (var badUrl in new[]
+        {
+            "https://download-cache.osgeo.org/postgis/windows/pg15/archive/../postgis-bundle-pg15-3.6.2x64.zip",
+            "https://download-cache.osgeo.org/postgis/windows/pg15/other/postgis-bundle-pg15-3.6.2x64.zip",
+            "https://download-cache.osgeo.org/postgis/windows/pg16/archive/postgis-bundle-pg15-3.6.2x64.zip",
+        })
+        {
+            var savedUrl = rows[0]!["originalProviderUrl"]!.DeepClone();
+            rows[0]!["originalProviderUrl"] = badUrl;
+            var badUrlDenied = false;
+            try { Select(Bytes(), "15", "postgis"); }
+            catch (InvalidDataException) { badUrlDenied = true; }
+            check(badUrlDenied, "OSGeo selection rejects non-canonical archive URL: " + badUrl);
+            rows[0]!["originalProviderUrl"] = savedUrl;
+        }
         foreach (var extension in new[] { "postgis", "pgrouting" })
         {
             var denied = false;

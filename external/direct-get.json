@@ -490,7 +490,7 @@
       "assetId": 0,
       "originalBytes": 123986945,
       "originalSha256": "520c3fd7ebf95050d8d89dc1b626f4f43111a3d726f60b73bbbbbd95784688eb",
-      "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg15/postgis-bundle-pg15-3.6.2x64.zip",
+      "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg15/archive/postgis-bundle-pg15-3.6.2x64.zip",
       "upstreamVersion": "3.6.2",
       "pgroutingVersion": "4.0.1",
       "license": "Multiple (PostGIS, pgRouting and bundled components)",
