@@ -222,6 +222,13 @@
     "ja": "PostgreSQLのセッション操作とオブジェクト操作を詳細に監査記録する拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pgfr_analyze.distribution": {
+    "extension": "pgfr_analyze",
+    "purpose": "distribution",
+    "sourceEn": "Pure SQL/PLpgSQL reporting and analysis extension for PostgreSQL 15–18 that reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance reports (requires pgfr_record and pg_cron; PostgreSQL 19 unsupported upstream).",
+    "sourceBlobSha256": "0274888c016e2da1475291090c4b59da1e7b549101e477a501b00fa5ef763d04",
+    "ja": "pgfr_recordが記録したフライトレコーダースナップショットを読み取り、事前チェック・サマリーレポート・異常検知・パフォーマンスレポートを提供するPostgreSQL 15〜18向けの純SQL/PLpgSQL分析・レポート拡張機能（pgfr_recordおよびpg_cronが必要、PostgreSQL 19は上流未対応）。"
+  },
   "pgfr_record.distribution": {
     "extension": "pgfr_record",
     "purpose": "distribution",
@@ -556,6 +563,13 @@
     "sourceBlobSha256": "7710e744fbd800b5e74db9c5fe7e6dc3fe1bb4949855c55642ff6f2c0987a1c0",
     "ja": "監査ログ取得。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pgfr_analyze.landscape": {
+    "extension": "pgfr_analyze",
+    "purpose": "landscape",
+    "sourceEn": "Pure SQL/PLpgSQL reporting and analysis extension for PostgreSQL 15–18 that reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance reports (requires pgfr_record and pg_cron; PostgreSQL 19 unsupported upstream).",
+    "sourceBlobSha256": "0274888c016e2da1475291090c4b59da1e7b549101e477a501b00fa5ef763d04",
+    "ja": "pgfr_recordが記録したフライトレコーダースナップショットを読み取り、事前チェック・サマリーレポート・異常検知・パフォーマンスレポートを提供するPostgreSQL 15〜18向けの純SQL/PLpgSQL分析・レポート拡張機能（pgfr_recordおよびpg_cronが必要、PostgreSQL 19は上流未対応）。"
   },
   "pgfr_record.landscape": {
     "extension": "pgfr_record",

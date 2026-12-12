@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pgfr_analyze",
+  "upstreamRepository": "neptunestation-com/pg_flight_recorder",
+  "description": "Pure SQL/PLpgSQL reporting and analysis extension for PostgreSQL 15–18 that reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance reports (requires pgfr_record and pg_cron; PostgreSQL 19 unsupported upstream).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "neptunestation-com/pg_flight_recorder",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "Apache-2.0",
+    "ledgerPath": "packages/pgfr_analyze.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pgfr_analyze/v2.32.1-windows.1",
+      "https://github.com/neptunestation-com/pg_flight_recorder"
+    ],
+    "windowsBinarySources": []
+  }
+}

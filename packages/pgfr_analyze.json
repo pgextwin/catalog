@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "name": "pgfr_analyze",
+  "displayName": "pgfr_analyze",
+  "description": "Pure SQL/PLpgSQL reporting and analysis extension for PostgreSQL 15–18 that reads pgfr_record flight-recorder snapshots to provide preflight checks, summary reports, anomaly detection, and performance reports (requires pgfr_record and pg_cron; PostgreSQL 19 unsupported upstream).",
+  "repository": "pgextwin/build",
+  "license": "Apache-2.0",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-applicable"
+    },
+    "functionalScenarios": [
+      {
+        "id": "dependency-staging-and-create-extension",
+        "description": "Stages SHA-256-verified pg_cron 1.6.8 from pgextwin/build and commit-verified pgfr_record 2.32.1 from the pinned upstream checkout, starts PostgreSQL with shared_preload_libraries=pg_cron,pg_stat_statements, creates pg_cron, pg_stat_statements, pgfr_record, and pgfr_analyze, and verifies pg_extension.extversion is 2.32.1.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "reporting-and-analysis-functions",
+        "description": "Takes a snapshot via pgfr_record.snapshot() and exercises pgfr_analyze.preflight_check(), summary_report(), anomaly_report(), and performance_report(), followed by clean DROP EXTENSION teardown.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pgfr_analyze/tests/test-contract.json",
+    "commit": "d91860d90e3bfd2f9572e144d3dd64b603b4dbac"
+  },
+  "upstream": {
+    "repository": "neptunestation-com/pg_flight_recorder"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 479180396,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pgfr_analyze/v2.32.1-windows.1",
+      "releaseId": 479180396,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-12T05:10:16Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.32.1",
+          "asset": "pgfr_analyze-v2.32.1-pg15-windows-x64.zip",
+          "assetId": 868690629,
+          "sha256": "ef69238b30ddf99729c4baff11e6c3aeeed2e5406a6986e4ad15fe1d8929a7f2",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/NOTICE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfr_analyze-v2.32.1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfr_analyze/v2.32.1-windows.1/pgfr_analyze-v2.32.1-pg15-windows-x64.spdx.json",
+              "sha256": "7d85be629cb38f41b292b525389c46f392f274bdf385ef46de901e71d6e48591"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.32.1",
+          "asset": "pgfr_analyze-v2.32.1-pg16-windows-x64.zip",
+          "assetId": 868690684,
+          "sha256": "16d4ca63199117ea56095db2d525283fd2429bca01532b80ccf6cd3ce981ca5f",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/NOTICE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfr_analyze-v2.32.1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfr_analyze/v2.32.1-windows.1/pgfr_analyze-v2.32.1-pg16-windows-x64.spdx.json",
+              "sha256": "699416079529aa28579ddc31390330fcb52ff3ba72f4aeaeb4edff79b2b4f225"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.32.1",
+          "asset": "pgfr_analyze-v2.32.1-pg17-windows-x64.zip",
+          "assetId": 868690726,
+          "sha256": "b8f533f8763a6680d92d6aeaca87f0fef3c9f5cd59d967d1bd7331579ce55ef1",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/NOTICE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfr_analyze-v2.32.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfr_analyze/v2.32.1-windows.1/pgfr_analyze-v2.32.1-pg17-windows-x64.spdx.json",
+              "sha256": "248ca04913dce89b5bf49c3079d6f77761fbd9aed956c44d36bc67c87cde33ba"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.32.1",
+          "asset": "pgfr_analyze-v2.32.1-pg18-windows-x64.zip",
+          "assetId": 868690756,
+          "sha256": "21fe7483278f83812c6b0d5956fdd87e37a0e58bcb4fec6ae8ef4dd252fa4cc4",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/d91860d90e3bfd2f9572e144d3dd64b603b4dbac/extensions/pgfr_analyze/licenses/NOTICE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgfr_analyze-v2.32.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgfr_analyze/v2.32.1-windows.1/pgfr_analyze-v2.32.1-pg18-windows-x64.spdx.json",
+              "sha256": "2104195a1c41375e7607c08b68fbc77738c476f8b44eeadef4c0203caa7e7fd7"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
