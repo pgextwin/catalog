@@ -246,7 +246,10 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
             if asset_id > 0:
                 pkg["assetId"] = asset_id
 
-        release_tag = row.get("releaseTag") or f"{origin}-{version}"
+        if row.get("provider") == "osgeo" and row.get("latest") is True:
+            release_tag = "osgeo-current"
+        else:
+            release_tag = row.get("releaseTag") or f"{origin}-{version}"
         if not isinstance(release_tag, str) or not release_tag.strip() or len(release_tag) > 225:
             raise ValueError(f"{name}: invalid releaseTag")
 
