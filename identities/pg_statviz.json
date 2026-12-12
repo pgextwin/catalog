@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_statviz",
+  "upstreamRepository": "vyruss/pg_statviz",
+  "description": "Pure SQL/PLpgSQL statistics snapshot and time-series analysis extension for PostgreSQL 15–19 installed into the fixed pgstatviz schema (companion Python visualization CLI is not bundled).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "vyruss/pg_statviz",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pg_statviz.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pg_statviz/v1.2.1-windows.1",
+      "https://github.com/vyruss/pg_statviz"
+    ],
+    "windowsBinarySources": []
+  }
+}

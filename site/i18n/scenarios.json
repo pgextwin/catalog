@@ -273,6 +273,20 @@
     "ja": "拡張機能のバージョン、クエリ回数、終了時の後処理を確認します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_statviz:create-extension-and-metadata:af29dd35a570eb3e290ad44e9360c1ee7eefe7cfba97bc1c62311ebace2e6c9a": {
+    "extension": "pg_statviz",
+    "scenarioId": "create-extension-and-metadata",
+    "sourceEn": "Creates pg_statviz in a fresh PostgreSQL cluster and verifies extversion is 1.2, extnamespace is pgstatviz, and extrelocatable is false.",
+    "sourceBlobSha256": "af29dd35a570eb3e290ad44e9360c1ee7eefe7cfba97bc1c62311ebace2e6c9a",
+    "ja": "新規PostgreSQLクラスターでpg_statvizを作成し、extversionが1.2、extnamespaceがpgstatviz、extrelocatableがfalseであることを検証します。"
+  },
+  "pg_statviz:snapshot-collection-and-deletion:10e037ef3975b08978a002c0f851e6ed6f693a54948ef77c36a7afb701d03140": {
+    "extension": "pg_statviz",
+    "scenarioId": "snapshot-collection-and-deletion",
+    "sourceEn": "Invokes pgstatviz.snapshot() twice, verifies snapshot rows across pgstatviz.snapshots, conn, buf, conf, db, wal (and io on PG16+), clears all snapshots with pgstatviz.delete_snapshots(), and cleans up with DROP EXTENSION pg_statviz.",
+    "sourceBlobSha256": "10e037ef3975b08978a002c0f851e6ed6f693a54948ef77c36a7afb701d03140",
+    "ja": "pgstatviz.snapshot()を2回実行し、pgstatviz.snapshots・conn・buf・conf・db・wal（およびPG16以上ではio）にスナップショット行が記録されることを検証したうえで、pgstatviz.delete_snapshots()で全スナップショットを削除し、DROP EXTENSION pg_statvizによる正常な後片付けを確認します。"
+  },
   "pg_store_plans:real-query-plan-capture:49f5c13ed29ef28c52228d6f0baa519f0261191df4a8e73ecb7b97986fb4856f": {
     "extension": "pg_store_plans",
     "scenarioId": "real-query-plan-capture",

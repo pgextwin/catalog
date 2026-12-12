@@ -168,6 +168,13 @@
     "ja": "PostgreSQLの時間区間ごとのクエリ統計を収集する拡張機能。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_statviz.distribution": {
+    "extension": "pg_statviz",
+    "purpose": "distribution",
+    "sourceEn": "Pure SQL/PLpgSQL statistics snapshot and time-series analysis extension for PostgreSQL 15–19 installed into the fixed pgstatviz schema (companion Python visualization CLI is not bundled).",
+    "sourceBlobSha256": "1e6af0e4589e02eaed533e97871c89b6ef05ce65849ba30afbff5f512d56c022",
+    "ja": "固定スキーマpgstatvizにインストールされるPostgreSQL 15〜19向けの純SQL/PLpgSQL統計スナップショット・時系列分析拡張機能（付属のPython可視化CLIは同梱されません）。"
+  },
   "pg_store_plans.distribution": {
     "extension": "pg_store_plans",
     "purpose": "distribution",
@@ -509,6 +516,13 @@
     "sourceBlobSha256": "dfc2467cb0833b1bf919d7b4b5a02ce649f2d3714285ecc6ae02602f844af449",
     "ja": "時間区間ごとのクエリ性能監視。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_statviz.landscape": {
+    "extension": "pg_statviz",
+    "purpose": "landscape",
+    "sourceEn": "Pure SQL/PLpgSQL statistics snapshot and time-series analysis extension for PostgreSQL 15–19 installed into the fixed pgstatviz schema (companion Python visualization CLI is not bundled).",
+    "sourceBlobSha256": "1e6af0e4589e02eaed533e97871c89b6ef05ce65849ba30afbff5f512d56c022",
+    "ja": "固定スキーマpgstatvizにインストールされるPostgreSQL 15〜19向けの純SQL/PLpgSQL統計スナップショット・時系列分析拡張機能（付属のPython可視化CLIは同梱されません）。"
   },
   "pg_store_plans.landscape": {
     "extension": "pg_store_plans",
