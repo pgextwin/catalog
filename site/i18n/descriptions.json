@@ -66,6 +66,13 @@
     "ja": "PostgreSQL向けのcron形式のジョブスケジューラー。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_dbms_metadata.distribution": {
+    "extension": "pg_dbms_metadata",
+    "purpose": "distribution",
+    "sourceEn": "Pure SQL/PLpgSQL extension implementing Oracle-compatible DBMS_METADATA DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the fixed dbms_metadata schema for PostgreSQL 15–19.",
+    "sourceBlobSha256": "29e308138e661c157b84e72e61f7547656934c02cfa82dabed658e0ebc2818b4",
+    "ja": "PostgreSQL 15〜19向けに固定スキーマdbms_metadata上でOracle互換のDBMS_METADATA DDL抽出関数（get_ddl・get_dependent_ddl・get_granted_ddl・set_transform_param）を提供する純SQL/PLpgSQL拡張機能（ネイティブDLL・事前ロード不要）。"
+  },
   "pg_failover_slots.distribution": {
     "extension": "pg_failover_slots",
     "purpose": "distribution",
@@ -378,6 +385,13 @@
     "sourceBlobSha256": "33d2816d744a97353e9aabb13f321ea98c8547ccf6944b984b3ef8661b6d819e",
     "ja": "cron形式のジョブスケジューラー。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_dbms_metadata.landscape": {
+    "extension": "pg_dbms_metadata",
+    "purpose": "landscape",
+    "sourceEn": "Pure SQL/PLpgSQL extension implementing Oracle-compatible DBMS_METADATA DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the fixed dbms_metadata schema for PostgreSQL 15–19.",
+    "sourceBlobSha256": "29e308138e661c157b84e72e61f7547656934c02cfa82dabed658e0ebc2818b4",
+    "ja": "PostgreSQL 15〜19向けに固定スキーマdbms_metadata上でOracle互換のDBMS_METADATA DDL抽出関数（get_ddl・get_dependent_ddl・get_granted_ddl・set_transform_param）を提供する純SQL/PLpgSQL拡張機能（ネイティブDLL・事前ロード不要）。"
   },
   "pg_failover_slots.landscape": {
     "extension": "pg_failover_slots",
