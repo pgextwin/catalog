@@ -1,6 +1,6 @@
 # 自前ビルド拡張 → 公式 Windows ビルド移行・逆移行ランブック
 
-本書は、pgextwin が自前ビルド（`pgextwin/build` central / legacy）で提供している PostgreSQL 拡張機能について、上流公式 Windows バイナリが出現または対応 PostgreSQL バージョン範囲を拡大した際の**採用ゲート**、**移行手順（自前 → 公式）**、および**逆移行手順（公式 → 自前）**を定める運用ランブックです。
+本書は、pgextwin が自前ビルド（`pgextwin/build` central / legacy）で提供している PostgreSQL 拡張機能について、上流公式 Windows バイナリが出現・版追いつき・対応 PostgreSQL バージョン範囲拡大を起こした際の**採用ゲート**、**移行手順（自前 → 公式）**、および**逆移行手順（公式 → 自前）**を定める運用ランブックです。
 
 ---
 
@@ -11,12 +11,20 @@
 - **ベースライン**: `external/official-windows-watch-baseline.json`
 - **検出源**:
   1. `packages/*.json` に登録された全自前ビルド拡張の上流 GitHub Releases（`identities/<ext>.json` の `upstreamRepository`）の Windows バイナリ資産
+     - 自前ビルド現行版・対応 PG メジャーは `packages/*.json` の先頭要素ではなく `latestReleaseId` に一致するリリースから読み取る。
+     - `.zip` アセットは HTTP Range リクエストで Central Directory のエントリ一覧を確認し、Windows バイナリ（`.dll` / `.exe` / `.msi` / `.pyd`）を含むアーカイブのみを対象とする（例: `pg_textsearch` の Linux `.deb` 同梱 `.zip` による誤検出を防止）。
   2. 既知の公式ディレクトリ:
      - CYBERTEC 公式 Windows 公開ディレクトリ（`https://repository.cybertec.at/windows/public/{15,16,17,18,19}/extension/` — `cybertec-postgresql/*` 由来拡張のみを公式として扱う）
      - OSGeo 公式 PostGIS Windows ディレクトリ（`https://download-cache.osgeo.org/postgis/windows/pg{15,16,17,18,19}/`）
 - **厳格な読み取り専用境界**:
   - 自動 PR 作成、自動切替、カタログファイル書き換え、フィード公開は一切行わない。
-  - **新規の公式 Windows ビルド検出**（`NEW_OFFICIAL_BUILD`）または **既存公式ビルドの PostgreSQL メジャー対応範囲拡大**（`PG_COVERAGE_EXPANDED`）が発生した場合のみ、重複排除付きで GitHub Issue を起票して手動ゲート審査を促す。
+  - 以下のいずれかが発生した場合のみ、重複排除付きで GitHub Issue を起票して手動ゲート審査を促す:
+    - **新規の公式 Windows ビルド検出**（`NEW_OFFICIAL_BUILD`）
+    - **既存公式ビルドの PostgreSQL メジャー対応範囲拡大**（`PG_COVERAGE_EXPANDED`）
+    - **既存公式ビルドの版追いつき**（`VERSION_CAUGHT_UP`: ベースライン時点で自前ビルド版未満だった公式ビルドが現行自前ビルド版以上へ追いつき、未採用の場合。例: `pg_permissions`・`pg_squeeze` 等の CYBERTEC 拡張）
+    - 上記 2 件の同時発生（`PG_COVERAGE_AND_VERSION_CAUGHT_UP`）
+- **現時点の保留記録**:
+  - `timescaledb` は上流公式 Windows ビルドが存在し版も自前版以上だが、公式 ZIP に TSL バイナリ（`timescaledb-tsl-*.dll`）が同梱されているため、現時点では Apache-2.0 自前ビルド方針を維持し移行保留とする（ベースラインに `holdReason` として記録）。
 
 ---
 

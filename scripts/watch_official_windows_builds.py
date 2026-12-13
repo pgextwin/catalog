@@ -4,26 +4,35 @@
 Strictly read-only metadata discovery:
 - Scans upstream GitHub Releases (from identities/*.json upstreamRepository)
   for all self-built extensions in packages/*.json.
+- Verifies .zip release assets contain actual Windows binaries (.dll/.exe/.msi/.pyd)
+  so Linux-only archives (e.g. .deb wrapped in .zip) are not misclassified.
 - Scans known official vendor directories (CYBERTEC Windows public repository,
   OSGeo PostGIS Windows directory).
 - Never inspects community/third-party build repositories.
 - Never opens PRs, switches catalog entries, or authorizes downloads.
-- Emits actionable alerts ONLY when a new official Windows build is detected
-  or when an existing official Windows build expands its PostgreSQL major
-  coverage compared to the recorded baseline and external/direct-get.json.
+- Emits actionable alerts ONLY when:
+  - a new official Windows build is detected (NEW_OFFICIAL_BUILD),
+  - an existing official Windows build expands its PostgreSQL major coverage
+    compared to the recorded baseline and external/direct-get.json
+    (PG_COVERAGE_EXPANDED), or
+  - an existing official Windows build catches up to or exceeds the current
+    self-built version after previously lagging behind it (VERSION_CAUGHT_UP).
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
+import struct
 import sys
 import time
 import urllib.error
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -43,6 +52,7 @@ CYBERTEC_BASE_URL = "https://repository.cybertec.at/windows/public"
 OSGEO_BASE_URL = "https://download-cache.osgeo.org/postgis/windows"
 
 WINDOWS_ARCHIVE_EXTS = (".zip", ".msi", ".exe", ".7z", ".dll")
+WINDOWS_BINARY_INNER_EXTS = (".dll", ".exe", ".msi", ".pyd")
 NON_WINDOWS_TOKENS = (
     "linux",
     "darwin",
@@ -66,6 +76,10 @@ NON_WINDOWS_TOKENS = (
 )
 WINDOWS_TOKEN_RE = re.compile(
     r"(?:^|[^a-z0-9])(win(?:32|64)?|windows|msvc|mingw|x64|amd64|win-x64|windows-x64|windows-amd64)(?:[^a-z0-9]|$)",
+    re.IGNORECASE,
+)
+EXPLICIT_WINDOWS_TOKEN_RE = re.compile(
+    r"(?:^|[^a-z0-9])(win(?:32|64)?|windows|msvc|mingw|win-x64|windows-x64|windows-amd64)(?:[^a-z0-9]|$)",
     re.IGNORECASE,
 )
 SIGNATURE_EXTS = (".asc", ".sig", ".sigstore.json", ".pem", ".minisig")
@@ -108,6 +122,117 @@ def is_windows_binary_asset(asset_name: str) -> bool:
     return bool(WINDOWS_TOKEN_RE.search(low))
 
 
+def has_explicit_windows_token(asset_name: str) -> bool:
+    return bool(EXPLICIT_WINDOWS_TOKEN_RE.search(asset_name.lower()))
+
+
+def is_windows_zip_contents(entries: list[str]) -> bool:
+    """Return True iff the ZIP entry list contains at least one Windows binary."""
+    for entry in entries:
+        low = entry.strip().lower()
+        if not low or low.endswith("/"):
+            continue
+        if any(low.endswith(ext) for ext in WINDOWS_BINARY_INNER_EXTS):
+            return True
+    return False
+
+
+def parse_zip_central_directory_names(
+    buf: bytes,
+    buf_start: int = 0,
+) -> tuple[list[str] | None, tuple[int, int] | None]:
+    """Parse ZIP entry names from a buffer containing the End of Central Directory.
+
+    Returns:
+      (names, None) when the Central Directory was parsed from buf.
+      (None, (cd_offset, cd_size)) when the EOCD was found but the Central Directory
+          lies outside buf and needs a targeted byte-range fetch.
+      (None, None) when EOCD is absent or ZIP64 fallback is needed.
+    """
+    eocd_pos = buf.rfind(b"PK\x05\x06")
+    if eocd_pos < 0 or len(buf) - eocd_pos < 22:
+        return None, None
+    cd_size, cd_offset = struct.unpack_from("<II", buf, eocd_pos + 12)
+    if cd_size == 0xFFFFFFFF or cd_offset == 0xFFFFFFFF:
+        return None, None
+    if cd_offset >= buf_start and (cd_offset - buf_start) + cd_size <= len(buf):
+        cd = buf[cd_offset - buf_start : cd_offset - buf_start + cd_size]
+        return _parse_cd_entries(cd), None
+    return None, (cd_offset, cd_size)
+
+
+def _parse_cd_entries(cd: bytes) -> list[str]:
+    names: list[str] = []
+    pos = 0
+    while pos + 46 <= len(cd):
+        if cd[pos : pos + 4] != b"PK\x01\x02":
+            break
+        fname_len, extra_len, comment_len = struct.unpack_from("<HHH", cd, pos + 28)
+        end = pos + 46 + fname_len
+        if end > len(cd):
+            break
+        names.append(cd[pos + 46 : end].decode("utf-8", errors="replace"))
+        pos = end + extra_len + comment_len
+    return names
+
+
+def fetch_zip_entry_names(
+    url: str,
+    size: int | None = None,
+    headers: dict[str, str] | None = None,
+    timeout: int = 20,
+    tail_bytes: int = 65536,
+    max_full_bytes: int = 15_000_000,
+) -> list[str] | None:
+    """Inspect a remote ZIP's entry names using explicit HTTP Range requests."""
+    base_headers = {"User-Agent": USER_AGENT}
+    if headers:
+        base_headers.update(headers)
+    try:
+        total_size = size if isinstance(size, int) and size > 0 else None
+        if total_size is None:
+            head_req = urllib.request.Request(url, headers=base_headers, method="HEAD")
+            with urllib.request.urlopen(head_req, timeout=timeout) as resp:
+                cl = resp.headers.get("Content-Length")
+                if cl and cl.isdigit():
+                    total_size = int(cl)
+
+        if total_size and total_size > 0:
+            start = max(0, total_size - tail_bytes)
+            range_headers = dict(base_headers)
+            range_headers["Range"] = f"bytes={start}-{total_size - 1}"
+            req = urllib.request.Request(url, headers=range_headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                status = getattr(resp, "status", 200)
+                buf = resp.read()
+            buf_start = start if status == 206 else 0
+            names, needed = parse_zip_central_directory_names(buf, buf_start=buf_start)
+            if names is not None:
+                return names
+            if needed is not None:
+                cd_offset, cd_size = needed
+                if 0 < cd_size <= max_full_bytes:
+                    cd_headers = dict(base_headers)
+                    cd_headers["Range"] = f"bytes={cd_offset}-{cd_offset + cd_size - 1}"
+                    cd_req = urllib.request.Request(url, headers=cd_headers)
+                    with urllib.request.urlopen(cd_req, timeout=timeout) as cd_resp:
+                        cd_buf = cd_resp.read()
+                    parsed = _parse_cd_entries(cd_buf)
+                    if parsed:
+                        return parsed
+
+        if total_size is None or total_size <= max_full_bytes:
+            req = urllib.request.Request(url, headers=base_headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = resp.read(max_full_bytes + 1)
+            if len(data) <= max_full_bytes:
+                with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                    return zf.namelist()
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
 def extract_pg_majors_from_asset(asset_name: str) -> list[str]:
     found: set[str] = set()
     for pat in PG_MAJOR_PATTERNS:
@@ -116,6 +241,33 @@ def extract_pg_majors_from_asset(asset_name: str) -> list[str]:
             if 10 <= int(major) <= 30:
                 found.add(major)
     return sorted(found, key=int)
+
+
+def select_latest_self_built_release(pkg: dict) -> dict:
+    """Select the current release from packages/<ext>.json.
+
+    Prefers the release matching top-level ``latestReleaseId`` instead of
+    assuming ``releases[0]`` is newest. Falls back to the release with the
+    highest package version, newest ``publishedAt``, and widest PG coverage.
+    """
+    releases = pkg.get("releases") or []
+    if not releases:
+        return {}
+    latest_release_id = pkg.get("latestReleaseId")
+    if latest_release_id is not None:
+        for rel in releases:
+            if rel.get("releaseId") == latest_release_id:
+                return rel
+
+    def _release_sort_key(rel: dict) -> tuple[tuple[int, ...], str, int]:
+        pkgs = rel.get("packages") or []
+        max_ver = max(
+            (parse_version_tuple(p.get("version", "")) for p in pkgs),
+            default=(0,),
+        )
+        return (max_ver, str(rel.get("publishedAt") or ""), len(pkgs))
+
+    return max(releases, key=_release_sort_key)
 
 
 def load_self_built_extensions(root: Path = ROOT) -> list[dict]:
@@ -128,11 +280,11 @@ def load_self_built_extensions(root: Path = ROOT) -> list[dict]:
         ident_path = identities_dir / f"{name}.json"
         ident = json.loads(ident_path.read_text(encoding="utf-8")) if ident_path.is_file() else {}
         upstream_repo = ident.get("upstreamRepository") or pkg.get("upstream", {}).get("repository") or ""
-        releases = pkg.get("releases") or []
-        latest_rel = releases[0] if releases else {}
+        latest_rel = select_latest_self_built_release(pkg)
         latest_pkgs = latest_rel.get("packages") or []
         self_pg_majors = sorted({str(p["pgMajor"]) for p in latest_pkgs if p.get("pgMajor")}, key=int)
-        self_version = latest_pkgs[0].get("version", "") if latest_pkgs else ""
+        versions = [str(p["version"]) for p in latest_pkgs if p.get("version")]
+        self_version = max(versions, key=parse_version_tuple) if versions else ""
         extensions.append(
             {
                 "extension": name,
@@ -214,13 +366,41 @@ def fetch_github_releases(repo: str, token: str | None = None) -> list[dict]:
     return [r for r in data if not r.get("draft") and not r.get("prerelease")]
 
 
-def inspect_github_releases(repo: str, releases: list[dict]) -> dict | None:
-    """Inspect stable GitHub releases for official Windows binary assets."""
+def inspect_github_releases(
+    repo: str,
+    releases: list[dict],
+    zip_inspector=None,
+) -> dict | None:
+    """Inspect stable GitHub releases for official Windows binary assets.
+
+    When ``zip_inspector`` is provided, candidate ``.zip`` assets with a
+    ``browser_download_url`` have their entry list inspected to confirm they
+    contain Windows binaries (e.g. ``.dll``, ``.exe``, ``.msi``) rather than
+    Linux packages (such as ``.deb``).
+    """
     for rel in releases:
         assets = rel.get("assets") or []
-        win_assets = [a["name"] for a in assets if is_windows_binary_asset(a.get("name", ""))]
+        candidate_assets = [a for a in assets if is_windows_binary_asset(a.get("name", ""))]
+        if not candidate_assets:
+            continue
+
+        win_assets: list[str] = []
+        for asset in candidate_assets:
+            name = asset.get("name", "")
+            dl_url = asset.get("browser_download_url") or ""
+            if name.lower().endswith(".zip") and zip_inspector is not None and dl_url:
+                entries = zip_inspector(dl_url, asset.get("size"))
+                if entries is not None:
+                    if not is_windows_zip_contents(entries):
+                        continue
+                elif not has_explicit_windows_token(name):
+                    # Ambiguous archive name (e.g. only amd64/x64) could not be verified.
+                    continue
+            win_assets.append(name)
+
         if not win_assets:
             continue
+
         sig_assets = [
             a["name"]
             for a in assets
@@ -351,6 +531,18 @@ def scan_osgeo_directory(
     }
 
 
+def extract_official_version(sources: list[dict]) -> str:
+    """Return the highest version string among observed/baseline source entries."""
+    tags = [
+        str(s.get("releaseTag") or "").strip()
+        for s in sources
+        if parse_version_tuple(str(s.get("releaseTag") or "")) > (0,)
+    ]
+    if not tags:
+        return ""
+    return max(tags, key=parse_version_tuple)
+
+
 def merge_observations(
     extensions: list[dict],
     gh_by_repo: dict[str, dict | None],
@@ -376,6 +568,7 @@ def merge_observations(
             "upstreamRepository": repo,
             "selfBuiltVersion": item["selfBuiltVersion"],
             "selfBuiltPgMajors": item["selfBuiltPgMajors"],
+            "officialVersion": extract_official_version(sources),
             "officialPgMajors": all_pgs,
             "sources": sources,
         }
@@ -393,6 +586,11 @@ def evaluate_changes(
     - NEW_OFFICIAL_BUILD: extension not in baseline['knownOfficial']
     - PG_COVERAGE_EXPANDED: new PG major(s) detected beyond baseline['knownOfficial'][ext]['pgMajors']
       AND beyond what is already in external/direct-get.json.
+    - VERSION_CAUGHT_UP: baseline official version was behind the current self-built version,
+      live official version has caught up to or exceeded the self-built version, and that
+      version is not already adopted in external/direct-get.json.
+    - PG_COVERAGE_AND_VERSION_CAUGHT_UP: both PG coverage expansion and version catch-up
+      occurred simultaneously.
     """
     known = baseline.get("knownOfficial", {})
     findings: list[dict] = []
@@ -400,7 +598,12 @@ def evaluate_changes(
 
     for ext, obs in sorted(observed.items()):
         obs_pgs = set(obs.get("officialPgMajors", []))
-        adopted_pgs = set(direct_get_coverage.get(ext, {}).get("pgMajors", []))
+        obs_ver = str(obs.get("officialVersion") or extract_official_version(obs.get("sources") or []))
+        self_ver = str(obs.get("selfBuiltVersion") or "")
+        direct_entry = direct_get_coverage.get(ext, {})
+        adopted_pgs = set(direct_entry.get("pgMajors", []))
+        adopted_vers = direct_entry.get("versions") or []
+        adopted_max_ver = max(adopted_vers, key=parse_version_tuple) if adopted_vers else ""
         base_entry = known.get(ext)
         if base_entry is None:
             findings.append(
@@ -408,30 +611,63 @@ def evaluate_changes(
                     "extension": ext,
                     "changeType": "NEW_OFFICIAL_BUILD",
                     "upstreamRepository": obs["upstreamRepository"],
-                    "selfBuiltVersion": obs["selfBuiltVersion"],
+                    "selfBuiltVersion": self_ver,
                     "selfBuiltPgMajors": obs["selfBuiltPgMajors"],
+                    "detectedOfficialVersion": obs_ver,
                     "detectedPgMajors": sorted(obs_pgs, key=int),
                     "newPgMajors": sorted(obs_pgs - adopted_pgs, key=int),
                     "adoptedExternalPgMajors": sorted(adopted_pgs, key=int),
+                    "versionCaughtUp": bool(
+                        self_ver
+                        and obs_ver
+                        and parse_version_tuple(obs_ver) >= parse_version_tuple(self_ver)
+                    ),
                     "sources": obs["sources"],
                 }
             )
             continue
 
         base_pgs = set(base_entry.get("pgMajors", []))
+        base_ver = str(
+            base_entry.get("officialVersion")
+            or extract_official_version(base_entry.get("sources") or [])
+        )
         expanded = sorted(obs_pgs - base_pgs - adopted_pgs, key=int)
-        if expanded:
+
+        self_tuple = parse_version_tuple(self_ver)
+        base_tuple = parse_version_tuple(base_ver)
+        obs_tuple = parse_version_tuple(obs_ver)
+        adopted_tuple = parse_version_tuple(adopted_max_ver) if adopted_max_ver else (0,)
+        caught_up = (
+            self_tuple > (0,)
+            and base_tuple > (0,)
+            and obs_tuple > (0,)
+            and base_tuple < self_tuple
+            and obs_tuple >= self_tuple
+            and adopted_tuple < obs_tuple
+        )
+
+        if expanded or caught_up:
+            if expanded and caught_up:
+                change_type = "PG_COVERAGE_AND_VERSION_CAUGHT_UP"
+            elif expanded:
+                change_type = "PG_COVERAGE_EXPANDED"
+            else:
+                change_type = "VERSION_CAUGHT_UP"
             findings.append(
                 {
                     "extension": ext,
-                    "changeType": "PG_COVERAGE_EXPANDED",
+                    "changeType": change_type,
                     "upstreamRepository": obs["upstreamRepository"],
-                    "selfBuiltVersion": obs["selfBuiltVersion"],
+                    "selfBuiltVersion": self_ver,
                     "selfBuiltPgMajors": obs["selfBuiltPgMajors"],
+                    "baselineOfficialVersion": base_ver,
+                    "detectedOfficialVersion": obs_ver,
                     "baselinePgMajors": sorted(base_pgs, key=int),
                     "detectedPgMajors": sorted(obs_pgs, key=int),
                     "newPgMajors": expanded,
                     "adoptedExternalPgMajors": sorted(adopted_pgs, key=int),
+                    "versionCaughtUp": caught_up,
                     "sources": obs["sources"],
                 }
             )
@@ -439,7 +675,13 @@ def evaluate_changes(
             unchanged.append(ext)
 
     fingerprint_payload = [
-        (f["extension"], f["changeType"], f["newPgMajors"], [s.get("releaseTag") for s in f["sources"]])
+        (
+            f["extension"],
+            f["changeType"],
+            f["newPgMajors"],
+            f.get("detectedOfficialVersion", ""),
+            [s.get("releaseTag") for s in f["sources"]],
+        )
         for f in findings
     ]
     fingerprint = hashlib.sha256(
@@ -466,7 +708,7 @@ def render_markdown_report(report: dict, scanned_count: int, errors: list[str]) 
         "",
         f"- Scanned self-built extensions: **{scanned_count}**",
         f"- Known official Windows builds (unchanged): **{report['unchangedKnownCount']}**",
-        f"- Actionable findings (new official build or PG coverage expansion): **{report['actionableCount']}**",
+        f"- Actionable findings (new official build, PG coverage expansion, or version catch-up): **{report['actionableCount']}**",
         f"- Policy: read-only detection only (no auto-PR, no auto-switch; community builds excluded)",
         f"- Runbook: `{RUNBOOK_PATH}`",
         f"- Fingerprint: `{report['fingerprint']}`",
@@ -475,16 +717,18 @@ def render_markdown_report(report: dict, scanned_count: int, errors: list[str]) 
     if report["findings"]:
         lines.append("### Actionable Findings")
         lines.append("")
-        lines.append("| Extension | Change | Upstream | Detected PG | New PG | Source |")
-        lines.append("| --- | --- | --- | --- | --- | --- |")
+        lines.append("| Extension | Change | Upstream | Self-Built | Official | Detected PG | New PG | Source |")
+        lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
         for f in report["findings"]:
             det_pg = ", ".join(f["detectedPgMajors"]) or "(unspecified)"
-            new_pg = ", ".join(f["newPgMajors"]) or "(unspecified)"
+            new_pg = ", ".join(f["newPgMajors"]) or "-"
+            self_v = f.get("selfBuiltVersion") or "-"
+            off_v = f.get("detectedOfficialVersion") or "-"
             src_summary = "; ".join(
                 f"{s['sourceKind']} ({s.get('releaseTag') or 'dir'})" for s in f["sources"]
             )
             lines.append(
-                f"| `{f['extension']}` | `{f['changeType']}` | `{f['upstreamRepository']}` | {det_pg} | {new_pg} | {src_summary} |"
+                f"| `{f['extension']}` | `{f['changeType']}` | `{f['upstreamRepository']}` | `{self_v}` | `{off_v}` | {det_pg} | {new_pg} | {src_summary} |"
             )
         lines.append("")
         lines.append("### Next Steps (Manual Gate Review)")
@@ -495,7 +739,9 @@ def render_markdown_report(report: dict, scanned_count: int, errors: list[str]) 
             "real ZIP SHA-256/size/structure, and upstream signature verification when available)."
         )
     else:
-        lines.append("No new official Windows builds or PostgreSQL major coverage expansions detected.")
+        lines.append(
+            "No new official Windows builds, PostgreSQL major coverage expansions, or version catch-ups detected."
+        )
 
     if errors:
         lines.append("")
@@ -507,11 +753,17 @@ def render_markdown_report(report: dict, scanned_count: int, errors: list[str]) 
     return "\n".join(lines)
 
 
-def build_baseline_document(observed: dict[str, dict], scanned_at: str) -> dict:
+def build_baseline_document(
+    observed: dict[str, dict],
+    scanned_at: str,
+    existing_baseline: dict | None = None,
+) -> dict:
+    existing_known = (existing_baseline or {}).get("knownOfficial", {})
     known: dict[str, dict] = {}
     for ext, obs in sorted(observed.items()):
-        known[ext] = {
+        entry: dict = {
             "upstreamRepository": obs["upstreamRepository"],
+            "officialVersion": obs.get("officialVersion") or extract_official_version(obs.get("sources") or []),
             "pgMajors": obs["officialPgMajors"],
             "sources": [
                 {
@@ -522,11 +774,20 @@ def build_baseline_document(observed: dict[str, dict], scanned_at: str) -> dict:
                 for s in obs["sources"]
             ],
         }
+        prev = existing_known.get(ext, {})
+        if prev.get("holdReason"):
+            entry["holdReason"] = prev["holdReason"]
+        known[ext] = entry
     return {
         "schemaVersion": SCHEMA_BASELINE,
         "readOnly": True,
         "updatedAt": scanned_at,
-        "notes": "Baseline of known official Windows builds for self-built extensions. Weekly watcher reports only new official detections or PG major coverage expansions.",
+        "notes": (
+            "Baseline of known official Windows builds for self-built extensions. "
+            "Weekly watcher reports only new official detections, PG major coverage expansions, "
+            "or official version catch-ups (>= self-built version). "
+            "ZIP assets are inspected for Windows binaries (.dll/.exe/.msi/.pyd) to prevent Linux .deb false positives."
+        ),
         "knownOfficial": known,
     }
 
@@ -545,7 +806,11 @@ def run_live_scan(
     for repo in unique_repos:
         try:
             releases = fetch_github_releases(repo, token=token)
-            gh_by_repo[repo.lower()] = inspect_github_releases(repo, releases)
+            gh_by_repo[repo.lower()] = inspect_github_releases(
+                repo,
+                releases,
+                zip_inspector=fetch_zip_entry_names,
+            )
         except Exception as exc:  # noqa: BLE001
             errors.append(f"GitHub Releases {repo}: {exc}")
             gh_by_repo[repo.lower()] = None
@@ -587,7 +852,16 @@ def main(argv: list[str] | None = None) -> int:
     scanned_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     if args.write_baseline:
-        baseline_doc = build_baseline_document(observed, scanned_at)
+        existing_baseline = (
+            json.loads(args.baseline.read_text(encoding="utf-8"))
+            if args.baseline.is_file()
+            else None
+        )
+        baseline_doc = build_baseline_document(
+            observed,
+            scanned_at,
+            existing_baseline=existing_baseline,
+        )
         args.baseline.write_text(json.dumps(baseline_doc, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote baseline with {len(baseline_doc['knownOfficial'])} known official entries to {args.baseline}")
         if errors:
