@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "repository": "pgextwin/catalog",
+  "tag": "cli-v0.8.0",
+  "expectedReleaseId": 479601264,
+  "expectedTagCommit": "3c4526c1c4ccb58850064fe1d7a02c7c979b8fc2",
+  "snapshotPath": "site/snapshots/cli-v0.8.0-release.json",
+  "snapshotSha256": "1ff245dc5307269fbd0778c35e20c52bf488c4d4dc3fe1c393df2bb1342d9575",
+  "releaseNotesSummary": {
+    "en": "v{version} ({publishedDate}) reads the unified signed Catalog feed v4 covering pgextwin builds (including partial cohorts such as <code>pg_textsearch</code> and <code>timescaledb</code>), external provider packages (PostGIS/pgRouting bundles, <code>oracle_fdw</code>, <code>pg_crash</code>, <code>pg_trickle</code>, <code>pglogical</code>, and CYBERTEC official <code>pg_show_plans</code> for PostgreSQL 15-18), and standalone tools/drivers (<code>pgbouncer</code>, <code>psqlodbc</code>). Filter by source with <code>--source pgextwin</code>, <code>--source external</code>, or <code>--source all</code>, and select exact versions such as <code>download hypopg --source pgextwin --pg 15 --version 1.4.4</code>. Older CLI releases (v0.7.0 and earlier) cannot read the v4 feed. The published EXE is {exeBytesFormatted} bytes ({exeSizeMb}).",
+    "ja": "v{version}（{publishedDate}）は統一署名付きカタログフィードv4に対応し、pgextwin配布の拡張機能（<code>pg_textsearch</code>や<code>timescaledb</code>などの部分コホートを含む）、外部提供元のパッケージ（PostGIS／pgRoutingバンドル、<code>oracle_fdw</code>、<code>pg_crash</code>、<code>pg_trickle</code>、<code>pglogical</code>、PostgreSQL 15〜18向けのCYBERTEC公式<code>pg_show_plans</code>）、スタンドアロンのツール・ドライバー（<code>pgbouncer</code>、<code>psqlodbc</code>）をまとめて扱えます。<code>--source pgextwin</code>／<code>external</code>／<code>all</code>で取得元を絞り込め、<code>download hypopg --source pgextwin --pg 15 --version 1.4.4</code>のようにバージョン指定も可能です。旧版CLI（v0.7.0以前）はv4フィードを読み取れません。公開EXEは{exeBytesFormatted}バイト（{exeSizeMb}）です。"
+  }
+}

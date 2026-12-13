@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "timeseries",
+  "upstreamRepository": "ChuckHend/pg_timeseries",
+  "description": "Convenience SQL API for time-series range partitioning, retention policies, and analytics helpers built on pg_partman and pg_cron. Pure SQL/PLpgSQL extension; requires pg_partman and pg_cron (PG 15–18; PG 19 unsupported upstream).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "ChuckHend/pg_timeseries",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/timeseries.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/timeseries/v0.2.1-windows.1",
+      "https://github.com/ChuckHend/pg_timeseries"
+    ],
+    "windowsBinarySources": []
+  }
+}

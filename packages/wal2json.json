@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "name": "wal2json",
+  "displayName": "wal2json",
+  "description": "Logical decoding output plugin that streams PostgreSQL WAL changes as JSON documents for CDC and data replication pipelines. DLL-only plugin (no CREATE EXTENSION or preload required; requires wal_level = logical).",
+  "repository": "pgextwin/wal2json",
+  "license": "BSD-3-Clause",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "not-required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "not-applicable",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-covered",
+      "upgrade": "not-applicable"
+    },
+    "functionalScenarios": [
+      {
+        "id": "logical-dml-json",
+        "description": "Start a logical slot with wal2json format-version 1, commit INSERT, UPDATE and DELETE, decode JSON, assert all three change kinds, and clean up the slot.",
+        "evidence": [
+          "sql-result",
+          "logical-decoding"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/wal2json",
+    "path": "config/test-contract.json",
+    "commit": "dc3ea9aebcc7a89776198e57132127c583dbb25d"
+  },
+  "upstream": {
+    "repository": "eulerto/wal2json"
+  },
+  "repositoryId": 1412861698,
+  "latestReleaseId": 465550694,
+  "unavailableMajors": [
+    "14"
+  ],
+  "releases": [
+    {
+      "releaseTag": "wal2json/v2.7-windows.1",
+      "releaseId": 465550694,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T22:38:07Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.7",
+          "asset": "wal2json-wal2json_2_7-pg15-windows-x64.zip",
+          "assetId": 819549114,
+          "sha256": "66c0b749991ec10c36e9067cddb68c87631892d89eef10c740a4cc8499f79ac7",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "wal2json-wal2json_2_7-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg15-windows-x64.spdx.json",
+              "sha256": "b2e300d9591e9a2930e68cef8f73601e54d5653e77cf53db87c010cb65d56b47"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.7",
+          "asset": "wal2json-wal2json_2_7-pg16-windows-x64.zip",
+          "assetId": 819549149,
+          "sha256": "4471f2dffa52e7fe95657bd156469e2fba109717d48c6263847702fbd65ddb9b",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "wal2json-wal2json_2_7-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg16-windows-x64.spdx.json",
+              "sha256": "e344f133df587fc7d10a45b4370b6ad77ccb9dc2981a4ab3395f2641d7865e6d"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.7",
+          "asset": "wal2json-wal2json_2_7-pg17-windows-x64.zip",
+          "assetId": 819549168,
+          "sha256": "8357e9f53ed2da659e167644953967c6078a3239beb401ce83b8c1fa31efafc0",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "wal2json-wal2json_2_7-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg17-windows-x64.spdx.json",
+              "sha256": "f751c649ab7c02a63ffc58b56535b9d0d233d19797a3778e09ed462a8f596950"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.7",
+          "asset": "wal2json-wal2json_2_7-pg18-windows-x64.zip",
+          "assetId": 819549203,
+          "sha256": "68ed3aeac489b7c09dc6ac8fc576062e922fa216c69b5f7a73ed859f56a9aba0",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "wal2json-wal2json_2_7-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg18-windows-x64.spdx.json",
+              "sha256": "38ac7524f53c542830efaf0ad7fa9f70833e06f0ab56b575076eef912ba6440e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "2.7",
+          "asset": "wal2json-wal2json_2_7-pg19-windows-x64.zip",
+          "assetId": 819549231,
+          "sha256": "087658953cc7a642cce6fa97e83a3d0487b480cb8814793b5d6debc4f5e75b61",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/6b5f57befa9437a2435a6b519e45521a825f7741/extensions/wal2json/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "wal2json-wal2json_2_7-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/wal2json/v2.7-windows.1/wal2json-wal2json_2_7-pg19-windows-x64.spdx.json",
+              "sha256": "51e1c41ef50316cebe8d91180343227428d7268ddce73a239ec606807bdeacb2"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

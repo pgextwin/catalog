@@ -1,39 +1,37 @@
-# pgextwin CLI — Issue #112 (nonpublishing, PR-2)
+# pgextwin CLI
 
-.NET 10 local-only `list/search` and explicit **single-asset** GET-only `download`.
-This is not an installer, a signer, a fleet/bundle generator, a Publisher or a trusted
-Sigstore verification engine. The Python P0 Manifest v1 builder/Schema and P1
-Release/Sigstore verification remain the authoritative independent acceptance path.
+The Windows x64 CLI can browse and download external originals without an
+installed PostgreSQL instance. It checks SHA-256 and exact size before saving
+each file. pgextwin downloads use the signed Catalog feed. See the
+[download guide](../docs/issue-112-public-external-original-get.md) for examples,
+categories, and release links.
+
+`list` and `search TERM` discover available packages. Use `download ITEM`
+to select one named package and `--version EXACT` to select a recorded version.
+Named downloads default to external provider packages. Use `--source pgextwin`
+and select one PostgreSQL major to download a named pgextwin build from the
+signed Catalog feed. Bulk downloads default to the same feed. Use
+`download-all --source external` to select external packages in bulk.
+
+```powershell
+pgextwin download postgis --source external --pg 18
+pgextwin download hypopg --source pgextwin --pg 15 --version 1.4.4
+pgextwin download-all --pg all
+```
+
+Run `pgextwin COMMAND --help` for command usage.
 
 ```bash
 dotnet build dotnet/PgExtWin.slnx --configuration Release
 dotnet run --project dotnet/tests/PgExtWin.Contract.Tests --configuration Release --no-build
-dotnet run --project dotnet/src/PgExtWin.Cli -- list --catalog-dir . --pg 18
+dotnet run --project dotnet/src/PgExtWin.Cli -- list --category drivers
 dotnet run --project dotnet/src/PgExtWin.Cli -- search cron --catalog-dir .
 ```
 
-A **separately administrator-authenticated** P1 policy and SHA256 are mandatory for
-a real download. The hash must arrive by an independently authenticated channel,
-not merely by copy/pasting it from the same Catalog, GitHub API or snapshot.
-The output directory must already exist, be link-free and not contain a colliding
-filename. This command is NOT executed in CI and does not authenticate signatures:
-
-```bash
-dotnet run --project dotnet/src/PgExtWin.Cli -- download pg_cron --pg 18 \
-  --catalog-dir /trusted/catalog-snapshot --policy /independently/approved/policy.json \
-  --policy-sha256 OUT_OF_BAND_64_HEX_DIGEST --output /private/staging
-```
-
-It checks all pinned Catalog raw SHA256s, numeric Repo/Release/asset ID inventories,
-release/tag/asset metadata and 1 original ZIP's streamed actual bytes with a 64MiB
-cap, and writes to a collision-free private staging filename before no-overwrite
-rename. Explicit HTTPS GET only; auto-redirect disabled, bounded manually to
-approved GitHub asset transport hosts. All evidence stays **INTEGRITY_ONLY**:
-`SIGNATURE_VERIFIED=0` / `PUBLISH=DENY`, including when the digest matches.
-
-Tests use synthetic P1 policy, in-memory ZIP and a fake HTTP transport with
-no external network/credentials. No real 70 ZIP rehash or Sigstore run has occurred.
-P1 BLOCKED, P2 NO-GO, formal publication DENY, `publicationAuthorized=false`.
+`list` and `search` accept `--catalog-dir` for browsing unsigned local metadata.
+`verify report` uses a separately pinned local policy to authenticate a report.
+The `verify-external-all` and `verify-report` spellings remain available as
+aliases for `verify external` and `verify report`.
 
 ## PR-3: synthetic-only offline ZIP fixture laboratory
 
@@ -91,12 +89,10 @@ release is claimed. P1 BLOCKED; P2 NO-GO; formal distribution DENY.
 
 ## Windows self-contained CLI publish-readiness smoke (nonpublishing)
 
-See [public CLI release plan](../docs/cli-public-release-plan.md). The PR-only
-`cli-windows-package-smoke` job produces a **private, ephemeral**
-`win-x64` self-contained single-file `pgextwin.exe`, prints its SHA256/size,
-runs actual Windows help/list/search (PG18) and DENY/exit-2 negative paths.
-It does not upload an Actions Artifact or create any tag, signed binary,
-Release, public download, installer or bundle.
+For relevant PRs, `cli-candidate.yml` builds a private, self-contained
+single-file `win-x64` `pgextwin.exe`, prints its SHA256 and size, and stores it
+as a one-day Actions artifact. A fresh Windows runner rehashes the artifact
+and exercises help, PG18 list and search, and DENY paths with exit code 2.
 
 This is compile/runtime evidence only. No trusted online/offline `verify`,
 bundle creation, `install`, source Sigstore acceptance or public CLI signing is
@@ -104,7 +100,6 @@ implied. Existing `PUBLISH=DENY` and P1 65/70 + five DENY remain unchanged.
 
 ## Machine-readable local Catalog output
 
-The CLI preview version is `0.1.0-preview.1` (`pgextwin --version`).
 `list` and `search` accept `--format json` in addition to their default
 text format:
 
@@ -123,7 +118,7 @@ formats fail closed with exit 2. This output is not a trust upgrade.
 
 ## R2a: CLI authentication of an externally signed P1 *report claim*
 
-`pgextwin verify-report` authenticates a detached, canonical ECDSA-P256/SHA256
+`pgextwin verify report` authenticates a detached, canonical ECDSA-P256/SHA256
 P1 report using an **independently approved** SHA256 digest of the public key,
 an independently pinned P1 policy, Trusted Root digest, and P1 verifier digest.
 It checks the Catalog's raw digests and the **exact** PG-major, repository ID,
@@ -131,12 +126,12 @@ release ID, asset ID and original ZIP digest against the signed report. It runs
 offline, reads bounded local files, and never changes any filesystem content.
 
 ```powershell
-pgextwin.exe verify-report pg_cron --pg 18 --catalog-dir C:\\approved\\catalog `
-  --policy C:\\approved\\policy.json --policy-sha256 OUT_OF_BAND_POLICY_SHA256 `
+pgextwin.exe verify report pg_cron --pg 18 --catalog-dir C:\approved\catalog `
+  --policy C:\approved\policy.json --policy-sha256 OUT_OF_BAND_POLICY_SHA256 `
   --trusted-root-sha256 OUT_OF_BAND_ROOT_SHA256 `
   --p1-verifier-sha256 OUT_OF_BAND_VERIFIER_SHA256 `
-  --report C:\\approved\\p1-report.json --signature C:\\approved\\p1-report.sig `
-  --authority-key C:\\approved\\authority.pem --authority-key-sha256 OUT_OF_BAND_KEY_SHA256
+  --report C:\approved\p1-report.json --signature C:\approved\p1-report.sig `
+  --authority-key C:\approved\authority.pem --authority-key-sha256 OUT_OF_BAND_KEY_SHA256
 ```
 
 The output is `P1_REPORT_AUTHENTICATED_ONLY` and explicitly
@@ -150,6 +145,8 @@ verification, R3 bundles and R7 publication remain gated.
 
 Only synthetic ephemeral signing keys and synthetic files are used in CI.
 The CLI public binary and any real extension Release are not published.
+
+The versioned sections below describe the commands in those published versions.
 
 ## v0.2.0 — fetch all original ZIPs for one or five PostgreSQL majors
 

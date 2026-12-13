@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "sslutils",
+  "upstreamRepository": "EnterpriseDB/sslutils",
+  "description": "Provides OpenSSL-backed SQL functions for generating X.509 certificates, CSRs, and CRLs inside PostgreSQL. No preload required; CREATE EXTENSION sslutils creates the sslutils_owner role with server file read/write privileges.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "EnterpriseDB/sslutils",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/sslutils.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
+      "https://github.com/EnterpriseDB/sslutils"
+    ],
+    "windowsBinarySources": []
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "name": "h3",
+  "displayName": "h3",
+  "description": "PostgreSQL bindings for Uber H3 hexagonal hierarchical geospatial indexing, supporting cell conversion, traversal, and hierarchy functions. No preload required; includes h3 only (h3_postgis is excluded due to PostGIS dependency).",
+  "repository": "pgextwin/build",
+  "license": "Apache-2.0",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "h3-indexing-hierarchy-and-grid-traversal",
+        "description": "Creates h3 without preloading, verifies installed extension version and h3_get_extension_version(), and exercises coordinate indexing, cell inspection, hierarchy parent lookup, and grid disk/distance queries.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/h3/tests/test-contract.json",
+    "commit": "baee414bec0f58face0f45db4d87d72a87e45f64"
+  },
+  "upstream": {
+    "repository": "zachasme/h3-pg"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 478374988,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "h3/v4.2.3-windows.2",
+      "releaseId": 478374988,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-11T15:10:42Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "4.2.3",
+          "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip",
+          "assetId": 865910871,
+          "sha256": "5c9ba8c5860ed2f4640efc017b238a98fb9cfc90320ae9a06bca9c9ab987232a",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.spdx.json",
+              "sha256": "895bccad9c4fd4bb2064296ddd0f78084fc8de2bfd68140f81eb326b4950bba2"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "4.2.3",
+          "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip",
+          "assetId": 865910934,
+          "sha256": "b6345c56ddd7b8f11cff06c6f79a0822b32c6600cf6ca78d7bc6f37d6bf51f91",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.spdx.json",
+              "sha256": "c22a27384ab903378ae59f4f663ba36528be22856901155e6d22b1df6d787312"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "4.2.3",
+          "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip",
+          "assetId": 865910980,
+          "sha256": "8427ce45227917ce7af938dcfd2dcb9aa3dd85175c1e2f7db1e49e1f75bb8e03",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.spdx.json",
+              "sha256": "76b8bf0b06a3cbde284959d3551624967ef1fefa1fa7907514f3d2a7cf6671ae"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "4.2.3",
+          "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip",
+          "assetId": 865911031,
+          "sha256": "18a78b354c8503dd92d86f24ec975b3b29b84eb80c71843b8b0de52ad32eb3c2",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.spdx.json",
+              "sha256": "f345884a59ca95dd991874b6a3f4fd9100956eaca438aa5793750d3fb473c2a4"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "4.2.3",
+          "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip",
+          "assetId": 865911083,
+          "sha256": "95a26a1e12df6b11a3eb2d8dc94b44f887b7aea0470741da084c305f974e6981",
+          "license": {
+            "name": "Apache-2.0",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/LICENSE",
+              "https://github.com/pgextwin/build/blob/baee414bec0f58face0f45db4d87d72a87e45f64/extensions/h3/licenses/NOTICE-h3-core"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/h3/v4.2.3-windows.2/h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.spdx.json",
+              "sha256": "eab522e775ab2be7f675354d14208562f01ce8a360083e55fe24184d93c7224f"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

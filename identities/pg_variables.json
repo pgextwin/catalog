@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_variables",
+  "upstreamRepository": "postgrespro/pg_variables",
+  "description": "Provides typed session and package variables—including scalar values and record sets—with optional transactional rollback behavior. No preload required (PG 15–18).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "postgrespro/pg_variables",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/pg_variables",
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pg_variables.json"
+  },
+  "research": {
+    "lastReviewed": "2026-10-22",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/pg_variables/releases/tag/v1.2.1-windows.1",
+      "https://github.com/postgrespro/pg_variables"
+    ],
+    "windowsBinarySources": []
+  }
+}

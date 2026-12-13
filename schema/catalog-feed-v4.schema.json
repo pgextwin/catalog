@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pgextwin.github.io/catalog/schema/catalog-feed-v4.schema.json",
+  "title": "pgextwin unified signed catalog feed v4",
+  "description": "Sigstore-attested unified catalog feed covering central, legacy, external, and standalone Windows packages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "repository",
+    "catalogCommit",
+    "postgresqlMajors",
+    "extensions",
+    "verificationLevel",
+    "extensionSignatureVerified",
+    "publicationAuthorized",
+    "installAuthorized"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "pgextwin-signed-catalog-feed/v4"
+    },
+    "repository": {
+      "const": "pgextwin/catalog"
+    },
+    "catalogCommit": {
+      "$ref": "#/$defs/commit"
+    },
+    "postgresqlMajors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/pgMajor"
+      }
+    },
+    "optionalPostgresqlMajor": {
+      "$ref": "#/$defs/pgMajor"
+    },
+    "extensions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/extensionEntry"
+      }
+    },
+    "verificationLevel": {
+      "const": "CATALOG_FEED_SIGNED_CLAIM_ONLY"
+    },
+    "extensionSignatureVerified": {
+      "const": false
+    },
+    "publicationAuthorized": {
+      "const": false
+    },
+    "installAuthorized": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "githubId": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854775807
+    },
+    "pgMajor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]?$"
+    },
+    "httpsUrl": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 1024,
+      "pattern": "^https://[^\\s]+$"
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "central",
+        "legacy",
+        "external",
+        "standalone"
+      ]
+    },
+    "zipProfile": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "large-bundle"
+      ]
+    },
+    "upstreamVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strength",
+        "method"
+      ],
+      "properties": {
+        "strength": {
+          "type": "string",
+          "enum": [
+            "sigstore-attested",
+            "detached-signature",
+            "checksum-verified",
+            "https-pin-only"
+          ]
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "pgextwin-central-ci",
+            "pgextwin-legacy-ci",
+            "upstream-sigstore",
+            "upstream-pgp",
+            "upstream-sha256",
+            "intake-byte-hash-pin"
+          ]
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "licenseEvidenceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "file",
+        "sha256"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "packageLicense": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "evidenceUrls"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "evidenceUrls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/httpsUrl"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/licenseEvidenceItem"
+          }
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "pgMajor",
+        "version",
+        "asset",
+        "downloadUrl",
+        "sha256",
+        "license",
+        "upstreamVerification"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "pgMajor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pgMajor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$"
+        },
+        "assetId": {
+          "$ref": "#/$defs/githubId"
+        },
+        "downloadUrl": {
+          "$ref": "#/$defs/httpsUrl"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648
+        },
+        "zipProfile": {
+          "$ref": "#/$defs/zipProfile"
+        },
+        "license": {
+          "$ref": "#/$defs/packageLicense"
+        },
+        "upstreamVerification": {
+          "$ref": "#/$defs/upstreamVerification"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "standalone"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "bytes"
+            ],
+            "properties": {
+              "pgMajor": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "pgMajor": {
+                "$ref": "#/$defs/pgMajor"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "enum": [
+                  "central",
+                  "legacy"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "assetId",
+              "zipProfile"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "external"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "bytes"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "asset": {
+                "pattern": "\\.zip$"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "zipProfile"
+            ]
+          }
+        }
+      ]
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "releaseTag",
+        "admission",
+        "packages"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "releaseTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 225
+        },
+        "releaseId": {
+          "$ref": "#/$defs/githubId"
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/githubId"
+        },
+        "admission": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "catalogCommit"
+          ],
+          "properties": {
+            "catalogCommit": {
+              "$ref": "#/$defs/commit"
+            }
+          }
+        },
+        "packages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/package"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "enum": [
+                  "central",
+                  "legacy"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "releaseId",
+              "repository",
+              "repositoryId"
+            ]
+          }
+        }
+      ]
+    },
+    "extensionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extension",
+        "origin",
+        "latestReleaseTag",
+        "releases"
+      ],
+      "properties": {
+        "extension": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "repositoryId": {
+          "$ref": "#/$defs/githubId"
+        },
+        "latestReleaseTag": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 225
+        },
+        "releases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/release"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "enum": [
+                  "central",
+                  "legacy"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "repositoryId"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

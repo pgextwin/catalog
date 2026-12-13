@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "timescaledb",
+  "upstreamRepository": "timescale/timescaledb",
+  "description": "Time-series database extension providing automated hypertables and time_bucket analytics for PostgreSQL 16–18. Apache-2.0 edition only (-DAPACHE_ONLY=1, no TSL code); requires shared_preload_libraries = 'timescaledb'.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "timescale/timescaledb",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "Apache-2.0",
+    "ledgerPath": "packages/timescaledb.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-12",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/timescaledb/v2.32.2-windows.1",
+      "https://github.com/timescale/timescaledb"
+    ],
+    "windowsBinarySources": []
+  }
+}

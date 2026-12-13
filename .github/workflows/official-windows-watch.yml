@@ -1,0 +1,85 @@
+name: Weekly official Windows build watch (read-only)
+
+# Read-only weekly detection of official Windows builds for self-built extensions.
+# Never opens PRs, never switches catalog entries, never authorizes downloads,
+# and never inspects community/third-party build repositories.
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      create_issue:
+        description: "Create a GitHub Issue if actionable changes are detected (schedule always reports)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: official-windows-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Detect new official Windows builds, PG expansion, or version catch-up
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out catalog (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Run read-only official Windows build scan
+        id: scan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/watch_official_windows_builds.py \
+            --baseline external/official-windows-watch-baseline.json \
+            --output-json "$RUNNER_TEMP/official-watch-report.json" \
+            --output-md "$RUNNER_TEMP/official-watch-report.md"
+          cat "$RUNNER_TEMP/official-watch-report.md" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path(os.environ["RUNNER_TEMP"], "official-watch-report.json").read_text(encoding="utf-8"))
+          print(f"has_changes={'true' if report['hasActionableChanges'] else 'false'}")
+          print(f"actionable_count={report['actionableCount']}")
+          print(f"fingerprint={report['fingerprint']}")
+          PY
+
+      - name: Open deduplicated issue only on actionable official Windows build changes
+        if: >-
+          steps.scan.outputs.has_changes == 'true' &&
+          (github.event_name == 'schedule' || inputs.create_issue == true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINGERPRINT: ${{ steps.scan.outputs.fingerprint }}
+          ACTIONABLE_COUNT: ${{ steps.scan.outputs.actionable_count }}
+        run: |
+          EXISTING=$(gh issue list \
+            --repo "${{ github.repository }}" \
+            --state open \
+            --search "Fingerprint: \`$FINGERPRINT\` in:body" \
+            --json number \
+            --jq 'length')
+          if [ "$EXISTING" != "0" ]; then
+            echo "Open issue already exists for fingerprint $FINGERPRINT; skipping duplicate issue."
+            exit 0
+          fi
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "[official-windows-watch] $ACTIONABLE_COUNT official Windows build update(s) detected ($FINGERPRINT)" \
+            --body-file "$RUNNER_TEMP/official-watch-report.md"

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "pgextwin-issue112-timescaledb-rights-provenance/v1",
+  "scope": "CANDIDATE_ONLY_NONPUBLISHING",
+  "upstream": {
+    "repository": "timescale/timescaledb",
+    "tag": "2.31.0",
+    "releaseId": 418582851,
+    "documents": {
+      "LICENSE": "6b7980745c9892ba0d79368acab331dea2246ac2",
+      "LICENSE-APACHE": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+      "NOTICE": "a47a53c48d921bef9023e41e8def002d45465a7d",
+      "tsl/LICENSE-TIMESCALE": "e92b2d902723571c921cfe59b841e6d7ab40f30d"
+    }
+  },
+  "sourceLicenseScopes": [
+    {
+      "pathScope": "outside tsl/",
+      "licenseObservation": "Apache-2.0-or-compatible-unless-file-says-otherwise",
+      "binaryAttribution": "UNVERIFIED"
+    },
+    {
+      "pathScope": "tsl/",
+      "licenseObservation": "Timescale-License-unless-file-says-otherwise",
+      "binaryAttribution": "UNVERIFIED"
+    }
+  ],
+  "licenseReview": {
+    "timescaleClauses": [
+      "2.1(c)",
+      "2.2"
+    ],
+    "unmodifiedStandaloneDistributionMayBePermitted": true,
+    "specificUseAndTermsCleared": false,
+    "allThirdPartyNoticesCleared": false
+  },
+  "windowsAssets": [
+    {
+      "pgMajor": "16",
+      "assetId": 659788299,
+      "assetName": "timescaledb-postgresql-16-windows-amd64.zip",
+      "originalSha256": "bacc19d2da8a47d6442f95ec28a1867b777786acbe8398deb958d4e5206bc52f",
+      "originalBytes": 9537404
+    },
+    {
+      "pgMajor": "17",
+      "assetId": 659795995,
+      "assetName": "timescaledb-postgresql-17-windows-amd64.zip",
+      "originalSha256": "1a79207d46ecdf626d4fd39310da3a490cfec13cbb5e9510413b748f512ae2f4",
+      "originalBytes": 9537297
+    },
+    {
+      "pgMajor": "18",
+      "assetId": 659790321,
+      "assetName": "timescaledb-postgresql-18-windows-amd64.zip",
+      "originalSha256": "7a0c5c7401eca080432de1ebb96239fdd8f4af46c401e82a82756bb8bac479c5",
+      "originalBytes": 9538882
+    }
+  ],
+  "evidence": {
+    "originalZipIndependentRehash": "PASS",
+    "windowsPostgresqlSqlPg16Pg17Pg18": "PASS",
+    "exactBinaryComponentToLicenseMapping": "UNVERIFIED",
+    "bundledLicenseNoticeCompleteness": "UNVERIFIED",
+    "runtimeAndBundledDependencyClosure": "UNVERIFIED",
+    "upstreamReleaseSourceToBinaryProvenance": "UNVERIFIED",
+    "producerAuthorizationForPgextwinDelivery": "UNVERIFIED",
+    "newSourceSpecificOwnerSignedAdmission": "MISSING"
+  },
+  "permissions": {
+    "publicGet": false,
+    "mirror": false,
+    "release": false,
+    "publish": false
+  },
+  "releasePipelineObservation": {
+    "tagCommitSha": "4fa2a7c6b579171a1a8966fd87a0d4189ebab43b",
+    "releaseWorkflowGitBlob": "f9cab87e5116a23f0b116690b8b3598e8c598a71",
+    "delegatedBuildWorkflow": "timescale/release-build-scripts/.github/workflows/timescaledb-windows.yml@main",
+    "delegatedBuildWorkflowRefPinned": false,
+    "delegatedBuildWorkflowSourceRetrieved": false,
+    "releasePublishedAt": "2026-10-20T16:06:02Z",
+    "assetCreatedAtUtc": {
+      "16": "2026-10-20T16:02:37Z",
+      "17": "2026-10-20T16:05:28Z",
+      "18": "2026-10-20T16:03:22Z"
+    },
+    "postPublishWindowsQa": {
+      "runId": 39454913531,
+      "event": "workflow_dispatch",
+      "headSha": "4fa2a7c6b579171a1a8966fd87a0d4189ebab43b",
+      "startedAt": "2026-10-20T16:09:19Z",
+      "conclusion": "success",
+      "producerRunEvidence": false
+    },
+    "exactProducerRunToZipShaBindingVerified": false
+  },
+  "originalZipInventory": {
+    "source": "EXISTING_GENUINE_ORIGINAL_REHASH_CI_LOGS_ONLY",
+    "runId": 43116446694,
+    "sourceRef": "pgextwin/catalog",
+    "observationLimit": "ZIP_METADATA_FILENAME_REGEX_ONLY_NOT_SETUP_EXE_EMBEDDED_CONTENT",
+    "rows": [
+      {
+        "pgMajor": "16",
+        "jobId": 130845554299,
+        "members": 77,
+        "dllMembers": 3,
+        "declaredUncompressedBytes": 33783221,
+        "potentialNoticePaths": []
+      },
+      {
+        "pgMajor": "17",
+        "jobId": 130845554217,
+        "members": 77,
+        "dllMembers": 3,
+        "declaredUncompressedBytes": 33783221,
+        "potentialNoticePaths": []
+      },
+      {
+        "pgMajor": "18",
+        "jobId": 130845553821,
+        "members": 77,
+        "dllMembers": 3,
+        "declaredUncompressedBytes": 33785269,
+        "potentialNoticePaths": []
+      }
+    ],
+    "licenseNoticeBundlingVerified": false,
+    "producerBuildFlagsVerified": false
+  }
+}

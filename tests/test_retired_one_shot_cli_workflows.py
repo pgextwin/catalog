@@ -26,10 +26,24 @@ class RetiredOneShotCliWorkflows(unittest.TestCase):
     def test_current_cli_and_catalog_security_checks_remain(self):
         for name in ("validate.yml", "cli-candidate.yml",
                      "cli-anonymous-latest.yml", "cli-signed-catalog-feed.yml",
-                     "sync-verified-release.yml", "verify-manual-release.yml",
-                     "notify-website.yml"):
+                     "sync-verified-release.yml"):
             with self.subTest(name=name):
                 self.assertTrue((WORKFLOWS / name).is_file())
+
+    def test_catalog_fleet_batch_and_manual_handoff_retired(self):
+        for name in ("issue112-p1-fleet-readonly.yml", "verify-manual-release.yml",
+                     "issue112-external-signed-pin.yml"):
+            with self.subTest(name=name):
+                self.assertFalse((WORKFLOWS / name).exists())
+
+    def test_notify_website_is_retired(self):
+        # Proposal C phase C2 retired the cross-repository published-UI
+        # audit chain; the Catalog Pages deploy workflow now produces the
+        # display evidence itself. The workflow stays byte-identical in the
+        # historical archive, never as a live entrypoint.
+        self.assertFalse((WORKFLOWS / "notify-website.yml").exists())
+        self.assertTrue((ROOT / "tests/fixtures/historical-workflows" /
+                         "notify-website.yml").is_file())
 
     def test_old_plpgsql_only_catalog_ingestion_is_retired(self):
         self.assertFalse((WORKFLOWS / "sync-release.yml").exists())
@@ -69,23 +83,16 @@ class RetiredOneShotCliWorkflows(unittest.TestCase):
         for path in ("tests/fixtures/historical-scripts/catalog_fleet14_readonly.py",
                      "tests/fixtures/historical-scripts/bilingual_release_migration.py",
                      "config/historical-release-bilingual.json",
-                     "tests/test_catalog_fleet14_readonly.py"):
+                     "tests/history/test_catalog_fleet14_readonly.py"):
             self.assertTrue((ROOT / path).is_file())
         # Keep the currently required Release verifier, managed Catalog
-        # ingestion, website notification and read-only drift monitoring.
+        # ingestion and read-only drift monitoring.
         for name in ("validate.yml", "sync-verified-release.yml",
-                     "verify-manual-release.yml", "notify-website.yml",
-                     "catalog-drift-readonly.yml", "issue112-p1-fleet-readonly.yml",
+                     "catalog-drift-readonly.yml",
                      "cli-anonymous-latest.yml", "cli-signed-catalog-feed.yml"):
             self.assertTrue((WORKFLOWS / name).is_file())
         validate = (WORKFLOWS / "validate.yml").read_text(encoding="utf-8")
         self.assertIn("unittest discover -s tests -v", validate)
-        original = (ROOT / "tests/fixtures/historical-workflows/catalog-fleet14-readonly-canary.yml").read_text(encoding="utf-8")
-        self.assertIn("DRY_RUN_FLEET14_METADATA_ONLY", original)
-        self.assertNotIn("contents: write", original)
-        original_notes = (ROOT / "tests/fixtures/historical-workflows/historical-release-bilingual.yml").read_text(encoding="utf-8")
-        self.assertIn("Update ONLY existing public Release bodies", original_notes)
-        self.assertNotIn("pull_request_target:", original_notes)
 
     def test_completed_catalog_scripts_are_not_live(self):
         # Previous audit and body-migration Actions have already been retired.

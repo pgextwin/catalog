@@ -8,7 +8,16 @@ on:
     types: [completed]
   pull_request:
     paths:
+      - "config/cli-feed-majors.json"
+      - "schema/catalog-feed-v4.schema.json"
       - "scripts/cli_signed_feed.py"
+      - "scripts/compare_catalog_feeds.py"
+      - "scripts/release_inventory.py"
+      - "scripts/package_ledger.py"
+      - "packages/*.json"
+      - "external/direct-get.json"
+      - "external/standalone-get.json"
+      - "index.json"
       - "tests/test_cli_signed_feed.py"
       - ".github/workflows/cli-signed-catalog-feed.yml"
 
@@ -28,15 +37,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # Historical admission uses the first-parent history of origin/main.
           persist-credentials: false
       - name: Synthetics and protected Catalog-sized signed-feed plan without publication
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python -m unittest discover -s tests -p 'test_cli_signed_feed.py' -v
-          python scripts/cli_signed_feed.py --catalog . --commit "$GITHUB_SHA" --output "$RUNNER_TEMP/catalog-latest.json"
-          python -c "import json,os; d=json.load(open(os.environ['RUNNER_TEMP']+'/catalog-latest.json')); assert 14 <= d['extensionCount'] <= 128 and 1<=len(d['postgresqlMajors'])<=12 and d['zipCount']==len(d['postgresqlMajors'])*d['extensionCount'] and not d['extensionSignatureVerified']"
+          python scripts/cli_signed_feed.py --catalog . --commit "$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/catalog-latest.json"
           echo 'CATALOG_FEED_PR_READONLY_DRYRUN=PASS NO_SIGN NO_TAG NO_RELEASE'
   gate:
     if: ${{ github.repository == 'pgextwin/catalog' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.run_attempt == 1 }}
@@ -45,6 +53,12 @@ jobs:
     outputs:
       source: ${{ steps.verify.outputs.source }}
     steps:
+      - name: Read exact head commit for the canonical payload comparison
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0 # First-parent history feeds the admission loader.
+          persist-credentials: false
       - name: Independently require current protected Catalog main and successful exact-head Validate
         id: verify
         shell: bash
@@ -64,15 +78,50 @@ jobs:
           jq -e '.commit.verification.verified==true and .commit.verification.reason=="valid" and .committer.login=="web-flow" and .commit.committer.email=="noreply@github.com"' <<< "$commit" >/dev/null
           jobs="$(gh api --paginate "repos/pgextwin/catalog/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[] | [.name,.conclusion] | @tsv')"
           grep -Fx $'validate\tsuccess' <<< "$jobs" >/dev/null
-          # Only an actual protected Catalog roster/record change may create a
-          # new public signed metadata feed. Workflow-only, test-only and
-          # Issue311 PREPARE-shadow merges must be successful no-ops.
-          # This is the authenticated GitHub commit's own changed-file list.
+          # Only protected Catalog roster/record changes, external manifest
+          # updates, signed-feed generator changes, OR an explicit signed-feed
+          # PG cohort policy change may mint metadata-only feed.
+          # Workflow/test-only and unrelated shadow merges remain NOOP.
+          # Read the authenticated original GitHub commit's changed-file list.
           if ! jq -e '
-            any(.files[]?; .filename == "index.json" or (.filename | test("^extensions/[^/]+[.]json$")))
+            any(.files[]?;
+                .filename == "config/cli-feed-majors.json" or
+                .filename == "index.json" or
+                .filename == "scripts/cli_signed_feed.py" or
+                .filename == "external/direct-get.json" or
+                .filename == "external/standalone-get.json" or
+                (.filename | test("^packages/[^/]+[.]json$")))
           ' <<< "$commit" >/dev/null; then
-            echo "CATALOG_FEED_NOOP_NO_PUBLIC_RECORD_CHANGE HEAD=$RUN_SHA PUBLISH_DENY"
+            echo "CATALOG_FEED_NOOP_NO_PUBLIC_RECORD_CHANGE NO_COHORT_CHANGE HEAD=$RUN_SHA PUBLISH_DENY"
             exit 0
+          fi
+          # A format-only rewrite of the public records must not mint a new
+          # feed: compare the canonical feed payload against the first parent
+          # (previous main) when the generator itself did not change.
+          # Only the root and latest-admission source SHAs may differ.
+          # A comparison error falls back to the filename decision above.
+          generator_changed=false
+          if jq -e 'any(.files[]?; .filename == "scripts/cli_signed_feed.py")' <<< "$commit" >/dev/null; then
+            generator_changed=true
+          fi
+          parent="$(git rev-parse "$RUN_SHA^1" 2>/dev/null || true)"
+          if [[ "$generator_changed" == "false" && "$parent" =~ ^[0-9a-f]{40}$ ]]; then
+            git worktree add --detach "$RUNNER_TEMP/parent-catalog" "$parent" >/dev/null 2>&1 || true
+            if [[ -d "$RUNNER_TEMP/parent-catalog" ]]; then
+              set +e
+              python scripts/compare_catalog_feeds.py \
+                --catalog-a "$RUNNER_TEMP/parent-catalog" --commit-a "$parent" \
+                --catalog-b . --commit-b "$RUN_SHA"
+              compare_rc=$?
+              set -e
+              if [[ $compare_rc -eq 0 ]]; then
+                echo "CATALOG_FEED_NOOP_CANONICAL_MATCH HEAD=$RUN_SHA PARENT=$parent PUBLISH_DENY"
+                exit 0
+              fi
+              if [[ $compare_rc -eq 2 ]]; then
+                echo "CATALOG_FEED_COMPARE_UNAVAILABLE: falling back to filename gate"
+              fi
+            fi
           fi
           echo "source=$RUN_SHA" >> "$GITHUB_OUTPUT"
           echo "CATALOG_FEED_GATE=PASS HEAD=$RUN_SHA ORIGINAL_VALIDATE_RUN=$RUN_ID"
@@ -92,15 +141,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.gate.outputs.source }}
+          fetch-depth: 0 # Historical admission uses the first-parent history of origin/main.
           persist-credentials: false
-      - name: Build exact verified Catalog roster feed with independently scoped API token
+      - name: Project exact protected package ledger and Git admissions
         env:
-          GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.gate.outputs.source }}
         run: |
+          set -euo pipefail
           python -m unittest discover -s tests -p 'test_cli_signed_feed.py' -v
-          python scripts/cli_signed_feed.py --catalog . --commit "$SOURCE" --output "$RUNNER_TEMP/catalog-latest.json"
-          python -c "import json,os; d=json.load(open(os.environ['RUNNER_TEMP']+'/catalog-latest.json')); assert 14 <= d['extensionCount'] <= 128 and 1<=len(d['postgresqlMajors'])<=12 and d['zipCount']==len(d['postgresqlMajors'])*d['extensionCount'] and d['catalogCommit']==os.environ['SOURCE'] and not d['extensionSignatureVerified']"
+          python scripts/cli_signed_feed.py --catalog . --commit "$SOURCE" \
+            --output "$RUNNER_TEMP/catalog-latest.json"
       - name: Mint genuine Sigstore keyless signed Catalog-feed attestation on main
         id: attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -122,7 +172,7 @@ jobs:
             --deny-self-hosted-runners --format json > "$RUNNER_TEMP/verified.json"
           jq -e 'length>=1' "$RUNNER_TEMP/verified.json"
           echo 'CATALOG_FEED_SIGSTORE_VERIFIED=PASS PUBLISH=DENY_UNTIL_INDEPENDENT_JOB'
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: approved-catalog-feed
           path: |
@@ -139,7 +189,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: approved-catalog-feed
           path: ${{ runner.temp }}/verified-catalog-feed
@@ -151,16 +201,59 @@ jobs:
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/verified-catalog-feed"
-          [[ "$(find "$dir" -maxdepth 1 -type f -printf '%f\n' | sort | paste -sd,)" == 'catalog-latest.json,catalog-latest.sigstore.json' ]]
-          python - "$dir/catalog-latest.json" "$SOURCE" <<'PY'
-          import sys,json
-          p,s=sys.argv[1:]
-          d=json.load(open(p))
-          assert d["schemaVersion"]=="pgextwin-signed-catalog-zip-feed/v1"
-          assert d["catalogCommit"]==s and 14<=d["extensionCount"]<=128 and 1<=len(d["postgresqlMajors"])<=12 and d["zipCount"]==len(d["postgresqlMajors"])*d["extensionCount"]
+          python - "$dir" "$SOURCE" <<'FEED_INVENTORY_PY'
+          import sys,json,re
+          from pathlib import Path
+          directory,source=sys.argv[1:]
+          directory=Path(directory)
+          feed=directory/"catalog-latest.json"
+          bundle=directory/"catalog-latest.sigstore.json"
+          if set(directory.iterdir())!={feed,bundle} or not all(
+                  p.is_file() and not p.is_symlink() for p in (feed,bundle)):
+              sys.exit("Invalid signed feed artifact inventory")
+          d=json.loads(feed.read_bytes())
+          majors=d["postgresqlMajors"]
+          optional=d.get("optionalPostgresqlMajor")
+          assert d["schemaVersion"]=="pgextwin-signed-catalog-feed/v4"
+          extensions=d["extensions"]
+          assert d["catalogCommit"]==source and 1<=len(extensions)<=128 and 1<=len(majors)<=12
+          allowed=majors.copy()
+          if optional is not None:
+              assert len(majors)<12 and int(majors[-1])<32 and optional==str(int(majors[-1])+1)
+              allowed.append(optional)
+          origins={"central","legacy","external","standalone"}
+          profiles={"standard","large-bundle"}
+          strengths={"sigstore-attested","detached-signature","checksum-verified","https-pin-only"}
+          methods={"pgextwin-central-ci","pgextwin-legacy-ci","upstream-sigstore","upstream-pgp","upstream-sha256","intake-byte-hash-pin"}
+          sha64=re.compile(r"^[0-9a-f]{64}$")
+          optional_latest_count=0
+          for e in extensions:
+              assert e["origin"] in origins
+              latest,=[r for r in e["releases"] if r["releaseTag"]==e["latestReleaseTag"]]
+              assert latest["packages"]
+              for r in e["releases"]:
+                  assert r["origin"] in origins and r["packages"]
+                  for p in r["packages"]:
+                      assert p["origin"] in origins
+                      assert isinstance(p["downloadUrl"],str) and p["downloadUrl"].startswith("https://")
+                      assert isinstance(p["sha256"],str) and sha64.fullmatch(p["sha256"])
+                      uv=p["upstreamVerification"]
+                      assert isinstance(uv,dict) and uv.get("strength") in strengths and uv.get("method") in methods
+                      if p["asset"].lower().endswith(".zip"):
+                          assert p.get("zipProfile") in profiles
+                      elif "zipProfile" in p:
+                          assert p["zipProfile"] in profiles
+                      if p["origin"]=="standalone":
+                          assert p["pgMajor"] is None
+                      else:
+                          assert p["pgMajor"] in allowed
+              if optional is not None:
+                  optional_latest_count+=sum(1 for p in latest["packages"] if p["pgMajor"]==optional)
+          if optional is not None:
+              assert optional_latest_count>=1
           assert d["extensionSignatureVerified"] is False and d["publicationAuthorized"] is False and d["installAuthorized"] is False
-          assert len(d["catalogSha256"])==d["extensionCount"]+1 and len(d["releases"])==d["extensionCount"]
-          PY
+          print("catalog-latest")
+          FEED_INVENTORY_PY
           gh attestation verify "$dir/catalog-latest.json" \
             --repo pgextwin/catalog --bundle "$dir/catalog-latest.sigstore.json" \
             --signer-workflow pgextwin/catalog/.github/workflows/cli-signed-catalog-feed.yml \
@@ -183,31 +276,43 @@ jobs:
           from pathlib import Path
           source,destination=map(Path,sys.argv[1:])
           feed=json.loads(source.read_text(encoding="utf-8"))
-          count=feed["extensionCount"]
+          extensions=feed["extensions"]
+          count=len(extensions)
           majors=feed["postgresqlMajors"]
-          zip_count=feed["zipCount"]
-          assert type(count) is int and 14<=count<=128
-          assert type(majors) is list and 1<=len(majors)<=12
-          assert all(type(m) is str and m.isascii() and m.isdigit() and 14<=int(m)<=32 and str(int(m))==m for m in majors)
-          assert list(map(int,majors))==list(range(int(majors[0]),int(majors[0])+len(majors)))
-          assert type(zip_count) is int and zip_count==count*len(majors)
+          optional=feed.get("optionalPostgresqlMajor")
+          latest_count=0
+          total_count=0
+          optional_count=0
+          for e in extensions:
+              for r in e["releases"]:
+                  total_count+=len(r["packages"])
+                  if r["releaseTag"]==e["latestReleaseTag"]:
+                      latest_count+=len(r["packages"])
+                      if optional is not None:
+                          optional_count+=sum(1 for p in r["packages"] if p["pgMajor"]==optional)
           assert all(feed[key] is False for key in ("extensionSignatureVerified","publicationAuthorized","installAuthorized"))
-          notes=("# pgextwin signed Catalog ZIP selection feed\n\n## English\n\n"
-                 f"Metadata-only immutable selection of already-Catalog-approved {count} extensions and {zip_count} original ZIPs for PostgreSQL majors {', '.join(majors)}. "
-                 "Independently verifiable GitHub Actions Sigstore attestation is attached. Original extension ZIP bytes remain INTEGRITY_ONLY; this metadata-only feed does not grant an extension Release, installation or publication authorization.\n\n"
+          optional_en="" if optional is None else f" PostgreSQL {optional} is available for {optional_count} of these entries."
+          optional_ja="" if optional is None else f" PostgreSQL {optional} 向けの最新版は{optional_count}件で利用できます。"
+          targets=majors+[optional] if optional else majors
+          notes=("# pgextwin signed unified Catalog feed\n\n## English\n\n"
+                 f"Signed v4 unified metadata for {count} Catalog-approved entries on PostgreSQL majors {', '.join(targets)}. "
+                 f"Packages: {latest_count} latest, {total_count} total including history.{optional_en} "
+                 "Independently verifiable GitHub Actions Sigstore attestation is attached. Original package bytes remain INTEGRITY_ONLY; this metadata-only feed does not grant an extension Release, installation or publication authorization.\n\n"
                  "## 日本語\n\n"
-                 f"すでにCatalogで承認・登録された{count}拡張について、PostgreSQL {'・'.join(majors)}向けの元ZIP計{zip_count}件を選択する不変のメタデータ専用Releaseです。"
-                 "独立検証可能なGitHub ActionsのSigstore Attestationを添付します。個別の拡張ZIPはINTEGRITY_ONLYであり、元ZIPの真正署名・新規Release・インストール・配布／公開の認可を意味しません。\n")
+                 f"Catalogで承認・登録済みの{count}件について、PostgreSQL {'・'.join(targets)}向けのv4統一署名メタデータを提供します。"
+                 f"パッケージは最新版{latest_count}件、履歴を含めて計{total_count}件です。{optional_ja}"
+                 "独立して検証できるGitHub ActionsのSigstore Attestationが付属します。\n\n"
+                 "個別のパッケージの検証状態はINTEGRITY_ONLYです。このメタデータには、原本パッケージの真正署名の検証や、新規Release・インストール・配布／公開の認可を意味する効力はありません。\n")
           destination.write_text(notes,encoding="utf-8")
           FEED_NOTES_PY
           gh api --method POST repos/pgextwin/catalog/git/refs -f "ref=refs/tags/$tag" -f "sha=$SOURCE"
           gh release create "$tag" "$dir/catalog-latest.json" "$dir/catalog-latest.sigstore.json" \
             --repo pgextwin/catalog --verify-tag --draft --latest=false \
-            --title "pgextwin Catalog signed ZIP feed $SOURCE" \
+            --title "pgextwin Catalog signed unified feed $SOURCE" \
             --notes-file "$RUNNER_TEMP/catalog-feed-notes.md"
           mkdir -p "$RUNNER_TEMP/feed-draft-audit"
-          gh release download "$tag" --repo pgextwin/catalog --pattern 'catalog-latest.*' --dir "$RUNNER_TEMP/feed-draft-audit"
-          for name in catalog-latest.json catalog-latest.sigstore.json; do
+          gh release download "$tag" --repo pgextwin/catalog --pattern "catalog-latest.*" --dir "$RUNNER_TEMP/feed-draft-audit"
+          for name in "catalog-latest.json" "catalog-latest.sigstore.json"; do
             cmp "$dir/$name" "$RUNNER_TEMP/feed-draft-audit/$name"
           done
           gh release edit "$tag" --repo pgextwin/catalog --draft=false --latest=true

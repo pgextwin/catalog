@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_permissions",
+  "displayName": "pg_permissions",
+  "description": "Provides views and functions to inspect effective database object permissions across roles and verify them against expected permission rules. SQL-only extension; no preload required.",
+  "repository": "pgextwin/pg_permissions",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "permission-target-and-diffs",
+        "description": "Creates pg_permissions, records desired privileges in public.permission_target, grants partial privileges, and verifies public.permission_diffs() detects both missing and extra grants.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "permission-views-reflect-grants",
+        "description": "Verifies public.schema_permissions and public.table_permissions reflect granted and ungranted privileges accurately.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/pg_permissions",
+    "path": "config/test-contract.json",
+    "commit": "9e2c01085f50212188153661355d6869877fea5f"
+  },
+  "upstream": {
+    "repository": "cybertec-postgresql/pg_permissions"
+  },
+  "repositoryId": 1458495085,
+  "latestReleaseId": 462783188,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_permissions/v1.6-windows.1",
+      "releaseId": 462783188,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-11-30T00:36:15Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.6",
+          "asset": "pg_permissions-REL_1_6-pg15-windows-x64.zip",
+          "assetId": 810471378,
+          "sha256": "4eec7fc2ce2c34d5858e081811b4c249f35735696e61a016bc8fb9284e951093",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4020470b0de6757afc52da18a10d1eabbdc54b9c/extensions/pg_permissions/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_6-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_permissions/v1.6-windows.1/pg_permissions-REL_1_6-pg15-windows-x64.spdx.json",
+              "sha256": "9e7857816456a5d2490288b69463ed3495f7b7d6e662ad8d9c49a6c19334e903"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.6",
+          "asset": "pg_permissions-REL_1_6-pg16-windows-x64.zip",
+          "assetId": 810471406,
+          "sha256": "c1aa539e0c971c203694d42a60f348f2494b3c5401766ad4c8976af628729ef5",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4020470b0de6757afc52da18a10d1eabbdc54b9c/extensions/pg_permissions/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_6-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_permissions/v1.6-windows.1/pg_permissions-REL_1_6-pg16-windows-x64.spdx.json",
+              "sha256": "98bb28d8160c0627e8c2a7bdb2730492bfecf451b504bc7b7692f58463d5dbd8"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.6",
+          "asset": "pg_permissions-REL_1_6-pg17-windows-x64.zip",
+          "assetId": 810471434,
+          "sha256": "0f088b64b714fa48fbf46c398ed1372852e2d6c33a442c001bd89b507f61d7dd",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4020470b0de6757afc52da18a10d1eabbdc54b9c/extensions/pg_permissions/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_6-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_permissions/v1.6-windows.1/pg_permissions-REL_1_6-pg17-windows-x64.spdx.json",
+              "sha256": "96bc8aee9a93cb86bc7cdec104e3c39a50d17abce96a80aa8afc5bdae2383878"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.6",
+          "asset": "pg_permissions-REL_1_6-pg18-windows-x64.zip",
+          "assetId": 810471463,
+          "sha256": "75f9ba89bc9eb1b6627ea5c9c48808a723774db079b4511aa94d8aa6d637ee16",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4020470b0de6757afc52da18a10d1eabbdc54b9c/extensions/pg_permissions/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_6-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_permissions/v1.6-windows.1/pg_permissions-REL_1_6-pg18-windows-x64.spdx.json",
+              "sha256": "29ad921d0cd379110808cd5f1b0869e94b226424112d6b792d14f2eea51024b7"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.6",
+          "asset": "pg_permissions-REL_1_6-pg19-windows-x64.zip",
+          "assetId": 810471492,
+          "sha256": "2f6d4f8544c37ef90d8fc4043d5ad9894ad833caaf7d02df8856cdad6634d383",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/4020470b0de6757afc52da18a10d1eabbdc54b9c/extensions/pg_permissions/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_6-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_permissions/v1.6-windows.1/pg_permissions-REL_1_6-pg19-windows-x64.spdx.json",
+              "sha256": "121fe4f0ec9ea95e990acf4b5d68b3e9c5868c1664b33b5d361f431125f1af8c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "releaseTag": "v1.4.1-windows.2",
+      "releaseId": 452202664,
+      "publishedAt": "2026-11-20T02:41:53Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.4.1",
+          "asset": "pg_permissions-REL_1_4_1-pg15-windows-x64.zip",
+          "assetId": 770162804,
+          "sha256": "b744a80038fabf3d1b7dc6f35f91fec88a97b2820dbc77d64d1746acd732fba4",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/pg_permissions/blob/831b303ded00ae606602168768d041906c54e34b/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg15-windows-x64.spdx.json",
+              "sha256": "982d9aef29d51e1de434840d6d51ded20c6f64791dd51ccf5512fa9ffe69e441"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg15-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg15-windows-x64.vulnerabilities.json",
+              "sha256": "d78d5d9aadf7e34cf2aa0264604d8785273ef9c5762a625d823fd1604fd265a3"
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.4.1",
+          "asset": "pg_permissions-REL_1_4_1-pg16-windows-x64.zip",
+          "assetId": 770162823,
+          "sha256": "ffe1d22ada50aefee4e93485db663c4cbadaf86d1a719d678d2607a3e64db8d9",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/pg_permissions/blob/831b303ded00ae606602168768d041906c54e34b/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg16-windows-x64.spdx.json",
+              "sha256": "ba8ab68bd95e5837b7b40f8d291f520b4569fcc30ee339e397b1df08ed382c03"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg16-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg16-windows-x64.vulnerabilities.json",
+              "sha256": "2e0215ac9c8dced432ef1a210b6b5db35ad4a4241634f7acee585c09ac707c85"
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.4.1",
+          "asset": "pg_permissions-REL_1_4_1-pg17-windows-x64.zip",
+          "assetId": 770162827,
+          "sha256": "89059b215557f0b76a193dab6fcb93eb26476641b7c938bc898712eaf5caa37b",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/pg_permissions/blob/831b303ded00ae606602168768d041906c54e34b/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg17-windows-x64.spdx.json",
+              "sha256": "f809e07ac787efcac4b70041aaef21fad20b834ed92e5c9f6e33a0dc48bcc8f0"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg17-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg17-windows-x64.vulnerabilities.json",
+              "sha256": "efbff4dffca2b56e0c589c624aa4e1a5452d18adb49555b6810bc79fdb3acbfb"
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.4.1",
+          "asset": "pg_permissions-REL_1_4_1-pg18-windows-x64.zip",
+          "assetId": 770162841,
+          "sha256": "df21d3f449d5b2d6c8251da950c33855e1fdc4638a82ac3a34cd9b7314b8ab20",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/pg_permissions/blob/831b303ded00ae606602168768d041906c54e34b/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg18-windows-x64.spdx.json",
+              "sha256": "d18f6e102c96dbd484ead0e5077b4ca71fd5d350a8e84ef4247388d8d7499c49"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg18-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg18-windows-x64.vulnerabilities.json",
+              "sha256": "e846f9f1d91a9eec0182e438329c9458382eae15bce423083afa17740e666c15"
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.4.1",
+          "asset": "pg_permissions-REL_1_4_1-pg19-windows-x64.zip",
+          "assetId": 770162856,
+          "sha256": "bf44e65adedcf00aa2e9dab05a8b52726a9653b4514809ffbb203c96d94d3611",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/pg_permissions/blob/831b303ded00ae606602168768d041906c54e34b/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg19-windows-x64.spdx.json",
+              "sha256": "3c4b2df0376118982771e5259910f42c4a4dfe1ebe3c46c7ef06a6367563ff8f"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "pg_permissions-REL_1_4_1-pg19-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_permissions/releases/download/v1.4.1-windows.2/pg_permissions-REL_1_4_1-pg19-windows-x64.vulnerabilities.json",
+              "sha256": "82a8b4f21a4c9ad317528a31bddcf860fca15ea515ef42d64687c24301142f48"
+            }
+          }
+        }
+      ],
+      "admission": {
+        "catalogCommit": "f717d171db0a81dea073a3fcf18d94e026c9be60"
+      }
+    }
+  ]
+}

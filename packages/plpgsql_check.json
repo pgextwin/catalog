@@ -1,0 +1,556 @@
+{
+  "schemaVersion": 1,
+  "name": "plpgsql_check",
+  "displayName": "plpgsql_check",
+  "description": "Static code linter, dependency checker, profiler, and execution tracer for PL/pgSQL functions to catch SQL and type errors before runtime. Preload is optional.",
+  "repository": "pgextwin/plpgsql_check",
+  "license": "MIT",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "plpgsql_check"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "optional",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-covered",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "detect-invalid-record-field",
+        "description": "Diagnoses a missing record field on an empty-table loop without executing the function, then verifies the diagnostic disappears after a correction.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/plpgsql_check",
+    "path": "config/test-contract.json",
+    "commit": "75ccb5414039ce11683fc69e17328fe2311be1bb"
+  },
+  "upstream": {
+    "repository": "okbob/plpgsql_check"
+  },
+  "repositoryId": 1410581312,
+  "latestReleaseId": 475637157,
+  "unavailableMajors": [
+    "14"
+  ],
+  "releases": [
+    {
+      "releaseTag": "v2.11.0-windows.1",
+      "releaseId": 452374736,
+      "publishedAt": "2026-11-20T07:11:21Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.11.0",
+          "asset": "plpgsql_check-v2.11.0-pg15-windows-x64.zip",
+          "assetId": 770844482,
+          "sha256": "1f10ba8964cdff2bbb9c39d2d3e4257d391e56215171d4abbc2e5d32a9619abf",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/plpgsql_check/blob/573b4e204b56aa4f3ef7d3d9099e9314876041e5/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg15-windows-x64.spdx.json",
+              "sha256": "8a69b0c331d29cb0fc6efa920dd974e3a27e71c03b968bdf6ae629b55dd25f5a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg15-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg15-windows-x64.vulnerabilities.json",
+              "sha256": "342fc293d136d87885a9a73beeac2125e507f59239fd20ec0f13ca481ae37deb"
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.11.0",
+          "asset": "plpgsql_check-v2.11.0-pg16-windows-x64.zip",
+          "assetId": 770844500,
+          "sha256": "9ba9902cc782a5713ef41cc209b80771579d0e15159628899fd1c149d8dbba8c",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/plpgsql_check/blob/573b4e204b56aa4f3ef7d3d9099e9314876041e5/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg16-windows-x64.spdx.json",
+              "sha256": "d8991bf0b01d6d4a8cf9815e7961c3803d84a7c66a992b4b01fc04cb46f661ae"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg16-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg16-windows-x64.vulnerabilities.json",
+              "sha256": "5662326b8a09a1ba1dd04aed3e994d4b0ad57f85503d9645fa7a84d26606252c"
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.11.0",
+          "asset": "plpgsql_check-v2.11.0-pg17-windows-x64.zip",
+          "assetId": 770844504,
+          "sha256": "9607dd4892b5171da626628a68d4efcf2cebb5bd7228126c85b98df8d2b50508",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/plpgsql_check/blob/573b4e204b56aa4f3ef7d3d9099e9314876041e5/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg17-windows-x64.spdx.json",
+              "sha256": "594d624d279005e54f816dd76bbc9e14ccefcf8d2fc02a7e6e0fec537ac8c16a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg17-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg17-windows-x64.vulnerabilities.json",
+              "sha256": "310cb1c98e59d5d4350e0903f6ae224d950af0b49e50b33c2fadfdd2e916f8a3"
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.11.0",
+          "asset": "plpgsql_check-v2.11.0-pg18-windows-x64.zip",
+          "assetId": 770844521,
+          "sha256": "73b2566d4e4fe94f2ab9329f1ff9e2e3e3984411668d18ec387116c3e2459de7",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/plpgsql_check/blob/573b4e204b56aa4f3ef7d3d9099e9314876041e5/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg18-windows-x64.spdx.json",
+              "sha256": "7bfa453c916c556d53f8a2a270b75fc5a9ee737f3da8b480abcf0d5946a72e84"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg18-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg18-windows-x64.vulnerabilities.json",
+              "sha256": "c9004d60258c9de33c5cb518834aa71012df8f0d2167c3532053297124c35330"
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "2.11.0",
+          "asset": "plpgsql_check-v2.11.0-pg19-windows-x64.zip",
+          "assetId": 770844541,
+          "sha256": "6aa996de9dff66ac4d7ad4d7cd0311d047b0ca3a1f18098e65b207878034c802",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/plpgsql_check/blob/573b4e204b56aa4f3ef7d3d9099e9314876041e5/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg19-windows-x64.spdx.json",
+              "sha256": "621f1ef697e21c7013ccdd8aa4ab2f0f040396479f697d1a9488f82e4665b159"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.0-pg19-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/plpgsql_check/releases/download/v2.11.0-windows.1/plpgsql_check-v2.11.0-pg19-windows-x64.vulnerabilities.json",
+              "sha256": "1e62b987b55ad3bbb535d02d76291827fa118d65a5c0b218c8179e9e4e35f421"
+            }
+          }
+        }
+      ],
+      "admission": {
+        "catalogCommit": "f717d171db0a81dea073a3fcf18d94e026c9be60"
+      }
+    },
+    {
+      "releaseTag": "plpgsql_check/v2.11.3-windows.1",
+      "releaseId": 471597105,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-06T22:37:53Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.11.3",
+          "asset": "plpgsql_check-v2.11.3-pg15-windows-x64.zip",
+          "assetId": 842851097,
+          "sha256": "20b253792b86cda41df03bcae42bd7b45f1fe194fa6f2df79f954f363390ae53",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b05481edf3e1e793f5a9e6b221225186d09ab8c3/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.3-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.11.3-windows.1/plpgsql_check-v2.11.3-pg15-windows-x64.spdx.json",
+              "sha256": "cb1353d8345e7f376fc73f85255a878eddf9cc11a3c8ecee0e154b06ade6b445"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.11.3",
+          "asset": "plpgsql_check-v2.11.3-pg16-windows-x64.zip",
+          "assetId": 842851128,
+          "sha256": "934e467bef77526878acebe1b20c923010f0035c13041a31c9619e350d5e810b",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b05481edf3e1e793f5a9e6b221225186d09ab8c3/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.3-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.11.3-windows.1/plpgsql_check-v2.11.3-pg16-windows-x64.spdx.json",
+              "sha256": "846d0aa89e5aeddee48e9c1177d05d21ee6a26d29acaef440e7710d978f8cf0a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.11.3",
+          "asset": "plpgsql_check-v2.11.3-pg17-windows-x64.zip",
+          "assetId": 842851146,
+          "sha256": "d35934bfd84bc44f7c9d5ef36ef65bf3d0634638fadb9ef3f9cb30a1e068ff8f",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b05481edf3e1e793f5a9e6b221225186d09ab8c3/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.3-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.11.3-windows.1/plpgsql_check-v2.11.3-pg17-windows-x64.spdx.json",
+              "sha256": "0d98e970150a827c668b3650ecea49452f0bc6b7c5ed14e98beb1acd836ef108"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.11.3",
+          "asset": "plpgsql_check-v2.11.3-pg18-windows-x64.zip",
+          "assetId": 842851177,
+          "sha256": "78373a81d8a6cd9ca85143de40b8e36e57c2d918d7014efe1f1ff150916b88be",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b05481edf3e1e793f5a9e6b221225186d09ab8c3/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.3-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.11.3-windows.1/plpgsql_check-v2.11.3-pg18-windows-x64.spdx.json",
+              "sha256": "e8124abef261e48a5366b38eb798bba2bd8498b5e6d5b9c3e29acce0dcd5a09e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "2.11.3",
+          "asset": "plpgsql_check-v2.11.3-pg19-windows-x64.zip",
+          "assetId": 842851198,
+          "sha256": "41f2dccd8af1505e9a4f0fa5bbf12f37043c21ba257ded9acfd31311c70b940d",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/b05481edf3e1e793f5a9e6b221225186d09ab8c3/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.11.3-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.11.3-windows.1/plpgsql_check-v2.11.3-pg19-windows-x64.spdx.json",
+              "sha256": "31f37c34d44705f0752e0a4d0685006517c7d3f7a8ea3b80e98872e28e48d3b1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ],
+      "admission": {
+        "catalogCommit": "4f9bce9bb2a996c8d31a06396c3a96f38370348a"
+      }
+    },
+    {
+      "releaseTag": "plpgsql_check/v2.12.1-windows.1",
+      "releaseId": 475637157,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-09T18:26:20Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.12.1",
+          "asset": "plpgsql_check-v2.12.1-pg15-windows-x64.zip",
+          "assetId": 856666987,
+          "sha256": "87d74fcbf90c8c35b932bbaa10375bd87e8903e0ccc767cde5534ebe0d011e12",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/290ffcb4dc298a902d20d40e855cc5ca5b1b3365/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.12.1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.12.1-windows.1/plpgsql_check-v2.12.1-pg15-windows-x64.spdx.json",
+              "sha256": "7423ce4ca8831e8a625c281d66ddd02e9706ea6ffd4459c446de8ddd751a1127"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.12.1",
+          "asset": "plpgsql_check-v2.12.1-pg16-windows-x64.zip",
+          "assetId": 856667046,
+          "sha256": "925ec37ca54d7dd7dae30c79bf3931ba387463801d8e658946ba40904a899ead",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/290ffcb4dc298a902d20d40e855cc5ca5b1b3365/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.12.1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.12.1-windows.1/plpgsql_check-v2.12.1-pg16-windows-x64.spdx.json",
+              "sha256": "df0933880380fdb9674d25cb90f8330afd47ccecad0ce41f8865c7e1bad17b41"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.12.1",
+          "asset": "plpgsql_check-v2.12.1-pg17-windows-x64.zip",
+          "assetId": 856667089,
+          "sha256": "830678b187a9c2b03f67d1665de23ddf13696adf62935a3974f2794ced4fedd5",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/290ffcb4dc298a902d20d40e855cc5ca5b1b3365/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.12.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.12.1-windows.1/plpgsql_check-v2.12.1-pg17-windows-x64.spdx.json",
+              "sha256": "05f001fb6c51c91aba5430f4071e54302a49ef76abcd7ac159ba8b1d06907224"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.12.1",
+          "asset": "plpgsql_check-v2.12.1-pg18-windows-x64.zip",
+          "assetId": 856667150,
+          "sha256": "847df02a5488be1bdbfd4462b08a01ce999029f3409a40ebff1be540e966d439",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/290ffcb4dc298a902d20d40e855cc5ca5b1b3365/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.12.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.12.1-windows.1/plpgsql_check-v2.12.1-pg18-windows-x64.spdx.json",
+              "sha256": "adefdf56244235fca334f4adfc5f40e58fd523dac009bbd07997e4ea0646a044"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "2.12.1",
+          "asset": "plpgsql_check-v2.12.1-pg19-windows-x64.zip",
+          "assetId": 856667187,
+          "sha256": "9e742dbc5285b981eae1d1b0fd27f67d7f76ac9a518f39d3d9ab29fe4ce8642b",
+          "license": {
+            "name": "MIT",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/290ffcb4dc298a902d20d40e855cc5ca5b1b3365/extensions/plpgsql_check/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "plpgsql_check-v2.12.1-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/plpgsql_check/v2.12.1-windows.1/plpgsql_check-v2.12.1-pg19-windows-x64.spdx.json",
+              "sha256": "603cf5bdcaf0d26ea509ea26f9e9d9cd09477b3c25f23f3e1af82300089ef924"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

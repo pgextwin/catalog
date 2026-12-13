@@ -19,6 +19,7 @@ class VersionedCliRelease(unittest.TestCase):
             self.assertIn(required,source)
         self.assertNotIn('workflow_dispatch:',source)
         self.assertNotIn('pull_request_target:',source)
+        self.assertIn('pgextwin-cli-create-only-release-${{ github.event.workflow_run.event }}-${{ github.event.workflow_run.head_branch }}',source)
         prepare,publish=source.split('\n  publish:',1)
         self.assertNotIn('contents: write',prepare)
         self.assertIn('needs: prepare',publish)
@@ -47,5 +48,35 @@ class VersionedCliRelease(unittest.TestCase):
             self.assertNotIn(forbidden,source)
         for dependency in re.findall(r'(?m)^\s*- uses:\s+(\S+)',source):
             self.assertRegex(dependency,r'^[^@]+@[0-9a-f]{40}$')
+
+
+    def test_publisher_public_smoke_checks_signed_feed_and_direct_pins(self):
+        release=(ROOT/'.github/workflows/cli-release.yml').read_text()
+        smoke=release.split("  public-smoke:",1)[1]
+        self.assertNotIn("pgextwin-pg14-18",smoke)
+        self.assertIn("Expected exactly one signed PG cohort directory",smoke)
+        self.assertIn("CATALOG_COMMIT=([0-9a-f]{40})",smoke)
+        self.assertIn("check-cli-signed-feed-receipt.ps1",smoke)
+        self.assertIn("ref: ${{ needs.prepare.outputs.source }}",smoke)
+        self.assertIn("issue112-public-original-get-e2e.ps1 -CliKind public",smoke)
+        self.assertNotIn("validate_public_get_pin.py",smoke)
+        self.assertNotIn("expiresAt",smoke)
+        self.assertIn("Remove-Item Env:GH_TOKEN",smoke)
+
+    def test_genuine_published_e2e_covers_signed_feed_and_direct_pins(self):
+        e2e=(ROOT/'.github/workflows/cli-published-e2e.yml').read_text()
+        self.assertIn("workflow_dispatch:",e2e)
+        self.assertNotIn("  push:",e2e)
+        self.assertIn("'refs/heads/main'",e2e)
+        self.assertIn("Independently verify the published EXE Sigstore provenance",e2e)
+        self.assertIn("Run the public EXE without tokens and rehash the complete current roster",e2e)
+        self.assertIn("issue112-public-original-get-e2e.ps1 -CliKind public",e2e)
+        self.assertNotIn("validate_public_get_pin.py",e2e)
+        self.assertNotIn("expiresAt",e2e)
+        self.assertIn("Remove-Item Env:GH_TOKEN",e2e)
+        self.assertIn("published-pgextwin.exe",e2e)
+        self.assertNotIn("--source all",e2e)
+        self.assertNotIn("contents: write",e2e)
+        self.assertNotIn("gh release create",e2e)
 
 if __name__=='__main__': unittest.main()
