@@ -35,6 +35,9 @@ jobs:
       - name: Validate independent Windows Extension Landscape
         run: python scripts/validate_landscape.py
 
+      - name: Check README sync with site/data/not-included.json
+        run: python scripts/sync_not_included_readme.py --check
+
       - name: Verify pinned capability sources and published releases
         env:
           GITHUB_TOKEN: ${{ github.token }}
