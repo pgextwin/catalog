@@ -80,8 +80,19 @@ def safe_https_url(url: str | None) -> str | None:
     return url
 
 
+GITLAB_UPSTREAM_REPOS = frozenset({"dalibo/postgresql_anonymizer"})
+
+
 def github_repo_url(repo: str | None) -> str | None:
     if isinstance(repo, str) and REPO_RE.fullmatch(repo):
+        return f"https://github.com/{repo}"
+    return None
+
+
+def upstream_repo_url(repo: str | None) -> str | None:
+    if isinstance(repo, str) and REPO_RE.fullmatch(repo):
+        if repo in GITLAB_UPSTREAM_REPOS:
+            return f"https://gitlab.com/{repo}"
         return f"https://github.com/{repo}"
     return None
 
@@ -201,7 +212,7 @@ def build_upstream_meta_rows(
     rows: list[tuple[str, str, bool]] = []
     if not upstream_repo:
         return rows
-    up_url = github_repo_url(upstream_repo)
+    up_url = upstream_repo_url(upstream_repo)
     archived = bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True)
     archived_html = (
         f' <span class="meta-badge meta-badge--archived">{esc(u["archivedBadge"])}</span>' if archived else ""
@@ -1171,7 +1182,7 @@ def render_distribution_card(
     actions_links: list[str] = []
     rel_url = safe_https_url(record["latest"].get("releaseUrl"))
     repo_url = github_repo_url(record["repository"])
-    up_url = github_repo_url(upstream_repo)
+    up_url = upstream_repo_url(upstream_repo)
     if rel_url:
         actions_links.append(f'<a class="inline-link" href="{esc(rel_url)}">{esc(u["releasePage"])}</a>')
     if repo_url:

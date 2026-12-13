@@ -3,6 +3,7 @@
   "identitiesDir": "identities",
   "packagesDir": "packages",
   "extensions": [
+    "anon",
     "credcheck",
     "duckdb_fdw",
     "h3",
@@ -55,6 +56,12 @@
     "wal2json"
   ],
   "identities": [
+    {
+      "name": "anon",
+      "path": "identities/anon.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/anon.json"
+    },
     {
       "name": "credcheck",
       "path": "identities/credcheck.json",

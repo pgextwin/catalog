@@ -301,7 +301,7 @@ async function main() {
       extCount: document.querySelectorAll("#extensions article").length,
       zipLinks: document.querySelectorAll("#extensions a.download-link").length
     }))()`);
-    assert.equal(noJsHome.extCount, 50);
+    assert.equal(noJsHome.extCount, 51);
     assert.ok(noJsHome.zipLinks > 0);
 
     await send("Page.navigate", { url: new URL("en/cli.html", baseUrl).href });
@@ -309,7 +309,7 @@ async function main() {
     const noJsCli = await evaluate(`(() => ({
       landCount: document.querySelectorAll("#landscape-grid article").length
     }))()`);
-    assert.equal(noJsCli.landCount, 68);
+    assert.equal(noJsCli.landCount, 69);
     const noJsVisible = { ...noJsHome, ...noJsCli };
     await send("Emulation.setScriptExecutionDisabled", { value: false });
 

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "anon",
+  "upstreamRepository": "dalibo/postgresql_anonymizer",
+  "description": "Provides static and dynamic data anonymization and masking for PostgreSQL using Rust/pgrx. Requires shared_preload_libraries = 'anon' or session_preload_libraries = 'anon'.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "dalibo/postgresql_anonymizer",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/anon.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-13",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/anon/v3.4.0-windows.1",
+      "https://gitlab.com/dalibo/postgresql_anonymizer",
+      "https://gitlab.com/dalibo/postgresql_anonymizer/-/releases/3.4.0"
+    ],
+    "windowsBinarySources": []
+  }
+}

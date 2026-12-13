@@ -1,4 +1,11 @@
 {
+  "anon.distribution": {
+    "extension": "anon",
+    "purpose": "distribution",
+    "sourceEn": "Provides static and dynamic data anonymization and masking for PostgreSQL using Rust/pgrx. Requires shared_preload_libraries = 'anon' or session_preload_libraries = 'anon'.",
+    "sourceBlobSha256": "07c773193bae31ae9e66f7495e2c193be160e8f881149135d160ef82755068ee",
+    "ja": "Rust/pgrxで実装されたPostgreSQL向け静的・動的データ匿名化およびマスキング拡張機能です。shared_preload_libraries = 'anon' または session_preload_libraries = 'anon' の設定が必要です。"
+  },
   "credcheck.distribution": {
     "extension": "credcheck",
     "purpose": "distribution",
@@ -348,6 +355,13 @@
     "sourceEn": "Logical decoding output plugin that streams PostgreSQL WAL changes as JSON documents for CDC and data replication pipelines. DLL-only plugin (no CREATE EXTENSION or preload required; requires wal_level = logical).",
     "sourceBlobSha256": "51286bcf1b9ef8fa0bac17749151bc81641b6f512d7e2afc4fd1e56c250ec88e",
     "ja": "PostgreSQL の WAL 変更履歴を JSON 形式で出力する論理デコーディング出力プラグインで、CDC やデータ連携に利用できます。DLL のみの構成で CREATE EXTENSION・事前ロードは不要です（wal_level = logical が必要）。"
+  },
+  "anon.landscape": {
+    "extension": "anon",
+    "purpose": "landscape",
+    "sourceEn": "Provides static and dynamic data anonymization and masking for PostgreSQL using Rust/pgrx. Requires shared_preload_libraries = 'anon' or session_preload_libraries = 'anon'.",
+    "sourceBlobSha256": "07c773193bae31ae9e66f7495e2c193be160e8f881149135d160ef82755068ee",
+    "ja": "Rust/pgrxで実装されたPostgreSQL向け静的・動的データ匿名化およびマスキング拡張機能です。shared_preload_libraries = 'anon' または session_preload_libraries = 'anon' の設定が必要です。"
   },
   "credcheck.landscape": {
     "extension": "credcheck",

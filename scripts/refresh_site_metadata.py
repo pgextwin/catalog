@@ -28,6 +28,7 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -47,6 +48,8 @@ NON_RELEASE_TAG_RE = re.compile(
 )
 
 GITHUB_GRAPHQL_URL = "https://api.github.com/graphql"
+GITLAB_API_URL = "https://gitlab.com/api/v4"
+GITLAB_UPSTREAM_REPOS = frozenset({"dalibo/postgresql_anonymizer"})
 USER_AGENT = "pgextwin-catalog-site-metadata/1"
 MAX_ASSET_BYTES = 2_147_483_648
 
@@ -219,10 +222,63 @@ def _graphql_request(query: str, token: str) -> dict:
     return payload["data"]
 
 
+def _gitlab_get_json(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_gitlab_upstream_repository(repo: str) -> dict:
+    encoded = urllib.parse.quote(repo, safe="")
+    proj = _gitlab_get_json(f"{GITLAB_API_URL}/projects/{encoded}")
+    commits = _gitlab_get_json(f"{GITLAB_API_URL}/projects/{encoded}/repository/commits?per_page=1")
+    releases = _gitlab_get_json(f"{GITLAB_API_URL}/projects/{encoded}/releases?per_page=10")
+    tags = _gitlab_get_json(f"{GITLAB_API_URL}/projects/{encoded}/repository/tags?per_page=15")
+
+    last_commit_date = (
+        to_utc_calendar_date(commits[0].get("committed_date"))
+        if isinstance(commits, list) and commits and isinstance(commits[0], dict)
+        else None
+    )
+    latest_tag = None
+    latest_date = None
+    latest_kind = None
+    if isinstance(releases, list):
+        for rel in releases:
+            if not isinstance(rel, dict):
+                continue
+            tag_name = rel.get("tag_name")
+            rel_date = to_utc_calendar_date(rel.get("released_at"))
+            if isinstance(tag_name, str) and is_stable_release_tag(tag_name) and rel_date:
+                latest_tag, latest_date, latest_kind = tag_name, rel_date, "release"
+                break
+    if latest_tag is None and isinstance(tags, list):
+        for t in tags:
+            if not isinstance(t, dict):
+                continue
+            tag_name = t.get("name")
+            t_date = to_utc_calendar_date((t.get("commit") or {}).get("committed_date"))
+            if isinstance(tag_name, str) and is_stable_release_tag(tag_name) and t_date:
+                latest_tag, latest_date, latest_kind = tag_name, t_date, "tag"
+                break
+
+    return {
+        "latestReleaseTag": latest_tag,
+        "latestReleaseDate": latest_date,
+        "latestReleaseKind": latest_kind,
+        "lastCommitDate": last_commit_date,
+        "archived": bool(proj.get("archived") is True) if isinstance(proj, dict) else False,
+    }
+
+
 def fetch_upstream_repositories(repos: list[str], token: str, *, batch_size: int = 20) -> dict[str, dict]:
     out: dict[str, dict] = {}
-    for start in range(0, len(repos), batch_size):
-        batch = repos[start : start + batch_size]
+    gh_repos = [r for r in repos if r not in GITLAB_UPSTREAM_REPOS]
+    gl_repos = [r for r in repos if r in GITLAB_UPSTREAM_REPOS]
+    for repo in gl_repos:
+        out[repo] = fetch_gitlab_upstream_repository(repo)
+    for start in range(0, len(gh_repos), batch_size):
+        batch = gh_repos[start : start + batch_size]
         fragments: list[str] = []
         for idx, full in enumerate(batch):
             owner, name = full.split("/", 1)
