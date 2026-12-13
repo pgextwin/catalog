@@ -1,4 +1,18 @@
 {
+  "anon:create-extension-and-init-csv:7dd196b6c002d43324393da0c257beeaa234b5f85f3f06066b2762f8f87a110e": {
+    "extension": "anon",
+    "scenarioId": "create-extension-and-init-csv",
+    "sourceEn": "Preloads anon via shared_preload_libraries, runs CREATE EXTENSION anon verifying SQL version 3.4.0, runs SELECT anon.init() to load bundled share/extension/anon/*.csv datasets, and verifies anon.fake_first_name() and anon.dummy_first_name().",
+    "sourceBlobSha256": "7dd196b6c002d43324393da0c257beeaa234b5f85f3f06066b2762f8f87a110e",
+    "ja": "shared_preload_librariesでanonを事前ロードしてCREATE EXTENSION anonを実行し、SQLバージョン3.4.0を確認したうえでSELECT anon.init()により同梱のshare/extension/anon/*.csvデータセットを読み込み、anon.fake_first_name()およびanon.dummy_first_name()の動作を検証します。"
+  },
+  "anon:static-and-dynamic-masking:803e0fb4b2a2ecbf9ab0c9ed2f08ea7e31a8f68ed137df20d61dea613f938deb": {
+    "extension": "anon",
+    "scenarioId": "static-and-dynamic-masking",
+    "sourceEn": "Applies SECURITY LABEL FOR anon masking rules to test tables, verifies static masking via anon.anonymize_table(), verifies transparent dynamic masking (anon.transparent_dynamic_masking = true) for a MASKED role versus unmasked superuser, and cleanly runs DROP EXTENSION anon.",
+    "sourceBlobSha256": "803e0fb4b2a2ecbf9ab0c9ed2f08ea7e31a8f68ed137df20d61dea613f938deb",
+    "ja": "テスト用テーブルへSECURITY LABEL FOR anonによるマスキングルールを設定し、anon.anonymize_table()による静的マスキングと、MASKEDロールおよび非マスクのスーパーユーザー間での透過的動的マスキング（anon.transparent_dynamic_masking = true）を検証したうえで、DROP EXTENSION anonを正常実行します。"
+  },
   "credcheck:lastlog-bgworker-and-view:f46acff5338fc5abcde93dc9759a155ac07ce1aad7797cf28db25b5a25c4338d": {
     "extension": "credcheck",
     "scenarioId": "lastlog-bgworker-and-view",

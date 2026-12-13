@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "collectedAtUtc": "2026-12-13T12:37:14Z",
+  "collectedAtUtc": "2026-12-13T14:37:00Z",
   "upstreamRepositories": {
     "2ndQuadrant/pglogical": {
       "latestReleaseTag": "REL2_4_8",
@@ -147,6 +147,13 @@
       "latestReleaseDate": "2024-03-19",
       "latestReleaseKind": "tag",
       "lastCommitDate": "2024-03-19",
+      "archived": false
+    },
+    "dalibo/postgresql_anonymizer": {
+      "latestReleaseTag": "3.4.0",
+      "latestReleaseDate": "2026-12-04",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-11",
       "archived": false
     },
     "eulerto/wal2json": {
@@ -424,6 +431,16 @@
     }
   },
   "selfBuiltAssetSizes": {
+    "anon": {
+      "releaseTag": "anon/v3.4.0-windows.1",
+      "assets": {
+        "anon-3.4.0-pg15-windows-x64.zip": 4444397,
+        "anon-3.4.0-pg16-windows-x64.zip": 4437893,
+        "anon-3.4.0-pg17-windows-x64.zip": 4438147,
+        "anon-3.4.0-pg18-windows-x64.zip": 4424826,
+        "anon-3.4.0-pg19-windows-x64.zip": 4435974
+      }
+    },
     "credcheck": {
       "releaseTag": "credcheck/v6.0-windows.1",
       "assets": {

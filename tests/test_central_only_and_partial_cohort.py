@@ -271,7 +271,7 @@ class CentralOnlySupportTests(unittest.TestCase):
 
             errors, count = validate_catalog.validate_catalog(verify_remote=False, root=root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 51)
+            self.assertEqual(count, 52)
             self.assertEqual(validate_landscape.validate_landscape(root), [])
 
             records = build_pages.load_distributed_records(
@@ -422,7 +422,7 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
             standalone_records=[],
         )
         self.assertEqual(baseline_excluded, [])
-        self.assertEqual(len(baseline_feed["extensions"]), 50)
+        self.assertEqual(len(baseline_feed["extensions"]), 51)
         self.assertIn("pg_textsearch", {e["extension"] for e in baseline_feed["extensions"]})
         self.assertIn("timescaledb", {e["extension"] for e in baseline_feed["extensions"]})
 

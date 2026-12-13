@@ -120,7 +120,7 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         self.validator.validate(feed)
         self.assertEqual(feed["schemaVersion"], "pgextwin-signed-catalog-feed/v4")
         names = {e["extension"] for e in feed["extensions"]}
-        self.assertEqual(len(names), 57)
+        self.assertEqual(len(names), 58)
         self.assertIn("pg_textsearch", names)
         self.assertIn("timescaledb", names)
         for ext_name in ("oracle_fdw", "pg_crash", "pg_trickle", "pglogical", "postgis", "pgbouncer", "psqlodbc"):

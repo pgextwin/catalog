@@ -372,22 +372,22 @@ function main() {
   runCheck("baseline_counts_and_pins", () => {
     assert.equal(sha256Bytes(pgSnapBytes), inputs.postgresqlLifecycle.snapshotSha256);
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
-    assert.equal(distRecords.length, 50);
-    assert.equal(landscapeRegistry.length, 56);
+    assert.equal(distRecords.length, 51);
+    assert.equal(landscapeRegistry.length, 57);
     assert.equal(directRecords.length, 22);
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
-    assert.equal(expectedLandscapeIds.size, 68);
-    assert.equal(filtersData.extensions.length, 50);
-    assert.equal(filtersData.landscape.length, 68);
-    assert.equal(manifest.counts.distributedExtensions, 50);
-    assert.equal(manifest.counts.landscapeRegistry, 56);
-    assert.equal(manifest.counts.landscapeDisplayed, 68);
+    assert.equal(expectedLandscapeIds.size, 69);
+    assert.equal(filtersData.extensions.length, 51);
+    assert.equal(filtersData.landscape.length, 69);
+    assert.equal(manifest.counts.distributedExtensions, 51);
+    assert.equal(manifest.counts.landscapeRegistry, 57);
+    assert.equal(manifest.counts.landscapeDisplayed, 69);
     return {
-      distributed: 50,
-      landscapeRegistry: 56,
-      landscapeDisplayed: 68,
+      distributed: 51,
+      landscapeRegistry: 57,
+      landscapeDisplayed: 69,
       externalDirect: directRecords.length,
       externalStandalone: standaloneRecords.length,
     };
@@ -426,14 +426,14 @@ function main() {
   });
 
   // 3. Distributed extensions (50): IDs, Release/ZIP/evidence links, PG versions/availability, Test Contract
-  runCheck("distributed_extensions_50_parity", () => {
+  runCheck("distributed_extensions_51_parity", () => {
     const enCards = splitSectionsById(enHtml, "extension-", "extension-collapse");
     const jaCards = splitSectionsById(jaHtml, "extension-", "extension-collapse");
     const expectedOrder = [...distRecords]
       .sort((a, b) => a.ext.displayName.localeCompare(b.ext.displayName, "en", { sensitivity: "base" }))
       .map((x) => x.ext.name);
-    assert.equal(enCards.size, 50);
-    assert.equal(jaCards.size, 50);
+    assert.equal(enCards.size, 51);
+    assert.equal(jaCards.size, 51);
     assert.deepEqual([...enCards.keys()].sort(), [...distIndex.extensions].sort());
     assert.deepEqual([...jaCards.keys()].sort(), [...distIndex.extensions].sort());
     assert.deepEqual([...enCards.keys()], [...jaCards.keys()], "EN and JA card orders differ");
@@ -446,7 +446,8 @@ function main() {
         assert.ok(card.includes(ext.latest.releaseTag), `Missing releaseTag on ${ext.name}`);
         assert.ok(card.includes(ext.latest.releaseUrl), `Missing releaseUrl on ${ext.name}`);
         assert.ok(card.includes(`https://github.com/${ext.repository}`), `Missing repository URL on ${ext.name}`);
-        assert.ok(card.includes(`https://github.com/${ext.upstream.repository}`), `Missing upstream URL on ${ext.name}`);
+        const upHost = ext.upstream.repository === "dalibo/postgresql_anonymizer" ? "https://gitlab.com" : "https://github.com";
+        assert.ok(card.includes(`${upHost}/${ext.upstream.repository}`), `Missing upstream URL on ${ext.name}`);
         assert.ok(card.includes(ext.capabilitiesSource.commit), `Missing capabilitiesSource commit on ${ext.name}`);
 
         // Check every PG major availability, ZIP URL, SHA-256, and evidence links
@@ -588,8 +589,8 @@ function main() {
         }
       }
     }
-    assert.equal(checkedDesc, 50);
-    assert.equal(checkedScen, 83);
+    assert.equal(checkedDesc, 51);
+    assert.equal(checkedScen, 85);
     return {
       pgHintPlanPg15_16EnScope: true,
       pgHintPlanPg15_16JaScope: true,
@@ -600,11 +601,11 @@ function main() {
   });
 
   // 5. Landscape (68 displayed on CLI page, 56 registry, external 22+3, bundle & license exclusions)
-  runCheck("landscape_68_and_external_routes_parity", () => {
+  runCheck("landscape_69_and_external_routes_parity", () => {
     const enLand = splitSectionsById(enCliHtml, "landscape-", "landscape-collapse");
     const jaLand = splitSectionsById(jaCliHtml, "landscape-", "landscape-collapse");
-    assert.equal(enLand.size, 68);
-    assert.equal(jaLand.size, 68);
+    assert.equal(enLand.size, 69);
+    assert.equal(jaLand.size, 69);
     assert.deepEqual([...enLand.keys()].sort(), [...expectedLandscapeIds].sort());
     assert.deepEqual([...jaLand.keys()].sort(), [...expectedLandscapeIds].sort());
     assert.deepEqual([...enLand.keys()], [...jaLand.keys()], "EN and JA landscape orders differ");
@@ -644,7 +645,7 @@ function main() {
         assert.ok(enLand.get(rec.name).includes(evUrl), `Missing evidence URL on ${rec.name}`);
       }
     }
-    return { displayed: 68, registry: 56, externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
+    return { displayed: 69, registry: 57, externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
   });
 
   // 6. Filter JSON & site.js pure-logic parity (search, PG filter, landscape filters, UTC EOL boundary)
@@ -689,7 +690,7 @@ function main() {
     const standaloneItemNames = new Set(standaloneRecords.map((r) => r.extension || r.item));
     if (standaloneItemNames.has("postgis")) standaloneItemNames.add("pgrouting");
     assert.deepEqual(countByStatus, {
-      implemented: 50,
+      implemented: 51,
       "external-direct": 8,
       "external-standalone": standaloneItemNames.size,
       candidate: 3,

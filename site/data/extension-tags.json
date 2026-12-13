@@ -66,55 +66,166 @@
     }
   ],
   "extensions": {
-    "credcheck": ["security-audit"],
-    "duckdb_fdw": ["integration-fdw"],
-    "h3": ["timeseries-spatial"],
-    "http": ["integration-fdw"],
-    "hypopg": ["query-perf"],
-    "index_advisor": ["query-perf"],
-    "odbc_fdw": ["integration-fdw"],
-    "orafce": ["dev-migration"],
-    "pg_bigm": ["search-ai"],
-    "pg_cron": ["ops-maintenance"],
-    "pg_dbms_metadata": ["dev-migration"],
-    "pg_failover_slots": ["integration-fdw", "ops-maintenance"],
-    "pg_hint_plan": ["query-perf"],
-    "pg_incremental": ["ops-maintenance", "queue-messaging"],
-    "pg_ivm": ["query-perf"],
-    "pg_partman": ["ops-maintenance"],
-    "pg_permissions": ["security-audit"],
-    "pg_profile": ["monitoring"],
-    "pg_qualstats": ["query-perf"],
-    "pg_repack": ["ops-maintenance"],
-    "pg_show_plans": ["query-perf", "monitoring"],
-    "pg_squeeze": ["ops-maintenance"],
-    "pg_stat_monitor": ["monitoring", "query-perf"],
-    "pg_statviz": ["monitoring"],
-    "pg_store_plans": ["query-perf"],
-    "pg_textsearch": ["search-ai"],
-    "pg_tle": ["dev-migration"],
-    "pg_track_settings": ["monitoring", "ops-maintenance"],
-    "pg_variables": ["dev-migration"],
-    "pg_wait_sampling": ["monitoring", "query-perf"],
-    "pgaudit": ["security-audit"],
-    "pgbouncer_fdw": ["integration-fdw", "monitoring"],
-    "pgfaceting": ["search-ai"],
-    "pgfr_analyze": ["monitoring"],
-    "pgfr_record": ["monitoring"],
-    "pgmq": ["queue-messaging"],
-    "pgq": ["queue-messaging"],
-    "pgtap": ["dev-migration"],
-    "pldebugger": ["dev-migration"],
-    "plpgsql_check": ["dev-migration"],
-    "powa": ["monitoring"],
-    "roaringbitmap": ["search-ai"],
-    "rum": ["search-ai"],
-    "set_user": ["security-audit"],
-    "sslutils": ["security-audit"],
-    "system_stats": ["monitoring"],
-    "timescaledb": ["timeseries-spatial"],
-    "timeseries": ["timeseries-spatial", "ops-maintenance"],
-    "vector": ["search-ai"],
-    "wal2json": ["integration-fdw"]
+    "anon": [
+      "security-audit"
+    ],
+    "credcheck": [
+      "security-audit"
+    ],
+    "duckdb_fdw": [
+      "integration-fdw"
+    ],
+    "h3": [
+      "timeseries-spatial"
+    ],
+    "http": [
+      "integration-fdw"
+    ],
+    "hypopg": [
+      "query-perf"
+    ],
+    "index_advisor": [
+      "query-perf"
+    ],
+    "odbc_fdw": [
+      "integration-fdw"
+    ],
+    "orafce": [
+      "dev-migration"
+    ],
+    "pg_bigm": [
+      "search-ai"
+    ],
+    "pg_cron": [
+      "ops-maintenance"
+    ],
+    "pg_dbms_metadata": [
+      "dev-migration"
+    ],
+    "pg_failover_slots": [
+      "integration-fdw",
+      "ops-maintenance"
+    ],
+    "pg_hint_plan": [
+      "query-perf"
+    ],
+    "pg_incremental": [
+      "ops-maintenance",
+      "queue-messaging"
+    ],
+    "pg_ivm": [
+      "query-perf"
+    ],
+    "pg_partman": [
+      "ops-maintenance"
+    ],
+    "pg_permissions": [
+      "security-audit"
+    ],
+    "pg_profile": [
+      "monitoring"
+    ],
+    "pg_qualstats": [
+      "query-perf"
+    ],
+    "pg_repack": [
+      "ops-maintenance"
+    ],
+    "pg_show_plans": [
+      "query-perf",
+      "monitoring"
+    ],
+    "pg_squeeze": [
+      "ops-maintenance"
+    ],
+    "pg_stat_monitor": [
+      "monitoring",
+      "query-perf"
+    ],
+    "pg_statviz": [
+      "monitoring"
+    ],
+    "pg_store_plans": [
+      "query-perf"
+    ],
+    "pg_textsearch": [
+      "search-ai"
+    ],
+    "pg_tle": [
+      "dev-migration"
+    ],
+    "pg_track_settings": [
+      "monitoring",
+      "ops-maintenance"
+    ],
+    "pg_variables": [
+      "dev-migration"
+    ],
+    "pg_wait_sampling": [
+      "monitoring",
+      "query-perf"
+    ],
+    "pgaudit": [
+      "security-audit"
+    ],
+    "pgbouncer_fdw": [
+      "integration-fdw",
+      "monitoring"
+    ],
+    "pgfaceting": [
+      "search-ai"
+    ],
+    "pgfr_analyze": [
+      "monitoring"
+    ],
+    "pgfr_record": [
+      "monitoring"
+    ],
+    "pgmq": [
+      "queue-messaging"
+    ],
+    "pgq": [
+      "queue-messaging"
+    ],
+    "pgtap": [
+      "dev-migration"
+    ],
+    "pldebugger": [
+      "dev-migration"
+    ],
+    "plpgsql_check": [
+      "dev-migration"
+    ],
+    "powa": [
+      "monitoring"
+    ],
+    "roaringbitmap": [
+      "search-ai"
+    ],
+    "rum": [
+      "search-ai"
+    ],
+    "set_user": [
+      "security-audit"
+    ],
+    "sslutils": [
+      "security-audit"
+    ],
+    "system_stats": [
+      "monitoring"
+    ],
+    "timescaledb": [
+      "timeseries-spatial"
+    ],
+    "timeseries": [
+      "timeseries-spatial",
+      "ops-maintenance"
+    ],
+    "vector": [
+      "search-ai"
+    ],
+    "wal2json": [
+      "integration-fdw"
+    ]
   }
 }
