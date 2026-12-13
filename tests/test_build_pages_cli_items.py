@@ -50,5 +50,74 @@ class CliIncludedItemsArchTests(TestCase):
         self.assertEqual("<li>Drivers: psqlODBC 13.02</li>", html)
 
 
+    def test_osgeo_bundle_renders_pgrouting_and_pgsphere(self):
+        direct = [
+            {
+                "extension": "postgis",
+                "pgMajor": "15",
+                "upstreamVersion": "3.6.2",
+                "pgroutingVersion": "4.0.1",
+                "pgSphereVersion": "1.5.2",
+                "assetName": "postgis-bundle-pg15-3.6.2x64.zip",
+            },
+            {
+                "extension": "postgis",
+                "pgMajor": "16",
+                "upstreamVersion": "3.7.0",
+                "pgroutingVersion": "4.0.3",
+                "pgSphereVersion": "1.5.2",
+                "assetName": "postgis-bundle-pg16-3.7.0x64.zip",
+            },
+        ]
+        en_html = build_pages.render_cli_included_items(direct, [], "en")
+        ja_html = build_pages.render_cli_included_items(direct, [], "ja")
+        self.assertIn("<li>PostGIS/pgRouting/pgSphere bundles: PostgreSQL 15–16</li>", en_html)
+        self.assertIn("<li>PostGIS／pgRouting／pgSphereバンドル：PostgreSQL 15～16</li>", ja_html)
+
+    def test_bundle_alias_skips_pg_major_without_version_field(self):
+        direct = [
+            {
+                "extension": "postgis",
+                "pgMajor": "15",
+                "upstreamVersion": "3.6.2",
+                "pgroutingVersion": "4.0.1",
+                "pgSphereVersion": "1.5.2",
+                "assetName": "postgis-bundle-pg15-3.6.2x64.zip",
+            },
+            {
+                "extension": "postgis",
+                "pgMajor": "20",
+                "upstreamVersion": "3.8.0",
+                "pgroutingVersion": "4.1.0",
+                "assetName": "postgis-bundle-pg20-3.8.0x64.zip",
+            },
+        ]
+        decisions = {
+            "decisions": {},
+            "packageDetails": {},
+            "bundleAliases": [
+                {
+                    "sourceItem": "postgis",
+                    "bundledItem": "pgrouting",
+                    "versionField": "pgroutingVersion",
+                    "versionPrefix": "PostGIS ",
+                    "note": {"en": "Same package", "ja": "同梱"},
+                },
+                {
+                    "sourceItem": "postgis",
+                    "bundledItem": "pg_sphere",
+                    "versionField": "pgSphereVersion",
+                    "versionPrefix": "PostGIS ",
+                    "note": {"en": "Same package", "ja": "同梱"},
+                },
+            ],
+            "suppressWindowsBinarySources": [],
+        }
+        records = build_pages.build_landscape_browse_records([], direct, [], decisions)
+        by_name = {r["name"]: r for r in records}
+        self.assertEqual([p["pgMajor"] for p in by_name["pgrouting"]["packages"]["external-direct"]], ["15", "20"])
+        self.assertEqual([p["pgMajor"] for p in by_name["pg_sphere"]["packages"]["external-direct"]], ["15"])
+
+
 if __name__ == "__main__":
     main()

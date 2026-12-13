@@ -69,22 +69,6 @@
           }
         },
         {
-          "id": "pg_sphere",
-          "displayName": {
-            "en": "pgSphere",
-            "ja": "pgSphere"
-          },
-          "officialUrl": "https://postgis.net/documentation/getting_started/install_windows/released_versions/",
-          "officialLabel": {
-            "en": "PostGIS / OSGeo Windows Releases",
-            "ja": "PostGIS / OSGeo 公式 Windows リリース"
-          },
-          "reason": {
-            "en": "Shipped inside the PostGIS / OSGeo Windows bundles rather than as a standalone pgextwin package; no separate CLI entry is planned.",
-            "ja": "PostGIS / OSGeo の Windows バンドルに同梱されているため、pgextwin での単体ビルド・CLI 独立エントリは予定していません。"
-          }
-        },
-        {
           "id": "pgagent",
           "displayName": {
             "en": "pgAgent 4.2.3-1",

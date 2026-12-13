@@ -51,6 +51,17 @@
     {
       "sourceItem": "postgis",
       "bundledItem": "pgrouting",
+      "versionField": "pgroutingVersion",
+      "versionPrefix": "PostGIS ",
+      "note": {
+        "en": "Available in the same package as PostGIS.",
+        "ja": "PostGISと同じパッケージに同梱されています。"
+      }
+    },
+    {
+      "sourceItem": "postgis",
+      "bundledItem": "pg_sphere",
+      "versionField": "pgSphereVersion",
       "versionPrefix": "PostGIS ",
       "note": {
         "en": "Available in the same package as PostGIS.",
@@ -60,7 +71,8 @@
   ],
   "suppressWindowsBinarySources": [
     "postgis",
-    "pgrouting"
+    "pgrouting",
+    "pg_sphere"
   ],
   "decisions": {
     "pgroonga": {
