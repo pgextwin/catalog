@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "name": "pglogical",
+  "upstreamRepository": "2ndQuadrant/pglogical",
+  "description": "Provides logical streaming replication for PostgreSQL (2ndQuadrant/pglogical) including pglogical.dll, pglogical_output.dll, and pglogical_create_subscriber.exe. Requires shared_preload_libraries = 'pglogical' and wal_level = logical.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "2ndQuadrant/pglogical",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pglogical.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-13",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pglogical/v2.4.8-windows.1",
+      "https://github.com/2ndQuadrant/pglogical",
+      "https://github.com/2ndQuadrant/pglogical/releases/tag/REL2_4_8"
+    ],
+    "windowsBinarySources": []
+  }
+}

@@ -289,7 +289,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         from scripts import identity_records
 
         paths = sorted((ROOT / "packages").glob("*.json"))
-        self.assertEqual(len(paths), 51)
+        self.assertEqual(len(paths), 52)
         for path in paths:
             with self.subTest(ledger=path.name):
                 ledger = package_ledger.read_record(path)
@@ -301,7 +301,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
                 )
                 if path.stem in {"pg_permissions", "pgaudit", "pgtap", "hypopg", "pg_partman", "plpgsql_check", "orafce", "pg_stat_monitor", "pldebugger", "pg_hint_plan", "pg_repack"}:
                     self.assertEqual({src.route for src in sources}, {"legacy", "central"})
-                elif path.stem in {"pg_bigm", "pg_track_settings", "pg_profile", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_variables", "pg_store_plans", "pg_cron", "pg_ivm", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "pg_dbms_metadata", "pgfr_record", "pgfr_analyze", "pg_statviz", "pgfaceting", "pgbouncer_fdw", "pgq", "sslutils", "timescaledb", "anon"}:
+                elif path.stem in {"pg_bigm", "pg_track_settings", "pg_profile", "pg_wait_sampling", "pg_failover_slots", "wal2json", "set_user", "pg_show_plans", "pg_qualstats", "odbc_fdw", "pg_squeeze", "pg_variables", "pg_store_plans", "pg_cron", "pg_ivm", "pg_textsearch", "pgmq", "system_stats", "h3", "duckdb_fdw", "powa", "index_advisor", "rum", "http", "credcheck", "roaringbitmap", "pg_tle", "pg_incremental", "vector", "timeseries", "pg_dbms_metadata", "pgfr_record", "pgfr_analyze", "pg_statviz", "pgfaceting", "pgbouncer_fdw", "pgq", "sslutils", "timescaledb", "anon", "pglogical"}:
                     self.assertEqual({src.route for src in sources}, {"central"})
                 else:
                     self.assertTrue(all(src.route == "legacy" for src in sources))
@@ -928,7 +928,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         )
         errors, count = validate_catalog.validate_catalog(verify_remote=False, root=tmp)
         self.assertEqual(errors, [])
-        self.assertEqual(count, 51)
+        self.assertEqual(count, 52)
 
     def test_tc1_15_validate_catalog_negatives_nc1_24_nc1_25_nc1_26(self):
         # NC1-24: history row corruption must not slip past validate_catalog
@@ -1281,7 +1281,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         # Unified v4 feed includes all 50 self-built extensions plus 5 external and 2 standalone entries (57 total).
         self.assertEqual(excluded, [])
         self.assertEqual(len(feed["extensions"]), 58)
-        self.assertEqual(sum(1 for e in feed["extensions"] if e["origin"] in ("central", "legacy")), 51)
+        self.assertEqual(sum(1 for e in feed["extensions"] if e["origin"] in ("central", "legacy")), 52)
         feed_names = {e["extension"] for e in feed["extensions"]}
         self.assertIn("pg_textsearch", feed_names)
         self.assertIn("timescaledb", feed_names)

@@ -152,46 +152,6 @@
       }
     },
     {
-      "extension": "pglogical",
-      "pgMajor": "15",
-      "upstreamVersion": "2.4.8",
-      "latest": true,
-      "sourceRepo": "semihkiroglu/pglogical-windows",
-      "repositoryId": 1324318750,
-      "releaseTag": "2.4.8-w1",
-      "releaseId": 381578857,
-      "assetName": "pglogical-2.4.8-pg15-w1-x64.zip",
-      "assetId": 541766450,
-      "originalBytes": 176749,
-      "originalSha256": "ff60107d6adef9a5b61dc2b78214f8ac9831a8df8f230a9cd9c90e7f7d3ebef2",
-      "originalProviderUrl": "https://github.com/semihkiroglu/pglogical-windows/releases/download/2.4.8-w1/pglogical-2.4.8-pg15-w1-x64.zip",
-      "license": "PostgreSQL",
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/2ndQuadrant/pglogical/blob/9a0e182745885ad0152ea387988c95a483396a81/COPYRIGHT",
-          "file": "COPYRIGHT",
-          "sha256": "24cfc70cf16b3a23242c49ffce39510683bdd48cbedb8a46fe03976ee5f5c21e"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/LICENSE",
-          "file": "LICENSE",
-          "sha256": "ac0c2237212c6c82ac6fcb25a26e2728dbb27824452df19e504b0b9c36e50fc3"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/THIRD_PARTY_NOTICES.md",
-          "file": "THIRD_PARTY_NOTICES.md",
-          "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
-        }
-      ],
-      "zipProfile": "standard",
-      "upstreamVerification": {
-        "strength": "https-pin-only",
-        "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
-        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
-    },
-    {
       "extension": "pg_crash",
       "pgMajor": "15",
       "upstreamVersion": "0.3",
@@ -220,46 +180,6 @@
       "repositoryId": 0,
       "releaseId": 0,
       "assetId": 0
-    },
-    {
-      "extension": "pglogical",
-      "pgMajor": "16",
-      "upstreamVersion": "2.4.8",
-      "latest": true,
-      "sourceRepo": "semihkiroglu/pglogical-windows",
-      "repositoryId": 1324318750,
-      "releaseTag": "2.4.8-w1",
-      "releaseId": 381578857,
-      "assetName": "pglogical-2.4.8-pg16-w1-x64.zip",
-      "assetId": 541766449,
-      "originalBytes": 176275,
-      "originalSha256": "be599b6d3171cbb4d12d26bab51f909cb179af3ad7b4b6768c5fb89f4dec1157",
-      "originalProviderUrl": "https://github.com/semihkiroglu/pglogical-windows/releases/download/2.4.8-w1/pglogical-2.4.8-pg16-w1-x64.zip",
-      "license": "PostgreSQL",
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/2ndQuadrant/pglogical/blob/9a0e182745885ad0152ea387988c95a483396a81/COPYRIGHT",
-          "file": "COPYRIGHT",
-          "sha256": "24cfc70cf16b3a23242c49ffce39510683bdd48cbedb8a46fe03976ee5f5c21e"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/LICENSE",
-          "file": "LICENSE",
-          "sha256": "ac0c2237212c6c82ac6fcb25a26e2728dbb27824452df19e504b0b9c36e50fc3"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/THIRD_PARTY_NOTICES.md",
-          "file": "THIRD_PARTY_NOTICES.md",
-          "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
-        }
-      ],
-      "zipProfile": "standard",
-      "upstreamVerification": {
-        "strength": "https-pin-only",
-        "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
-        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
     },
     {
       "extension": "pg_crash",
@@ -292,46 +212,6 @@
       "assetId": 0
     },
     {
-      "extension": "pglogical",
-      "pgMajor": "17",
-      "upstreamVersion": "2.4.8",
-      "latest": true,
-      "sourceRepo": "semihkiroglu/pglogical-windows",
-      "repositoryId": 1324318750,
-      "releaseTag": "2.4.8-w1",
-      "releaseId": 381578857,
-      "assetName": "pglogical-2.4.8-pg17-w1-x64.zip",
-      "assetId": 541766446,
-      "originalBytes": 176170,
-      "originalSha256": "3cba8b233db52835ca62586d337132c816c42237151716e57dfa28a860633d7b",
-      "originalProviderUrl": "https://github.com/semihkiroglu/pglogical-windows/releases/download/2.4.8-w1/pglogical-2.4.8-pg17-w1-x64.zip",
-      "license": "PostgreSQL",
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/2ndQuadrant/pglogical/blob/9a0e182745885ad0152ea387988c95a483396a81/COPYRIGHT",
-          "file": "COPYRIGHT",
-          "sha256": "24cfc70cf16b3a23242c49ffce39510683bdd48cbedb8a46fe03976ee5f5c21e"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/LICENSE",
-          "file": "LICENSE",
-          "sha256": "ac0c2237212c6c82ac6fcb25a26e2728dbb27824452df19e504b0b9c36e50fc3"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/THIRD_PARTY_NOTICES.md",
-          "file": "THIRD_PARTY_NOTICES.md",
-          "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
-        }
-      ],
-      "zipProfile": "standard",
-      "upstreamVerification": {
-        "strength": "https-pin-only",
-        "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
-        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
-    },
-    {
       "extension": "pg_crash",
       "pgMajor": "17",
       "upstreamVersion": "0.3",
@@ -360,46 +240,6 @@
       "repositoryId": 0,
       "releaseId": 0,
       "assetId": 0
-    },
-    {
-      "extension": "pglogical",
-      "pgMajor": "18",
-      "upstreamVersion": "2.4.8",
-      "latest": true,
-      "sourceRepo": "semihkiroglu/pglogical-windows",
-      "repositoryId": 1324318750,
-      "releaseTag": "2.4.8-w1",
-      "releaseId": 381578857,
-      "assetName": "pglogical-2.4.8-pg18-w1-x64.zip",
-      "assetId": 541766448,
-      "originalBytes": 176460,
-      "originalSha256": "1f69a4528b506a1bda01b8171f83d44268bbefe08b0adab49e00788c26d52eb3",
-      "originalProviderUrl": "https://github.com/semihkiroglu/pglogical-windows/releases/download/2.4.8-w1/pglogical-2.4.8-pg18-w1-x64.zip",
-      "license": "PostgreSQL",
-      "licenseEvidence": [
-        {
-          "url": "https://github.com/2ndQuadrant/pglogical/blob/9a0e182745885ad0152ea387988c95a483396a81/COPYRIGHT",
-          "file": "COPYRIGHT",
-          "sha256": "24cfc70cf16b3a23242c49ffce39510683bdd48cbedb8a46fe03976ee5f5c21e"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/LICENSE",
-          "file": "LICENSE",
-          "sha256": "ac0c2237212c6c82ac6fcb25a26e2728dbb27824452df19e504b0b9c36e50fc3"
-        },
-        {
-          "url": "https://github.com/semihkiroglu/pglogical-windows/blob/98f8f67e5c3b963cbd93ef452ecf456d880bbfc4/THIRD_PARTY_NOTICES.md",
-          "file": "THIRD_PARTY_NOTICES.md",
-          "sha256": "8ef0d4b04ee2241aacbd5dca4a72fc2ad195760ec169b01676cdb7f035ab7efb"
-        }
-      ],
-      "zipProfile": "standard",
-      "upstreamVerification": {
-        "strength": "https-pin-only",
-        "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
-        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
-      }
     },
     {
       "extension": "pg_crash",

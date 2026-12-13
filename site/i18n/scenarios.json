@@ -447,6 +447,27 @@
     "sourceBlobSha256": "cf9091111c74feb6cee32a72c26c889132bbc661ba6195eac944567fa3c583db",
     "ja": "pgfr_record.snapshot()・pgfr_record.health_check()・pgfr_record.disable()・pgfr_record.enable()を実行し、スナップショットテーブルの行とcron.jobの状態遷移を検証したうえで、DROP EXTENSIONによる正常な後片付けを確認します。"
   },
+  "pglogical:client-executable-startup:c41d7fe2bcd53e11639359ab2961aebc231886e33a0dae24afc2906b491a7df0": {
+    "extension": "pglogical",
+    "scenarioId": "client-executable-startup",
+    "sourceEn": "Executes installed bin/pglogical_create_subscriber.exe --help and verifies exit code 0 and usage output without missing DLL or access-violation failures.",
+    "sourceBlobSha256": "c41d7fe2bcd53e11639359ab2961aebc231886e33a0dae24afc2906b491a7df0",
+    "ja": "インストール済みのbin/pglogical_create_subscriber.exe --helpを実行し、DLL不足やアクセス違反なく終了コード0で使用方法が出力されることを検証します。"
+  },
+  "pglogical:create-extension-and-background-worker:aa3a6d8a427aa6aa83be40c4df5fccbdffe91224be7f7e490b5c456a54288f70": {
+    "extension": "pglogical",
+    "scenarioId": "create-extension-and-background-worker",
+    "sourceEn": "Preloads pglogical via shared_preload_libraries with wal_level=logical, runs CREATE EXTENSION pglogical verifying SQL version 2.4.8 and pglogical.pglogical_version(), and confirms the pglogical supervisor background worker is running in pg_stat_activity.",
+    "sourceBlobSha256": "aa3a6d8a427aa6aa83be40c4df5fccbdffe91224be7f7e490b5c456a54288f70",
+    "ja": "shared_preload_librariesでpglogicalを事前ロードしwal_level=logicalを設定したうえでCREATE EXTENSION pglogicalを実行し、SQLバージョン2.4.8およびpglogical.pglogical_version()を確認し、pg_stat_activity上でpglogicalスーパーバイザーバックグラウンドワーカーが稼働していることを検証します。"
+  },
+  "pglogical:logical-output-slot-and-node-lifecycle:9e056fe7d7c00b687a7e37d7436efb6a3a1310e40db0963801e890de5e393a1c": {
+    "extension": "pglogical",
+    "scenarioId": "logical-output-slot-and-node-lifecycle",
+    "sourceEn": "Configures output_plugin_libraries when supported by the PostgreSQL minor, creates and drops a pglogical_output logical replication slot, creates and drops a pglogical node, and cleanly runs DROP EXTENSION pglogical.",
+    "sourceBlobSha256": "9e056fe7d7c00b687a7e37d7436efb6a3a1310e40db0963801e890de5e393a1c",
+    "ja": "PostgreSQLマイナー版が対応している場合はoutput_plugin_librariesを設定し、pglogical_output論理レプリケーションスロットの作成・削除、pglogicalノードの作成・削除、およびDROP EXTENSION pglogicalの正常実行を検証します。"
+  },
   "pgmq:queue-send-read-vt-archive-delete:cbdd06af9f895bf34b696e8b2dbf364a850ee0fd5561b073bc3d3c36b2a872b6": {
     "extension": "pgmq",
     "scenarioId": "queue-send-read-vt-archive-delete",
