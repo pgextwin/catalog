@@ -16,6 +16,7 @@
     "snapshotSha256": "bec0645fb7029dd93d2d22a705b0e5469e6693c6a4030aec9cbb62e4c7125398"
   },
   "cliReleasePath": "site/cli-release.json",
+  "catalogMetadataPath": "site/snapshots/catalog-metadata.json",
   "landscapeDecisionsPath": "site/data/landscape-decisions.json",
   "cliContentPath": "site/data/cli-content.json",
   "notIncludedPath": "site/data/not-included.json",

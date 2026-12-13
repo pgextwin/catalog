@@ -24,10 +24,11 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 if __package__:
-    from . import identity_records, package_ledger  # noqa: E402
+    from . import identity_records, package_ledger, refresh_site_metadata  # noqa: E402
 else:
     import identity_records  # noqa: E402
     import package_ledger  # noqa: E402
+    import refresh_site_metadata  # noqa: E402
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -138,6 +139,134 @@ def format_major_ranges(majors: list[int]) -> str:
         start = prev = cur
     ranges.append(str(start) if start == prev else f"{start}–{prev}")
     return ", ".join(ranges)
+
+
+def format_byte_size(num_bytes: int | None) -> str | None:
+    if not isinstance(num_bytes, int) or isinstance(num_bytes, bool) or num_bytes <= 0:
+        return None
+    if num_bytes < 1_000:
+        return f"{num_bytes} B"
+    if num_bytes < 100_000:
+        return f"{num_bytes / 1_000:.1f} KB"
+    if num_bytes < 1_000_000:
+        return f"{round(num_bytes / 1_000)} KB"
+    return f"{num_bytes / 1_000_000:.1f} MB"
+
+
+def format_byte_size_range(sizes: list[int]) -> str | None:
+    clean = [s for s in sizes if isinstance(s, int) and not isinstance(s, bool) and s > 0]
+    if not clean:
+        return None
+    lo = format_byte_size(min(clean))
+    hi = format_byte_size(max(clean))
+    if not lo or not hi:
+        return None
+    return lo if lo == hi else f"{lo}–{hi}"
+
+
+def render_meta_dl(rows: list[tuple[str, str, bool]]) -> str:
+    parts: list[str] = []
+    for label, value, is_html in rows:
+        rendered_val = value if is_html else esc(value)
+        parts.append(f"<dt>{esc(label)}</dt><dd>{rendered_val}</dd>")
+    return "".join(parts)
+
+
+def derive_self_built_verification_key(record: dict) -> str:
+    avail_infos = [
+        info for info in (record.get("postgresql") or {}).values() if isinstance(info, dict) and info.get("available") is True
+    ]
+    if avail_infos and all(
+        (info.get("evidence") or {}).get("buildProvenanceAttestation", {}).get("available") is True
+        for info in avail_infos
+    ):
+        if all((info.get("evidence") or {}).get("sbom", {}).get("available") is True for info in avail_infos):
+            return "sigstore-attested-sbom"
+        return "sigstore-attested"
+    return "checksum-verified"
+
+
+def format_verification_label(strength_key: str, u: dict, *, verified_at: str | None = None) -> str:
+    base = u["verificationStrengthLabels"].get(strength_key, strength_key)
+    if isinstance(verified_at, str) and len(verified_at) >= 10 and is_valid_calendar_date(verified_at[:10]):
+        base += format_template(u["verifiedAtSuffix"], date=verified_at[:10])
+    return base
+
+
+def build_upstream_meta_rows(
+    upstream_repo: str | None,
+    upstream_meta: dict | None,
+    u: dict,
+) -> list[tuple[str, str, bool]]:
+    rows: list[tuple[str, str, bool]] = []
+    if not upstream_repo:
+        return rows
+    up_url = github_repo_url(upstream_repo)
+    archived = bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True)
+    archived_html = (
+        f' <span class="meta-badge meta-badge--archived">{esc(u["archivedBadge"])}</span>' if archived else ""
+    )
+    if up_url:
+        repo_html = (
+            f'<a class="inline-link" href="{esc(up_url)}" target="_blank" rel="noopener noreferrer">'
+            f'{esc(upstream_repo)}</a>{archived_html}'
+        )
+        rows.append((u["upstreamRepositoryLabel"], repo_html, True))
+    else:
+        rows.append((u["upstreamRepositoryLabel"], f"{esc(upstream_repo)}{archived_html}", True))
+
+    if isinstance(upstream_meta, dict):
+        rel_tag = upstream_meta.get("latestReleaseTag")
+        rel_date = upstream_meta.get("latestReleaseDate")
+        if rel_tag and rel_date:
+            rows.append((u["upstreamLatestReleaseLabel"], f"{rel_tag} ({rel_date} UTC)", False))
+        else:
+            rows.append((u["upstreamLatestReleaseLabel"], u["noUpstreamRelease"], False))
+        commit_date = upstream_meta.get("lastCommitDate")
+        if commit_date:
+            rows.append((u["upstreamLastCommitLabel"], f"{commit_date} UTC", False))
+    return rows
+
+
+def render_summary_meta_line(parts: list[str], u: dict, *, archived: bool = False) -> str:
+    clean = [p for p in parts if p]
+    if not clean and not archived:
+        return ""
+    text_html = esc(" · ".join(clean)) if clean else ""
+    archived_html = (
+        f'<span class="meta-badge meta-badge--archived">{esc(u["archivedBadge"])}</span>' if archived else ""
+    )
+    return f'<span class="extension-meta-line">{text_html}{archived_html}</span>'
+
+
+def external_provider_label(pkgs: list[dict], upstream_repo: str | None) -> str | None:
+    for pkg in pkgs:
+        if pkg.get("provider") == "osgeo":
+            return "OSGeo"
+        url = str(pkg.get("originalProviderUrl") or "")
+        if url.startswith("https://repository.cybertec.at/"):
+            return "CYBERTEC"
+    repos = [p.get("sourceRepo") for p in pkgs if isinstance(p.get("sourceRepo"), str) and p.get("sourceRepo")]
+    if repos:
+        first_repo = repos[0]
+        if not upstream_repo or first_repo.lower() != upstream_repo.lower():
+            return first_repo
+    return None
+
+
+def load_catalog_metadata(repo_root: Path, inputs_cfg: dict) -> tuple[dict, str | None]:
+    rel = inputs_cfg.get("catalogMetadataPath")
+    if not rel:
+        return {"collectedAtUtc": None, "upstreamRepositories": {}, "selfBuiltAssetSizes": {}}, None
+    path = repo_root / rel
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Missing catalog metadata snapshot: {path}")
+    raw = path.read_bytes()
+    doc = json.loads(raw.decode("utf-8"))
+    errors = refresh_site_metadata.validate_catalog_metadata(doc)
+    if errors:
+        raise ValueError(f"Invalid {rel}: " + "; ".join(errors))
+    return doc, sha256_hex(raw)
 
 
 def has_cjk(text: str) -> bool:
@@ -595,15 +724,24 @@ def build_landscape_browse_records(
                 by_name[name]["displayName"] = en_dn
 
     def ensure_pkg_record(name: str) -> dict:
+        detail = package_details.get(name, {})
         if name not in by_name:
-            detail = package_details.get(name, {})
             dn = detail.get("displayName", name)
             desc = detail.get("description")
             rec: dict = {"name": name, "displayName": dn, "windowsBinarySources": []}
             if desc:
                 rec["descriptionLocalized"] = desc
                 rec["description"] = f"{desc['en']} / {desc['ja']}"
+            if detail.get("upstreamRepository"):
+                rec["upstreamRepository"] = detail["upstreamRepository"]
+            if detail.get("providerKind"):
+                rec["providerKind"] = detail["providerKind"]
             by_name[name] = rec
+        else:
+            if detail.get("upstreamRepository") and not by_name[name].get("upstreamRepository"):
+                by_name[name]["upstreamRepository"] = detail["upstreamRepository"]
+            if detail.get("providerKind") and not by_name[name].get("providerKind"):
+                by_name[name]["providerKind"] = detail["providerKind"]
         return by_name[name]
 
     def add_pkg(name: str, route: str, pkg: dict) -> None:
@@ -664,6 +802,9 @@ def render_distribution_card(
     scenarios_i18n: dict,
     pg_lifecycle: dict[str, dict],
     effective_date: str,
+    *,
+    catalog_metadata: dict | None = None,
+    external_direct_majors_by_ext: dict[str, list[int]] | None = None,
 ) -> tuple[str, str]:
     u = ui[lang]
     name = record["name"]
@@ -685,6 +826,15 @@ def render_distribution_card(
     majors_desc.sort(reverse=True)
     majors_asc = sorted(majors_desc)
 
+    upstream_meta = (catalog_metadata or {}).get("upstreamRepositories", {}).get(upstream_repo)
+    size_entry = (catalog_metadata or {}).get("selfBuiltAssetSizes", {}).get(name)
+    asset_sizes_map: dict[str, int] = (
+        size_entry.get("assets", {})
+        if isinstance(size_entry, dict) and size_entry.get("releaseTag") == record["latest"]["releaseTag"]
+        else {}
+    )
+    observed_sizes: list[int] = []
+
     # Summary badges
     summary_badges = [f'<span class="summary-release">{esc(record["latest"]["releaseTag"])}</span>']
     for m in majors_desc:
@@ -700,7 +850,12 @@ def render_distribution_card(
             if dl_url
             else f'<span class="link-unavailable">{esc(u["directDownloadUnavailable"])}</span>'
         )
-        zip_cell += f'<code class="asset-name">{esc(info["asset"])}</code>'
+        asset_bytes = asset_sizes_map.get(info["asset"])
+        size_str = format_byte_size(asset_bytes)
+        if isinstance(asset_bytes, int) and asset_bytes > 0:
+            observed_sizes.append(asset_bytes)
+        size_html = f'<span class="asset-size">({esc(size_str)})</span>' if size_str else ""
+        zip_cell += f'<code class="asset-name">{esc(info["asset"])}</code>{size_html}'
 
         ev = info.get("evidence", {})
         supp_links: list[str] = []
@@ -726,14 +881,51 @@ def render_distribution_card(
         up_ver_label = u["unknown"]
     pub_raw = record["latest"]["publishedAt"]
     pub_date = pub_raw[:10] if isinstance(pub_raw, str) and len(pub_raw) >= 10 else u["unknown"]
-    meta_pairs = [
-        (u["upstreamVersion"], up_ver_label),
-        (u["pgextwinRelease"], record["latest"]["releaseTag"]),
-        (u["releaseDate"], f"{pub_date} UTC"),
-        (u["architecture"], f'Windows {record["architecture"]}'),
-        (u["license"], record["license"]),
+
+    ext_direct_majors = (external_direct_majors_by_ext or {}).get(name) or []
+    if ext_direct_majors:
+        origin_label = format_template(
+            u["originSelfBuiltHybrid"],
+            selfMajors=format_major_ranges(majors_asc),
+            extMajors=format_major_ranges(ext_direct_majors),
+        )
+        origin_short = u["originShortHybrid"]
+    else:
+        origin_label = u["originSelfBuilt"]
+        origin_short = u["originShortSelfBuilt"]
+
+    ver_key = derive_self_built_verification_key(record)
+    ver_label = format_verification_label(ver_key, u)
+    ver_short = u["verificationShortLabels"].get(ver_key, ver_key)
+    size_range_str = format_byte_size_range(observed_sizes)
+
+    meta_rows: list[tuple[str, str, bool]] = [
+        (u["originLabel"], origin_label, False),
+        (u["verificationLabel"], ver_label, False),
+        (u["upstreamVersion"], up_ver_label, False),
+        (u["pgextwinRelease"], record["latest"]["releaseTag"], False),
+        (u["pgextwinPublishedLabel"], f"{pub_date} UTC", False),
     ]
-    meta_html = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in meta_pairs)
+    meta_rows.extend(build_upstream_meta_rows(upstream_repo, upstream_meta, u))
+    meta_rows.append((u["architecture"], f'Windows {record["architecture"]}', False))
+    meta_rows.append((u["license"], record["license"], False))
+    if size_range_str:
+        meta_rows.append((u["packageSizeLabel"], size_range_str, False))
+    meta_html = render_meta_dl(meta_rows)
+
+    summary_meta_parts: list[str] = [record["license"], origin_short, ver_short]
+    if isinstance(upstream_meta, dict):
+        if upstream_meta.get("latestReleaseDate"):
+            summary_meta_parts.append(format_template(u["summaryUpstreamDate"], date=upstream_meta["latestReleaseDate"]))
+        elif upstream_meta.get("lastCommitDate"):
+            summary_meta_parts.append(format_template(u["summaryCommitDate"], date=upstream_meta["lastCommitDate"]))
+    if is_valid_calendar_date(pub_date):
+        summary_meta_parts.append(format_template(u["summaryPublishedDate"], date=pub_date))
+    summary_meta_html = render_summary_meta_line(
+        summary_meta_parts,
+        u,
+        archived=bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True),
+    )
 
     # Runtime section
     req = record["runtime"]["requirements"]
@@ -783,8 +975,10 @@ def render_distribution_card(
             else ""
         )
         dl_url = safe_https_url(info.get("downloadUrl"))
+        pg_size_str = format_byte_size(asset_sizes_map.get(info["asset"]))
+        pg_size_html = f'<span class="asset-size">({esc(pg_size_str)})</span>' if pg_size_str else ""
         dl_row = (
-            f'<a class="download-link" href="{esc(dl_url)}">{esc(u["downloadZip"])}</a>'
+            f'<a class="download-link" href="{esc(dl_url)}">{esc(u["downloadZip"])}</a>{pg_size_html}'
             if dl_url
             else f'<span class="link-unavailable">{esc(u["directDownloadUnavailable"])}</span>'
         )
@@ -910,7 +1104,7 @@ def render_distribution_card(
         f'<details class="extension-collapse" name="pgextwin-extension" id="extension-{esc(name)}">'
         f'<summary class="extension-summary">'
         f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}{render_upstream_alias_html(name, upstream_repo, u)}</span>'
-        f'<span class="extension-description">{desc_html}</span></span>'
+        f'<span class="extension-description">{desc_html}</span>{summary_meta_html}</span>'
         f'<span class="extension-summary-badges">{"".join(summary_badges)}</span>'
         f'<span class="summary-affordance">{esc(u["viewDownloads"])}</span>'
         f'</summary>'
@@ -960,6 +1154,8 @@ def render_landscape_card(
     descriptions_i18n: dict,
     landscape_i18n: dict,
     decisions_cfg: dict,
+    *,
+    catalog_metadata: dict | None = None,
 ) -> tuple[str, str]:
     u = ui[lang]
     name = record["name"]
@@ -999,40 +1195,130 @@ def render_landscape_card(
     if record.get("roadmap"):
         summary_badges.append(f'<span class="summary-roadmap">{esc(roadmap_label_text)}</span>')
 
-    upstream_alias_html = render_upstream_alias_html(name, record.get("upstreamRepository"), u)
+    all_ext_pkgs: list[dict] = [
+        pkg for pkgs in (record.get("packages") or {}).values() for pkg in pkgs
+    ]
+    ext_majors = sorted({int(p["pgMajor"]) for p in all_ext_pkgs if p.get("pgMajor")})
+    ext_has_standalone = any(p.get("pgMajor") is None for p in all_ext_pkgs)
+    if all_ext_pkgs and "implemented" not in distributions:
+        for m in reversed(ext_majors):
+            summary_badges.append(f'<span class="summary-pg">PG {m}</span>')
+        if ext_has_standalone:
+            summary_badges.append(f'<span class="summary-pg">{esc(u["pgIndependentBadge"])}</span>')
+
+    upstream_repo = record.get("upstreamRepository")
+    upstream_meta = (
+        (catalog_metadata or {}).get("upstreamRepositories", {}).get(upstream_repo)
+        if upstream_repo
+        else None
+    )
+
+    upstream_alias_html = render_upstream_alias_html(name, upstream_repo, u)
     detail_parts: list[str] = [f"<h3>{esc(display_name)}{upstream_alias_html}</h3>"]
     if desc_html:
         detail_parts.append(f"<p>{desc_html}</p>")
 
     candidate = "candidate" in distributions
-    meta_rows: list[tuple[str, str]] = []
-    if record.get("upstreamRepository"):
-        meta_rows.append((u["upstream"], record["upstreamRepository"]))
-        search_terms.append(record["upstreamRepository"])
+    meta_rows: list[tuple[str, str, bool]] = []
+    summary_meta_parts: list[str] = []
+
+    if all_ext_pkgs:
+        provider_kind = record.get("providerKind") or "official"
+        provider_name = external_provider_label(all_ext_pkgs, upstream_repo)
+        if provider_kind == "community":
+            origin_text = format_template(u["originCommunityExternal"], provider=provider_name or u["unknown"])
+            origin_short = u["originShortCommunity"]
+        elif provider_name:
+            origin_text = format_template(u["originOfficialExternalWithProvider"], provider=provider_name)
+            origin_short = u["originShortOfficial"]
+        else:
+            origin_text = u["originOfficialExternal"]
+            origin_short = u["originShortOfficial"]
+
+        uv_strengths = list(dict.fromkeys(
+            (p.get("upstreamVerification") or {}).get("strength") or "https-pin-only"
+            for p in all_ext_pkgs
+        ))
+        uv_dates = sorted({
+            str((p.get("upstreamVerification") or {}).get("verifiedAt"))[:10]
+            for p in all_ext_pkgs
+            if isinstance((p.get("upstreamVerification") or {}).get("verifiedAt"), str)
+            and len(str((p.get("upstreamVerification") or {}).get("verifiedAt"))) >= 10
+        })
+        ver_date = uv_dates[-1] if uv_dates else None
+        ver_label = ", ".join(
+            format_verification_label(s, u, verified_at=ver_date) for s in uv_strengths
+        )
+        ver_short = u["verificationShortLabels"].get(uv_strengths[0], uv_strengths[0])
+
+        ext_licenses = list(dict.fromkeys(
+            p["license"] for p in all_ext_pkgs if isinstance(p.get("license"), str) and p["license"].strip()
+        ))
+        license_label = ", ".join(ext_licenses)
+        ext_sizes = [p["originalBytes"] for p in all_ext_pkgs if isinstance(p.get("originalBytes"), int)]
+        size_range_str = format_byte_size_range(ext_sizes)
+
+        if "implemented" not in distributions:
+            meta_rows.append((u["originLabel"], origin_text, False))
+            meta_rows.append((u["verificationLabel"], ver_label, False))
+            if ext_majors:
+                meta_rows.append((u["supportedPgLabel"], f"PG {format_major_ranges(ext_majors)}", False))
+            elif ext_has_standalone:
+                meta_rows.append((u["supportedPgLabel"], u["independentOfPgMajor"], False))
+            if license_label:
+                meta_rows.append((u["license"], license_label, False))
+            if size_range_str:
+                meta_rows.append((u["packageSizeLabel"], size_range_str, False))
+
+            if license_label:
+                summary_meta_parts.append(license_label)
+            summary_meta_parts.extend([origin_short, ver_short])
+            if isinstance(upstream_meta, dict):
+                if upstream_meta.get("latestReleaseDate"):
+                    summary_meta_parts.append(format_template(u["summaryUpstreamDate"], date=upstream_meta["latestReleaseDate"]))
+                elif upstream_meta.get("lastCommitDate"):
+                    summary_meta_parts.append(format_template(u["summaryCommitDate"], date=upstream_meta["lastCommitDate"]))
+            if size_range_str:
+                summary_meta_parts.append(size_range_str)
+
+    if upstream_repo:
+        meta_rows.extend(build_upstream_meta_rows(upstream_repo, upstream_meta, u))
+        search_terms.append(upstream_repo)
+        if not summary_meta_parts and isinstance(upstream_meta, dict):
+            if upstream_meta.get("latestReleaseDate"):
+                summary_meta_parts.append(format_template(u["summaryUpstreamDate"], date=upstream_meta["latestReleaseDate"]))
+            elif upstream_meta.get("lastCommitDate"):
+                summary_meta_parts.append(format_template(u["summaryCommitDate"], date=upstream_meta["lastCommitDate"]))
     if record.get("lastReviewed"):
-        meta_rows.append((u["lastReviewed"], format_template(u["recheckBeforeUse"], date=record["lastReviewed"])))
+        meta_rows.append((u["lastReviewed"], format_template(u["recheckBeforeUse"], date=record["lastReviewed"]), False))
 
     if candidate and record.get("status") == "candidate":
         detail_parts.append(f'<p class="landscape-roadmap-label">{esc(roadmap_label_text)}</p>')
-        meta_rows.append((u["formalRoadmap"], roadmap_label_text))
+        meta_rows.append((u["formalRoadmap"], roadmap_label_text, False))
         if record.get("roadmap"):
-            meta_rows.append((u["decisionDate"], record["roadmap"]["decisionDate"]))
+            meta_rows.append((u["decisionDate"], record["roadmap"]["decisionDate"], False))
         meta_rows.extend([
-            (u["stableVersion"], record["currentStableVersion"]),
-            (u["license"], record["license"]),
-            (u["windowsBuildEffort"], u["candidateValues"].get(record["estimatedWindowsEffort"], record["estimatedWindowsEffort"])),
-            (u["pg18Label"], u["candidateValues"].get(record["pg18Support"], record["pg18Support"])),
-            (u["pg19ReadinessLabel"], u["candidateValues"].get(record["pg19Readiness"], record["pg19Readiness"])),
-            (u["upstreamWindowsLabel"], u["candidateValues"].get(record["windowsUpstreamSupport"], record["windowsUpstreamSupport"])),
-            (u["existingSourceLabel"], u["candidateValues"].get(record["knownWindowsBinaryAvailability"], record["knownWindowsBinaryAvailability"])),
+            (u["stableVersion"], record["currentStableVersion"], False),
+            (u["license"], record["license"], False),
+            (u["windowsBuildEffort"], u["candidateValues"].get(record["estimatedWindowsEffort"], record["estimatedWindowsEffort"]), False),
+            (u["pg18Label"], u["candidateValues"].get(record["pg18Support"], record["pg18Support"]), False),
+            (u["pg19ReadinessLabel"], u["candidateValues"].get(record["pg19Readiness"], record["pg19Readiness"]), False),
+            (u["upstreamWindowsLabel"], u["candidateValues"].get(record["windowsUpstreamSupport"], record["windowsUpstreamSupport"]), False),
+            (u["existingSourceLabel"], u["candidateValues"].get(record["knownWindowsBinaryAvailability"], record["knownWindowsBinaryAvailability"]), False),
         ])
 
     if "implemented" in distributions and record.get("roadmap"):
-        meta_rows.append((u["historicalRoadmap"], roadmap_label_text))
-        meta_rows.append((u["selectionDate"], record["roadmap"]["decisionDate"]))
+        meta_rows.append((u["historicalRoadmap"], roadmap_label_text, False))
+        meta_rows.append((u["selectionDate"], record["roadmap"]["decisionDate"], False))
 
     if meta_rows:
-        detail_parts.append('<dl class="meta">' + "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in meta_rows) + "</dl>")
+        detail_parts.append('<dl class="meta">' + render_meta_dl(meta_rows) + "</dl>")
+
+    summary_meta_html = render_summary_meta_line(
+        summary_meta_parts,
+        u,
+        archived=bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True),
+    )
 
     if "implemented" in distributions:
         if record.get("roadmap"):
@@ -1068,6 +1354,9 @@ def render_landscape_card(
             ver_prefix = bundle_notes[name]["versionPrefix"] if name in bundle_notes else ""
             ver_str = f'{ver_prefix}{pkg["upstreamVersion"]}'
             entry_html = f'{esc(ver_str)} · {esc(target)} · <code>{esc(pkg["assetName"])}</code>'
+            pkg_size_str = format_byte_size(pkg.get("originalBytes"))
+            if pkg_size_str:
+                entry_html += f' <span class="asset-size">({esc(pkg_size_str)})</span>'
             if pkg.get("pgroutingVersion"):
                 entry_html += f' · pgRouting {esc(pkg["pgroutingVersion"])}'
             if pkg.get("sourceRepo"):
@@ -1157,6 +1446,7 @@ def render_landscape_card(
         f'<summary class="landscape-summary">'
         f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}{upstream_alias_html}</span>'
         + (f'<span class="extension-description">{desc_html}</span>' if desc_html else "")
+        + summary_meta_html
         + f'</span>'
         f'<span class="extension-summary-badges">{"".join(summary_badges)}</span>'
         f'<span class="summary-affordance">{esc(u["viewDetails"])}</span>'
@@ -1378,6 +1668,7 @@ def render_home_page(
     landscape_grid_html: str,
     landscape_count: int,
     not_included_section_html: str,
+    metadata_collected_date: str | None = None,
 ) -> str:
     u = ui[lang]
     other_lang = "ja" if lang == "en" else "en"
@@ -1477,6 +1768,11 @@ def render_home_page(
             "catalogHintTitle": esc(u["catalogHintTitle"]),
             "catalogCountText": esc(catalog_count_text),
             "catalogHintBody": esc(u["catalogHintBody"]),
+            "metadataCollectedNoteHtml": (
+                f'<p class="metadata-note">{esc(format_template(u["metadataCollectedNote"], date=metadata_collected_date))}</p>'
+                if metadata_collected_date
+                else ""
+            ),
             "filtersAria": esc(u["filtersAria"]),
             "searchLabel": esc(u["searchLabel"]),
             "searchPlaceholder": esc(u["searchPlaceholder"]),
@@ -1667,11 +1963,27 @@ def build_site(
     pg_lifecycle, pg_snap_sha = load_postgresql_lifecycle(repo_root, inputs_cfg["postgresqlLifecycle"], fetch_live)
     cli_cfg = read_json(repo_root / inputs_cfg["cliReleasePath"])
     cli_meta = load_cli_release_metadata(repo_root, cli_cfg, fetch_live)
+    catalog_metadata, catalog_metadata_sha = load_catalog_metadata(repo_root, inputs_cfg)
+    metadata_collected_at = catalog_metadata.get("collectedAtUtc")
+    metadata_collected_date = (
+        metadata_collected_at[:10]
+        if isinstance(metadata_collected_at, str) and len(metadata_collected_at) >= 10
+        else None
+    )
 
     dist_records = load_distributed_records(repo_root, inputs_cfg["catalogPaths"])
     landscape_registry = load_landscape_registry(repo_root, inputs_cfg["catalogPaths"])
     direct_records = read_json(repo_root / inputs_cfg["catalogPaths"]["externalDirectGet"])["records"]
     standalone_records = read_json(repo_root / inputs_cfg["catalogPaths"]["externalStandaloneGet"])["records"]
+
+    external_direct_majors_by_ext: dict[str, list[int]] = {}
+    for row in direct_records:
+        ext_name = row.get("extension")
+        pg_major = row.get("pgMajor")
+        if isinstance(ext_name, str) and isinstance(pg_major, str) and pg_major.isdigit():
+            external_direct_majors_by_ext.setdefault(ext_name, []).append(int(pg_major))
+    for ext_name in external_direct_majors_by_ext:
+        external_direct_majors_by_ext[ext_name] = sorted(set(external_direct_majors_by_ext[ext_name]))
 
     decisions_cfg = read_json(repo_root / inputs_cfg["landscapeDecisionsPath"])
     cli_content = read_json(repo_root / inputs_cfg["cliContentPath"])
@@ -1700,10 +2012,26 @@ def build_site(
     for rec in dist_records:
         majors = sorted(int(m) for m, info in rec["postgresql"].items() if info.get("available") is True)
         en_html, en_search = render_distribution_card(
-            rec, "en", ui, descriptions_i18n, scenarios_i18n, pg_lifecycle, eff_date
+            rec,
+            "en",
+            ui,
+            descriptions_i18n,
+            scenarios_i18n,
+            pg_lifecycle,
+            eff_date,
+            catalog_metadata=catalog_metadata,
+            external_direct_majors_by_ext=external_direct_majors_by_ext,
         )
         ja_html, ja_search = render_distribution_card(
-            rec, "ja", ui, descriptions_i18n, scenarios_i18n, pg_lifecycle, eff_date
+            rec,
+            "ja",
+            ui,
+            descriptions_i18n,
+            scenarios_i18n,
+            pg_lifecycle,
+            eff_date,
+            catalog_metadata=catalog_metadata,
+            external_direct_majors_by_ext=external_direct_majors_by_ext,
         )
         rendered_ext_cards["en"].append(en_html)
         rendered_ext_cards["ja"].append(ja_html)
@@ -1718,10 +2046,22 @@ def build_site(
     land_filter_entries: list[dict] = []
     for rec in browse_records:
         en_html, en_search = render_landscape_card(
-            rec, "en", ui, descriptions_i18n, landscape_i18n, decisions_cfg
+            rec,
+            "en",
+            ui,
+            descriptions_i18n,
+            landscape_i18n,
+            decisions_cfg,
+            catalog_metadata=catalog_metadata,
         )
         ja_html, ja_search = render_landscape_card(
-            rec, "ja", ui, descriptions_i18n, landscape_i18n, decisions_cfg
+            rec,
+            "ja",
+            ui,
+            descriptions_i18n,
+            landscape_i18n,
+            decisions_cfg,
+            catalog_metadata=catalog_metadata,
         )
         rendered_land_cards["en"].append(en_html)
         rendered_land_cards["ja"].append(ja_html)
@@ -1791,6 +2131,7 @@ def build_site(
                 landscape_grid_html="\n        ".join(rendered_land_cards[lang]),
                 landscape_count=len(browse_records),
                 not_included_section_html=not_included_html,
+                metadata_collected_date=metadata_collected_date,
             )
             record_file(f"{lang}/index.html", home_html.encode("utf-8"))
 
@@ -1828,6 +2169,19 @@ def build_site(
                 "exeSha256": cli_meta["assets"]["exe"]["sha256"],
                 "exeSizeBytes": cli_meta["assets"]["exe"]["sizeBytes"],
             },
+            **(
+                {
+                    "catalogMetadata": {
+                        "path": inputs_cfg["catalogMetadataPath"],
+                        "sha256": catalog_metadata_sha,
+                        "collectedAtUtc": metadata_collected_at,
+                        "upstreamRepositoryCount": len(catalog_metadata.get("upstreamRepositories", {})),
+                        "selfBuiltExtensionCount": len(catalog_metadata.get("selfBuiltAssetSizes", {})),
+                    }
+                }
+                if inputs_cfg.get("catalogMetadataPath")
+                else {}
+            ),
             "counts": {
                 "distributedExtensions": len(dist_records),
                 "landscapeRegistry": len(landscape_registry),
