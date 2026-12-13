@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   watch:
-    name: Detect new official Windows builds or PG coverage expansion
+    name: Detect new official Windows builds, PG expansion, or version catch-up
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -60,7 +60,7 @@ jobs:
           print(f"fingerprint={report['fingerprint']}")
           PY
 
-      - name: Open deduplicated issue only on new official detection or PG expansion
+      - name: Open deduplicated issue only on actionable official Windows build changes
         if: >-
           steps.scan.outputs.has_changes == 'true' &&
           (github.event_name == 'schedule' || inputs.create_issue == true)
@@ -81,5 +81,5 @@ jobs:
           fi
           gh issue create \
             --repo "${{ github.repository }}" \
-            --title "[official-windows-watch] $ACTIONABLE_COUNT new official Windows build or PG expansion detected ($FINGERPRINT)" \
+            --title "[official-windows-watch] $ACTIONABLE_COUNT official Windows build update(s) detected ($FINGERPRINT)" \
             --body-file "$RUNNER_TEMP/official-watch-report.md"
