@@ -211,3 +211,8 @@ button:disabled { opacity: 0.7; cursor: wait; }
 .not-included-tier h3 { margin: 0 0 0.45rem; }
 .not-included-table th, .not-included-table td { vertical-align: top; }
 .not-included-item-link { display: inline-block; margin-top: 0.25rem; font-size: 0.85rem; }
+.extension-meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 0.15rem; font-size: 0.83rem; color: var(--muted); }
+.meta-badge { display: inline-block; padding: 0.05rem 0.4rem; border: 1px solid var(--border); border-radius: 0.35rem; background: var(--surface-2); font-size: 0.78rem; font-weight: 750; vertical-align: middle; }
+.meta-badge--archived { border-color: var(--historical); color: var(--historical); margin-left: 0.35rem; }
+.asset-size { display: inline-block; margin-left: 0.4rem; font-size: 0.84rem; color: var(--muted); white-space: nowrap; }
+.metadata-note { margin-top: 0.4rem; font-size: 0.88rem; color: var(--muted); }
