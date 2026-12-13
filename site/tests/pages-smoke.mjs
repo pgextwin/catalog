@@ -195,8 +195,8 @@ async function main() {
     for (const [key, relPath, expectedDataFetches] of [
       ["en_home", "en/", 1],
       ["ja_home", "ja/", 1],
-      ["en_cli", "en/cli.html", 0],
-      ["ja_cli", "ja/cli.html", 0],
+      ["en_cli", "en/cli.html", 1],
+      ["ja_cli", "ja/cli.html", 1],
     ]) {
       recordedRequests.length = 0;
       await send("Page.navigate", { url: new URL(relPath, baseUrl).href });
@@ -207,41 +207,111 @@ async function main() {
       traces[key] = classified;
     }
 
-    // Interactive filter verification on en/
+    // Interactive filter, tag, sort, external suggestion & modal dialog verification on en/
     await send("Page.navigate", { url: new URL("en/", baseUrl).href });
     await delay(800);
-    const filterResults = await evaluate(`(() => {
+    const homeFilterResults = await evaluate(`(() => {
       const search = document.getElementById("search");
       const pg = document.getElementById("pg-filter");
+      const sort = document.getElementById("sort-select");
+
       search.value = "ossc-db/pg_hint_plan";
       search.dispatchEvent(new Event("input", {bubbles: true}));
       const repoSearch = [...document.querySelectorAll("#extensions article:not([hidden])")].map(a => a.dataset.extension);
+
+      search.value = "postgis";
+      search.dispatchEvent(new Event("input", {bubbles: true}));
+      const postgisBannerVisible = !document.getElementById("external-match-banner").hidden;
+
       search.value = "";
       search.dispatchEvent(new Event("input", {bubbles: true}));
+
+      pg.value = "19";
+      pg.dispatchEvent(new Event("change", {bubbles: true}));
+      const pg19Count = document.querySelectorAll("#extensions article:not([hidden])").length;
+      const pg19QuickDls = document.querySelectorAll("#extensions article:not([hidden]) .quick-dl-btn").length;
+
       pg.value = "14";
       pg.dispatchEvent(new Event("change", {bubbles: true}));
       const pg14 = [...document.querySelectorAll("#extensions article:not([hidden])")].map(a => a.dataset.extension);
+
       pg.value = "";
       pg.dispatchEvent(new Event("change", {bubbles: true}));
+
+      const tagBtn = document.querySelector('#tag-chips .tag-chip[data-tag="search-ai"]');
+      tagBtn.click();
+      const searchAiTag = [...document.querySelectorAll("#extensions article:not([hidden])")].map(a => a.dataset.extension);
+      tagBtn.click();
+
+      sort.value = "name-desc";
+      sort.dispatchEvent(new Event("change", {bubbles: true}));
+      const firstDesc = document.querySelector("#extensions article:not([hidden])")?.dataset.extension;
+      sort.value = "name-asc";
+      sort.dispatchEvent(new Event("change", {bubbles: true}));
+
+      const openBtn = document.querySelector('[data-open-extension="vector"]');
+      openBtn.click();
+      const dialog = document.getElementById("detail-dialog");
+      const dialogOpened = dialog.open;
+      const dialogTitle = document.getElementById("detail-dialog-title").textContent;
+      document.querySelector('.dialog-tab[data-tab="metadata"]').click();
+      const metadataVisible = !dialog.querySelector('.detail-panel[data-panel="metadata"]').hidden;
+      document.getElementById("dialog-close").click();
+      const dialogClosed = !dialog.open;
+
+      return { repoSearch, postgisBannerVisible, pg19Count, pg19QuickDls, pg14, searchAiTag, firstDesc, dialogOpened, dialogTitle, metadataVisible, dialogClosed };
+    })()`);
+    assert.deepEqual(homeFilterResults.repoSearch, ["pg_hint_plan"]);
+    assert.equal(homeFilterResults.postgisBannerVisible, true);
+    assert.ok(homeFilterResults.pg19Count > 0 && homeFilterResults.pg19QuickDls === homeFilterResults.pg19Count);
+    assert.deepEqual(homeFilterResults.pg14, []);
+    assert.ok(homeFilterResults.searchAiTag.includes("vector") && homeFilterResults.searchAiTag.includes("pg_bigm"));
+    assert.equal(homeFilterResults.firstDesc, "wal2json");
+    assert.equal(homeFilterResults.dialogOpened, true);
+    assert.equal(homeFilterResults.dialogTitle, "vector");
+    assert.equal(homeFilterResults.metadataVisible, true);
+    assert.equal(homeFilterResults.dialogClosed, true);
+
+    // Interactive CLI landscape filter & dialog verification on en/cli.html
+    await send("Page.navigate", { url: new URL("en/cli.html", baseUrl).href });
+    await delay(800);
+    const cliFilterResults = await evaluate(`(() => {
       const lf = document.getElementById("landscape-filter");
       lf.value = "external-direct";
       lf.dispatchEvent(new Event("change", {bubbles: true}));
       const externalDirect = [...document.querySelectorAll("#landscape-grid article:not([hidden])")].map(a => a.dataset.landscape);
-      return { repoSearch, pg14, externalDirect };
+      const openBtn = document.querySelector('[data-open-landscape="postgis"]');
+      openBtn.click();
+      const dialog = document.getElementById("detail-dialog");
+      const cliDialogOpened = dialog.open;
+      const cliDialogTitle = document.getElementById("detail-dialog-title").textContent;
+      document.getElementById("dialog-close").click();
+      return { externalDirect, cliDialogOpened, cliDialogTitle };
     })()`);
+    assert.ok(cliFilterResults.externalDirect.includes("postgis") && cliFilterResults.externalDirect.includes("oracle_fdw"));
+    assert.equal(cliFilterResults.cliDialogOpened, true);
+    assert.equal(cliFilterResults.cliDialogTitle, "PostGIS");
 
-    // JS-disabled readability check
+    const filterResults = { ...homeFilterResults, ...cliFilterResults };
+
+    // JS-disabled readability check on both home and CLI pages
     await send("Emulation.setScriptExecutionDisabled", { value: true });
     await send("Page.navigate", { url: new URL("en/", baseUrl).href });
     await delay(500);
-    const noJsVisible = await evaluate(`(() => ({
+    const noJsHome = await evaluate(`(() => ({
       extCount: document.querySelectorAll("#extensions article").length,
-      landCount: document.querySelectorAll("#landscape-grid article").length,
       zipLinks: document.querySelectorAll("#extensions a.download-link").length
     }))()`);
-    assert.equal(noJsVisible.extCount, 50);
-    assert.equal(noJsVisible.landCount, 68);
-    assert.ok(noJsVisible.zipLinks > 0);
+    assert.equal(noJsHome.extCount, 50);
+    assert.ok(noJsHome.zipLinks > 0);
+
+    await send("Page.navigate", { url: new URL("en/cli.html", baseUrl).href });
+    await delay(500);
+    const noJsCli = await evaluate(`(() => ({
+      landCount: document.querySelectorAll("#landscape-grid article").length
+    }))()`);
+    assert.equal(noJsCli.landCount, 68);
+    const noJsVisible = { ...noJsHome, ...noJsCli };
     await send("Emulation.setScriptExecutionDisabled", { value: false });
 
     await mkdir(dirname(resolve(args.trace)), { recursive: true });

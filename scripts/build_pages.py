@@ -254,6 +254,46 @@ def external_provider_label(pkgs: list[dict], upstream_repo: str | None) -> str 
     return None
 
 
+def load_extension_tags(
+    repo_root: Path, inputs_cfg: dict, distributed_names: set[str] | None = None
+) -> tuple[dict, str | None]:
+    rel = inputs_cfg.get("extensionTagsPath")
+    if not rel:
+        return {"schemaVersion": 1, "tags": [], "extensions": {}}, None
+    path = repo_root / rel
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Missing extension tags file: {path}")
+    raw = path.read_bytes()
+    doc = json.loads(raw.decode("utf-8"))
+    if not isinstance(doc, dict) or doc.get("schemaVersion") != 1:
+        raise ValueError(f"Unsupported extension tags schemaVersion in {rel}")
+    tags = doc.get("tags")
+    if not isinstance(tags, list) or not tags:
+        raise ValueError(f"Extension tags list must be non-empty in {rel}")
+    tag_ids: set[str] = set()
+    for tag in tags:
+        if not isinstance(tag, dict) or not isinstance(tag.get("id"), str) or not re.fullmatch(r"[a-z0-9-]+", tag["id"]):
+            raise ValueError(f"Invalid tag entry in {rel}: {tag!r}")
+        if tag["id"] in tag_ids:
+            raise ValueError(f"Duplicate tag id in {rel}: {tag['id']}")
+        tag_ids.add(tag["id"])
+        _require_bilingual(tag.get("label"), f"tag.{tag['id']}.label")
+    ext_map = doc.get("extensions")
+    if not isinstance(ext_map, dict):
+        raise ValueError(f"Invalid extensions mapping in {rel}")
+    for ext_name, ext_tags in ext_map.items():
+        if not isinstance(ext_tags, list) or not ext_tags:
+            raise ValueError(f"Extension {ext_name} must have at least one tag in {rel}")
+        for tid in ext_tags:
+            if tid not in tag_ids:
+                raise ValueError(f"Unknown tag {tid!r} on extension {ext_name} in {rel}")
+    if distributed_names is not None:
+        missing = sorted(distributed_names - set(ext_map.keys()))
+        if missing:
+            raise ValueError(f"Missing extension tags in {rel} for: {', '.join(missing)}")
+    return doc, sha256_hex(raw)
+
+
 def load_catalog_metadata(repo_root: Path, inputs_cfg: dict) -> tuple[dict, str | None]:
     rel = inputs_cfg.get("catalogMetadataPath")
     if not rel:
@@ -810,6 +850,7 @@ def render_distribution_card(
     *,
     catalog_metadata: dict | None = None,
     external_direct_majors_by_ext: dict[str, list[int]] | None = None,
+    tags_cfg: dict | None = None,
 ) -> tuple[str, str]:
     u = ui[lang]
     name = record["name"]
@@ -830,8 +871,10 @@ def render_distribution_card(
     ]
     majors_desc.sort(reverse=True)
     majors_asc = sorted(majors_desc)
+    latest_major = majors_desc[0] if majors_desc else None
 
     upstream_meta = (catalog_metadata or {}).get("upstreamRepositories", {}).get(upstream_repo)
+    is_archived = bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True)
     size_entry = (catalog_metadata or {}).get("selfBuiltAssetSizes", {}).get(name)
     asset_sizes_map: dict[str, int] = (
         size_entry.get("assets", {})
@@ -840,15 +883,31 @@ def render_distribution_card(
     )
     observed_sizes: list[int] = []
 
-    # Summary badges
-    summary_badges = [f'<span class="summary-release">{esc(record["latest"]["releaseTag"])}</span>']
-    for m in majors_desc:
-        summary_badges.append(f'<span class="summary-pg" data-pg="{m}">PG {m}</span>')
+    # Purpose tags for this extension
+    tag_defs_by_id = {t["id"]: t for t in (tags_cfg or {}).get("tags", [])}
+    ext_tag_ids = [tid for tid in (tags_cfg or {}).get("extensions", {}).get(name, []) if tid in tag_defs_by_id]
+    tag_labels_for_search: list[str] = []
+    card_tag_buttons: list[str] = []
+    for tid in ext_tag_ids:
+        tdef = tag_defs_by_id[tid]
+        tag_labels_for_search.extend([tdef["label"]["en"], tdef["label"]["ja"]])
+        card_tag_buttons.append(
+            f'<button type="button" class="card-tag-pill" data-tag-pick="{esc(tid)}">{esc(tdef["label"][lang])}</button>'
+        )
 
     # Binary table rows (descending)
     table_rows: list[str] = []
+    up = record["upstream"]
     for m in majors_desc:
         info = record["postgresql"][str(m)]
+        lc = pg_lifecycle.get(str(m))
+        eol = lc["eol"] if lc else ""
+        if is_valid_calendar_date(eol):
+            status = "maintained" if effective_date <= eol else "historical"
+        else:
+            status = "unknown"
+        badge_text = u["maintained"] if status == "maintained" else (u["eolHistorical"] if status == "historical" else u["lifecycleUnknown"])
+
         dl_url = safe_https_url(info.get("downloadUrl"))
         zip_cell = (
             f'<a class="download-link download-link--compact" href="{esc(dl_url)}">{esc(u["downloadZip"])}</a>'
@@ -864,20 +923,29 @@ def render_distribution_card(
 
         ev = info.get("evidence", {})
         supp_links: list[str] = []
+        copy_aria = format_template(u["copySha256Aria"], displayName=display_name, major=m)
+        supp_links.append(
+            f'<button class="copy-button copy-button--inline" type="button" aria-label="{esc(copy_aria)}" '
+            f'data-sha256="{esc(info["sha256"])}">{esc(u["copySha256"])}</button>'
+        )
         sbom_url = safe_https_url(ev.get("sbom", {}).get("downloadUrl")) if ev.get("sbom", {}).get("available") else None
         vuln_url = safe_https_url(ev.get("vulnerabilityReport", {}).get("downloadUrl")) if ev.get("vulnerabilityReport", {}).get("available") else None
         if sbom_url:
             supp_links.append(f'<a class="inline-link" href="{esc(sbom_url)}">{esc(u["spdxSbomLink"])}</a>')
         if vuln_url:
             supp_links.append(f'<a class="inline-link" href="{esc(vuln_url)}">{esc(u["grypeReportLink"])}</a>')
-        supp_inner = "".join(supp_links) if supp_links else esc(u["notPublishedForRelease"])
+        if not sbom_url and not vuln_url:
+            supp_links.append(f'<span class="muted-note">{esc(u["notPublishedForRelease"])}</span>')
+
         table_rows.append(
-            f'<tr data-pg="{m}"><th scope="row">PG {m}</th><td>{zip_cell}</td>'
-            f'<td><div class="supporting-links">{supp_inner}</div></td></tr>'
+            f'<tr data-pg="{m}">'
+            f'<th scope="row"><span class="pg-cell-num">PG {m}</span>'
+            f'<span class="lifecycle-badge lifecycle-badge--{status}" data-pg-badge="{m}" data-eol="{esc(eol)}">{esc(badge_text)}</span></th>'
+            f'<td>{zip_cell}</td>'
+            f'<td><div class="supporting-links">{"".join(supp_links)}</div></td></tr>'
         )
 
     # Overview dl.meta
-    up = record["upstream"]
     if up.get("version"):
         up_ver_label = up["version"]
     elif up.get("perPostgresql"):
@@ -918,22 +986,29 @@ def render_distribution_card(
         meta_rows.append((u["packageSizeLabel"], size_range_str, False))
     meta_html = render_meta_dl(meta_rows)
 
-    summary_meta_parts: list[str] = [record["license"], origin_short, ver_short]
-    if isinstance(upstream_meta, dict):
-        if upstream_meta.get("latestReleaseDate"):
-            summary_meta_parts.append(format_template(u["summaryUpstreamDate"], date=upstream_meta["latestReleaseDate"]))
-        elif upstream_meta.get("lastCommitDate"):
-            summary_meta_parts.append(format_template(u["summaryCommitDate"], date=upstream_meta["lastCommitDate"]))
-    if is_valid_calendar_date(pub_date):
-        summary_meta_parts.append(format_template(u["summaryPublishedDate"], date=pub_date))
-    summary_meta_html = render_summary_meta_line(
-        summary_meta_parts,
-        u,
-        archived=bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True),
-    )
+    # Quick facts strip inside detail dialog
+    dialog_fact_pills: list[str] = [
+        f'<span class="fact-pill">{esc(origin_short)}</span>',
+        f'<span class="fact-pill">{esc(ver_short)}</span>',
+        f'<span class="fact-pill">{esc(record["license"])}</span>',
+    ]
+    if size_range_str:
+        dialog_fact_pills.append(f'<span class="fact-pill">{esc(size_range_str)}</span>')
+    if is_archived:
+        dialog_fact_pills.append(f'<span class="meta-badge meta-badge--archived">{esc(u["archivedBadge"])}</span>')
 
     # Runtime section
     req = record["runtime"]["requirements"]
+    preload_val = req.get("preload", "unknown")
+    if preload_val == "none":
+        preload_chip = f'<span class="req-pill req-pill--none">{esc(u["preloadBadgeNone"])}</span>'
+    elif preload_val in ("shared", "session", "either"):
+        preload_chip = f'<span class="req-pill req-pill--req">{esc(u["preloadBadgeRequired"])}</span>'
+    elif preload_val == "optional":
+        preload_chip = f'<span class="req-pill req-pill--opt">{esc(u["preloadBadgeOptional"])}</span>'
+    else:
+        preload_chip = ""
+
     ce = req["clientExecutable"]
     ce_paths = [p for p in ce.get("packagePaths", []) if isinstance(p, str) and p.strip()]
     if ce.get("required") is True:
@@ -942,7 +1017,7 @@ def render_distribution_card(
         ce_label = u["clientExeNotRequired"]
     runtime_items = [
         u["extensionCreationLabels"].get(req["extensionCreation"], u["extensionCreationLabels"]["unknown"]),
-        u["preloadLabels"].get(req["preload"], u["preloadLabels"]["unknown"]),
+        u["preloadLabels"].get(preload_val, u["preloadLabels"]["unknown"]),
         u["bgwUsed"] if req.get("backgroundWorker") is True else u["bgwNotUsed"],
         ce_label,
     ]
@@ -951,6 +1026,18 @@ def render_distribution_card(
         f'<section class="runtime-section"><h4>{esc(u["runtime"])}</h4>'
         f'<ul class="runtime-list">{runtime_lis}</ul>'
         f"</section>"
+    )
+
+    # CLI quick command inside details
+    cli_pg = latest_major if latest_major is not None else 18
+    cli_cmd = f".\\pgextwin.exe download {name} --source pgextwin --pg {cli_pg}"
+    cli_cmd_html = (
+        f'<section class="detail-cli-box">'
+        f'<h4>{esc(u["cliCommandHeading"])}</h4>'
+        f'<div class="code-with-copy">'
+        f'<pre><code data-cli-cmd-ext="{esc(name)}">{esc(cli_cmd)}</code></pre>'
+        f'<button class="copy-cmd-btn" type="button" data-copy-text="{esc(cli_cmd)}" data-cli-copy-ext="{esc(name)}">{esc(u["copyCommand"])}</button>'
+        f'</div></section>'
     )
 
     # PostgreSQL binaries list (ascending)
@@ -1081,17 +1168,6 @@ def render_distribution_card(
         else esc(cap_src_label)
     )
 
-    capabilities_html = (
-        f'<details class="capabilities"><summary>{esc(u["ciVerifiesSummary"])}</summary>'
-        f'<div class="capabilities-body">'
-        f'<h5>{esc(u["testedCapabilities"])}</h5>'
-        f'<ul class="scenario-list">{"".join(scenario_items)}</ul>'
-        f'<h5>{esc(u["ciCoverage"])}</h5>'
-        f'<dl class="coverage-list">{"".join(cov_rows)}</dl>'
-        f'<p class="capability-source">{esc(u["capabilitySourcePrefix"])}{cap_src_link}</p>'
-        f'</div></details>'
-    )
-
     actions_links: list[str] = []
     rel_url = safe_https_url(record["latest"].get("releaseUrl"))
     repo_url = github_repo_url(record["repository"])
@@ -1104,16 +1180,43 @@ def render_distribution_card(
         actions_links.append(f'<a class="inline-link" href="{esc(up_url)}">{esc(u["upstream"])}</a>')
     actions_aria = format_template(u["projectLinksAria"], displayName=display_name)
 
+    # Compact card face
+    pg_range_label = f"PG {format_major_ranges(majors_asc)}" if majors_asc else ""
+    archived_pill = f'<span class="meta-badge meta-badge--archived">{esc(u["archivedBadge"])}</span>' if is_archived else ""
+    alias_html = render_upstream_alias_html(name, upstream_repo, u)
+    pg_mini_badges = "".join(f'<span class="summary-pg" data-pg="{m}">PG {m}</span>' for m in majors_desc)
+
     card_html = (
-        f'<article class="extension-card" data-extension="{esc(name)}">'
-        f'<details class="extension-collapse" name="pgextwin-extension" id="extension-{esc(name)}">'
+        f'<article class="extension-card" data-extension="{esc(name)}" data-display-name="{esc(display_name)}" '
+        f'data-tags="{esc(",".join(ext_tag_ids))}" data-pg-range="{esc(pg_range_label)}">'
+        f'<div class="card-face">'
+        f'<div class="card-head">'
+        f'<h3 class="extension-title">{esc(display_name)}{alias_html}</h3>'
+        f'{archived_pill}'
+        f'</div>'
+        f'<p class="extension-description">{desc_html}</p>'
+        + (f'<div class="card-tags">{"".join(card_tag_buttons)}</div>' if card_tag_buttons else "")
+        + f'<div class="card-quick-meta">'
+        f'<span class="card-pg-range" title="{esc(pg_range_label)}">{esc(pg_range_label)}</span>'
+        f'<span class="card-license">{esc(record["license"])}</span>'
+        f'{preload_chip}'
+        f'</div>'
+        f'<div class="card-footer">'
+        f'<span class="card-quick-dl" data-quick-dl></span>'
+        f'<button type="button" class="btn-card-open" data-open-extension="{esc(name)}">{esc(u["openDetails"])}</button>'
+        f'</div>'
+        f'</div>'
+        f'<details class="extension-collapse" id="extension-{esc(name)}">'
         f'<summary class="extension-summary">'
-        f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}{render_upstream_alias_html(name, upstream_repo, u)}</span>'
-        f'<span class="extension-description">{desc_html}</span>{summary_meta_html}</span>'
-        f'<span class="extension-summary-badges">{"".join(summary_badges)}</span>'
+        f'<span class="extension-summary-badges">{pg_mini_badges}</span>'
         f'<span class="summary-affordance">{esc(u["viewDownloads"])}</span>'
         f'</summary>'
-        f'<div class="extension-details-body">'
+        f'<div class="extension-details-body" data-dialog-title="{esc(display_name)}">'
+        f'<div class="detail-lead">'
+        f'<p class="detail-desc">{desc_html}</p>'
+        f'<div class="dialog-fact-pills">{"".join(dialog_fact_pills)}</div>'
+        f'</div>'
+        f'<div class="detail-panel" data-panel="downloads">'
         f'<section class="binary-section"><h4>{esc(u["originalWindowsBinaries"])}</h4>'
         f'<p class="binary-intro">{esc(u["binaryIntro"])}</p>'
         f'<div class="binary-table-scroll"><table class="binary-table">'
@@ -1122,17 +1225,29 @@ def render_distribution_card(
         f'<th scope="col">{esc(u["colSupportingArtifacts"])}</th></tr></thead>'
         f'<tbody>{"".join(table_rows)}</tbody></table></div>'
         f'<p class="binary-hint">{esc(u["binaryHint"])}</p></section>'
-        f'<header class="extension-header"><h3>{esc(display_name)}{render_upstream_alias_html(name, upstream_repo, u)}</h3><p>{desc_html}</p></header>'
+        f'{cli_cmd_html}'
+        f'<h4 class="pg-heading">{esc(u["postgresqlBinaries"])}</h4>'
+        f'<ul class="pg-list">{"".join(pg_items)}</ul>'
+        f'</div>'
+        f'<div class="detail-panel" data-panel="metadata">'
+        f'<header class="extension-header"><h3>{esc(display_name)}{alias_html}</h3><p>{desc_html}</p></header>'
         f'<h4 class="visually-hidden">{esc(u["overview"])}</h4>'
         f'<dl class="meta">{meta_html}</dl>'
         f'{runtime_html}'
-        f'<h4 class="pg-heading">{esc(u["postgresqlBinaries"])}</h4>'
-        f'<ul class="pg-list">{"".join(pg_items)}</ul>'
-        f'{capabilities_html}'
         f'<nav class="card-actions" aria-label="{esc(actions_aria)}">{"".join(actions_links)}</nav>'
+        f'</div>'
+        f'<div class="detail-panel" data-panel="ci">'
+        f'<div class="capabilities-body">'
+        f'<h5>{esc(u["testedCapabilities"])}</h5>'
+        f'<ul class="scenario-list">{"".join(scenario_items)}</ul>'
+        f'<h5>{esc(u["ciCoverage"])}</h5>'
+        f'<dl class="coverage-list">{"".join(cov_rows)}</dl>'
+        f'<p class="capability-source">{esc(u["capabilitySourcePrefix"])}{cap_src_link}</p>'
+        f'</div></div>'
         f'</div></details></article>'
     )
-    search_parts = [name, display_name, record["description"], desc_plain, upstream_repo]
+    repo_short = upstream_repo.rsplit("/", 1)[-1] if "/" in upstream_repo else upstream_repo
+    search_parts = [name, display_name, record["description"], desc_plain, upstream_repo, repo_short, record["license"], *tag_labels_for_search]
     search_text = "\n".join(dict.fromkeys(p for p in search_parts if p))
     return card_html, search_text
 
@@ -1152,6 +1267,22 @@ def landscape_roadmap_text(record: dict, u: dict) -> str:
     return u["roadmapLabels"]["pending"]
 
 
+def build_landscape_cli_command(record: dict, dist_latest_major: dict[str, int] | None = None) -> str | None:
+    name = record["name"]
+    distributions = record.get("distributions", [])
+    pkgs_by_route = record.get("packages") or {}
+    if "external-direct" in distributions and pkgs_by_route.get("external-direct"):
+        majors = sorted({int(p["pgMajor"]) for p in pkgs_by_route["external-direct"] if p.get("pgMajor")})
+        pg = majors[-1] if majors else 18
+        return f".\\pgextwin.exe download {name} --pg {pg}"
+    if "external-standalone" in distributions:
+        return f".\\pgextwin.exe download {name}"
+    if "implemented" in distributions:
+        pg = (dist_latest_major or {}).get(name, 19)
+        return f".\\pgextwin.exe download {name} --source pgextwin --pg {pg}"
+    return None
+
+
 def render_landscape_card(
     record: dict,
     lang: str,
@@ -1161,6 +1292,7 @@ def render_landscape_card(
     decisions_cfg: dict,
     *,
     catalog_metadata: dict | None = None,
+    dist_latest_major: dict[str, int] | None = None,
 ) -> tuple[str, str]:
     u = ui[lang]
     name = record["name"]
@@ -1205,11 +1337,12 @@ def render_landscape_card(
     ]
     ext_majors = sorted({int(p["pgMajor"]) for p in all_ext_pkgs if p.get("pgMajor")})
     ext_has_standalone = any(p.get("pgMajor") is None for p in all_ext_pkgs)
+    pg_pill_html = ""
     if all_ext_pkgs and "implemented" not in distributions:
-        for m in reversed(ext_majors):
-            summary_badges.append(f'<span class="summary-pg">PG {m}</span>')
-        if ext_has_standalone:
-            summary_badges.append(f'<span class="summary-pg">{esc(u["pgIndependentBadge"])}</span>')
+        if ext_majors:
+            pg_pill_html = f'<span class="card-pg-range">PG {esc(format_major_ranges(ext_majors))}</span>'
+        elif ext_has_standalone:
+            pg_pill_html = f'<span class="card-pg-range">{esc(u["pgIndependentBadge"])}</span>'
 
     upstream_repo = record.get("upstreamRepository")
     upstream_meta = (
@@ -1217,28 +1350,36 @@ def render_landscape_card(
         if upstream_repo
         else None
     )
+    is_archived = bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True)
+    archived_pill = f'<span class="meta-badge meta-badge--archived">{esc(u["archivedBadge"])}</span>' if is_archived else ""
 
     upstream_alias_html = render_upstream_alias_html(name, upstream_repo, u)
     detail_parts: list[str] = [f"<h3>{esc(display_name)}{upstream_alias_html}</h3>"]
     if desc_html:
         detail_parts.append(f"<p>{desc_html}</p>")
 
+    cli_cmd = build_landscape_cli_command(record, dist_latest_major)
+    if cli_cmd:
+        detail_parts.append(
+            f'<div class="detail-cli-box"><h4>{esc(u["cliCommandForItem"])}</h4>'
+            f'<div class="code-with-copy">'
+            f'<pre><code>{esc(cli_cmd)}</code></pre>'
+            f'<button class="copy-cmd-btn" type="button" data-copy-text="{esc(cli_cmd)}">{esc(u["copyCommand"])}</button>'
+            f'</div></div>'
+        )
+
     candidate = "candidate" in distributions
     meta_rows: list[tuple[str, str, bool]] = []
-    summary_meta_parts: list[str] = []
 
     if all_ext_pkgs:
         provider_kind = record.get("providerKind") or "official"
         provider_name = external_provider_label(all_ext_pkgs, upstream_repo)
         if provider_kind == "community":
             origin_text = format_template(u["originCommunityExternal"], provider=provider_name or u["unknown"])
-            origin_short = u["originShortCommunity"]
         elif provider_name:
             origin_text = format_template(u["originOfficialExternalWithProvider"], provider=provider_name)
-            origin_short = u["originShortOfficial"]
         else:
             origin_text = u["originOfficialExternal"]
-            origin_short = u["originShortOfficial"]
 
         uv_strengths = list(dict.fromkeys(
             (p.get("upstreamVerification") or {}).get("strength") or "https-pin-only"
@@ -1254,7 +1395,6 @@ def render_landscape_card(
         ver_label = ", ".join(
             format_verification_label(s, u, verified_at=ver_date) for s in uv_strengths
         )
-        ver_short = u["verificationShortLabels"].get(uv_strengths[0], uv_strengths[0])
 
         ext_licenses = list(dict.fromkeys(
             p["license"] for p in all_ext_pkgs if isinstance(p.get("license"), str) and p["license"].strip()
@@ -1275,25 +1415,9 @@ def render_landscape_card(
             if size_range_str:
                 meta_rows.append((u["packageSizeLabel"], size_range_str, False))
 
-            if license_label:
-                summary_meta_parts.append(license_label)
-            summary_meta_parts.extend([origin_short, ver_short])
-            if isinstance(upstream_meta, dict):
-                if upstream_meta.get("latestReleaseDate"):
-                    summary_meta_parts.append(format_template(u["summaryUpstreamDate"], date=upstream_meta["latestReleaseDate"]))
-                elif upstream_meta.get("lastCommitDate"):
-                    summary_meta_parts.append(format_template(u["summaryCommitDate"], date=upstream_meta["lastCommitDate"]))
-            if size_range_str:
-                summary_meta_parts.append(size_range_str)
-
     if upstream_repo:
         meta_rows.extend(build_upstream_meta_rows(upstream_repo, upstream_meta, u))
         search_terms.append(upstream_repo)
-        if not summary_meta_parts and isinstance(upstream_meta, dict):
-            if upstream_meta.get("latestReleaseDate"):
-                summary_meta_parts.append(format_template(u["summaryUpstreamDate"], date=upstream_meta["latestReleaseDate"]))
-            elif upstream_meta.get("lastCommitDate"):
-                summary_meta_parts.append(format_template(u["summaryCommitDate"], date=upstream_meta["lastCommitDate"]))
     if record.get("lastReviewed"):
         meta_rows.append((u["lastReviewed"], format_template(u["recheckBeforeUse"], date=record["lastReviewed"]), False))
 
@@ -1319,12 +1443,6 @@ def render_landscape_card(
     if meta_rows:
         detail_parts.append('<dl class="meta">' + render_meta_dl(meta_rows) + "</dl>")
 
-    summary_meta_html = render_summary_meta_line(
-        summary_meta_parts,
-        u,
-        archived=bool(isinstance(upstream_meta, dict) and upstream_meta.get("archived") is True),
-    )
-
     if "implemented" in distributions:
         if record.get("roadmap"):
             rm_src = record["roadmap"]["rationale"]
@@ -1337,8 +1455,8 @@ def render_landscape_card(
         detail_parts.append(f'<p>{esc(u["publishedInCatalogNote"])}</p>')
         cat_target = record.get("pgextwinCatalogName") or name
         detail_parts.append(
-            f'<p><a class="download-link" href="#extension-{esc(cat_target)}" data-catalog-target="{esc(cat_target)}">'
-            f'{esc(u["findPgextwinDownloads"])}</a></p>'
+            f'<p><a class="download-link download-link--compact" href="./?extension={esc(cat_target)}">'
+            f'{esc(u["cliOpenInCatalog"])}</a></p>'
         )
 
     if record.get("reasonLocalized"):
@@ -1372,9 +1490,6 @@ def render_landscape_card(
             pkg_lis.append(f"<li>{entry_html}</li>")
         pkg_sec.append(f'<ul class="landscape-packages">{"".join(pkg_lis)}</ul>')
         detail_parts.append(f'<section>{"".join(pkg_sec)}</section>')
-
-    if record.get("packages"):
-        detail_parts.append(f'<a class="inline-link" href="./cli.html">{esc(u["seeCliInstructions"])}</a>')
 
     if candidate and record.get("status") == "candidate":
         if not record.get("reasonLocalized"):
@@ -1445,20 +1560,29 @@ def render_landscape_card(
             f'<li><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(format_template(u["sourceItemLabel"], index=i))}</a></li>'
             for i, url in enumerate(ev_urls, 1)
         )
-        detail_parts.append(f'<details><summary>{esc(u["researchEvidence"])}</summary><ul>{ev_lis}</ul></details>')
+        detail_parts.append(f'<details class="evidence-details"><summary>{esc(u["researchEvidence"])}</summary><ul>{ev_lis}</ul></details>')
 
     card_html = (
-        f'<article class="extension-card landscape-card" data-landscape="{esc(name)}">'
-        f'<details class="landscape-collapse" name="pgextwin-landscape" id="landscape-{esc(name)}">'
-        f'<summary class="landscape-summary">'
-        f'<span class="extension-identity"><span class="extension-title">{esc(display_name)}{upstream_alias_html}</span>'
-        + (f'<span class="extension-description">{desc_html}</span>' if desc_html else "")
-        + summary_meta_html
-        + f'</span>'
-        f'<span class="extension-summary-badges">{"".join(summary_badges)}</span>'
-        f'<span class="summary-affordance">{esc(u["viewDetails"])}</span>'
-        f'</summary>'
-        f'<div class="landscape-detail-body">{"".join(detail_parts)}</div>'
+        f'<article class="extension-card landscape-card" data-landscape="{esc(name)}" data-display-name="{esc(display_name)}">'
+        f'<div class="card-face">'
+        f'<div class="card-head">'
+        f'<h3 class="extension-title">{esc(display_name)}{upstream_alias_html}</h3>'
+        f'{archived_pill}'
+        f'</div>'
+        + (f'<p class="extension-description">{desc_html}</p>' if desc_html else "")
+        + f'<div class="extension-summary-badges">{"".join(summary_badges)}{pg_pill_html}</div>'
+        f'<div class="card-footer">'
+        + (
+            f'<button type="button" class="copy-cmd-btn copy-cmd-btn--subtle" data-copy-text="{esc(cli_cmd)}">{esc(u["cliCommandForItem"])}</button>'
+            if cli_cmd
+            else '<span></span>'
+        )
+        + f'<button type="button" class="btn-card-open" data-open-landscape="{esc(name)}">{esc(u["viewDetails"])}</button>'
+        f'</div>'
+        f'</div>'
+        f'<details class="landscape-collapse" id="landscape-{esc(name)}">'
+        f'<summary class="landscape-summary"><span class="summary-affordance">{esc(u["viewDetails"])}</span></summary>'
+        f'<div class="landscape-detail-body" data-dialog-title="{esc(display_name)}">{"".join(detail_parts)}</div>'
         f'</details></article>'
     )
     search_text = "\n".join(dict.fromkeys(p for p in search_terms if p))
@@ -1607,15 +1731,20 @@ def render_not_included_section(
 ) -> str:
     u = ui[lang]
     parts: list[str] = [
-        f'<p class="eyebrow">{esc(u["notIncludedEyebrow"])}</p>',
+        f'<div class="not-included-header">',
+        f'<div><p class="eyebrow">{esc(u["notIncludedEyebrow"])}</p>',
         f'<h2 id="not-included-heading">{esc(not_included_cfg["sectionHeading"][lang])}</h2>',
-        f'<p>{esc(not_included_cfg["sectionIntro"][lang])}</p>',
+        f'<p class="not-included-intro">{esc(not_included_cfg["sectionIntro"][lang])}</p></div>',
+        f'</div>',
+        f'<div class="not-included-tiers">',
     ]
     for tier in not_included_cfg["tiers"]:
         tid = tier["id"]
         rows: list[str] = []
+        item_names: list[str] = []
         for item in tier["items"]:
             iid = item["id"]
+            item_names.append(item["displayName"][lang])
             name_cell = esc(item["displayName"][lang])
             if tid == "official-not-adopted-self-built" and distributed_names and iid in distributed_names:
                 name_cell += (
@@ -1635,9 +1764,18 @@ def render_not_included_section(
                 f'<td>{reason_cell}</td>'
                 f'</tr>'
             )
+        count_badge = format_template(u["notIncludedSummaryCount"], count=len(tier["items"]))
+        preview_list = ", ".join(item_names)
         parts.append(
-            f'<div class="not-included-tier" data-not-included-tier="{esc(tid)}">'
+            f'<details class="not-included-tier" data-not-included-tier="{esc(tid)}">'
+            f'<summary class="not-included-tier-summary">'
+            f'<div class="not-included-tier-title">'
             f'<h3 id="not-included-{esc(tid)}">{esc(tier["heading"][lang])}</h3>'
+            f'<span class="not-included-count">{esc(count_badge)}</span>'
+            f'</div>'
+            f'<p class="not-included-preview">{esc(preview_list)}</p>'
+            f'</summary>'
+            f'<div class="not-included-tier-body">'
             f'<p>{esc(tier["intro"][lang])}</p>'
             f'<div class="binary-table-scroll"><table class="binary-table not-included-table">'
             f'<thead><tr>'
@@ -1646,8 +1784,9 @@ def render_not_included_section(
             f'<th scope="col">{esc(u["notIncludedColReason"])}</th>'
             f'</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody>'
-            f'</table></div></div>'
+            f'</table></div></div></details>'
         )
+    parts.append("</div>")
     return "\n      ".join(parts)
 
 
@@ -1675,9 +1814,9 @@ def render_home_page(
     cli_content: dict,
     extensions_html: str,
     ext_count: int,
-    landscape_grid_html: str,
-    landscape_count: int,
     not_included_section_html: str,
+    tags_cfg: dict | None = None,
+    tag_counts: dict[str, int] | None = None,
     metadata_collected_date: str | None = None,
 ) -> str:
     u = ui[lang]
@@ -1686,54 +1825,59 @@ def render_home_page(
         f'<a href="../{lang}/" lang="{lang}" aria-current="page">{esc(u["languageName"])}</a>'
         f'<a href="../{other_lang}/" lang="{other_lang}">{esc(u["otherLanguageName"])}</a>'
     )
-    quickstart_html = "\n        ".join(f"<li>{step}</li>" for step in u["quickstartSteps"])
+    quickstart_html = "\n          ".join(f"<li>{step}</li>" for step in u["quickstartSteps"])
     noun = u["extensionSingular"] if ext_count == 1 else u["extensionPlural"]
     catalog_count_text = format_template(u["catalogCountTemplate"], count=ext_count, noun=noun)
-    pg_options_html = "\n            ".join(
-        f'<option value="{m}">{esc(format_template(u["pgVersionOption"], major=m))}</option>'
-        for m in available_majors
+    majors_desc = sorted(available_majors, reverse=True)
+    pg_pills_html = "\n              ".join(
+        f'<button type="button" class="pill-btn" data-pg-value="{m}">PG {m}</button>'
+        for m in majors_desc
     )
+    pg_options_html = "\n              ".join(
+        f'<option value="{m}">{esc(format_template(u["pgVersionOption"], major=m))}</option>'
+        for m in majors_desc
+    )
+    tag_chips_html = "\n          ".join(
+        f'<button type="button" class="tag-chip" data-tag="{esc(t["id"])}" aria-pressed="false">'
+        f'{esc(t["label"][lang])} <span class="chip-count">{(tag_counts or {}).get(t["id"], 0)}</span></button>'
+        for t in (tags_cfg or {}).get("tags", [])
+    )
+    sort_options_html = "\n                ".join(
+        f'<option value="{esc(k)}">{esc(v)}</option>'
+        for k, v in u["sortOptions"].items()
+    )
+    req_filter_options_html = "\n                ".join(
+        f'<option value="{esc(k)}">{esc(v)}</option>'
+        for k, v in u["reqFilterOptions"].items()
+    )
+
     catalog_status_text = format_template(u["catalogStatusTemplate"], count=ext_count, date=effective_date)
     results_count_text = format_template(u["resultsCountTemplate"], shown=ext_count, total=ext_count)
 
-    # CLI teaser
+    # Compact CLI teaser
     teaser = cli_content["homeTeaser"][lang]
     release_badge = u["prereleaseBadge"] if cli_meta["prerelease"] else u["stableBadge"]
     version = cli_meta["version"]
     exe_size_mb = cli_meta["assets"]["exe"]["sizeDisplayMb"]
     exe_url = cli_meta["assets"]["exe"]["downloadUrl"]
     teaser_cmds = "".join(
-        f'<div><strong>{esc(cmd["title"])}</strong><pre><code>{esc(cmd["command"])}</code></pre></div>'
+        f'<div class="cli-teaser-cmd"><strong>{esc(cmd["title"])}</strong>'
+        f'<div class="code-with-copy"><pre><code>{esc(cmd["command"])}</code></pre>'
+        f'<button class="copy-cmd-btn" type="button" data-copy-text="{esc(cmd["command"])}">{esc(u["copyCommand"])}</button></div></div>'
         for cmd in teaser["commands"]
     )
     cli_home_teaser_html = (
-        f'<p class="eyebrow">{esc(format_template(teaser["eyebrow"], version=version, releaseBadge=release_badge))}</p>\n'
-        f'      <h2 id="cli-home-heading">{esc(teaser["heading"])}</h2>\n'
+        f'<div class="cli-teaser-head">'
+        f'<div><p class="eyebrow">{esc(format_template(teaser["eyebrow"], version=version, releaseBadge=release_badge))}</p>'
+        f'<h2 id="cli-home-heading">{esc(teaser["heading"])}</h2>'
+        f'<p class="cli-teaser-lead">{esc(u["cliTeaserCompactLead"])}</p></div>'
+        f'<div class="cli-teaser-actions">'
+        f'<a class="download-link" href="{esc(exe_url)}">{esc(format_template(teaser["downloadLabel"], version=version, exeSizeMb=exe_size_mb))}</a>'
+        f'<a class="btn-secondary" href="./cli.html">{esc(u["cliTeaserOpenGuide"])} →</a>'
+        f'</div></div>\n'
         f'      <div class="cli-command-list">\n        {teaser_cmds}\n      </div>\n'
-        f'      <p>{teaser["descriptionHtml"]}</p>\n'
-        f'      <div class="cli-teaser-actions"><a class="download-link" href="{esc(exe_url)}">'
-        f'{esc(format_template(teaser["downloadLabel"], version=version, exeSizeMb=exe_size_mb))}</a>'
-        f'<a href="./cli.html">{esc(teaser["guideLabel"])}</a></div>'
+        f'      <p class="cli-teaser-note">{teaser["descriptionHtml"]}</p>'
     )
-
-    # Landscape filters
-    dl_opts = "".join(
-        f'<option value="{k}">{esc(u["distributionLabels"][k])}</option>'
-        for k in ("implemented", "external-direct", "external-standalone")
-    )
-    unavail_opts = "".join(
-        f'<option value="{k}">{esc(u["distributionLabels"][k])}</option>'
-        for k in ("candidate", "license-excluded", "not-planned")
-    )
-    landscape_filter_groups = (
-        f'<optgroup label="{esc(u["landscapeGroupDownloadable"])}">{dl_opts}</optgroup>\n            '
-        f'<optgroup label="{esc(u["landscapeGroupUnavailable"])}">{unavail_opts}</optgroup>'
-    )
-    landscape_source_opts = "\n            ".join(
-        f'<option value="{k}">{esc(v)}</option>' for k, v in u["landscapeSourceTypes"].items()
-    )
-    landscape_status_text = format_template(u["landscapeStatusTemplate"], count=landscape_count)
-    landscape_count_text = format_template(u["landscapeCountTemplate"], shown=landscape_count, total=landscape_count)
 
     # Lifecycle notice for PG14
     pg14 = pg_lifecycle.get("14")
@@ -1759,23 +1903,24 @@ def render_home_page(
             "title": esc(u["homeTitle"]),
             "siteBaseUrl": esc(site_base_url),
             "skipToDownloads": esc(u["skipToDownloads"]),
+            "navMainAria": esc(u["navMainAria"]),
+            "navCatalogTab": esc(u["navCatalogTab"]),
+            "navCliTab": esc(u["navCliTab"]),
+            "cliVersion": esc(version),
             "navLanguageLabel": esc(u["navLanguageLabel"]),
             "languageNavHtml": lang_nav,
+            "themeToggleLabel": esc(u["themeToggleLabel"]),
             "heroEyebrow": esc(u["heroEyebrow"]),
             "heroHeading": esc(u["heroHeading"]),
             "heroLead": esc(u["heroLead"]),
             "jumpNavAria": esc(u["jumpNavAria"]),
             "jumpBrowseDownloads": esc(u["jumpBrowseDownloads"]),
             "jumpCliLabel": esc(format_template(u["jumpCliLabel"], version=version)),
-            "jumpLandscape": esc(u["jumpLandscape"]),
             "jumpNotIncluded": esc(u["jumpNotIncluded"]),
             "jumpAbout": esc(u["jumpAbout"]),
-            "quickstartEyebrow": esc(u["quickstartEyebrow"]),
             "quickstartHeading": esc(u["quickstartHeading"]),
             "quickstartStepsHtml": quickstart_html,
-            "catalogEyebrow": esc(u["catalogEyebrow"]),
             "catalogHeading": esc(u["catalogHeading"]),
-            "catalogHintTitle": esc(u["catalogHintTitle"]),
             "catalogCountText": esc(catalog_count_text),
             "catalogHintBody": esc(u["catalogHintBody"]),
             "metadataCollectedNoteHtml": (
@@ -1786,30 +1931,32 @@ def render_home_page(
             "filtersAria": esc(u["filtersAria"]),
             "searchLabel": esc(u["searchLabel"]),
             "searchPlaceholder": esc(u["searchPlaceholder"]),
+            "clearSearchAria": esc(u["clearSearchAria"]),
+            "pgPillsAria": esc(u["pgPillsAria"]),
+            "allPgShort": esc(u["allPgShort"]),
+            "pgPillsHtml": pg_pills_html,
             "pgFilterLabel": esc(u["pgFilterLabel"]),
             "allPgVersions": esc(u["allPgVersions"]),
             "pgFilterOptionsHtml": pg_options_html,
+            "tagFilterAria": esc(u["tagFilterAria"]),
+            "allTagsLabel": esc(u["allTagsLabel"]),
+            "extCount": str(ext_count),
+            "tagChipsHtml": tag_chips_html,
+            "sortLabel": esc(u["sortLabel"]),
+            "sortOptionsHtml": sort_options_html,
+            "reqFilterLabel": esc(u["reqFilterLabel"]),
+            "reqFilterOptionsHtml": req_filter_options_html,
+            "resetFilters": esc(u["resetFilters"]),
+            "viewModeAria": esc(u["viewModeAria"]),
+            "viewGrid": esc(u["viewGrid"]),
+            "viewList": esc(u["viewList"]),
+            "externalMatchBannerTitle": esc(u["externalMatchBannerTitle"]),
+            "externalMatchBannerLink": esc(u["externalMatchBannerLink"]),
             "catalogStatusText": esc(catalog_status_text),
             "resultsCountText": esc(results_count_text),
             "catalogEmptyFiltered": esc(u["catalogEmptyFiltered"]),
             "extensionsHtml": extensions_html,
             "cliHomeTeaserHtml": cli_home_teaser_html,
-            "landscapeHeading": esc(u["landscapeHeading"]),
-            "landscapeIntro": esc(u["landscapeIntro"]),
-            "landscapeDisclaimer": esc(u["landscapeDisclaimer"]),
-            "landscapeFiltersAria": esc(u["landscapeFiltersAria"]),
-            "landscapeSearchLabel": esc(u["landscapeSearchLabel"]),
-            "landscapeSearchPlaceholder": esc(u["landscapeSearchPlaceholder"]),
-            "landscapeFilterLabel": esc(u["landscapeFilterLabel"]),
-            "landscapeFilterAll": esc(u["landscapeFilterAll"]),
-            "landscapeFilterGroupsHtml": landscape_filter_groups,
-            "landscapeSourceFilterLabel": esc(u["landscapeSourceFilterLabel"]),
-            "landscapeSourceAll": esc(u["landscapeSourceAll"]),
-            "landscapeSourceOptionsHtml": landscape_source_opts,
-            "landscapeStatusText": esc(landscape_status_text),
-            "landscapeCountText": esc(landscape_count_text),
-            "landscapeEmptyFiltered": esc(u["landscapeEmptyFiltered"]),
-            "landscapeGridHtml": landscape_grid_html,
             "notIncludedSectionHtml": not_included_section_html,
             "lifecycleEyebrow": esc(u["lifecycleEyebrow"]),
             "lifecycleHeading": esc(u["lifecycleHeading"]),
@@ -1818,6 +1965,7 @@ def render_home_page(
             "integrityEyebrow": esc(u["integrityEyebrow"]),
             "integrityHeading": esc(u["integrityHeading"]),
             "integrityBody": esc(u["integrityBody"]),
+            "copyCommand": esc(u["copyCommand"]),
             "aboutEyebrow": esc(u["aboutEyebrow"]),
             "aboutHeading": esc(u["aboutHeading"]),
             "aboutBody": esc(u["aboutBody"]),
@@ -1826,6 +1974,12 @@ def render_home_page(
             "footerCli": esc(u["footerCli"]),
             "releaseLimitationsTitle": esc(u["releaseLimitationsTitle"]),
             "releaseLimitationsBody": esc(u["releaseLimitationsBody"]),
+            "prevExtension": esc(u["prevExtension"]),
+            "nextExtension": esc(u["nextExtension"]),
+            "closeDialogAria": esc(u["closeDialogAria"]),
+            "tabDownloads": esc(u["tabDownloads"]),
+            "tabMetadata": esc(u["tabMetadata"]),
+            "tabCi": esc(u["tabCi"]),
         },
     )
 
@@ -1835,6 +1989,8 @@ def render_cli_page(
     lang: str,
     template_text: str,
     site_base_url: str,
+    filters_filename: str,
+    effective_date: str,
     ui: dict,
     cli_cfg: dict,
     cli_meta: dict,
@@ -1842,7 +1998,10 @@ def render_cli_page(
     pg_lifecycle: dict[str, dict],
     direct_records: list[dict],
     standalone_records: list[dict],
+    landscape_grid_html: str,
+    landscape_count: int,
     hybrid_names: set[str] | None = None,
+    metadata_collected_date: str | None = None,
 ) -> str:
     u = ui[lang]
     c = cli_content["cliPage"][lang]
@@ -1862,22 +2021,27 @@ def render_cli_page(
     cmd_groups_html = []
     for grp in c["commandGroups"]:
         cmds = "\n".join(esc(line) for line in grp["commands"])
-        part = f'<h3>{esc(grp["heading"])}</h3>\n      <pre class="cli-usage"><code>{cmds}</code></pre>'
+        part = f'<div class="cli-cmd-group"><h3>{esc(grp["heading"])}</h3>\n      <pre class="cli-usage"><code>{cmds}</code></pre>'
         if grp.get("noteHtml"):
             part += f'\n      <p>{grp["noteHtml"]}</p>'
+        part += "</div>"
         cmd_groups_html.append(part)
 
     examples_html = "\n        ".join(
-        f'<div><h4>{esc(ex["title"])}</h4><pre><code>{esc(ex["command"])}</code></pre></div>'
+        f'<div><h4>{esc(ex["title"])}</h4>'
+        f'<div class="code-with-copy"><pre><code>{esc(ex["command"])}</code></pre>'
+        f'<button class="copy-cmd-btn" type="button" data-copy-text="{esc(ex["command"])}">{esc(u["copyCommand"])}</button></div></div>'
         for ex in c["examples"]
     )
     included_items_html = render_cli_included_items(direct_records, standalone_records, lang, hybrid_names=hybrid_names)
-    flow_steps_html = "\n        ".join(
+    flow_steps_html = "\n          ".join(
         f'<li><h3>{esc(step["title"])}</h3><p>{step["bodyHtml"]}</p></li>'
         for step in c["flowSteps"]
     )
     verify_blocks_html = "\n      ".join(
-        f'<p>{blk["descriptionHtml"]}</p>\n      <pre class="cli-usage"><code>{esc(blk["command"])}</code></pre>'
+        f'<div class="cli-verify-block"><p>{blk["descriptionHtml"]}</p>\n'
+        f'      <div class="code-with-copy"><pre class="cli-usage"><code>{esc(blk["command"])}</code></pre>'
+        f'<button class="copy-cmd-btn" type="button" data-copy-text="{esc(blk["command"])}">{esc(u["copyCommand"])}</button></div></div>'
         for blk in c["verifyBlocks"]
     )
     release_notes_tpl = cli_cfg["releaseNotesSummary"][lang]
@@ -1889,22 +2053,49 @@ def render_cli_page(
         exeSizeMb=esc(exe_size_mb),
     )
 
+    # Landscape filters
+    dl_opts = "".join(
+        f'<option value="{k}">{esc(u["distributionLabels"][k])}</option>'
+        for k in ("implemented", "external-direct", "external-standalone")
+    )
+    unavail_opts = "".join(
+        f'<option value="{k}">{esc(u["distributionLabels"][k])}</option>'
+        for k in ("candidate", "license-excluded", "not-planned")
+    )
+    landscape_filter_groups = (
+        f'<optgroup label="{esc(u["landscapeGroupDownloadable"])}">{dl_opts}</optgroup>\n                '
+        f'<optgroup label="{esc(u["landscapeGroupUnavailable"])}">{unavail_opts}</optgroup>'
+    )
+    landscape_source_opts = "\n                ".join(
+        f'<option value="{k}">{esc(v)}</option>' for k, v in u["landscapeSourceTypes"].items()
+    )
+    landscape_status_text = format_template(u["landscapeStatusTemplate"], count=landscape_count)
+    landscape_count_text = format_template(u["landscapeCountTemplate"], shown=landscape_count, total=landscape_count)
+
     return render_template(
         template_text,
         {
             "lang": lang,
+            "filtersFilename": filters_filename,
+            "effectiveDate": effective_date,
             "metaDescription": esc(format_template(c["metaDescription"], version=version)),
             "pageTitle": esc(format_template(c["pageTitle"], version=version)),
             "siteBaseUrl": esc(site_base_url),
             "skipLink": esc(c["skipLink"]),
+            "navMainAria": esc(u["navMainAria"]),
+            "navCatalogTab": esc(u["navCatalogTab"]),
+            "navCliTab": esc(u["navCliTab"]),
+            "cliVersion": esc(version),
             "navLanguageLabel": esc(u["navLanguageLabel"]),
             "languageNavHtml": lang_nav,
+            "themeToggleLabel": esc(u["themeToggleLabel"]),
             "eyebrow": esc(c["eyebrow"]),
             "h1": esc(format_template(c["h1"], version=version)),
             "lead": esc(c["lead"]),
             "heroDescriptionHtml": c["heroDescriptionHtml"],
             "navAriaLabel": esc(c["navAriaLabel"]),
             "navDownload": esc(c["nav"]["download"]),
+            "navLandscape": esc(u["jumpLandscape"]),
             "navCommands": esc(c["nav"]["commands"]),
             "navChecksum": esc(c["nav"]["checksum"]),
             "navCatalog": esc(c["nav"]["catalog"]),
@@ -1920,9 +2111,38 @@ def render_cli_page(
             "exeShaLabel": esc(c["exeShaLabel"]),
             "exeSha256": esc(exe["sha256"]),
             "afterDownloadText": esc(c["afterDownloadText"]),
+            "copyCommand": esc(u["copyCommand"]),
+            "cliLandscapeEyebrow": esc(u["cliLandscapeEyebrow"]),
+            "landscapeHeading": esc(u["landscapeHeading"]),
+            "landscapeCount": str(landscape_count),
+            "landscapeIntro": esc(u["landscapeIntro"]),
+            "landscapeDisclaimer": esc(u["landscapeDisclaimer"]),
+            "metadataCollectedNoteHtml": (
+                f'<p class="metadata-note">{esc(format_template(u["metadataCollectedNote"], date=metadata_collected_date))}</p>'
+                if metadata_collected_date
+                else ""
+            ),
+            "landscapeFiltersAria": esc(u["landscapeFiltersAria"]),
+            "landscapeSearchLabel": esc(u["landscapeSearchLabel"]),
+            "landscapeSearchPlaceholder": esc(u["landscapeSearchPlaceholder"]),
+            "landscapeQuickAll": esc(u["landscapeQuickAll"]),
+            "landscapeQuickDownloadable": esc(u["landscapeQuickDownloadable"]),
+            "landscapeQuickExternal": esc(u["landscapeQuickExternal"]),
+            "landscapeQuickUnavailable": esc(u["landscapeQuickUnavailable"]),
+            "landscapeFilterLabel": esc(u["landscapeFilterLabel"]),
+            "landscapeFilterAll": esc(u["landscapeFilterAll"]),
+            "landscapeFilterGroupsHtml": landscape_filter_groups,
+            "landscapeSourceFilterLabel": esc(u["landscapeSourceFilterLabel"]),
+            "landscapeSourceAll": esc(u["landscapeSourceAll"]),
+            "landscapeSourceOptionsHtml": landscape_source_opts,
+            "resetFilters": esc(u["resetFilters"]),
+            "landscapeStatusText": esc(landscape_status_text),
+            "landscapeCountText": esc(landscape_count_text),
+            "landscapeEmptyFiltered": esc(u["landscapeEmptyFiltered"]),
+            "landscapeGridHtml": landscape_grid_html,
             "commandsHeading": esc(c["commandsHeading"]),
             "commandsIntroHtml": c["commandsIntroHtml"],
-            "commandGroupsHtml": "\n      ".join(cmd_groups_html),
+            "commandGroupsHtml": "\n        ".join(cmd_groups_html),
             "examplesHeading": esc(c["examplesHeading"]),
             "examplesHtml": examples_html,
             "includedHeading": esc(c["includedHeading"]),
@@ -1941,6 +2161,11 @@ def render_cli_page(
             "releaseNotesTitle": esc(format_template(c["releaseNotesTitle"], version=version)),
             "releaseNotesBodyHtml": release_notes_html,
             "backToCatalog": esc(c["backToCatalog"]),
+            "footerGithub": esc(u["footerGithub"]),
+            "footerCatalog": esc(u["footerCatalog"]),
+            "prevExtension": esc(u["prevExtension"]),
+            "nextExtension": esc(u["nextExtension"]),
+            "closeDialogAria": esc(u["closeDialogAria"]),
         },
     )
 
@@ -1982,6 +2207,8 @@ def build_site(
     )
 
     dist_records = load_distributed_records(repo_root, inputs_cfg["catalogPaths"])
+    dist_names = {r["name"] for r in dist_records}
+    tags_cfg, tags_sha = load_extension_tags(repo_root, inputs_cfg, distributed_names=dist_names)
     landscape_registry = load_landscape_registry(repo_root, inputs_cfg["catalogPaths"])
     direct_records = read_json(repo_root / inputs_cfg["catalogPaths"]["externalDirectGet"])["records"]
     standalone_records = read_json(repo_root / inputs_cfg["catalogPaths"]["externalStandaloneGet"])["records"]
@@ -2016,10 +2243,22 @@ def build_site(
         if info.get("available") is True
     })
 
+    # Precompute tag counts and latest major per distributed extension
+    tag_counts: dict[str, int] = {t["id"]: 0 for t in tags_cfg.get("tags", [])}
+    dist_latest_major: dict[str, int] = {}
+    for rec in dist_records:
+        majors = sorted(int(m) for m, info in rec["postgresql"].items() if info.get("available") is True)
+        if majors:
+            dist_latest_major[rec["name"]] = majors[-1]
+        for tid in tags_cfg.get("extensions", {}).get(rec["name"], []):
+            if tid in tag_counts:
+                tag_counts[tid] += 1
+
     # Render extension and landscape cards for both languages and construct filter index
     rendered_ext_cards: dict[str, list[str]] = {"en": [], "ja": []}
     ext_filter_entries: list[dict] = []
     for rec in dist_records:
+        name = rec["name"]
         majors = sorted(int(m) for m, info in rec["postgresql"].items() if info.get("available") is True)
         en_html, en_search = render_distribution_card(
             rec,
@@ -2031,6 +2270,7 @@ def build_site(
             eff_date,
             catalog_metadata=catalog_metadata,
             external_direct_majors_by_ext=external_direct_majors_by_ext,
+            tags_cfg=tags_cfg,
         )
         ja_html, ja_search = render_distribution_card(
             rec,
@@ -2042,13 +2282,49 @@ def build_site(
             eff_date,
             catalog_metadata=catalog_metadata,
             external_direct_majors_by_ext=external_direct_majors_by_ext,
+            tags_cfg=tags_cfg,
         )
         rendered_ext_cards["en"].append(en_html)
         rendered_ext_cards["ja"].append(ja_html)
+
+        upstream_meta = (catalog_metadata or {}).get("upstreamRepositories", {}).get(rec["upstream"]["repository"]) or {}
+        size_entry = (catalog_metadata or {}).get("selfBuiltAssetSizes", {}).get(name)
+        asset_sizes_map: dict[str, int] = (
+            size_entry.get("assets", {})
+            if isinstance(size_entry, dict) and size_entry.get("releaseTag") == rec["latest"]["releaseTag"]
+            else {}
+        )
+        downloads_by_major: dict[str, dict] = {}
+        size_vals: list[int] = []
+        for m in majors:
+            info = rec["postgresql"][str(m)]
+            url = safe_https_url(info.get("downloadUrl"))
+            sz = asset_sizes_map.get(info["asset"])
+            if isinstance(sz, int) and sz > 0:
+                size_vals.append(sz)
+            if url:
+                downloads_by_major[str(m)] = {
+                    "url": url,
+                    "asset": info["asset"],
+                    "size": format_byte_size(sz),
+                }
+        pub_raw = rec["latest"].get("publishedAt")
+        pub_date = pub_raw[:10] if isinstance(pub_raw, str) and len(pub_raw) >= 10 else None
         ext_filter_entries.append({
-            "name": rec["name"],
+            "name": name,
             "displayName": rec["displayName"],
             "availableMajors": majors,
+            "tags": list(tags_cfg.get("extensions", {}).get(name, [])),
+            "license": rec["license"],
+            "preload": rec["runtime"]["requirements"].get("preload", "unknown"),
+            "archived": bool(upstream_meta.get("archived") is True),
+            "upstreamReleaseDate": upstream_meta.get("latestReleaseDate"),
+            "upstreamCommitDate": upstream_meta.get("lastCommitDate"),
+            "publishedDate": pub_date,
+            "minSizeBytes": min(size_vals) if size_vals else None,
+            "maxSizeBytes": max(size_vals) if size_vals else None,
+            "hasExternalOfficial": bool(external_direct_majors_by_ext.get(name)),
+            "downloadsByMajor": downloads_by_major,
             "searchText": {"en": en_search, "ja": ja_search},
         })
 
@@ -2063,6 +2339,7 @@ def build_site(
             landscape_i18n,
             decisions_cfg,
             catalog_metadata=catalog_metadata,
+            dist_latest_major=dist_latest_major,
         )
         ja_html, ja_search = render_landscape_card(
             rec,
@@ -2072,12 +2349,17 @@ def build_site(
             landscape_i18n,
             decisions_cfg,
             catalog_metadata=catalog_metadata,
+            dist_latest_major=dist_latest_major,
         )
         rendered_land_cards["en"].append(en_html)
         rendered_land_cards["ja"].append(ja_html)
         source_types = sorted({s["type"] for s in rec.get("windowsBinarySources", []) if s.get("type")})
+        dn_loc = rec.get("displayNameLocalized")
+        dn_en = dn_loc["en"] if isinstance(dn_loc, dict) else rec["displayName"]
+        dn_ja = dn_loc["ja"] if isinstance(dn_loc, dict) else rec["displayName"]
         land_filter_entries.append({
             "name": rec["name"],
+            "displayName": {"en": dn_en, "ja": dn_ja},
             "distributions": rec.get("distributions", []),
             "sourceTypes": source_types,
             "searchText": {"en": en_search, "ja": ja_search},
@@ -2090,6 +2372,10 @@ def build_site(
         "catalogCommit": catalog_commit,
         "availableMajors": available_majors,
         "postgresqlLifecycle": {m: entry["eol"] for m, entry in sorted(pg_lifecycle.items(), key=lambda kv: int(kv[0]))},
+        "tags": [
+            {"id": t["id"], "label": t["label"], "count": tag_counts.get(t["id"], 0)}
+            for t in tags_cfg.get("tags", [])
+        ],
         "extensions": ext_filter_entries,
         "landscape": land_filter_entries,
     }
@@ -2120,7 +2406,6 @@ def build_site(
         record_file("site.js", (assets_dir / "site.js").read_bytes())
         record_file("index.html", render_template(redirect_tpl, {"siteBaseUrl": esc(site_base_url)}).encode("utf-8"))
 
-        dist_names = {r["name"] for r in dist_records}
         for lang in ("en", "ja"):
             not_included_html = render_not_included_section(
                 not_included_cfg, lang, ui, distributed_names=dist_names
@@ -2138,9 +2423,9 @@ def build_site(
                 cli_content=cli_content,
                 extensions_html="\n        ".join(rendered_ext_cards[lang]),
                 ext_count=len(dist_records),
-                landscape_grid_html="\n        ".join(rendered_land_cards[lang]),
-                landscape_count=len(browse_records),
                 not_included_section_html=not_included_html,
+                tags_cfg=tags_cfg,
+                tag_counts=tag_counts,
                 metadata_collected_date=metadata_collected_date,
             )
             record_file(f"{lang}/index.html", home_html.encode("utf-8"))
@@ -2149,6 +2434,8 @@ def build_site(
                 lang=lang,
                 template_text=cli_tpl,
                 site_base_url=site_base_url,
+                filters_filename=filters_filename,
+                effective_date=eff_date,
                 ui=ui,
                 cli_cfg=cli_cfg,
                 cli_meta=cli_meta,
@@ -2156,7 +2443,10 @@ def build_site(
                 pg_lifecycle=pg_lifecycle,
                 direct_records=direct_records,
                 standalone_records=standalone_records,
-                hybrid_names={r["name"] for r in dist_records},
+                landscape_grid_html="\n        ".join(rendered_land_cards[lang]),
+                landscape_count=len(browse_records),
+                hybrid_names=dist_names,
+                metadata_collected_date=metadata_collected_date,
             )
             record_file(f"{lang}/cli.html", cli_html.encode("utf-8"))
 
@@ -2190,6 +2480,18 @@ def build_site(
                     }
                 }
                 if inputs_cfg.get("catalogMetadataPath")
+                else {}
+            ),
+            **(
+                {
+                    "extensionTags": {
+                        "path": inputs_cfg["extensionTagsPath"],
+                        "sha256": tags_sha,
+                        "tagCount": len(tags_cfg.get("tags", [])),
+                        "taggedExtensionCount": len(tags_cfg.get("extensions", {})),
+                    }
+                }
+                if inputs_cfg.get("extensionTagsPath")
                 else {}
             ),
             "counts": {
