@@ -38,6 +38,9 @@ jobs:
       - name: Check README sync with site/data/not-included.json
         run: python scripts/sync_not_included_readme.py --check
 
+      - name: Validate Website catalog metadata snapshot
+        run: python scripts/refresh_site_metadata.py --check
+
       - name: Verify pinned capability sources and published releases
         env:
           GITHUB_TOKEN: ${{ github.token }}

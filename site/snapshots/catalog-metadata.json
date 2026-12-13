@@ -1,0 +1,918 @@
+{
+  "schemaVersion": 1,
+  "collectedAtUtc": "2026-12-13T12:37:14Z",
+  "upstreamRepositories": {
+    "2ndQuadrant/pglogical": {
+      "latestReleaseTag": "REL2_4_8",
+      "latestReleaseDate": "2026-07-28",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-07-28",
+      "archived": false
+    },
+    "CartoDB/odbc_fdw": {
+      "latestReleaseTag": "0.5.2.3",
+      "latestReleaseDate": "2020-11-09",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-01-05",
+      "archived": true
+    },
+    "ChenHuajun/pg_roaringbitmap": {
+      "latestReleaseTag": "v1.3.0",
+      "latestReleaseDate": "2026-10-01",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-10-01",
+      "archived": false
+    },
+    "ChuckHend/pg_timeseries": {
+      "latestReleaseTag": "v0.2.1",
+      "latestReleaseDate": "2026-06-15",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-06-15",
+      "archived": false
+    },
+    "CrunchyData/pg_incremental": {
+      "latestReleaseTag": "v1.6.1",
+      "latestReleaseDate": "2026-10-27",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-10-27",
+      "archived": false
+    },
+    "CrunchyData/pgbouncer_fdw": {
+      "latestReleaseTag": "v1.4.0",
+      "latestReleaseDate": "2025-04-25",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2025-04-24",
+      "archived": false
+    },
+    "Cybertec-PostgreSQL/pg_squeeze": {
+      "latestReleaseTag": "REL1_9_6",
+      "latestReleaseDate": "2026-11-19",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-11-19",
+      "archived": false
+    },
+    "EnterpriseDB/pg_failover_slots": {
+      "latestReleaseTag": "v1.2.1",
+      "latestReleaseDate": "2026-04-01",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-04-13",
+      "archived": false
+    },
+    "EnterpriseDB/pldebugger": {
+      "latestReleaseTag": "v1.11",
+      "latestReleaseDate": "2026-12-01",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-30",
+      "archived": false
+    },
+    "EnterpriseDB/sslutils": {
+      "latestReleaseTag": "v1.4.2",
+      "latestReleaseDate": "2026-11-18",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-11-09",
+      "archived": false
+    },
+    "EnterpriseDB/system_stats": {
+      "latestReleaseTag": "v4.1",
+      "latestReleaseDate": "2026-05-06",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-09-02",
+      "archived": false
+    },
+    "HexaCluster/credcheck": {
+      "latestReleaseTag": "v6.0",
+      "latestReleaseDate": "2026-10-14",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-18",
+      "archived": false
+    },
+    "HexaCluster/pg_dbms_metadata": {
+      "latestReleaseTag": "v1.1.0",
+      "latestReleaseDate": "2026-11-10",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-10",
+      "archived": false
+    },
+    "HypoPG/hypopg": {
+      "latestReleaseTag": "1.4.6",
+      "latestReleaseDate": "2026-12-06",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-13",
+      "archived": false
+    },
+    "alitrack/duckdb_fdw": {
+      "latestReleaseTag": "v2.0.2",
+      "latestReleaseDate": "2026-10-23",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-27",
+      "archived": false
+    },
+    "aws/pg_tle": {
+      "latestReleaseTag": "v1.5.3",
+      "latestReleaseDate": "2026-10-08",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-08",
+      "archived": false
+    },
+    "citusdata/pg_cron": {
+      "latestReleaseTag": "v1.6.8",
+      "latestReleaseDate": "2026-09-08",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-09-08",
+      "archived": false
+    },
+    "cybertec-postgresql/pg_crash": {
+      "latestReleaseTag": "v0.3",
+      "latestReleaseDate": "2025-06-17",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-03-20",
+      "archived": false
+    },
+    "cybertec-postgresql/pg_permissions": {
+      "latestReleaseTag": "REL_1_6",
+      "latestReleaseDate": "2026-11-20",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-20",
+      "archived": false
+    },
+    "cybertec-postgresql/pg_show_plans": {
+      "latestReleaseTag": "v2.1.8",
+      "latestReleaseDate": "2026-06-03",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-06-03",
+      "archived": false
+    },
+    "cybertec-postgresql/pgfaceting": {
+      "latestReleaseTag": "v0.2.0",
+      "latestReleaseDate": "2024-03-19",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2024-03-19",
+      "archived": false
+    },
+    "eulerto/wal2json": {
+      "latestReleaseTag": "wal2json_2_7",
+      "latestReleaseDate": "2026-10-09",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-10-09",
+      "archived": false
+    },
+    "laurenz/oracle_fdw": {
+      "latestReleaseTag": "ORACLE_FDW_2_9_0",
+      "latestReleaseDate": "2026-06-08",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-25",
+      "archived": false
+    },
+    "neptunestation-com/pg_flight_recorder": {
+      "latestReleaseTag": "v2.32.1",
+      "latestReleaseDate": "2026-08-09",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-08-09",
+      "archived": false
+    },
+    "okbob/plpgsql_check": {
+      "latestReleaseTag": "v2.12.1",
+      "latestReleaseDate": "2026-12-08",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-08",
+      "archived": false
+    },
+    "orafce/orafce": {
+      "latestReleaseTag": "VERSION_4_17_3",
+      "latestReleaseDate": "2026-11-30",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-10",
+      "archived": false
+    },
+    "ossc-db/pg_hint_plan": {
+      "latestReleaseTag": "REL19_1_9_0",
+      "latestReleaseDate": "2026-10-15",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-10",
+      "archived": false
+    },
+    "ossc-db/pg_store_plans": {
+      "latestReleaseTag": "1.10",
+      "latestReleaseDate": "2026-03-24",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-03-24",
+      "archived": false
+    },
+    "percona/pg_stat_monitor": {
+      "latestReleaseTag": "2.4.1",
+      "latestReleaseDate": "2026-11-20",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-08",
+      "archived": false
+    },
+    "pgRouting/pgrouting": {
+      "latestReleaseTag": "v4.0.3",
+      "latestReleaseDate": "2026-11-25",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-07",
+      "archived": false
+    },
+    "pgaudit/pgaudit": {
+      "latestReleaseTag": "19.0",
+      "latestReleaseDate": "2026-11-17",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-11",
+      "archived": false
+    },
+    "pgaudit/set_user": {
+      "latestReleaseTag": "REL4_3_0",
+      "latestReleaseDate": "2026-11-03",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-03",
+      "archived": false
+    },
+    "pgbigm/pg_bigm": {
+      "latestReleaseTag": "v1.2-20261118",
+      "latestReleaseDate": "2026-11-17",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-17",
+      "archived": false
+    },
+    "pgbouncer/pgbouncer": {
+      "latestReleaseTag": "pgbouncer_1_26_1",
+      "latestReleaseDate": "2026-10-14",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-12",
+      "archived": false
+    },
+    "pgmq/pgmq": {
+      "latestReleaseTag": "v1.13.2",
+      "latestReleaseDate": "2026-11-18",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-18",
+      "archived": false
+    },
+    "pgpartman/pg_partman": {
+      "latestReleaseTag": "v5.5.1",
+      "latestReleaseDate": "2026-11-17",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-17",
+      "archived": false
+    },
+    "pgq/pgq": {
+      "latestReleaseTag": "v3.5.2",
+      "latestReleaseDate": "2026-07-09",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-07-09",
+      "archived": false
+    },
+    "pgroonga/pgroonga": {
+      "latestReleaseTag": "4.1.1",
+      "latestReleaseDate": "2026-12-10",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-10",
+      "archived": false
+    },
+    "pgvector/pgvector": {
+      "latestReleaseTag": "v1.0.0",
+      "latestReleaseDate": "2026-12-08",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-12-11",
+      "archived": false
+    },
+    "postgis/postgis": {
+      "latestReleaseTag": "3.7.0",
+      "latestReleaseDate": "2026-10-29",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-12-13",
+      "archived": false
+    },
+    "postgrespro/pg_variables": {
+      "latestReleaseTag": "v1.2.5",
+      "latestReleaseDate": "2022-12-19",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-12-04",
+      "archived": false
+    },
+    "postgrespro/pg_wait_sampling": {
+      "latestReleaseTag": "v1.1.11",
+      "latestReleaseDate": "2026-07-13",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-08-20",
+      "archived": false
+    },
+    "postgrespro/pgsphere": {
+      "latestReleaseTag": "1.5.2",
+      "latestReleaseDate": "2025-10-20",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-10-19",
+      "archived": false
+    },
+    "postgrespro/rum": {
+      "latestReleaseTag": "1.3.15",
+      "latestReleaseDate": "2025-10-23",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-18",
+      "archived": false
+    },
+    "postgresql-interfaces/psqlodbc": {
+      "latestReleaseTag": "REL-18_00_0009",
+      "latestReleaseDate": "2026-12-09",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-11",
+      "archived": false
+    },
+    "powa-team/pg_qualstats": {
+      "latestReleaseTag": "2.1.4",
+      "latestReleaseDate": "2026-06-20",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-06-20",
+      "archived": false
+    },
+    "powa-team/powa-archivist": {
+      "latestReleaseTag": "REL_5_3_0",
+      "latestReleaseDate": "2026-08-16",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-22",
+      "archived": false
+    },
+    "pramsey/pgsql-http": {
+      "latestReleaseTag": "v1.7.2",
+      "latestReleaseDate": "2026-07-09",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-07-09",
+      "archived": false
+    },
+    "reorg/pg_repack": {
+      "latestReleaseTag": "ver_1.5.3",
+      "latestReleaseDate": "2025-10-26",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-11-30",
+      "archived": false
+    },
+    "rjuju/pg_track_settings": {
+      "latestReleaseTag": "2.1.2",
+      "latestReleaseDate": "2023-05-13",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2025-12-21",
+      "archived": false
+    },
+    "semihkiroglu/pglogical-windows": {
+      "latestReleaseTag": "2.4.8-w1",
+      "latestReleaseDate": "2026-09-02",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-14",
+      "archived": false
+    },
+    "sraoss/pg_ivm": {
+      "latestReleaseTag": "v1.17",
+      "latestReleaseDate": "2026-10-18",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-10-17",
+      "archived": false
+    },
+    "supabase/index_advisor": {
+      "latestReleaseTag": "v0.2.1",
+      "latestReleaseDate": "2026-10-22",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-10-28",
+      "archived": false
+    },
+    "theory/pgtap": {
+      "latestReleaseTag": "v1.3.4",
+      "latestReleaseDate": "2025-10-04",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-09-27",
+      "archived": false
+    },
+    "timescale/pg_textsearch": {
+      "latestReleaseTag": "v1.6.1",
+      "latestReleaseDate": "2026-12-05",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-04",
+      "archived": false
+    },
+    "timescale/timescaledb": {
+      "latestReleaseTag": "2.32.3",
+      "latestReleaseDate": "2026-12-10",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-10",
+      "archived": false
+    },
+    "trickle-labs/pg-trickle": {
+      "latestReleaseTag": "v0.108.3",
+      "latestReleaseDate": "2026-10-06",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-13",
+      "archived": false
+    },
+    "vyruss/pg_statviz": {
+      "latestReleaseTag": "v1.2.1",
+      "latestReleaseDate": "2026-08-21",
+      "latestReleaseKind": "tag",
+      "lastCommitDate": "2026-11-24",
+      "archived": false
+    },
+    "zachasme/h3-pg": {
+      "latestReleaseTag": null,
+      "latestReleaseDate": null,
+      "latestReleaseKind": null,
+      "lastCommitDate": "2025-12-30",
+      "archived": true
+    },
+    "zubkov-andrei/pg_profile": {
+      "latestReleaseTag": "4.16",
+      "latestReleaseDate": "2026-09-15",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-09-15",
+      "archived": false
+    }
+  },
+  "selfBuiltAssetSizes": {
+    "credcheck": {
+      "releaseTag": "credcheck/v6.0-windows.1",
+      "assets": {
+        "credcheck-v6.0-pg15-windows-x64.zip": 55083,
+        "credcheck-v6.0-pg16-windows-x64.zip": 55196,
+        "credcheck-v6.0-pg17-windows-x64.zip": 55122,
+        "credcheck-v6.0-pg18-windows-x64.zip": 55090,
+        "credcheck-v6.0-pg19-windows-x64.zip": 55098
+      }
+    },
+    "duckdb_fdw": {
+      "releaseTag": "duckdb_fdw/v2.0.2-windows.1",
+      "assets": {
+        "duckdb_fdw-v2.0.2-pg15-windows-x64.zip": 20432768,
+        "duckdb_fdw-v2.0.2-pg16-windows-x64.zip": 20432678,
+        "duckdb_fdw-v2.0.2-pg17-windows-x64.zip": 20432756,
+        "duckdb_fdw-v2.0.2-pg18-windows-x64.zip": 20432572,
+        "duckdb_fdw-v2.0.2-pg19-windows-x64.zip": 20432492
+      }
+    },
+    "h3": {
+      "releaseTag": "h3/v4.2.3-windows.2",
+      "assets": {
+        "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg15-windows-x64.zip": 124732,
+        "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg16-windows-x64.zip": 125164,
+        "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg17-windows-x64.zip": 125164,
+        "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg18-windows-x64.zip": 125159,
+        "h3-04227cb62a7338eb2a655fff875b125de2f043f4-pg19-windows-x64.zip": 125197
+      }
+    },
+    "http": {
+      "releaseTag": "http/v1.7.2-windows.1",
+      "assets": {
+        "http-v1.7.2-pg15-windows-x64.zip": 307046,
+        "http-v1.7.2-pg16-windows-x64.zip": 306794,
+        "http-v1.7.2-pg17-windows-x64.zip": 306834,
+        "http-v1.7.2-pg18-windows-x64.zip": 306842,
+        "http-v1.7.2-pg19-windows-x64.zip": 306891
+      }
+    },
+    "hypopg": {
+      "releaseTag": "hypopg/v1.4.6-windows.1",
+      "assets": {
+        "hypopg-1.4.6-pg15-windows-x64.zip": 40220,
+        "hypopg-1.4.6-pg16-windows-x64.zip": 40195,
+        "hypopg-1.4.6-pg17-windows-x64.zip": 39969,
+        "hypopg-1.4.6-pg18-windows-x64.zip": 40012,
+        "hypopg-1.4.6-pg19-windows-x64.zip": 40073
+      }
+    },
+    "index_advisor": {
+      "releaseTag": "index_advisor/v0.2.1-windows.1",
+      "assets": {
+        "index_advisor-v0.2.1-pg15-windows-x64.zip": 14675,
+        "index_advisor-v0.2.1-pg16-windows-x64.zip": 14673,
+        "index_advisor-v0.2.1-pg17-windows-x64.zip": 14675,
+        "index_advisor-v0.2.1-pg18-windows-x64.zip": 14672,
+        "index_advisor-v0.2.1-pg19-windows-x64.zip": 14672
+      }
+    },
+    "odbc_fdw": {
+      "releaseTag": "odbc_fdw/v0.5.2.3-windows.1",
+      "assets": {
+        "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg15-windows-x64.zip": 25149,
+        "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg16-windows-x64.zip": 25162,
+        "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg17-windows-x64.zip": 25123,
+        "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg18-windows-x64.zip": 25150,
+        "odbc_fdw-dfb157dbf75c41381687608caf8fd35e2f973493-pg19-windows-x64.zip": 25154
+      }
+    },
+    "orafce": {
+      "releaseTag": "orafce/v4.17.3-windows.1",
+      "assets": {
+        "orafce-VERSION_4_17_3-pg15-windows-x64.zip": 176953,
+        "orafce-VERSION_4_17_3-pg16-windows-x64.zip": 175893,
+        "orafce-VERSION_4_17_3-pg17-windows-x64.zip": 175884,
+        "orafce-VERSION_4_17_3-pg18-windows-x64.zip": 176064,
+        "orafce-VERSION_4_17_3-pg19-windows-x64.zip": 177377
+      }
+    },
+    "pg_bigm": {
+      "releaseTag": "pg_bigm/v1.2-20261118-windows.1",
+      "assets": {
+        "pg_bigm-v1.2-20261118-pg15-windows-x64.zip": 30907,
+        "pg_bigm-v1.2-20261118-pg16-windows-x64.zip": 31453,
+        "pg_bigm-v1.2-20261118-pg17-windows-x64.zip": 31451,
+        "pg_bigm-v1.2-20261118-pg18-windows-x64.zip": 32135,
+        "pg_bigm-v1.2-20261118-pg19-windows-x64.zip": 31725
+      }
+    },
+    "pg_cron": {
+      "releaseTag": "pg_cron/v1.6.8-windows.1",
+      "assets": {
+        "pg_cron-v1.6.8-pg15-windows-x64.zip": 106882,
+        "pg_cron-v1.6.8-pg16-windows-x64.zip": 107070,
+        "pg_cron-v1.6.8-pg17-windows-x64.zip": 107058,
+        "pg_cron-v1.6.8-pg18-windows-x64.zip": 107088,
+        "pg_cron-v1.6.8-pg19-windows-x64.zip": 106980
+      }
+    },
+    "pg_dbms_metadata": {
+      "releaseTag": "pg_dbms_metadata/v1.1.0-windows.1",
+      "assets": {
+        "pg_dbms_metadata-v1.1.0-pg15-windows-x64.zip": 24304,
+        "pg_dbms_metadata-v1.1.0-pg16-windows-x64.zip": 24302,
+        "pg_dbms_metadata-v1.1.0-pg17-windows-x64.zip": 24304,
+        "pg_dbms_metadata-v1.1.0-pg18-windows-x64.zip": 24302,
+        "pg_dbms_metadata-v1.1.0-pg19-windows-x64.zip": 24299
+      }
+    },
+    "pg_failover_slots": {
+      "releaseTag": "pg_failover_slots/v1.2.1-windows.1",
+      "assets": {
+        "pg_failover_slots-v1.2.1-pg15-windows-x64.zip": 19773,
+        "pg_failover_slots-v1.2.1-pg16-windows-x64.zip": 19771,
+        "pg_failover_slots-v1.2.1-pg17-windows-x64.zip": 19750,
+        "pg_failover_slots-v1.2.1-pg18-windows-x64.zip": 19816
+      }
+    },
+    "pg_hint_plan": {
+      "releaseTag": "pg_hint_plan/v1.9.0-windows.1",
+      "assets": {
+        "pg_hint_plan-REL15_1_5_4-pg15-windows-x64.zip": 50586,
+        "pg_hint_plan-REL16_1_6_3-pg16-windows-x64.zip": 58748,
+        "pg_hint_plan-REL17_1_7_2-pg17-windows-x64.zip": 57396,
+        "pg_hint_plan-REL18_1_8_1-pg18-windows-x64.zip": 59567,
+        "pg_hint_plan-REL19_1_9_0-pg19-windows-x64.zip": 53440
+      }
+    },
+    "pg_incremental": {
+      "releaseTag": "pg_incremental/v1.6.1-windows.1",
+      "assets": {
+        "pg_incremental-v1.6.1-pg15-windows-x64.zip": 36639,
+        "pg_incremental-v1.6.1-pg16-windows-x64.zip": 36633,
+        "pg_incremental-v1.6.1-pg17-windows-x64.zip": 36635,
+        "pg_incremental-v1.6.1-pg18-windows-x64.zip": 36642,
+        "pg_incremental-v1.6.1-pg19-windows-x64.zip": 36626
+      }
+    },
+    "pg_ivm": {
+      "releaseTag": "pg_ivm/v1.17-windows.1",
+      "assets": {
+        "pg_ivm-v1.17-pg15-windows-x64.zip": 59852,
+        "pg_ivm-v1.17-pg16-windows-x64.zip": 60271,
+        "pg_ivm-v1.17-pg17-windows-x64.zip": 60177,
+        "pg_ivm-v1.17-pg18-windows-x64.zip": 60363,
+        "pg_ivm-v1.17-pg19-windows-x64.zip": 60313
+      }
+    },
+    "pg_partman": {
+      "releaseTag": "pg_partman/v5.5.1-windows.1",
+      "assets": {
+        "pg_partman-v5.5.1-pg15-windows-x64.zip": 1382869,
+        "pg_partman-v5.5.1-pg16-windows-x64.zip": 1382867,
+        "pg_partman-v5.5.1-pg17-windows-x64.zip": 1382862,
+        "pg_partman-v5.5.1-pg18-windows-x64.zip": 1382928,
+        "pg_partman-v5.5.1-pg19-windows-x64.zip": 1382944
+      }
+    },
+    "pg_permissions": {
+      "releaseTag": "pg_permissions/v1.6-windows.1",
+      "assets": {
+        "pg_permissions-REL_1_6-pg15-windows-x64.zip": 49578,
+        "pg_permissions-REL_1_6-pg16-windows-x64.zip": 49572,
+        "pg_permissions-REL_1_6-pg17-windows-x64.zip": 49577,
+        "pg_permissions-REL_1_6-pg18-windows-x64.zip": 49575,
+        "pg_permissions-REL_1_6-pg19-windows-x64.zip": 49575
+      }
+    },
+    "pg_profile": {
+      "releaseTag": "pg_profile/v4.16-windows.1",
+      "assets": {
+        "pg_profile-4.16-pg15-windows-x64.zip": 525592,
+        "pg_profile-4.16-pg16-windows-x64.zip": 525585,
+        "pg_profile-4.16-pg17-windows-x64.zip": 525594,
+        "pg_profile-4.16-pg18-windows-x64.zip": 525589,
+        "pg_profile-4.16-pg19-windows-x64.zip": 525591
+      }
+    },
+    "pg_qualstats": {
+      "releaseTag": "pg_qualstats/v2.1.4-windows.1",
+      "assets": {
+        "pg_qualstats-2.1.4-pg15-windows-x64.zip": 74931,
+        "pg_qualstats-2.1.4-pg16-windows-x64.zip": 74875,
+        "pg_qualstats-2.1.4-pg17-windows-x64.zip": 74822,
+        "pg_qualstats-2.1.4-pg18-windows-x64.zip": 74798,
+        "pg_qualstats-2.1.4-pg19-windows-x64.zip": 74835
+      }
+    },
+    "pg_repack": {
+      "releaseTag": "pg_repack/v1.5.3-windows.1",
+      "assets": {
+        "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg15-windows-x64.zip": 75002,
+        "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg16-windows-x64.zip": 75169,
+        "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg17-windows-x64.zip": 67145,
+        "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg18-windows-x64.zip": 67283,
+        "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg19-windows-x64.zip": 67256
+      }
+    },
+    "pg_show_plans": {
+      "releaseTag": "pg_show_plans/v2.1.8-windows.1",
+      "assets": {
+        "pg_show_plans-v2.1.8-pg15-windows-x64.zip": 14826,
+        "pg_show_plans-v2.1.8-pg16-windows-x64.zip": 14825,
+        "pg_show_plans-v2.1.8-pg17-windows-x64.zip": 14827,
+        "pg_show_plans-v2.1.8-pg18-windows-x64.zip": 14809,
+        "pg_show_plans-v2.1.8-pg19-windows-x64.zip": 14854
+      }
+    },
+    "pg_squeeze": {
+      "releaseTag": "pg_squeeze/v1.9.6-windows.1",
+      "assets": {
+        "pg_squeeze-REL1_9_6-pg15-windows-x64.zip": 57864,
+        "pg_squeeze-REL1_9_6-pg16-windows-x64.zip": 57885,
+        "pg_squeeze-REL1_9_6-pg17-windows-x64.zip": 57850,
+        "pg_squeeze-REL1_9_6-pg18-windows-x64.zip": 57746,
+        "pg_squeeze-REL1_9_6-pg19-windows-x64.zip": 57343
+      }
+    },
+    "pg_stat_monitor": {
+      "releaseTag": "pg_stat_monitor/v2.4.1-windows.1",
+      "assets": {
+        "pg_stat_monitor-2.4.1-pg15-windows-x64.zip": 42381,
+        "pg_stat_monitor-2.4.1-pg16-windows-x64.zip": 42102,
+        "pg_stat_monitor-2.4.1-pg17-windows-x64.zip": 42229,
+        "pg_stat_monitor-2.4.1-pg18-windows-x64.zip": 42340,
+        "pg_stat_monitor-2.4.1-pg19-windows-x64.zip": 42368
+      }
+    },
+    "pg_statviz": {
+      "releaseTag": "pg_statviz/v1.2.1-windows.1",
+      "assets": {
+        "pg_statviz-v1.2.1-pg15-windows-x64.zip": 46761,
+        "pg_statviz-v1.2.1-pg16-windows-x64.zip": 46760,
+        "pg_statviz-v1.2.1-pg17-windows-x64.zip": 46761,
+        "pg_statviz-v1.2.1-pg18-windows-x64.zip": 46761,
+        "pg_statviz-v1.2.1-pg19-windows-x64.zip": 46760
+      }
+    },
+    "pg_store_plans": {
+      "releaseTag": "pg_store_plans/v1.10-windows.1",
+      "assets": {
+        "pg_store_plans-1.10-pg15-windows-x64.zip": 39150,
+        "pg_store_plans-1.10-pg16-windows-x64.zip": 39387,
+        "pg_store_plans-1.10-pg17-windows-x64.zip": 39400,
+        "pg_store_plans-1.10-pg18-windows-x64.zip": 39342
+      }
+    },
+    "pg_textsearch": {
+      "releaseTag": "pg_textsearch/v1.6.1-windows.1",
+      "assets": {
+        "pg_textsearch-v1.6.1-pg17-windows-x64.zip": 257340,
+        "pg_textsearch-v1.6.1-pg18-windows-x64.zip": 257774,
+        "pg_textsearch-v1.6.1-pg19-windows-x64.zip": 258344
+      }
+    },
+    "pg_tle": {
+      "releaseTag": "pg_tle/v1.5.3-windows.1",
+      "assets": {
+        "pg_tle-v1.5.3-pg15-windows-x64.zip": 81897,
+        "pg_tle-v1.5.3-pg16-windows-x64.zip": 82023,
+        "pg_tle-v1.5.3-pg17-windows-x64.zip": 82013,
+        "pg_tle-v1.5.3-pg18-windows-x64.zip": 82039,
+        "pg_tle-v1.5.3-pg19-windows-x64.zip": 82055
+      }
+    },
+    "pg_track_settings": {
+      "releaseTag": "pg_track_settings/v2.1.2-windows.1",
+      "assets": {
+        "pg_track_settings-2.1.2-pg15-windows-x64.zip": 30958,
+        "pg_track_settings-2.1.2-pg16-windows-x64.zip": 30956,
+        "pg_track_settings-2.1.2-pg17-windows-x64.zip": 30956,
+        "pg_track_settings-2.1.2-pg18-windows-x64.zip": 30955,
+        "pg_track_settings-2.1.2-pg19-windows-x64.zip": 30957
+      }
+    },
+    "pg_variables": {
+      "releaseTag": "pg_variables/v1.2.1-windows.1",
+      "assets": {
+        "pg_variables-v1.2.1-pg15-windows-x64.zip": 31210,
+        "pg_variables-v1.2.1-pg16-windows-x64.zip": 31366,
+        "pg_variables-v1.2.1-pg17-windows-x64.zip": 31367,
+        "pg_variables-v1.2.1-pg18-windows-x64.zip": 31394
+      }
+    },
+    "pg_wait_sampling": {
+      "releaseTag": "pg_wait_sampling/v1.1.11-windows.1",
+      "assets": {
+        "pg_wait_sampling-v1.1.11-pg15-windows-x64.zip": 20737,
+        "pg_wait_sampling-v1.1.11-pg16-windows-x64.zip": 20736,
+        "pg_wait_sampling-v1.1.11-pg17-windows-x64.zip": 20752,
+        "pg_wait_sampling-v1.1.11-pg18-windows-x64.zip": 20713,
+        "pg_wait_sampling-v1.1.11-pg19-windows-x64.zip": 20726
+      }
+    },
+    "pgaudit": {
+      "releaseTag": "pgaudit/v19.0-windows.1",
+      "assets": {
+        "pgaudit-1.7.2-pg15-windows-x64.zip": 24145,
+        "pgaudit-16.2-pg16-windows-x64.zip": 24648,
+        "pgaudit-17.2-pg17-windows-x64.zip": 24856,
+        "pgaudit-18.1-pg18-windows-x64.zip": 24694,
+        "pgaudit-19.0-pg19-windows-x64.zip": 24318
+      }
+    },
+    "pgbouncer_fdw": {
+      "releaseTag": "pgbouncer_fdw/v1.4.0-windows.1",
+      "assets": {
+        "pgbouncer_fdw-v1.4.0-pg15-windows-x64.zip": 33845,
+        "pgbouncer_fdw-v1.4.0-pg16-windows-x64.zip": 33845,
+        "pgbouncer_fdw-v1.4.0-pg17-windows-x64.zip": 33847,
+        "pgbouncer_fdw-v1.4.0-pg18-windows-x64.zip": 33846,
+        "pgbouncer_fdw-v1.4.0-pg19-windows-x64.zip": 33843
+      }
+    },
+    "pgfaceting": {
+      "releaseTag": "pgfaceting/v0.2.0-windows.1",
+      "assets": {
+        "pgfaceting-v0.2.0-pg15-windows-x64.zip": 11386,
+        "pgfaceting-v0.2.0-pg16-windows-x64.zip": 11385,
+        "pgfaceting-v0.2.0-pg17-windows-x64.zip": 11385,
+        "pgfaceting-v0.2.0-pg18-windows-x64.zip": 11385,
+        "pgfaceting-v0.2.0-pg19-windows-x64.zip": 11381
+      }
+    },
+    "pgfr_analyze": {
+      "releaseTag": "pgfr_analyze/v2.32.1-windows.1",
+      "assets": {
+        "pgfr_analyze-v2.32.1-pg15-windows-x64.zip": 101266,
+        "pgfr_analyze-v2.32.1-pg16-windows-x64.zip": 101264,
+        "pgfr_analyze-v2.32.1-pg17-windows-x64.zip": 101263,
+        "pgfr_analyze-v2.32.1-pg18-windows-x64.zip": 101264
+      }
+    },
+    "pgfr_record": {
+      "releaseTag": "pgfr_record/v2.32.1-windows.1",
+      "assets": {
+        "pgfr_record-v2.32.1-pg15-windows-x64.zip": 115499,
+        "pgfr_record-v2.32.1-pg16-windows-x64.zip": 115498,
+        "pgfr_record-v2.32.1-pg17-windows-x64.zip": 115500,
+        "pgfr_record-v2.32.1-pg18-windows-x64.zip": 115497
+      }
+    },
+    "pgmq": {
+      "releaseTag": "pgmq/v1.13.2-windows.1",
+      "assets": {
+        "pgmq-v1.13.2-pg15-windows-x64.zip": 97445,
+        "pgmq-v1.13.2-pg16-windows-x64.zip": 97443,
+        "pgmq-v1.13.2-pg17-windows-x64.zip": 97444,
+        "pgmq-v1.13.2-pg18-windows-x64.zip": 97443,
+        "pgmq-v1.13.2-pg19-windows-x64.zip": 97444
+      }
+    },
+    "pgq": {
+      "releaseTag": "pgq/v3.5.2-windows.1",
+      "assets": {
+        "pgq-v3.5.2-pg15-windows-x64.zip": 237632,
+        "pgq-v3.5.2-pg16-windows-x64.zip": 237612,
+        "pgq-v3.5.2-pg17-windows-x64.zip": 237615,
+        "pgq-v3.5.2-pg18-windows-x64.zip": 238068,
+        "pgq-v3.5.2-pg19-windows-x64.zip": 238046
+      }
+    },
+    "pgtap": {
+      "releaseTag": "pgtap/v1.3.4-windows.1",
+      "assets": {
+        "pgtap-v1.3.4-pg15-windows-x64.zip": 43476,
+        "pgtap-v1.3.4-pg16-windows-x64.zip": 43477,
+        "pgtap-v1.3.4-pg17-windows-x64.zip": 43476,
+        "pgtap-v1.3.4-pg18-windows-x64.zip": 43474,
+        "pgtap-v1.3.4-pg19-windows-x64.zip": 43474
+      }
+    },
+    "pldebugger": {
+      "releaseTag": "pldebugger/v1.11-windows.1",
+      "assets": {
+        "pldebugger-v1.11-pg15-windows-x64.zip": 42223,
+        "pldebugger-v1.11-pg16-windows-x64.zip": 42232,
+        "pldebugger-v1.11-pg17-windows-x64.zip": 42250,
+        "pldebugger-v1.11-pg18-windows-x64.zip": 42329,
+        "pldebugger-v1.11-pg19-windows-x64.zip": 42316
+      }
+    },
+    "plpgsql_check": {
+      "releaseTag": "plpgsql_check/v2.12.1-windows.1",
+      "assets": {
+        "plpgsql_check-v2.12.1-pg15-windows-x64.zip": 131367,
+        "plpgsql_check-v2.12.1-pg16-windows-x64.zip": 131724,
+        "plpgsql_check-v2.12.1-pg17-windows-x64.zip": 131657,
+        "plpgsql_check-v2.12.1-pg18-windows-x64.zip": 132447,
+        "plpgsql_check-v2.12.1-pg19-windows-x64.zip": 132657
+      }
+    },
+    "powa": {
+      "releaseTag": "powa/v5.3.0-windows.1",
+      "assets": {
+        "powa-REL_5_3_0-pg15-windows-x64.zip": 414829,
+        "powa-REL_5_3_0-pg16-windows-x64.zip": 414818,
+        "powa-REL_5_3_0-pg17-windows-x64.zip": 414826,
+        "powa-REL_5_3_0-pg18-windows-x64.zip": 414815,
+        "powa-REL_5_3_0-pg19-windows-x64.zip": 414913
+      }
+    },
+    "roaringbitmap": {
+      "releaseTag": "roaringbitmap/v1.3.0-windows.1",
+      "assets": {
+        "roaringbitmap-v1.3.0-pg15-windows-x64.zip": 148157,
+        "roaringbitmap-v1.3.0-pg16-windows-x64.zip": 148092,
+        "roaringbitmap-v1.3.0-pg17-windows-x64.zip": 148129,
+        "roaringbitmap-v1.3.0-pg18-windows-x64.zip": 148154,
+        "roaringbitmap-v1.3.0-pg19-windows-x64.zip": 148099
+      }
+    },
+    "rum": {
+      "releaseTag": "rum/v1.3.15-windows.1",
+      "assets": {
+        "rum-1.3.15-pg15-windows-x64.zip": 102065,
+        "rum-1.3.15-pg16-windows-x64.zip": 92418,
+        "rum-1.3.15-pg17-windows-x64.zip": 92402,
+        "rum-1.3.15-pg18-windows-x64.zip": 92355,
+        "rum-1.3.15-pg19-windows-x64.zip": 92428
+      }
+    },
+    "set_user": {
+      "releaseTag": "set_user/v4.3.0-windows.1",
+      "assets": {
+        "set_user-REL4_3_0-pg15-windows-x64.zip": 29563,
+        "set_user-REL4_3_0-pg16-windows-x64.zip": 29788,
+        "set_user-REL4_3_0-pg17-windows-x64.zip": 29793,
+        "set_user-REL4_3_0-pg18-windows-x64.zip": 29785,
+        "set_user-REL4_3_0-pg19-windows-x64.zip": 29776
+      }
+    },
+    "sslutils": {
+      "releaseTag": "sslutils/v1.4.2-windows.1",
+      "assets": {
+        "sslutils-v1.4.2-pg15-windows-x64.zip": 32401,
+        "sslutils-v1.4.2-pg16-windows-x64.zip": 32383,
+        "sslutils-v1.4.2-pg17-windows-x64.zip": 32383,
+        "sslutils-v1.4.2-pg18-windows-x64.zip": 32375,
+        "sslutils-v1.4.2-pg19-windows-x64.zip": 32220
+      }
+    },
+    "system_stats": {
+      "releaseTag": "system_stats/v4.1-windows.1",
+      "assets": {
+        "system_stats-v4.1-pg15-windows-x64.zip": 30143,
+        "system_stats-v4.1-pg16-windows-x64.zip": 30132,
+        "system_stats-v4.1-pg17-windows-x64.zip": 30133,
+        "system_stats-v4.1-pg18-windows-x64.zip": 30155,
+        "system_stats-v4.1-pg19-windows-x64.zip": 30143
+      }
+    },
+    "timescaledb": {
+      "releaseTag": "timescaledb/v2.32.2-windows.1",
+      "assets": {
+        "timescaledb-2.32.2-pg16-windows-x64.zip": 4324894,
+        "timescaledb-2.32.2-pg17-windows-x64.zip": 4323072,
+        "timescaledb-2.32.2-pg18-windows-x64.zip": 4324435
+      }
+    },
+    "timeseries": {
+      "releaseTag": "timeseries/v0.2.1-windows.1",
+      "assets": {
+        "timeseries-v0.2.1-pg15-windows-x64.zip": 16261,
+        "timeseries-v0.2.1-pg16-windows-x64.zip": 16259,
+        "timeseries-v0.2.1-pg17-windows-x64.zip": 16261,
+        "timeseries-v0.2.1-pg18-windows-x64.zip": 16258
+      }
+    },
+    "vector": {
+      "releaseTag": "vector/v1.0.0-windows.1",
+      "assets": {
+        "vector-v1.0.0-pg15-windows-x64.zip": 123095,
+        "vector-v1.0.0-pg16-windows-x64.zip": 123158,
+        "vector-v1.0.0-pg17-windows-x64.zip": 123574,
+        "vector-v1.0.0-pg18-windows-x64.zip": 123436,
+        "vector-v1.0.0-pg19-windows-x64.zip": 124079
+      }
+    },
+    "wal2json": {
+      "releaseTag": "wal2json/v2.7-windows.1",
+      "assets": {
+        "wal2json-wal2json_2_7-pg15-windows-x64.zip": 29693,
+        "wal2json-wal2json_2_7-pg16-windows-x64.zip": 29497,
+        "wal2json-wal2json_2_7-pg17-windows-x64.zip": 29519,
+        "wal2json-wal2json_2_7-pg18-windows-x64.zip": 29584,
+        "wal2json-wal2json_2_7-pg19-windows-x64.zip": 29760
+      }
+    }
+  }
+}

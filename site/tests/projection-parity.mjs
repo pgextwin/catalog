@@ -740,6 +740,65 @@ function main() {
     };
   });
 
+  // 9. Catalog metadata snapshot & unified card metadata parity (EN/JA)
+  runCheck("catalog_metadata_and_enriched_cards_parity", () => {
+    assert.ok(inputs.catalogMetadataPath, "Missing catalogMetadataPath in site/inputs.json");
+    const metaBytes = readFileSync(join(repoRoot, inputs.catalogMetadataPath));
+    const metaDoc = JSON.parse(metaBytes.toString("utf8"));
+    assert.equal(metaDoc.schemaVersion, 1);
+    assert.equal(manifest.catalogMetadata?.sha256, sha256Bytes(metaBytes));
+    assert.equal(manifest.catalogMetadata?.collectedAtUtc, metaDoc.collectedAtUtc);
+
+    const enExt = splitSectionsById(enHtml, "extension-", "extension-collapse");
+    const jaExt = splitSectionsById(jaHtml, "extension-", "extension-collapse");
+    const enLand = splitSectionsById(enHtml, "landscape-", "landscape-collapse");
+    const jaLand = splitSectionsById(jaHtml, "landscape-", "landscape-collapse");
+
+    for (const { ext } of distRecords) {
+      const upMeta = metaDoc.upstreamRepositories[ext.upstream.repository];
+      assert.ok(upMeta, `Missing upstream metadata for ${ext.name} (${ext.upstream.repository})`);
+      const sizeEntry = metaDoc.selfBuiltAssetSizes[ext.name];
+      assert.ok(sizeEntry && sizeEntry.releaseTag === ext.latest.releaseTag, `Missing size metadata for ${ext.name}`);
+      for (const [lang, cards] of [["en", enExt], ["ja", jaExt]]) {
+        const card = decodeHtml(cards.get(ext.name));
+        assert.ok(card.includes(ui[lang].originLabel), `Missing origin on ${ext.name} (${lang})`);
+        assert.ok(card.includes(ui[lang].verificationLabel), `Missing verification on ${ext.name} (${lang})`);
+        if (upMeta.latestReleaseTag && upMeta.latestReleaseDate) {
+          assert.ok(
+            card.includes(`${upMeta.latestReleaseTag} (${upMeta.latestReleaseDate} UTC)`),
+            `Missing upstream release on ${ext.name} (${lang})`
+          );
+        } else {
+          assert.ok(card.includes(ui[lang].noUpstreamRelease), `Missing null-release label on ${ext.name} (${lang})`);
+        }
+        if (upMeta.lastCommitDate) {
+          assert.ok(card.includes(`${upMeta.lastCommitDate} UTC`), `Missing lastCommitDate on ${ext.name} (${lang})`);
+        }
+        if (upMeta.archived) {
+          assert.ok(card.includes(ui[lang].archivedBadge), `Missing archived badge on ${ext.name} (${lang})`);
+        }
+        assert.ok(card.includes("asset-size"), `Missing asset size on ${ext.name} (${lang})`);
+      }
+    }
+
+    for (const extName of ["oracle_fdw", "pg_trickle", "pglogical", "pg_crash", "postgis", "pgbouncer", "psqlodbc"]) {
+      for (const [lang, cards] of [["en", enLand], ["ja", jaLand]]) {
+        const card = decodeHtml(cards.get(extName));
+        assert.ok(card.includes(ui[lang].originLabel), `Missing origin on landscape ${extName} (${lang})`);
+        assert.ok(card.includes(ui[lang].verificationLabel), `Missing verification on landscape ${extName} (${lang})`);
+        assert.ok(card.includes(ui[lang].license), `Missing license on landscape ${extName} (${lang})`);
+        assert.ok(card.includes(ui[lang].packageSizeLabel), `Missing size on landscape ${extName} (${lang})`);
+        assert.ok(card.includes(ui[lang].upstreamRepositoryLabel), `Missing upstream repo on landscape ${extName} (${lang})`);
+      }
+    }
+
+    return {
+      upstreamRepositories: Object.keys(metaDoc.upstreamRepositories).length,
+      selfBuiltExtensionsWithSizes: Object.keys(metaDoc.selfBuiltAssetSizes).length,
+      collectedAtUtc: metaDoc.collectedAtUtc,
+    };
+  });
+
   const report = {
     schemaVersion: 1,
     result: "PASS",

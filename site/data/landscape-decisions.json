@@ -3,6 +3,8 @@
   "packageDetails": {
     "pg_trickle": {
       "displayName": "pg_trickle",
+      "upstreamRepository": "trickle-labs/pg-trickle",
+      "providerKind": "official",
       "description": {
         "en": "Incrementally maintained stream tables",
         "ja": "差分更新によるストリームテーブル"
@@ -10,6 +12,8 @@
     },
     "pglogical": {
       "displayName": "pglogical",
+      "upstreamRepository": "2ndQuadrant/pglogical",
+      "providerKind": "community",
       "description": {
         "en": "Logical replication",
         "ja": "論理レプリケーション"
@@ -17,6 +21,8 @@
     },
     "pg_crash": {
       "displayName": "pg_crash",
+      "upstreamRepository": "cybertec-postgresql/pg_crash",
+      "providerKind": "official",
       "description": {
         "en": "Crash simulation for PostgreSQL tests",
         "ja": "PostgreSQLの障害テスト用の拡張機能"
@@ -24,6 +30,8 @@
     },
     "pgbouncer": {
       "displayName": "PgBouncer",
+      "upstreamRepository": "pgbouncer/pgbouncer",
+      "providerKind": "official",
       "description": {
         "en": "Connection pooler",
         "ja": "コネクションプーラー"
@@ -31,6 +39,8 @@
     },
     "psqlodbc": {
       "displayName": "psqlODBC",
+      "upstreamRepository": "postgresql-interfaces/psqlodbc",
+      "providerKind": "official",
       "description": {
         "en": "PostgreSQL ODBC driver",
         "ja": "PostgreSQLのODBCドライバー"
