@@ -126,11 +126,23 @@ class WebsiteUnifiedMetadataRenderingTests(TestCase):
 
             en_html = (out_dir / "en" / "index.html").read_text(encoding="utf-8")
             ja_html = (out_dir / "ja" / "index.html").read_text(encoding="utf-8")
+            en_cli_html = (out_dir / "en" / "cli.html").read_text(encoding="utf-8")
+            ja_cli_html = (out_dir / "ja" / "cli.html").read_text(encoding="utf-8")
 
             # Metadata collection date note rendered in both locales
             collected_date = manifest["catalogMetadata"]["collectedAtUtc"][:10]
             self.assertIn(f"last collected on {collected_date} UTC", en_html)
             self.assertIn(f"最終取得日：{collected_date} UTC", ja_html)
+
+            # Purpose tags & compact modal architecture rendered on home
+            self.assertIn("extensionTags", manifest)
+            self.assertEqual(manifest["extensionTags"]["taggedExtensionCount"], 50)
+            self.assertIn('id="tag-chips"', en_html)
+            self.assertIn('id="sort-select"', en_html)
+            self.assertIn('id="detail-dialog"', en_html)
+            # Landscape is consolidated on the CLI page, not duplicated on home
+            self.assertNotIn('id="landscape-grid"', en_html)
+            self.assertIn('id="landscape-grid"', en_cli_html)
 
             # Self-built card: vector has origin, verification, upstream link/release/commit, and size
             self.assertIn("Sigstore build provenance + SPDX SBOM", en_html)
@@ -149,16 +161,39 @@ class WebsiteUnifiedMetadataRenderingTests(TestCase):
             self.assertIn("<dt>Upstream latest release</dt><dd>None</dd>", en_html)
             self.assertIn("<dt>上流最新リリース</dt><dd>なし</dd>", ja_html)
 
-            # External & standalone cards show license, origin, verification, PG range, size, upstream link
-            self.assertIn("Upstream official binary (OSGeo)", en_html)
-            self.assertIn("上流公式バイナリ（OSGeo）", ja_html)
-            self.assertIn("Community binary (semihkiroglu/pglogical-windows)", en_html)
-            self.assertIn("コミュニティビルド（semihkiroglu/pglogical-windows）", ja_html)
-            self.assertIn('href="https://github.com/2ndQuadrant/pglogical"', en_html)
-            self.assertIn('href="https://github.com/pgbouncer/pgbouncer"', en_html)
-            self.assertIn("83.6 MB–124.0 MB", en_html)
-            self.assertIn("SHA-256 &amp; size pinned at intake (2026-12-12 UTC)", en_html)
-            self.assertIn("取り込み時に SHA-256・サイズを固定（2026-12-12 UTC）", ja_html)
+            # External & standalone cards on CLI page show license, origin, verification, PG range, size, upstream link
+            self.assertIn("Upstream official binary (OSGeo)", en_cli_html)
+            self.assertIn("上流公式バイナリ（OSGeo）", ja_cli_html)
+            self.assertIn("Community binary (semihkiroglu/pglogical-windows)", en_cli_html)
+            self.assertIn("コミュニティビルド（semihkiroglu/pglogical-windows）", ja_cli_html)
+            self.assertIn('href="https://github.com/2ndQuadrant/pglogical"', en_cli_html)
+            self.assertIn('href="https://github.com/pgbouncer/pgbouncer"', en_cli_html)
+            self.assertIn("83.6 MB–124.0 MB", en_cli_html)
+            self.assertIn("SHA-256 &amp; size pinned at intake (2026-12-12 UTC)", en_cli_html)
+            self.assertIn("取り込み時に SHA-256・サイズを固定（2026-12-12 UTC）", ja_cli_html)
+
+    def test_extension_tags_validation_rejects_missing_or_unknown_tags(self) -> None:
+        inputs_cfg = json.loads((ROOT / "site" / "inputs.json").read_text(encoding="utf-8"))
+        dist_names = {r["name"] for r in build_pages.load_distributed_records(ROOT, inputs_cfg["catalogPaths"])}
+        tags_doc, sha = build_pages.load_extension_tags(ROOT, inputs_cfg, distributed_names=dist_names)
+        self.assertIsNotNone(sha)
+        self.assertGreaterEqual(len(tags_doc["tags"]), 5)
+        self.assertTrue(dist_names.issubset(set(tags_doc["extensions"].keys())))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            bad_path = tmp_root / "tags.json"
+            bad_doc = copy.deepcopy(tags_doc)
+            bad_doc["extensions"]["vector"] = ["nonexistent-tag"]
+            bad_path.write_text(json.dumps(bad_doc), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Unknown tag"):
+                build_pages.load_extension_tags(tmp_root, {"extensionTagsPath": "tags.json"}, distributed_names=dist_names)
+
+            missing_doc = copy.deepcopy(tags_doc)
+            missing_doc["extensions"].pop("vector")
+            bad_path.write_text(json.dumps(missing_doc), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Missing extension tags"):
+                build_pages.load_extension_tags(tmp_root, {"extensionTagsPath": "tags.json"}, distributed_names=dist_names)
 
     def test_mismatched_release_tag_gracefully_omits_self_built_size(self) -> None:
         ui = json.loads((ROOT / "site" / "i18n" / "ui.json").read_text(encoding="utf-8"))

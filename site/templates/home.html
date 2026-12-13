@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{lang}}" data-filters-url="../{{filtersFilename}}" data-generated-utc-date="{{effectiveDate}}">
+<html lang="{{lang}}" data-page="home" data-filters-url="../{{filtersFilename}}" data-generated-utc-date="{{effectiveDate}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,56 +13,125 @@
 </head>
 <body>
   <a class="skip-link" href="#extensions-heading">{{skipToDownloads}}</a>
+
   <header class="site-header">
     <div class="shell">
-      <nav class="language-nav" aria-label="{{navLanguageLabel}}">{{languageNavHtml}}</nav>
-      <p class="eyebrow">{{heroEyebrow}}</p>
-      <h1>{{heroHeading}}</h1>
-      <p class="lead">{{heroLead}}</p>
-      <nav class="jump-nav" aria-label="{{jumpNavAria}}">
-        <a class="jump-nav-primary" href="#extensions-heading">{{jumpBrowseDownloads}}</a>
-        <a href="./cli.html">{{jumpCliLabel}}</a>
-        <a href="#landscape-heading">{{jumpLandscape}}</a>
-        <a href="#not-included-heading">{{jumpNotIncluded}}</a>
-        <a href="#about-heading">{{jumpAbout}}</a>
-      </nav>
+      <div class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true">pg</span>
+          <span class="brand-name">{{heroEyebrow}}</span>
+        </a>
+        <nav class="primary-nav" aria-label="{{navMainAria}}">
+          <a href="./" aria-current="page">{{navCatalogTab}}</a>
+          <a href="./cli.html">{{navCliTab}} <span class="nav-pill">v{{cliVersion}}</span></a>
+        </nav>
+        <div class="topbar-utils">
+          <nav class="language-nav" aria-label="{{navLanguageLabel}}">{{languageNavHtml}}</nav>
+          <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="{{themeToggleLabel}}" title="{{themeToggleLabel}}" hidden>
+            <span class="theme-icon" aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-compact">
+        <div class="hero-copy">
+          <h1>{{heroHeading}}</h1>
+          <p class="lead">{{heroLead}}</p>
+        </div>
+        <nav class="jump-nav" aria-label="{{jumpNavAria}}">
+          <a class="jump-nav-primary" href="#extensions-heading">{{jumpBrowseDownloads}}</a>
+          <a href="./cli.html">{{jumpCliLabel}}</a>
+          <a href="#not-included-heading">{{jumpNotIncluded}}</a>
+          <a href="#about-heading">{{jumpAbout}}</a>
+        </nav>
+      </div>
+
+      <section class="quickstart-strip" aria-labelledby="quickstart-heading">
+        <h2 id="quickstart-heading" class="visually-hidden">{{quickstartHeading}}</h2>
+        <ol class="quickstart-steps">
+          {{quickstartStepsHtml}}
+        </ol>
+      </section>
     </div>
   </header>
 
   <main class="shell">
-    <section class="info quickstart" aria-labelledby="quickstart-heading">
-      <p class="eyebrow">{{quickstartEyebrow}}</p>
-      <h2 id="quickstart-heading">{{quickstartHeading}}</h2>
-      <ol class="quickstart-steps">
-        {{quickstartStepsHtml}}
-      </ol>
-    </section>
-
-    <section aria-labelledby="extensions-heading">
-      <div class="section-heading">
+    <section class="catalog-section" aria-labelledby="extensions-heading">
+      <div class="catalog-header">
         <div>
-          <p class="eyebrow">{{catalogEyebrow}}</p>
-          <h2 id="extensions-heading">{{catalogHeading}}</h2>
+          <h2 id="extensions-heading">{{catalogHeading}}<span id="catalog-count" class="heading-count">{{catalogCountText}}</span></h2>
+          <p class="catalog-subcopy">{{catalogHintBody}}</p>
+        </div>
+        {{metadataCollectedNoteHtml}}
+      </div>
+
+      <div class="toolbar" role="region" aria-label="{{filtersAria}}">
+        <div class="toolbar-primary">
+          <div class="search-box">
+            <label for="search" class="visually-hidden">{{searchLabel}}</label>
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="search" name="search" type="search" autocomplete="off" placeholder="{{searchPlaceholder}}" aria-keyshortcuts="/">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button id="clear-search" class="clear-search-btn" type="button" aria-label="{{clearSearchAria}}" hidden>×</button>
+          </div>
+
+          <div class="pg-selector-group">
+            <div class="pg-pills" id="pg-pills" role="group" aria-label="{{pgPillsAria}}">
+              <button type="button" class="pill-btn is-active" data-pg-value="">{{allPgShort}}</button>
+              {{pgPillsHtml}}
+            </div>
+            <label for="pg-filter" class="visually-hidden">{{pgFilterLabel}}</label>
+            <select id="pg-filter" name="pg-filter" class="pg-filter-select">
+              <option value="">{{allPgVersions}}</option>
+              {{pgFilterOptionsHtml}}
+            </select>
+          </div>
+        </div>
+
+        <div class="tag-bar" id="tag-chips" role="group" aria-label="{{tagFilterAria}}">
+          <button type="button" class="tag-chip is-active" data-tag="" aria-pressed="true">{{allTagsLabel}} <span class="chip-count">{{extCount}}</span></button>
+          {{tagChipsHtml}}
+        </div>
+
+        <div class="toolbar-secondary">
+          <div class="toolbar-controls">
+            <div class="inline-select">
+              <label for="sort-select">{{sortLabel}}</label>
+              <select id="sort-select" name="sort">
+                {{sortOptionsHtml}}
+              </select>
+            </div>
+            <div class="inline-select">
+              <label for="req-filter">{{reqFilterLabel}}</label>
+              <select id="req-filter" name="req-filter">
+                {{reqFilterOptionsHtml}}
+              </select>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <button id="reset-filters" class="btn-ghost" type="button" hidden>{{resetFilters}}</button>
+            <div class="view-toggle" id="view-toggle" role="group" aria-label="{{viewModeAria}}">
+              <button type="button" class="view-btn is-active" data-view="grid" aria-pressed="true">{{viewGrid}}</button>
+              <button type="button" class="view-btn" data-view="list" aria-pressed="false">{{viewList}}</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="catalog-hint" role="note"><strong>{{catalogHintTitle}}<span id="catalog-count">{{catalogCountText}}</span></strong><p>{{catalogHintBody}}</p>{{metadataCollectedNoteHtml}}</div>
-      <div class="filters" aria-label="{{filtersAria}}">
-        <div class="filter-field filter-field--search">
-          <label for="search">{{searchLabel}}</label>
-          <input id="search" name="search" type="search" autocomplete="off" placeholder="{{searchPlaceholder}}">
+      <div id="external-match-banner" class="external-match-banner" role="status" aria-live="polite" hidden>
+        <div class="external-match-content">
+          <strong class="external-match-title">{{externalMatchBannerTitle}}</strong>
+          <ul id="external-match-list" class="external-match-list"></ul>
         </div>
-        <div class="filter-field">
-          <label for="pg-filter">{{pgFilterLabel}}</label>
-          <select id="pg-filter" name="pg-filter">
-            <option value="">{{allPgVersions}}</option>
-            {{pgFilterOptionsHtml}}
-          </select>
-        </div>
+        <a id="external-match-link" class="btn-secondary" href="./cli.html#landscape-heading">{{externalMatchBannerLink}} →</a>
       </div>
 
-      <div id="status" class="status" role="status" aria-live="polite">{{catalogStatusText}}</div>
-      <p id="results-count" class="results-count" role="status" aria-live="polite">{{resultsCountText}}</p>
+      <div class="results-meta">
+        <p id="results-count" class="results-count" role="status" aria-live="polite">{{resultsCountText}}</p>
+        <div id="status" class="status" role="status" aria-live="polite">{{catalogStatusText}}</div>
+      </div>
+
       <div id="empty-state" class="empty-state" role="status" hidden>{{catalogEmptyFiltered}}</div>
       <div id="extensions" class="extension-grid">
         {{extensionsHtml}}
@@ -73,82 +142,75 @@
       {{cliHomeTeaserHtml}}
     </section>
 
-    <section class="landscape-section" aria-labelledby="landscape-heading">
-      <div class="section-heading">
-        <div>
-          <h2 id="landscape-heading">{{landscapeHeading}}</h2>
-        </div>
-      </div>
-      <p>{{landscapeIntro}}</p>
-
-      <p class="landscape-disclaimer">{{landscapeDisclaimer}}</p>
-
-      <div class="filters landscape-filters" aria-label="{{landscapeFiltersAria}}">
-        <div class="filter-field">
-          <label for="landscape-search">{{landscapeSearchLabel}}</label>
-          <input id="landscape-search" type="search" autocomplete="off" placeholder="{{landscapeSearchPlaceholder}}">
-        </div>
-        <div class="filter-field">
-          <label for="landscape-filter">{{landscapeFilterLabel}}</label>
-          <select id="landscape-filter">
-            <option value="">{{landscapeFilterAll}}</option>
-            {{landscapeFilterGroupsHtml}}
-          </select>
-        </div>
-        <div class="filter-field">
-          <label for="landscape-source-filter">{{landscapeSourceFilterLabel}}</label>
-          <select id="landscape-source-filter">
-            <option value="">{{landscapeSourceAll}}</option>
-            {{landscapeSourceOptionsHtml}}
-          </select>
-        </div>
-      </div>
-      <div id="landscape-status" class="status" role="status" aria-live="polite">{{landscapeStatusText}}</div>
-      <p id="landscape-count" class="results-count" role="status" aria-live="polite">{{landscapeCountText}}</p>
-      <p id="landscape-empty" class="empty-state" hidden>{{landscapeEmptyFiltered}}</p>
-      <div id="landscape-grid" class="extension-grid">
-        {{landscapeGridHtml}}
-      </div>
-    </section>
-
     <section class="info not-included-section" aria-labelledby="not-included-heading">
       {{notIncludedSectionHtml}}
     </section>
 
-    <section class="info" aria-labelledby="lifecycle-heading">
-      <p class="eyebrow">{{lifecycleEyebrow}}</p>
-      <h2 id="lifecycle-heading">{{lifecycleHeading}}</h2>
-      <p>{{lifecycleBodyHtml}}</p>
-      <div id="lifecycle-notice" class="lifecycle-notice" aria-live="polite">
-        {{lifecycleNoticeHtml}}
-      </div>
-    </section>
+    <div class="info-cards-grid">
+      <section class="info info-card" aria-labelledby="lifecycle-heading">
+        <p class="eyebrow">{{lifecycleEyebrow}}</p>
+        <h2 id="lifecycle-heading">{{lifecycleHeading}}</h2>
+        <p>{{lifecycleBodyHtml}}</p>
+        <div id="lifecycle-notice" class="lifecycle-notice" aria-live="polite">
+          {{lifecycleNoticeHtml}}
+        </div>
+      </section>
 
-    <section class="info" aria-labelledby="integrity-heading">
-      <p class="eyebrow">{{integrityEyebrow}}</p>
-      <h2 id="integrity-heading">{{integrityHeading}}</h2>
-      <p>{{integrityBody}}</p>
-      <pre><code>Get-FileHash .\downloaded-file.zip -Algorithm SHA256</code></pre>
-    </section>
+      <section class="info info-card" aria-labelledby="integrity-heading">
+        <p class="eyebrow">{{integrityEyebrow}}</p>
+        <h2 id="integrity-heading">{{integrityHeading}}</h2>
+        <p>{{integrityBody}}</p>
+        <div class="code-with-copy">
+          <pre><code>Get-FileHash .\downloaded-file.zip -Algorithm SHA256</code></pre>
+          <button class="copy-cmd-btn" type="button" data-copy-text="Get-FileHash .\downloaded-file.zip -Algorithm SHA256">{{copyCommand}}</button>
+        </div>
+      </section>
 
-    <section class="info" aria-labelledby="about-heading">
-      <p class="eyebrow">{{aboutEyebrow}}</p>
-      <h2 id="about-heading">{{aboutHeading}}</h2>
-      <p>{{aboutBody}}</p>
-    </section>
+      <section class="info info-card info-card--wide" aria-labelledby="about-heading">
+        <p class="eyebrow">{{aboutEyebrow}}</p>
+        <h2 id="about-heading">{{aboutHeading}}</h2>
+        <p>{{aboutBody}}</p>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="shell">
-      <a href="https://github.com/pgextwin">{{footerGithub}}</a>
-      <a href="https://github.com/pgextwin/catalog">{{footerCatalog}}</a>
-      <a href="./cli.html">{{footerCli}}</a>
+      <div class="footer-links">
+        <a href="https://github.com/pgextwin">{{footerGithub}}</a>
+        <a href="https://github.com/pgextwin/catalog">{{footerCatalog}}</a>
+        <a href="./cli.html">{{footerCli}}</a>
+      </div>
       <section class="release-limitations" role="note" aria-labelledby="release-limitations-title">
         <h2 id="release-limitations-title">{{releaseLimitationsTitle}}</h2>
         <p>{{releaseLimitationsBody}}</p>
       </section>
     </div>
   </footer>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div class="dialog-title-group">
+          <h2 id="detail-dialog-title" class="dialog-title"></h2>
+          <div id="detail-dialog-badges" class="dialog-badges"></div>
+        </div>
+        <div class="dialog-header-actions">
+          <button id="dialog-prev" class="icon-btn" type="button" aria-label="{{prevExtension}}" title="{{prevExtension}}">‹</button>
+          <button id="dialog-next" class="icon-btn" type="button" aria-label="{{nextExtension}}" title="{{nextExtension}}">›</button>
+          <button id="dialog-close" class="icon-btn dialog-close-btn" type="button" aria-label="{{closeDialogAria}}" title="{{closeDialogAria}}">×</button>
+        </div>
+      </header>
+      <div id="detail-dialog-tabs" class="dialog-tabs" role="tablist" hidden>
+        <button type="button" role="tab" class="dialog-tab is-active" data-tab="downloads" aria-selected="true">{{tabDownloads}}</button>
+        <button type="button" role="tab" class="dialog-tab" data-tab="metadata" aria-selected="false">{{tabMetadata}}</button>
+        <button type="button" role="tab" class="dialog-tab" data-tab="ci" aria-selected="false">{{tabCi}}</button>
+      </div>
+      <div id="detail-dialog-body" class="dialog-body"></div>
+    </div>
+  </dialog>
+
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="../site.js" defer></script>
 </body>

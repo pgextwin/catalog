@@ -15,18 +15,16 @@ function commandLines(html, usageOnly = false) {
     .map(line => line.slice(commandPrefix.length));
 }
 
-function stripPrerenderedDataGrids(homeHtml) {
-  // In C1, #extensions and #landscape-grid are statically pre-rendered in home HTML
-  // (where extension cards legitimately show SPDX SBOM / Grype / attestation fields).
-  // Strip only those two data grid containers before testing the surrounding page chrome
-  // against the CLI prohibited-terminology regex.
-  return homeHtml
+function stripPrerenderedDataGrids(html) {
+  // Strip statically pre-rendered catalog / landscape data grid containers before testing
+  // the surrounding page chrome against the CLI prohibited-terminology regex.
+  return html
     .replace(
       /<div id="extensions" class="extension-grid">[\s\S]*?(?=<section class="cli-home-teaser")/,
       '<div id="extensions" class="extension-grid"></div></section>'
     )
     .replace(
-      /<div id="landscape-grid" class="extension-grid">[\s\S]*?(?=<section class="info" aria-labelledby="lifecycle-heading")/,
+      /<div id="landscape-grid" class="[^"]*">[\s\S]*?(?=<section aria-labelledby="commands-heading")/,
       '<div id="landscape-grid" class="extension-grid"></div></section>'
     );
 }
@@ -103,7 +101,7 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
   assert.ok(page.includes('oracle_fdw 2.9.0') && page.includes('pg_show_plans 2.1.8') &&
     page.includes('pg_trickle 0.108.3'), 'External ZIP coverage omitted');
 
-  assert.ok(!prohibited.test(page), 'CLI exposes internal terminology (' + locale + ')');
+  assert.ok(!prohibited.test(stripPrerenderedDataGrids(page)), 'CLI chrome exposes internal terminology (' + locale + ')');
   assert.ok(!prohibited.test(stripPrerenderedDataGrids(home)), 'home chrome exposes internal terminology (' + locale + ')');
 
   const notes = elements(page, 'article').filter(x => hasClass(x, 'cli-note-block'));
@@ -122,8 +120,10 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
     assert.match(textContent(caution), explanation, 'CLI limitation omitted');
   }
 
-  for (const id of ['extensions', 'search', 'pg-filter', 'landscape-grid',
-    'landscape-filter', 'landscape-source-filter', 'lifecycle-notice']) {
-    assert.ok(home.includes('id="' + id + '"'), 'Dynamic catalog DOM target lost: ' + id);
+  for (const id of ['extensions', 'search', 'pg-filter', 'tag-chips', 'sort-select', 'req-filter', 'lifecycle-notice', 'detail-dialog']) {
+    assert.ok(home.includes('id="' + id + '"'), 'Dynamic home catalog DOM target lost: ' + id);
+  }
+  for (const id of ['landscape-grid', 'landscape-search', 'landscape-filter', 'landscape-source-filter', 'detail-dialog']) {
+    assert.ok(page.includes('id="' + id + '"'), 'Dynamic CLI landscape DOM target lost: ' + id);
   }
 }

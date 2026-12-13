@@ -18,6 +18,7 @@
   "cliReleasePath": "site/cli-release.json",
   "catalogMetadataPath": "site/snapshots/catalog-metadata.json",
   "landscapeDecisionsPath": "site/data/landscape-decisions.json",
+  "extensionTagsPath": "site/data/extension-tags.json",
   "cliContentPath": "site/data/cli-content.json",
   "notIncludedPath": "site/data/not-included.json",
   "translationsDir": "site/i18n",

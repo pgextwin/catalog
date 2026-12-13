@@ -94,10 +94,10 @@ function extractTagSequence(html) {
 }
 
 function splitSectionsById(html, prefix, className) {
-  // Extract each <article class="..."><details class="<className>" ... id="<prefix><name>">...</details></article>
+  // Extract each <article ...>...<details class="<className>" ... id="<prefix><name>">...</details></article>
   const map = new Map();
   const re = new RegExp(
-    `<article\\b[^>]*>\\s*<details\\b[^>]*class="[^"]*\\b${className}\\b[^"]*"[^>]*id="${prefix}([^"]+)"[^>]*>([\\s\\S]*?)<\\/details>\\s*<\\/article>`,
+    `<article\\b[^>]*>[\\s\\S]*?<details\\b[^>]*class="[^"]*\\b${className}\\b[^"]*"[^>]*id="${prefix}([^"]+)"[^>]*>([\\s\\S]*?)<\\/details>\\s*<\\/article>`,
     "g"
   );
   let m;
@@ -410,9 +410,15 @@ function main() {
     assert.ok(!siteJsCode.includes("raw.githubusercontent.com"), "site.js must not reference raw.githubusercontent.com");
     assert.ok(!siteJsCode.includes("api.github.com"), "site.js must not reference api.github.com");
     for (const [lang, cliHtml] of [["en", enCliHtml], ["ja", jaCliHtml]]) {
-      assert.ok(!/<script\b/i.test(cliHtml), `CLI page must have 0 script tags (${lang})`);
+      assert.ok(cliHtml.includes(`data-filters-url="../${filtersFilename}"`), `CLI page missing single filters URL (${lang})`);
       assert.ok(cliHtml.includes('href="../styles.css"'), `CLI page must use relative CSS (${lang})`);
+      assert.ok(cliHtml.includes('src="../site.js"'), `CLI page must use shared site.js (${lang})`);
+      assert.ok(!cliHtml.includes("raw.githubusercontent.com"), `Unexpected raw.githubusercontent.com fetch ref on CLI (${lang})`);
+      const cliScripts = [...cliHtml.matchAll(/<script\b[^>]*>/gi)];
+      assert.equal(cliScripts.length, 1, `Expected exactly 1 script tag on ${lang}/cli.html`);
     }
+    assert.ok(!enHtml.includes('id="landscape-grid"'), "Home EN must not duplicate landscape grid");
+    assert.ok(!jaHtml.includes('id="landscape-grid"'), "Home JA must not duplicate landscape grid");
     const enCliTags = extractTagSequence(enCliHtml);
     const jaCliTags = extractTagSequence(jaCliHtml);
     assert.deepEqual(enCliTags, jaCliTags, "EN and JA CLI pages must have identical tag sequence");
@@ -593,10 +599,10 @@ function main() {
     };
   });
 
-  // 5. Landscape (68 displayed, 56 registry, external 24+3, bundle & license exclusions)
+  // 5. Landscape (68 displayed on CLI page, 56 registry, external 22+3, bundle & license exclusions)
   runCheck("landscape_68_and_external_routes_parity", () => {
-    const enLand = splitSectionsById(enHtml, "landscape-", "landscape-collapse");
-    const jaLand = splitSectionsById(jaHtml, "landscape-", "landscape-collapse");
+    const enLand = splitSectionsById(enCliHtml, "landscape-", "landscape-collapse");
+    const jaLand = splitSectionsById(jaCliHtml, "landscape-", "landscape-collapse");
     assert.equal(enLand.size, 68);
     assert.equal(jaLand.size, 68);
     assert.deepEqual([...enLand.keys()].sort(), [...expectedLandscapeIds].sort());
@@ -650,6 +656,20 @@ function main() {
     assert.deepEqual(hintByRepo.map((x) => x.name), ["pg_hint_plan"]);
     const repackByRepo = siteJs.filterExtensions(filtersData.extensions, { lang: "ja", query: "reorg/pg_repack" });
     assert.deepEqual(repackByRepo.map((x) => x.name), ["pg_repack"]);
+
+    // Purpose tag, requirement filter, sort, and external CLI suggestion logic
+    const searchAi = siteJs.filterExtensions(filtersData.extensions, { lang: "en", tag: "search-ai" }).map((x) => x.name);
+    assert.ok(searchAi.includes("vector") && searchAi.includes("pg_bigm"), "search-ai tag must include vector and pg_bigm");
+    const noPreload = siteJs.filterExtensions(filtersData.extensions, { lang: "en", req: "no-preload" });
+    assert.ok(noPreload.length > 0 && noPreload.every((x) => x.preload === "none"));
+    const sortedDesc = siteJs.sortExtensions(filtersData.extensions, "name-desc");
+    assert.equal(sortedDesc[0].name, "wal2json");
+    const sortedRel = siteJs.sortExtensions(filtersData.extensions, "upstream-release");
+    assert.ok(sortedRel[0].upstreamReleaseDate >= sortedRel[1].upstreamReleaseDate);
+    const postgisMatches = siteJs.findExternalCliMatches(filtersData.landscape, "postgis", "en").map((x) => x.name);
+    assert.ok(postgisMatches.includes("postgis"), "External CLI suggest must find postgis");
+    const externalOnlyLand = siteJs.filterLandscape(filtersData.landscape, { lang: "en", quickGroup: "external" });
+    assert.ok(externalOnlyLand.length >= 10);
 
     // PG14 filter: no extension is available on PG14 anymore (PG14 EOL 2026-11-12;
     // pg_store_plans and pg_variables, the last PG14 carriers, moved to central rows covering PG15-18)
@@ -759,8 +779,8 @@ function main() {
 
     const enExt = splitSectionsById(enHtml, "extension-", "extension-collapse");
     const jaExt = splitSectionsById(jaHtml, "extension-", "extension-collapse");
-    const enLand = splitSectionsById(enHtml, "landscape-", "landscape-collapse");
-    const jaLand = splitSectionsById(jaHtml, "landscape-", "landscape-collapse");
+    const enLand = splitSectionsById(enCliHtml, "landscape-", "landscape-collapse");
+    const jaLand = splitSectionsById(jaCliHtml, "landscape-", "landscape-collapse");
 
     for (const { ext } of distRecords) {
       const upMeta = metaDoc.upstreamRepositories[ext.upstream.repository];

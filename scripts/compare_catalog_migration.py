@@ -758,26 +758,24 @@ def _rendered_site_comparison(
         class_name="extension-collapse",
         prefix="extension-",
     )
-    before_land_en = _extract_card_ids(
-        before_files.get("en/index.html", b"").decode("utf-8", errors="replace"),
-        class_name="landscape-collapse",
-        prefix="landscape-",
-    )
-    before_land_ja = _extract_card_ids(
-        before_files.get("ja/index.html", b"").decode("utf-8", errors="replace"),
-        class_name="landscape-collapse",
-        prefix="landscape-",
-    )
-    after_land_en = _extract_card_ids(
-        after_files.get("en/index.html", b"").decode("utf-8", errors="replace"),
-        class_name="landscape-collapse",
-        prefix="landscape-",
-    )
-    after_land_ja = _extract_card_ids(
-        after_files.get("ja/index.html", b"").decode("utf-8", errors="replace"),
-        class_name="landscape-collapse",
-        prefix="landscape-",
-    )
+    def _extract_landscape_ids(files_map: dict[str, bytes], lang: str) -> list[str]:
+        ids = _extract_card_ids(
+            files_map.get(f"{lang}/cli.html", b"").decode("utf-8", errors="replace"),
+            class_name="landscape-collapse",
+            prefix="landscape-",
+        )
+        if ids:
+            return ids
+        return _extract_card_ids(
+            files_map.get(f"{lang}/index.html", b"").decode("utf-8", errors="replace"),
+            class_name="landscape-collapse",
+            prefix="landscape-",
+        )
+
+    before_land_en = _extract_landscape_ids(before_files, "en")
+    before_land_ja = _extract_landscape_ids(before_files, "ja")
+    after_land_en = _extract_landscape_ids(after_files, "en")
+    after_land_ja = _extract_landscape_ids(after_files, "ja")
     rendered_registry_ids = sorted(after_state["identities"])
     rendered_ids_equal = (
         before_ext_en == before_ext_ja == after_ext_en == after_ext_ja
@@ -816,7 +814,7 @@ def _rendered_site_comparison(
         norm_files = normalized.get("files")
         if isinstance(norm_files, dict):
             remapped = {}
-            commit_bound = {filters_name, "en/index.html", "ja/index.html"}
+            commit_bound = {filters_name, "en/index.html", "ja/index.html", "en/cli.html", "ja/cli.html"}
             for rel, meta in norm_files.items():
                 key = "__FILTERS_FILE__" if filters_name and rel == filters_name else rel
                 entry = copy.deepcopy(meta)
