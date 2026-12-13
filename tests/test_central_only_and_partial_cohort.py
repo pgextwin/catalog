@@ -439,7 +439,7 @@ class PartialCohortFeedV3Tests(unittest.TestCase):
                 root, head_sha, load_admission=admissions, excluded_partial_cohort=excluded
             )
             self.assertEqual(excluded, [])
-            self.assertEqual(len(feed["extensions"]), 51)
+            self.assertEqual(len(feed["extensions"]), 52)
             synth = next(e for e in feed["extensions"] if e["extension"] == "pg_synth_central")
             self.assertEqual(synth["origin"], "central")
             latest = next(
