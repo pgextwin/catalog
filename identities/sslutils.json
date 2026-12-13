@@ -17,10 +17,13 @@
     "ledgerPath": "packages/sslutils.json"
   },
   "research": {
-    "lastReviewed": "2026-12-12",
+    "lastReviewed": "2026-12-13",
     "evidenceUrls": [
       "https://github.com/pgextwin/build/releases/tag/sslutils/v1.4.2-windows.1",
-      "https://github.com/EnterpriseDB/sslutils"
+      "https://github.com/EnterpriseDB/sslutils",
+      "https://www.postgresql.org/applications-v2.xml",
+      "https://www.enterprisedb.com/docs/pem/latest/pem_rel_notes/pem_10.6.1_rel_notes/",
+      "https://www.enterprisedb.com/docs/repos/getting_started/with_cli/adding_edb_repositories/"
     ],
     "windowsBinarySources": []
   }
