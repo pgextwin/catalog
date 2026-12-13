@@ -1,0 +1,616 @@
+{
+  "credcheck:lastlog-bgworker-and-view:f46acff5338fc5abcde93dc9759a155ac07ce1aad7797cf28db25b5a25c4338d": {
+    "extension": "credcheck",
+    "scenarioId": "lastlog-bgworker-and-view",
+    "sourceEn": "Enables credcheck.lastlog = on, performs a clean server restart, and verifies pg_lastlog records both boot markers and the shutdown marker written by lastlog_bgworker_main's before_shmem_exit handler backed by the Win32 file-mapped store.",
+    "sourceBlobSha256": "f46acff5338fc5abcde93dc9759a155ac07ce1aad7797cf28db25b5a25c4338d",
+    "ja": "credcheck.lastlog = onを有効にしてクリーンなサーバー再起動を行い、Win32ファイルマップドストアを基盤とするlastlog_bgworker_mainのbefore_shmem_exitハンドラーによって書き込まれる起動マーカーおよびシャットダウンマーカーがpg_lastlogに記録されることを検証します。"
+  },
+  "credcheck:password-history-reuse-and-auth-ban:53b32287cd5a61e7912dd726fc609dd775f9b28b64dd2f53b46a3ffe1fb47dd4": {
+    "extension": "credcheck",
+    "scenarioId": "password-history-reuse-and-auth-ban",
+    "sourceEn": "Verifies Win32 file-mapped password history persistence across a clean server restart (credcheck.password_reuse_history, pg_password_history view, reuse rejection, and pg_password_history_reset()) plus authentication failure tracking (credcheck_record_auth_failure(), credcheck_is_banned(), pg_banned_role, and pg_banned_role_reset()).",
+    "sourceBlobSha256": "53b32287cd5a61e7912dd726fc609dd775f9b28b64dd2f53b46a3ffe1fb47dd4",
+    "ja": "クリーンなサーバー再起動をまたぐWin32ファイルマッピングによるパスワード履歴の永続化（credcheck.password_reuse_history、pg_password_historyビュー、再利用拒否、pg_password_history_reset()）と、認証失敗の追跡（credcheck_record_auth_failure()、credcheck_is_banned()、pg_banned_role、pg_banned_role_reset()）を検証します。"
+  },
+  "credcheck:preload-policy-and-pg-check-password:299565e29d9f3b0ef60bb5607d13ec57fcb84ff468b4180e3882475f605ae8c0": {
+    "extension": "credcheck",
+    "scenarioId": "preload-policy-and-pg-check-password",
+    "sourceEn": "Preloads credcheck via shared_preload_libraries, runs CREATE EXTENSION credcheck verifying SQL version 6.0.0, enforces username and password policy GUCs on CREATE USER and pg_check_password(), and verifies both policy rejection and acceptance.",
+    "sourceBlobSha256": "299565e29d9f3b0ef60bb5607d13ec57fcb84ff468b4180e3882475f605ae8c0",
+    "ja": "shared_preload_librariesでcredcheckを事前ロードし、CREATE EXTENSION credcheckでSQLバージョン6.0.0を確認したうえで、CREATE USERおよびpg_check_password()に対するユーザー名・パスワードポリシーGUCの適用と、ポリシー違反の拒否・適合の受理を検証します。"
+  },
+  "duckdb_fdw:duckdb-fdw-runtime-and-foreign-table-query:2d1b9af66dd4f8863e33e0ae3669112bac9b4ed0225bfca7205816926ce24138": {
+    "extension": "duckdb_fdw",
+    "scenarioId": "duckdb-fdw-runtime-and-foreign-table-query",
+    "sourceEn": "Creates SQL version 2.0.2 without preloading, verifies duckdb_fdw_version() against pinned DuckDB v2.0.1 and runtime compatibility status, executes DDL/DML via duckdb_execute(), and queries rows through a DuckDB foreign table.",
+    "sourceBlobSha256": "2d1b9af66dd4f8863e33e0ae3669112bac9b4ed0225bfca7205816926ce24138",
+    "ja": "事前ロードなしでSQLバージョン2.0.2を作成し、duckdb_fdw_version()がピン留めされたDuckDB v2.0.1と一致することおよびランタイム互換性ステータスを確認したうえで、duckdb_execute()でDDL/DMLを実行し、DuckDB外部テーブル経由で行を照会します。"
+  },
+  "h3:h3-indexing-hierarchy-and-grid-traversal:f5a267a7584815c1af2eb030f72ecaa9b61d4b0ef6660416af8511fb2ff65c89": {
+    "extension": "h3",
+    "scenarioId": "h3-indexing-hierarchy-and-grid-traversal",
+    "sourceEn": "Creates h3 without preloading, verifies installed extension version and h3_get_extension_version(), and exercises coordinate indexing, cell inspection, hierarchy parent lookup, and grid disk/distance queries.",
+    "sourceBlobSha256": "f5a267a7584815c1af2eb030f72ecaa9b61d4b0ef6660416af8511fb2ff65c89",
+    "ja": "事前ロードなしでh3を作成し、導入済み拡張バージョンとh3_get_extension_version()を確認したうえで、座標インデックス化・セル検査・親セル階層参照・グリッドディスクおよび距離クエリを検証します。"
+  },
+  "http:http-curlopt-guc-and-utilities:6aa7c0c4541be619c35be6a0dbc70d25e32daf7e4affa2d9021d433ab5805340": {
+    "extension": "http",
+    "scenarioId": "http-curlopt-guc-and-utilities",
+    "sourceEn": "Verifies urlencode(varchar), urlencode(jsonb), text_to_bytea/bytea_to_text, http_set_curlopt/http_list_curlopt/http_reset_curlopt, and http.CURLOPT_TIMEOUT_MS GUC behavior.",
+    "sourceBlobSha256": "6aa7c0c4541be619c35be6a0dbc70d25e32daf7e4affa2d9021d433ab5805340",
+    "ja": "urlencode(varchar)、urlencode(jsonb)、text_to_bytea／bytea_to_text、http_set_curlopt／http_list_curlopt／http_reset_curlopt、およびhttp.CURLOPT_TIMEOUT_MS GUCの動作を検証します。"
+  },
+  "http:http-loopback-methods-and-headers:2f9752e8fbbc7702bbbdd78ee8281ae89119b301d6333cce142d1b65b56849c4": {
+    "extension": "http",
+    "scenarioId": "http-loopback-methods-and-headers",
+    "sourceEn": "Creates SQL version 1.7 without preloading, starts a local loopback HTTP test server, and verifies http_get, http_post, http_put, http_patch, http_delete, http_head, custom request/response header parsing, and binary round-trips.",
+    "sourceBlobSha256": "2f9752e8fbbc7702bbbdd78ee8281ae89119b301d6333cce142d1b65b56849c4",
+    "ja": "プリロードなしでSQLバージョン1.7の拡張機能を作成し、ローカルのループバックHTTPテストサーバーを起動して、http_get、http_post、http_put、http_patch、http_delete、http_head、カスタムのリクエスト／レスポンスヘッダー解析、およびバイナリの往復処理を検証します。"
+  },
+  "hypopg:hypothetical-index-changes-plan:4273c885497816d01ba8b8f5fce5683f3488c4773ab9ecaa7fd0127a3a07aa44": {
+    "extension": "hypopg",
+    "scenarioId": "hypothetical-index-changes-plan",
+    "sourceEn": "Create a hypothetical index in the same backend, verify EXPLAIN changes from Seq Scan to Index Scan with no physical index, and verify reset restores the baseline.",
+    "sourceBlobSha256": "4273c885497816d01ba8b8f5fce5683f3488c4773ab9ecaa7fd0127a3a07aa44",
+    "ja": "同じセッションで仮想インデックスを作成し、実体のインデックスなしでEXPLAINがSeq ScanからIndex Scanへ変化し、リセット後は元の実行計画に戻ることを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "index_advisor:default-install-and-upgrade-chain:e8b382ff57240223ea91b0b8c42c22c61de672de450995dfa7501fa261ec8a2e": {
+    "extension": "index_advisor",
+    "scenarioId": "default-install-and-upgrade-chain",
+    "sourceEn": "Stages SHA-256-verified hypopg 1.4.6 from pgextwin/build, verifies unversioned CREATE EXTENSION index_advisor CASCADE resolves 0.1.0 -> 0.2.1, and verifies explicit 0.1.0 installation followed by ALTER EXTENSION index_advisor UPDATE reaches 0.2.1.",
+    "sourceBlobSha256": "e8b382ff57240223ea91b0b8c42c22c61de672de450995dfa7501fa261ec8a2e",
+    "ja": "pgextwin/buildのhypopg 1.4.6をSHA-256で照合して配置し、バージョンを指定しないCREATE EXTENSION index_advisor CASCADEが0.1.0から0.2.1までの経路をたどること、および0.1.0を明示的に導入してALTER EXTENSION index_advisor UPDATEを実行すると0.2.1になることを確認します。"
+  },
+  "index_advisor:index-recommendation-and-regression-suite:3b82dba0db3d15dcf4683924cc110e8582e900e619b5d998bf66aa23d8dc1ea3": {
+    "extension": "index_advisor",
+    "scenarioId": "index-recommendation-and-regression-suite",
+    "sourceEn": "Verifies single-table and multi-index join recommendations with cost reduction, non-btree json column tolerance, schema-qualified hypopg_reset() when hypopg is outside search_path, unrelated prepared statement preservation, comment and semicolon handling, unknown parameter type reporting, and PostgREST CTE queries.",
+    "sourceBlobSha256": "3b82dba0db3d15dcf4683924cc110e8582e900e619b5d998bf66aa23d8dc1ea3",
+    "ja": "単一テーブルと複数のインデックスを使う結合でのインデックス推奨とコスト低下、B-treeに対応しないjson列の処理、hypopgがsearch_pathにない場合のスキーマ修飾付きhypopg_reset()、無関係なプリペアドステートメントの保持、コメントとセミコロンの処理、型が不明なパラメーターの報告、PostgRESTのCTEクエリを検証します。"
+  },
+  "odbc_fdw:query-localdb-through-odbc:ccc8ea9f5074dd17f0374f0c93cda1c95dfc40fb08a3b9186b300d7269cbd3e5": {
+    "extension": "odbc_fdw",
+    "scenarioId": "query-localdb-through-odbc",
+    "sourceEn": "Creates SQL extension version 0.5.2 and reads typed rows from a local SQL Server LocalDB instance through the Windows x64 ODBC Driver Manager.",
+    "sourceBlobSha256": "ccc8ea9f5074dd17f0374f0c93cda1c95dfc40fb08a3b9186b300d7269cbd3e5",
+    "ja": "SQL拡張機能バージョン0.5.2を作成し、Windows x64 ODBCドライバーマネージャー経由でローカルのSQL Server LocalDBインスタンスから型付きの行を読み取ることを検証します。"
+  },
+  "orafce:oracle-compat-last-day:fc5b1cd026e5b80f2547c50d94edcca52f2c87bcf54cedc831c0832a88c58b67": {
+    "extension": "orafce",
+    "scenarioId": "oracle-compat-last-day",
+    "sourceEn": "Validate Oracle last_day leap-year date handling",
+    "sourceBlobSha256": "fc5b1cd026e5b80f2547c50d94edcca52f2c87bcf54cedc831c0832a88c58b67",
+    "ja": "Oracle互換のlast_day関数がうるう年の日付を正しく扱うことを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "orafce:oracle-compat-nvl:e7a5e913074841acd6a5c38d56ceb36e1947fc62c1234ce4fa3f3d1c0e869007": {
+    "extension": "orafce",
+    "scenarioId": "oracle-compat-nvl",
+    "sourceEn": "Validate Oracle nvl null substitution",
+    "sourceBlobSha256": "e7a5e913074841acd6a5c38d56ceb36e1947fc62c1234ce4fa3f3d1c0e869007",
+    "ja": "Oracle互換のnvl関数がNULLを正しく置換することを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_bigm:gin-bigram-search:9709f666aa2a8fcf70c2e76545d893058110adc4c87074684445975bbc74aba8": {
+    "extension": "pg_bigm",
+    "scenarioId": "gin-bigram-search",
+    "sourceEn": "Builds a GIN index with gin_bigm_ops and verifies a LIKE/likequery bigram search returns the expected row.",
+    "sourceBlobSha256": "9709f666aa2a8fcf70c2e76545d893058110adc4c87074684445975bbc74aba8",
+    "ja": "gin_bigm_opsでGINインデックスを作成し、LIKE/likequeryによる2-gram検索が期待する行を返すことを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_cron:scheduled-job-executes:1f8b0efc2ff900a8eb60eeeebf3c57ebbb078a6eadda32d30199c8915607c0a2": {
+    "extension": "pg_cron",
+    "scenarioId": "scheduled-job-executes",
+    "sourceEn": "Schedules a one-second cron job in background-worker mode and verifies the job inserts a probe row.",
+    "sourceBlobSha256": "1f8b0efc2ff900a8eb60eeeebf3c57ebbb078a6eadda32d30199c8915607c0a2",
+    "ja": "バックグラウンドワーカーモードで1秒間隔のcronジョブを登録し、検証用の行が挿入されることを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_dbms_metadata:create-extension-and-metadata:a8703f5c26cd07079be509db4de364d944898fc13a945ff5f0680a7a575e8628": {
+    "extension": "pg_dbms_metadata",
+    "scenarioId": "create-extension-and-metadata",
+    "sourceEn": "Creates pg_dbms_metadata in a fresh PostgreSQL cluster without any native DLL and verifies extversion is 1.1.0, extnamespace is dbms_metadata, and extrelocatable is false.",
+    "sourceBlobSha256": "a8703f5c26cd07079be509db4de364d944898fc13a945ff5f0680a7a575e8628",
+    "ja": "新規PostgreSQLクラスタにネイティブDLLなしでpg_dbms_metadataを作成し、extversionが1.1.0、extnamespaceがdbms_metadata、extrelocatableがfalseであることを検証します。"
+  },
+  "pg_dbms_metadata:ddl-extraction-and-transform-params:c45204b67c84b25ac7d7b7b97c0ad1c50e9af5dece5f633245e9b897eae0db63": {
+    "extension": "pg_dbms_metadata",
+    "scenarioId": "ddl-extraction-and-transform-params",
+    "sourceEn": "Exercises dbms_metadata.get_ddl (TABLE, VIEW, FUNCTION), dbms_metadata.get_dependent_ddl (INDEX, CONSTRAINT), dbms_metadata.get_granted_ddl (ROLE_GRANT), and dbms_metadata.set_transform_param (SQLTERMINATOR on/DEFAULT), then cleans up with DROP EXTENSION pg_dbms_metadata.",
+    "sourceBlobSha256": "c45204b67c84b25ac7d7b7b97c0ad1c50e9af5dece5f633245e9b897eae0db63",
+    "ja": "dbms_metadata.get_ddl（TABLE・VIEW・FUNCTION）、dbms_metadata.get_dependent_ddl（INDEX・CONSTRAINT）、dbms_metadata.get_granted_ddl（ROLE_GRANT）、dbms_metadata.set_transform_param（SQLTERMINATORのon/DEFAULT）の動作を検証し、DROP EXTENSION pg_dbms_metadataによる後片付けを確認します。"
+  },
+  "pg_failover_slots:preload-library-start-worker:36adfe019aa5f81977822858e29a1404645225238a6636d98314a9a7bd13f5a7": {
+    "extension": "pg_failover_slots",
+    "scenarioId": "preload-library-start-worker",
+    "sourceEn": "Starts PostgreSQL with shared preload, confirms the pg_failover_slots worker starts, the pg_failover_slots.version GUC is visible, and the server log records the worker start. No CREATE EXTENSION: this is a shared-preload library with no SQL extension.",
+    "sourceBlobSha256": "36adfe019aa5f81977822858e29a1404645225238a6636d98314a9a7bd13f5a7",
+    "ja": "事前ロードを有効にしてPostgreSQLを起動し、ワーカーの起動、設定項目pg_failover_slots.versionの参照、サーバーログの起動記録を確認します。このライブラリは事前ロードで動作し、CREATE EXTENSIONは不要です。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_hint_plan:hint-table-compatibility-pg15-16:9a107cc199473d263b2115ea20a733652da583a3674de840d4fc6675968fdae9": {
+    "extension": "pg_hint_plan",
+    "scenarioId": "hint-table-compatibility-pg15-16",
+    "sourceEn": "Exercises the PostgreSQL 15-16 query-jumble and hint-table compatibility path and verifies it produces an execution plan.",
+    "sourceBlobSha256": "9a107cc199473d263b2115ea20a733652da583a3674de840d4fc6675968fdae9",
+    "ja": "PostgreSQL 15〜16のクエリジャンブルおよびヒントテーブル互換経路を実行し、実行計画が生成されることを検証します。"
+  },
+  "pg_hint_plan:planner-hints-applied:ff4dbe94cc6d95081d2627426c8d054572906ab424bb415a09126289eafffb47": {
+    "extension": "pg_hint_plan",
+    "scenarioId": "planner-hints-applied",
+    "sourceEn": "Verifies SeqScan and IndexScan hints change the observed EXPLAIN plan to the requested scan shapes.",
+    "sourceBlobSha256": "ff4dbe94cc6d95081d2627426c8d054572906ab424bb415a09126289eafffb47",
+    "ja": "SeqScanとIndexScanのヒントにより、EXPLAINの実行計画が指定したスキャン方式へ変化することを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_incremental:create-extension-guc-and-sequence-pipeline:ae71a7c925eeacf0c70e7f60d040667fd25b2296d0f9f331d3eda72f224afebf": {
+    "extension": "pg_incremental",
+    "scenarioId": "create-extension-guc-and-sequence-pipeline",
+    "sourceEn": "Runs CREATE EXTENSION pg_incremental without preloading, verifies SQL version 1.6 (resolved via the bundled 1.0 -> 1.6 upgrade chain), verifies incremental.default_file_list_function GUC, and exercises incremental.create_sequence_pipeline, incremental.execute_pipeline, incremental.reset_pipeline, and incremental.drop_pipeline with schedule => NULL.",
+    "sourceBlobSha256": "ae71a7c925eeacf0c70e7f60d040667fd25b2296d0f9f331d3eda72f224afebf",
+    "ja": "事前ロードなしでCREATE EXTENSION pg_incrementalを実行し、SQLバージョン1.6（同梱の1.0 -> 1.6アップグレード経路で解決）とincremental.default_file_list_function GUCを確認した上で、schedule => NULLでincremental.create_sequence_pipeline、incremental.execute_pipeline、incremental.reset_pipeline、incremental.drop_pipelineの一連の動作を検証します。"
+  },
+  "pg_incremental:time-interval-and-file-list-pipelines:a55e36dc1449bc2cf64199bedc3ec577ffb5fb1cc44b04967e1e3d4682e269d5": {
+    "extension": "pg_incremental",
+    "scenarioId": "time-interval-and-file-list-pipelines",
+    "sourceEn": "Exercises incremental.create_time_interval_pipeline, incremental.create_file_list_pipeline with a custom SQL list function, incremental.skip_file, incremental.alter_file_list_pipeline, parallel job execution via CALL incremental.execute_pipeline(name, job_index), and clean DROP EXTENSION pg_incremental.",
+    "sourceBlobSha256": "a55e36dc1449bc2cf64199bedc3ec577ffb5fb1cc44b04967e1e3d4682e269d5",
+    "ja": "incremental.create_time_interval_pipeline、カスタムSQLリスト関数を用いたincremental.create_file_list_pipeline、incremental.skip_file、incremental.alter_file_list_pipeline、CALL incremental.execute_pipeline(name, job_index)による並列ジョブ実行、およびDROP EXTENSION pg_incrementalの正常終了を検証します。"
+  },
+  "pg_incremental:upgrade-1-4-to-1-6:261d9a6cdea1e8e5494a4a4418c9756ec4d895093e765ef04072f7afc02730de": {
+    "extension": "pg_incremental",
+    "scenarioId": "upgrade-1-4-to-1-6",
+    "sourceEn": "Installs pg_incremental VERSION '1.4', runs ALTER EXTENSION pg_incremental UPDATE TO '1.5' and UPDATE TO '1.6', verifies upgraded columns and parallel file list pipeline execution, and cleans up with DROP EXTENSION pg_incremental.",
+    "sourceBlobSha256": "261d9a6cdea1e8e5494a4a4418c9756ec4d895093e765ef04072f7afc02730de",
+    "ja": "pg_incremental VERSION '1.4'をインストールし、ALTER EXTENSION pg_incremental UPDATE TO '1.5'およびUPDATE TO '1.6'を実行して、アップグレード後の列構成と並列ファイルリストパイプライン実行、DROP EXTENSION pg_incrementalによる後片付けを検証します。"
+  },
+  "pg_ivm:immv-definition-retrievable:e87a0fc81a2ea25a8008cf8cde343dcb2b50c38997e4cab99701666221df98cb": {
+    "extension": "pg_ivm",
+    "scenarioId": "immv-definition-retrievable",
+    "sourceEn": "Verifies pgivm.get_immv_def returns the definition of the created IMMV.",
+    "sourceBlobSha256": "e87a0fc81a2ea25a8008cf8cde343dcb2b50c38997e4cab99701666221df98cb",
+    "ja": "pgivm.get_immv_defが作成済みIMMVの定義を返すことを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_ivm:immv-reflects-dml:0067bf76102073011b98b57f9108281617ec25b8f7b5c67af22dc441c477cb42": {
+    "extension": "pg_ivm",
+    "scenarioId": "immv-reflects-dml",
+    "sourceEn": "Creates an IMMV and verifies INSERT, UPDATE, and DELETE changes are reflected immediately in its rows and aggregate values.",
+    "sourceBlobSha256": "0067bf76102073011b98b57f9108281617ec25b8f7b5c67af22dc441c477cb42",
+    "ja": "IMMVを作成し、INSERT・UPDATE・DELETEの変更が行と集計値に即時反映されることを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_partman:bgw-automatic-partition-replenishment:059cc6ad03f7c3f757c031ec94539749b88ef8d8cb0c3d25d709c26d3044724e": {
+    "extension": "pg_partman",
+    "scenarioId": "bgw-automatic-partition-replenishment",
+    "sourceEn": "Preload optional Windows background worker and verify an unprivileged maintenance role automatically replenishes a deliberately removed partition on PostgreSQL 14–18.",
+    "sourceBlobSha256": "059cc6ad03f7c3f757c031ec94539749b88ef8d8cb0c3d25d709c26d3044724e",
+    "ja": "PostgreSQL 14〜18で任意機能のWindowsバックグラウンドワーカーを事前ロードし、非管理者の保守ロールが削除済みの子パーティションを自動補充することを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_partman:partition-maintenance-routing:944ff7b2f5fa384317fcb173821bae8752a6f37e3023fa59dd85448b103518fd": {
+    "extension": "pg_partman",
+    "scenarioId": "partition-maintenance-routing",
+    "sourceEn": "Create and maintain a time-partitioned parent, verify routed INSERTs and child partitions",
+    "sourceBlobSha256": "944ff7b2f5fa384317fcb173821bae8752a6f37e3023fa59dd85448b103518fd",
+    "ja": "日付パーティションを作成・保守し、INSERTの子テーブルへの振り分けと子パーティションを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_partman:sql-without-preload:546deefcc5311cfd272bcae30de2fa9337e32793b3320b9486155fe1b801a356": {
+    "extension": "pg_partman",
+    "scenarioId": "sql-without-preload",
+    "sourceEn": "Verify SQL partition routing remains functional without loading the optional BGW DLL.",
+    "sourceBlobSha256": "546deefcc5311cfd272bcae30de2fa9337e32793b3320b9486155fe1b801a356",
+    "ja": "任意のBGW DLLをロードしなくても、SQLによるパーティション振り分けが正しく機能することを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_permissions:permission-target-and-diffs:076c0c78f6c9d142a03ab98260e67d9c9e603ae1c535f0a7389d3c60302212ee": {
+    "extension": "pg_permissions",
+    "scenarioId": "permission-target-and-diffs",
+    "sourceEn": "Creates pg_permissions, records desired privileges in public.permission_target, grants partial privileges, and verifies public.permission_diffs() detects both missing and extra grants.",
+    "sourceBlobSha256": "076c0c78f6c9d142a03ab98260e67d9c9e603ae1c535f0a7389d3c60302212ee",
+    "ja": "pg_permissionsを作成し、期待する権限をpublic.permission_targetに登録します。一部の権限を付与し、public.permission_diffs()が権限の不足と過剰を検出することを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_permissions:permission-views-reflect-grants:5fb8d1201fdedc4c3f5de718338857ee0cf26a5b3c9224e76c430699d07df161": {
+    "extension": "pg_permissions",
+    "scenarioId": "permission-views-reflect-grants",
+    "sourceEn": "Verifies public.schema_permissions and public.table_permissions reflect granted and ungranted privileges accurately.",
+    "sourceBlobSha256": "5fb8d1201fdedc4c3f5de718338857ee0cf26a5b3c9224e76c430699d07df161",
+    "ja": "public.schema_permissionsとpublic.table_permissionsに、付与済みの権限と付与されていない権限が正しく表示されることを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_profile:create-profile-and-list-local-server:60835e777b791b1bdfaf3af3dc07bfa881f518a865fa74f21a627da63a43a434": {
+    "extension": "pg_profile",
+    "scenarioId": "create-profile-and-list-local-server",
+    "sourceEn": "Creates pg_profile in a disposable database with dblink and plpgsql, verifies SQL version 4.16, and checks that show_servers() reports the enabled local server.",
+    "sourceBlobSha256": "60835e777b791b1bdfaf3af3dc07bfa881f518a865fa74f21a627da63a43a434",
+    "ja": "検証用データベースにdblinkとplpgsqlを用意してpg_profileを作成し、SQL版が4.16であることと、show_servers()に有効なローカルサーバーが表示されることを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_qualstats:predicate-statistics-collected:97939d42246de57c2f84e79e9a8aa941b8be0633b12d64593e0706e52d370148": {
+    "extension": "pg_qualstats",
+    "scenarioId": "predicate-statistics-collected",
+    "sourceEn": "Executes real predicates and verifies predicate rows are collected and exposed through both pg_qualstats and pg_qualstats_pretty.",
+    "sourceBlobSha256": "97939d42246de57c2f84e79e9a8aa941b8be0633b12d64593e0706e52d370148",
+    "ja": "実際の条件式を実行し、pg_qualstatsとpg_qualstats_prettyから統計行を取得できることを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_repack:table-repack-preserves-rows:f15ca2d815c4250ad07a6e7ff23b21dea59d480485c55481953272444c2292d8": {
+    "extension": "pg_repack",
+    "scenarioId": "table-repack-preserves-rows",
+    "sourceEn": "Runs pg_repack.exe against a real table and verifies row-count preservation and a changed relation filenode after the physical rewrite.",
+    "sourceBlobSha256": "f15ca2d815c4250ad07a6e7ff23b21dea59d480485c55481953272444c2292d8",
+    "ja": "実テーブルでpg_repack.exeを実行し、行数の保持と物理再編成後のfilenode変更を検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_show_plans:plans-function-and-view:2148a2e5ebb0fbd2f0b739cb45c5abe83acccf4be00f1e2051d328602c2abee4": {
+    "extension": "pg_show_plans",
+    "scenarioId": "plans-function-and-view",
+    "sourceEn": "Creates SQL version 2.1 under shared preload and invokes pg_show_plans() and pg_show_plans_q.",
+    "sourceBlobSha256": "2148a2e5ebb0fbd2f0b739cb45c5abe83acccf4be00f1e2051d328602c2abee4",
+    "ja": "事前ロードを有効にしてSQL版2.1を作成し、pg_show_plans()とpg_show_plans_qを呼び出します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_squeeze:autostart-and-stop-scheduler:4a9d50c64b739af8e042380e175bd22920b31316ff349199b36f1e98d7b7aaee": {
+    "extension": "pg_squeeze",
+    "scenarioId": "autostart-and-stop-scheduler",
+    "sourceEn": "Restarts the same cluster with scheduler autostart enabled, observes the worker in pg_stat_activity, then calls squeeze.stop_worker() and waits for the worker to exit.",
+    "sourceBlobSha256": "4a9d50c64b739af8e042380e175bd22920b31316ff349199b36f1e98d7b7aaee",
+    "ja": "同じクラスタでスケジューラーの自動起動を有効にして再起動します。pg_stat_activityでワーカーを確認し、squeeze.stop_worker()を呼び出して終了を待ちます。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_squeeze:squeeze-table-with-index-and-toast:c13e783677177a93d12670ec457673515b118ca0f7701872d238b31ded836736": {
+    "extension": "pg_squeeze",
+    "scenarioId": "squeeze-table-with-index-and-toast",
+    "sourceEn": "Creates SQL version 1.9 with shared preload and logical WAL, then runs the upstream table, clustering-index, and TOAST squeeze cases and checks that the data is intact.",
+    "sourceBlobSha256": "c13e783677177a93d12670ec457673515b118ca0f7701872d238b31ded836736",
+    "ja": "事前ロードとWALの論理レベルを有効にしてSQL版1.9を作成します。テーブル、クラスタリング用インデックス、TOASTを対象とする上流のテストを実行し、処理後もデータが保持されることを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_stat_monitor:preload-records-time-bucket:7804088453a894315b2b6533f635cfd78e58d5764d8136e4d0170669fb0cc058": {
+    "extension": "pg_stat_monitor",
+    "scenarioId": "preload-records-time-bucket",
+    "sourceEn": "Confirm preloaded monitor records a real query in query-time buckets",
+    "sourceBlobSha256": "7804088453a894315b2b6533f635cfd78e58d5764d8136e4d0170669fb0cc058",
+    "ja": "事前ロードした監視機能が実際のクエリを時間区間別に記録することを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_stat_monitor:stat-monitor-version:24311cd60e44c6b3f9c988ff812cb506e372d52c35ba609a471376b8a9e273f7": {
+    "extension": "pg_stat_monitor",
+    "scenarioId": "stat-monitor-version",
+    "sourceEn": "Verify extension version, query counters and shutdown cleanup",
+    "sourceBlobSha256": "24311cd60e44c6b3f9c988ff812cb506e372d52c35ba609a471376b8a9e273f7",
+    "ja": "拡張機能のバージョン、クエリ回数、終了時の後処理を確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_statviz:create-extension-and-metadata:af29dd35a570eb3e290ad44e9360c1ee7eefe7cfba97bc1c62311ebace2e6c9a": {
+    "extension": "pg_statviz",
+    "scenarioId": "create-extension-and-metadata",
+    "sourceEn": "Creates pg_statviz in a fresh PostgreSQL cluster and verifies extversion is 1.2, extnamespace is pgstatviz, and extrelocatable is false.",
+    "sourceBlobSha256": "af29dd35a570eb3e290ad44e9360c1ee7eefe7cfba97bc1c62311ebace2e6c9a",
+    "ja": "新規PostgreSQLクラスターでpg_statvizを作成し、extversionが1.2、extnamespaceがpgstatviz、extrelocatableがfalseであることを検証します。"
+  },
+  "pg_statviz:snapshot-collection-and-deletion:10e037ef3975b08978a002c0f851e6ed6f693a54948ef77c36a7afb701d03140": {
+    "extension": "pg_statviz",
+    "scenarioId": "snapshot-collection-and-deletion",
+    "sourceEn": "Invokes pgstatviz.snapshot() twice, verifies snapshot rows across pgstatviz.snapshots, conn, buf, conf, db, wal (and io on PG16+), clears all snapshots with pgstatviz.delete_snapshots(), and cleans up with DROP EXTENSION pg_statviz.",
+    "sourceBlobSha256": "10e037ef3975b08978a002c0f851e6ed6f693a54948ef77c36a7afb701d03140",
+    "ja": "pgstatviz.snapshot()を2回実行し、pgstatviz.snapshots・conn・buf・conf・db・wal（およびPG16以上ではio）にスナップショット行が記録されることを検証したうえで、pgstatviz.delete_snapshots()で全スナップショットを削除し、DROP EXTENSION pg_statvizによる正常な後片付けを確認します。"
+  },
+  "pg_store_plans:real-query-plan-capture:49f5c13ed29ef28c52228d6f0baa519f0261191df4a8e73ecb7b97986fb4856f": {
+    "extension": "pg_store_plans",
+    "scenarioId": "real-query-plan-capture",
+    "sourceEn": "Check recorded plan and calls for a real statement after shared preload.",
+    "sourceBlobSha256": "49f5c13ed29ef28c52228d6f0baa519f0261191df4a8e73ecb7b97986fb4856f",
+    "ja": "shared_preload_librariesで事前読み込み後、実際のSQLに対する記録済み実行計画と実行回数を確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_textsearch:bm25-index-ranking-and-scan:79b783a7d69c6e47ad2f38b7ce278f7233604ae49c97d2ed11eeef5eb246f348": {
+    "extension": "pg_textsearch",
+    "scenarioId": "bm25-index-ranking-and-scan",
+    "sourceEn": "Preload pg_textsearch via shared_preload_libraries, run CREATE EXTENSION pg_textsearch, verify pg_textsearch.library_version and the bm25 access method, create a bm25 index with text_config='english', verify BM25 <@> ranking and Boolean @@ filtering return expected documents and EXPLAIN uses an Index Scan on the bm25 index.",
+    "sourceBlobSha256": "79b783a7d69c6e47ad2f38b7ce278f7233604ae49c97d2ed11eeef5eb246f348",
+    "ja": "shared_preload_librariesでpg_textsearchを事前ロードし、CREATE EXTENSION pg_textsearchを実行してpg_textsearch.library_versionとbm25アクセスメソッドを確認します。text_config='english'でbm25インデックスを作成し、BM25の<@>ランキングと@@ブール検索が期待どおりの文書を返すこと、およびEXPLAINでbm25インデックスのIndex Scanが使われることを検証します。"
+  },
+  "pg_tle:preload-create-extension-and-gucs:0de642882503c761ce3209f0e20421c0de83b2451699bb5385b07279068cf7d8": {
+    "extension": "pg_tle",
+    "scenarioId": "preload-create-extension-and-gucs",
+    "sourceEn": "Preloads pg_tle via shared_preload_libraries, runs CREATE EXTENSION pg_tle verifying SQL version 1.5.3 (resolved through the bundled upgrade chain from 1.1.1) in schema pgtle, and verifies registered pgtle.* GUCs.",
+    "sourceBlobSha256": "0de642882503c761ce3209f0e20421c0de83b2451699bb5385b07279068cf7d8",
+    "ja": "shared_preload_librariesでpg_tleを事前ロードし、CREATE EXTENSION pg_tleを実行してpgtleスキーマにSQLバージョン1.5.3（1.1.1からの同梱アップグレード経路で解決）が作成されることと、登録されたpgtle.* GUCを確認します。"
+  },
+  "pg_tle:tle-base-type-and-cleanup:1e662f54dda6b14dc0142763e2c53e3b493cb0b5b7eacc92a418518d3f763ff6": {
+    "extension": "pg_tle",
+    "scenarioId": "tle-base-type-and-cleanup",
+    "sourceEn": "Verifies pgtle.create_shell_type and pgtle.create_base_type custom datatype registration and clean DROP EXTENSION pg_tle.",
+    "sourceBlobSha256": "1e662f54dda6b14dc0142763e2c53e3b493cb0b5b7eacc92a418518d3f763ff6",
+    "ja": "pgtle.create_shell_typeおよびpgtle.create_base_typeによるカスタムデータ型登録と、DROP EXTENSION pg_tleの正常な終了を検証します。"
+  },
+  "pg_tle:tle-install-upgrade-and-execute:f1effe73f629942b7bef4f174df9c806265be3fffa45388a2dcdcf6b248488bf": {
+    "extension": "pg_tle",
+    "scenarioId": "tle-install-upgrade-and-execute",
+    "sourceEn": "Installs a Trusted Language Extension (1.0) and an update path (1.0 -> 1.1) via pgtle.install_extension and pgtle.install_update_path, verifies pgtle.available_extensions() and pgtle.available_extension_versions(), runs CREATE EXTENSION and ALTER EXTENSION ... UPDATE TO, invokes the TLE SQL function, and cleans up with DROP EXTENSION.",
+    "sourceBlobSha256": "f1effe73f629942b7bef4f174df9c806265be3fffa45388a2dcdcf6b248488bf",
+    "ja": "pgtle.install_extensionとpgtle.install_update_pathを用いてTrusted Language Extension（1.0）と更新経路（1.0 -> 1.1）を登録し、pgtle.available_extensions()およびpgtle.available_extension_versions()を検証した上で、CREATE EXTENSIONとALTER EXTENSION ... UPDATE TOの実行、TLE SQL関数の呼び出し、DROP EXTENSIONによる後片付けを確認します。"
+  },
+  "pg_track_settings:snapshot-and-settings-query:6fe6f8a9be40372c7ed1befd4e2096d4e5a1d422bbbdea44087b2e4d395fc7bc": {
+    "extension": "pg_track_settings",
+    "scenarioId": "snapshot-and-settings-query",
+    "sourceEn": "Creates pg_track_settings, takes a settings snapshot via pg_track_settings_snapshot(), and verifies pg_track_settings() and pg_track_reboot_log() return expected records.",
+    "sourceBlobSha256": "6fe6f8a9be40372c7ed1befd4e2096d4e5a1d422bbbdea44087b2e4d395fc7bc",
+    "ja": "pg_track_settingsを作成し、pg_track_settings_snapshot()で設定を保存します。pg_track_settings()とpg_track_reboot_log()が期待した記録を返すことを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_track_settings:track-setting-change-diff-and-log:329fb3dfa6c46d7ad67388cca83c1a5349a17b5c74c716e56ccb4d48ac7c7abd": {
+    "extension": "pg_track_settings",
+    "scenarioId": "track-setting-change-diff-and-log",
+    "sourceEn": "Changes work_mem between two snapshots and verifies pg_track_settings_log() and pg_track_settings_diff() report the recorded change accurately.",
+    "sourceBlobSha256": "329fb3dfa6c46d7ad67388cca83c1a5349a17b5c74c716e56ccb4d48ac7c7abd",
+    "ja": "2回の設定記録の間にwork_memを変更し、pg_track_settings_log()とpg_track_settings_diff()にその変更が正しく表示されることを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_variables:variable-transaction-and-sessions:707edccff2982ab98656b58ed87a3a24edd375824fb0934cb0ec0cc31505321e": {
+    "extension": "pg_variables",
+    "scenarioId": "variable-transaction-and-sessions",
+    "sourceEn": "Check set/get, transaction rollback and separated backend sessions.",
+    "sourceBlobSha256": "707edccff2982ab98656b58ed87a3a24edd375824fb0934cb0ec0cc31505321e",
+    "ja": "変数の設定・取得、トランザクションのロールバック、別々のバックエンドセッション間の分離を確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_wait_sampling:create-extension-and-query-collector:fcf272ee9e0f73adb4c46ee2571c709d18d7065af20feacffb406c42f10c6b8a": {
+    "extension": "pg_wait_sampling",
+    "scenarioId": "create-extension-and-query-collector",
+    "sourceEn": "Starts PostgreSQL with shared preload, creates SQL version 1.1, and queries current waits, collector history, and collector profile.",
+    "sourceBlobSha256": "fcf272ee9e0f73adb4c46ee2571c709d18d7065af20feacffb406c42f10c6b8a",
+    "ja": "事前ロードを有効にしてPostgreSQLを起動し、SQL版1.1を作成します。現在の待機イベントと、収集機能の履歴およびプロファイルを照会します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pgaudit:audit-log-read-write-ddl:eaaecd6e53d9086275f5930d61a9692a5cea756488b6d89fc2164344536165c1": {
+    "extension": "pgaudit",
+    "scenarioId": "audit-log-read-write-ddl",
+    "sourceEn": "Executes DDL, INSERT, and SELECT operations and verifies corresponding DDL, WRITE, and READ AUDIT entries in the PostgreSQL server log.",
+    "sourceBlobSha256": "eaaecd6e53d9086275f5930d61a9692a5cea756488b6d89fc2164344536165c1",
+    "ja": "DDL・INSERT・SELECTを実行し、サーバーログに対応するDDL・WRITE・READのAUDIT記録があることを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pgbouncer_fdw:dblink-dependency-and-extension-objects:3873f1baa091579c925a8ec3d6b25a5c7e19b456d78114104c68711b69de4f66": {
+    "extension": "pgbouncer_fdw",
+    "scenarioId": "dblink-dependency-and-extension-objects",
+    "sourceEn": "Verifies that CREATE EXTENSION pgbouncer_fdw fails when bundled contrib dblink is absent, succeeds via CREATE EXTENSION pgbouncer_fdw CASCADE at version 1.4.0, populates pgbouncer_fdw_targets with the default 'pgbouncer' row, registers all 12 monitoring views, and revokes PUBLIC EXECUTE on all 11 pgbouncer_command_* functions.",
+    "sourceBlobSha256": "3873f1baa091579c925a8ec3d6b25a5c7e19b456d78114104c68711b69de4f66",
+    "ja": "PostgreSQL標準contribのdblinkが未作成の場合はCREATE EXTENSION pgbouncer_fdwが失敗し、CREATE EXTENSION pgbouncer_fdw CASCADEでバージョン1.4.0として正常作成されること、pgbouncer_fdw_targetsにデフォルトの'pgbouncer'行が登録されること、12個すべての監視ビューが登録されること、および11個すべてのpgbouncer_command_*関数からPUBLIC EXECUTE権限が剥奪されることを検証します。"
+  },
+  "pgbouncer_fdw:fdw-server-integration-and-view-execution:6e00b1bc1713099a9e92566ede4ffff16abd951e481a7f47fa4e426628302c07": {
+    "extension": "pgbouncer_fdw",
+    "scenarioId": "fdw-server-integration-and-view-execution",
+    "sourceEn": "Creates a dblink_fdw foreign server and user mapping, verifies target host management in pgbouncer_fdw_targets, executes core monitoring views with active targets disabled to validate PL/pgSQL view execution without a live PgBouncer daemon, and confirms clean teardown.",
+    "sourceBlobSha256": "6e00b1bc1713099a9e92566ede4ffff16abd951e481a7f47fa4e426628302c07",
+    "ja": "dblink_fdw外部サーバーとユーザーマッピングを作成し、pgbouncer_fdw_targetsでのターゲットホスト管理を検証したうえで、アクティブなターゲットを無効化した状態で主要監視ビューを実行し、稼働中のPgBouncerデーモンなしでPL/pgSQLビューが実行できることとクリーンな後片付けを確認します。"
+  },
+  "pgfaceting:create-extension-and-metadata:b6c92ead2f72c68053f2641a43eb0d15664941bb8789f5c5d2ea691a5639c961": {
+    "extension": "pgfaceting",
+    "scenarioId": "create-extension-and-metadata",
+    "sourceEn": "Stages the pinned roaringbitmap runtime dependency, creates roaringbitmap and pgfaceting in a fresh PostgreSQL cluster, and verifies extversion is 0.2.0, extnamespace is faceting, and extrelocatable is false.",
+    "sourceBlobSha256": "b6c92ead2f72c68053f2641a43eb0d15664941bb8789f5c5d2ea691a5639c961",
+    "ja": "ピン留めされたroaringbitmap実行時依存関係を配置し、新規PostgreSQLクラスターでroaringbitmapおよびpgfacetingを作成したうえで、extversionが0.2.0、extnamespaceがfaceting、extrelocatableがfalseであることを検証します。"
+  },
+  "pgfaceting:faceting-lifecycle-and-queries:919e1b57eea329c7f39e5a703c1d360f3cd4bc0dd9bb3fb5c7a0020901acdb42": {
+    "extension": "pgfaceting",
+    "scenarioId": "faceting-lifecycle-and-queries",
+    "sourceEn": "Exercises add_faceting_to_table (plain, datetrunc, array, bucket, and joined facets), populate_facets, add_facets, top_values, count_results with facet_filter, incremental inserts/deletes with merge_deltas, drop_facets, drop_faceting, and DROP EXTENSION cleanup.",
+    "sourceBlobSha256": "919e1b57eea329c7f39e5a703c1d360f3cd4bc0dd9bb3fb5c7a0020901acdb42",
+    "ja": "add_faceting_to_table（plain・datetrunc・array・bucket・joinedファセット）、populate_facets、add_facets、top_values、facet_filter付きcount_results、merge_deltasによる増分挿入・削除、drop_facets、drop_faceting、およびDROP EXTENSIONによる後片付けを検証します。"
+  },
+  "pgfr_analyze:dependency-staging-and-create-extension:872bc48161a539d0d19e6f9debf1db4ea57c8b5e488d1a965f5ffd531241c009": {
+    "extension": "pgfr_analyze",
+    "scenarioId": "dependency-staging-and-create-extension",
+    "sourceEn": "Stages SHA-256-verified pg_cron 1.6.8 from pgextwin/build and commit-verified pgfr_record 2.32.1 from the pinned upstream checkout, starts PostgreSQL with shared_preload_libraries=pg_cron,pg_stat_statements, creates pg_cron, pg_stat_statements, pgfr_record, and pgfr_analyze, and verifies pg_extension.extversion is 2.32.1.",
+    "sourceBlobSha256": "872bc48161a539d0d19e6f9debf1db4ea57c8b5e488d1a965f5ffd531241c009",
+    "ja": "pgextwin/buildからSHA-256検証済みのpg_cron 1.6.8とピン留めされた上流チェックアウトからコミット検証済みのpgfr_record 2.32.1を配置し、shared_preload_libraries=pg_cron,pg_stat_statementsでPostgreSQLを起動してpg_cron・pg_stat_statements・pgfr_record・pgfr_analyzeを作成し、pg_extension.extversionが2.32.1であることを確認します。"
+  },
+  "pgfr_analyze:reporting-and-analysis-functions:c6268fbf5084f3d702cff04bbc0d403d5ff40569777a98d2c1a0ff2757b69093": {
+    "extension": "pgfr_analyze",
+    "scenarioId": "reporting-and-analysis-functions",
+    "sourceEn": "Takes a snapshot via pgfr_record.snapshot() and exercises pgfr_analyze.preflight_check(), summary_report(), anomaly_report(), and performance_report(), followed by clean DROP EXTENSION teardown.",
+    "sourceBlobSha256": "c6268fbf5084f3d702cff04bbc0d403d5ff40569777a98d2c1a0ff2757b69093",
+    "ja": "pgfr_record.snapshot()でスナップショットを取得し、pgfr_analyze.preflight_check()・summary_report()・anomaly_report()・performance_report()を実行したうえで、DROP EXTENSIONによる正常な後片付けを確認します。"
+  },
+  "pgfr_record:pg-cron-staging-and-create-extension:50d485e5ff23a8b1f84f8b2d45784e7bed7074c2a21eda3afe564aa7a4d69385": {
+    "extension": "pgfr_record",
+    "scenarioId": "pg-cron-staging-and-create-extension",
+    "sourceEn": "Stages SHA-256-verified pg_cron 1.6.8 from pgextwin/build, starts PostgreSQL with shared_preload_libraries=pg_cron,pg_stat_statements, creates pg_cron, pg_stat_statements, and pgfr_record, verifies pg_extension.extversion is 2.32.1, and confirms pgfr_* cron jobs are scheduled.",
+    "sourceBlobSha256": "50d485e5ff23a8b1f84f8b2d45784e7bed7074c2a21eda3afe564aa7a4d69385",
+    "ja": "pgextwin/buildからSHA-256検証済みのpg_cron 1.6.8を配置し、shared_preload_libraries=pg_cron,pg_stat_statementsでPostgreSQLを起動してpg_cron・pg_stat_statements・pgfr_recordを作成し、pg_extension.extversionが2.32.1であることとpgfr_* cronジョブがスケジュールされていることを確認します。"
+  },
+  "pgfr_record:snapshot-health-check-and-enable-disable:cf9091111c74feb6cee32a72c26c889132bbc661ba6195eac944567fa3c583db": {
+    "extension": "pgfr_record",
+    "scenarioId": "snapshot-health-check-and-enable-disable",
+    "sourceEn": "Exercises pgfr_record.snapshot(), pgfr_record.health_check(), pgfr_record.disable(), and pgfr_record.enable(), verifies snapshots table rows and cron.job state transitions, followed by clean DROP EXTENSION teardown.",
+    "sourceBlobSha256": "cf9091111c74feb6cee32a72c26c889132bbc661ba6195eac944567fa3c583db",
+    "ja": "pgfr_record.snapshot()・pgfr_record.health_check()・pgfr_record.disable()・pgfr_record.enable()を実行し、スナップショットテーブルの行とcron.jobの状態遷移を検証したうえで、DROP EXTENSIONによる正常な後片付けを確認します。"
+  },
+  "pgmq:queue-send-read-vt-archive-delete:cbdd06af9f895bf34b696e8b2dbf364a850ee0fd5561b073bc3d3c36b2a872b6": {
+    "extension": "pgmq",
+    "scenarioId": "queue-send-read-vt-archive-delete",
+    "sourceEn": "Creates pgmq, creates a standard queue, verifies send/read with headers, visibility timeout hiding, set_vt, archive, send_batch, pop, delete, metrics, and drop_queue.",
+    "sourceBlobSha256": "cbdd06af9f895bf34b696e8b2dbf364a850ee0fd5561b073bc3d3c36b2a872b6",
+    "ja": "pgmq拡張機能と標準キューを作成し、ヘッダー付きのsend/read、可視性タイムアウトによる非表示、set_vt、archive、send_batch、pop、delete、metrics、drop_queueの一連の動作を検証します。"
+  },
+  "pgmq:unlogged-queue-and-topic-routing:122b7f4c6b6a31a4e58393c786d42771ff41f3b1abed057b49321f5d39b1ff94": {
+    "extension": "pgmq",
+    "scenarioId": "unlogged-queue-and-topic-routing",
+    "sourceEn": "Verifies unlogged queue creation and purge_queue as well as topic routing via bind_topic, send_topic, read, and unbind_topic.",
+    "sourceBlobSha256": "122b7f4c6b6a31a4e58393c786d42771ff41f3b1abed057b49321f5d39b1ff94",
+    "ja": "UNLOGGEDキューの作成とpurge_queue、およびbind_topic・send_topic・read・unbind_topicによるトピックルーティングの動作を検証します。"
+  },
+  "pgq:create-extension-queue-lowlevel-and-maintenance:4fcb5657a97b9c46fd364cccd0a17b51f955f279c225c7864ea1836f7b2d3637": {
+    "extension": "pgq",
+    "scenarioId": "create-extension-queue-lowlevel-and-maintenance",
+    "sourceEn": "Runs CREATE EXTENSION pgq as superuser without preloading, verifies SQL version 3.5.2 in pg_catalog, exercises pgq.create_queue, pgq.register_consumer, pgq.insert_event (invoking pgq_lowlevel.dll pgq_insert_event_raw), SQL-driven pgq.ticker(), pgq.next_batch, pgq.get_batch_events, pgq.finish_batch, and pgq.maint_rotate_tables_step1/step2.",
+    "sourceBlobSha256": "4fcb5657a97b9c46fd364cccd0a17b51f955f279c225c7864ea1836f7b2d3637",
+    "ja": "プリロードなしでスーパーユーザーとしてCREATE EXTENSION pgqを実行し、pg_catalog内のSQLバージョン3.5.2を確認したうえで、pgq.create_queue、pgq.register_consumer、pgq.insert_event（pgq_lowlevel.dllのpgq_insert_event_rawを呼び出し）、SQL駆動のpgq.ticker()、pgq.next_batch、pgq.get_batch_events、pgq.finish_batch、およびpgq.maint_rotate_tables_step1/step2の動作を検証します。"
+  },
+  "pgq:trigger-functions-and-cleanup:1639c3a62ed74d02edbca9e2e037bd91b69d538a1075810a836f1347452f0976": {
+    "extension": "pgq",
+    "scenarioId": "trigger-functions-and-cleanup",
+    "sourceEn": "Attaches pgq.jsontriga, pgq.logutriga, and pgq.sqltriga triggers (exercising pgq_triggers.dll) to a test table, executes INSERT/UPDATE/DELETE, verifies all trigger events are queued and consumed in a batch, and cleans up with pgq.unregister_consumer, pgq.drop_queue, and DROP EXTENSION pgq.",
+    "sourceBlobSha256": "1639c3a62ed74d02edbca9e2e037bd91b69d538a1075810a836f1347452f0976",
+    "ja": "テストテーブルにpgq.jsontriga、pgq.logutriga、pgq.sqltrigaの各トリガー（pgq_triggers.dllを使用）を設定してINSERT/UPDATE/DELETEを実行し、すべてのトリガーイベントがキュー投入・バッチ消費されることを検証したうえで、pgq.unregister_consumer、pgq.drop_queue、DROP EXTENSION pgqでクリーンアップします。"
+  },
+  "pgtap:tap-positive-negative-assertions:4c1e80feac15f967d2f1dceb8e8a7ecfa1f816e866060e112d81fdc2bec103d9": {
+    "extension": "pgtap",
+    "scenarioId": "tap-positive-negative-assertions",
+    "sourceEn": "Verify successful TAP and deliberately failed TAP assertion.",
+    "sourceBlobSha256": "4c1e80feac15f967d2f1dceb8e8a7ecfa1f816e866060e112d81fdc2bec103d9",
+    "ja": "TAP形式で成功するアサーションと、意図的に失敗させたアサーションの結果を検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pldebugger:preload-and-query-debugger-proxy:c0cf64067f0a7fdb2e5520fe94ceda0233b683cbdd3cbedf43aad02250b7033e": {
+    "extension": "pldebugger",
+    "scenarioId": "preload-and-query-debugger-proxy",
+    "sourceEn": "Preloads plugin_debugger, creates SQL extension pldbgapi at version 1.1, and queries the native debugger proxy API for the current PostgreSQL version and backend PID.",
+    "sourceBlobSha256": "c0cf64067f0a7fdb2e5520fe94ceda0233b683cbdd3cbedf43aad02250b7033e",
+    "ja": "plugin_debuggerを事前ロードし、SQL拡張機能pldbgapiのバージョン1.1を作成します。デバッガーのプロキシAPIからPostgreSQLのバージョンとバックエンドのプロセスIDを取得します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "plpgsql_check:detect-invalid-record-field:484bba507f0939070ce3f5c837d84bb3eadefb27282397f837dce4d18becc89c": {
+    "extension": "plpgsql_check",
+    "scenarioId": "detect-invalid-record-field",
+    "sourceEn": "Diagnoses a missing record field on an empty-table loop without executing the function, then verifies the diagnostic disappears after a correction.",
+    "sourceBlobSha256": "484bba507f0939070ce3f5c837d84bb3eadefb27282397f837dce4d18becc89c",
+    "ja": "関数を実行せずに空テーブルのループで未定義レコードフィールドを検出し、修正後に診断が消えることを確認します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "powa:preload-bgworker-snapshot-and-c-srf:1332966429c3097ef84e0eae37828142728867d79b7ed8ad76313aa8bda583f2": {
+    "extension": "powa",
+    "scenarioId": "preload-bgworker-snapshot-and-c-srf",
+    "sourceEn": "Preloads pg_stat_statements and powa via shared_preload_libraries, creates the default powa database and runs CREATE EXTENSION powa CASCADE verifying SQL version 5.3.0, activates the PoWA background worker via powa.frequency reload and confirms PoWA - collector connects, executes powa_take_snapshot(), verifies powa_functions and powa_servers metadata, and invokes C SRFs powa_stat_user_functions() and powa_stat_all_rel().",
+    "sourceBlobSha256": "1332966429c3097ef84e0eae37828142728867d79b7ed8ad76313aa8bda583f2",
+    "ja": "shared_preload_librariesでpg_stat_statementsとpowaを事前ロードし、既定のpowaデータベースを作成してCREATE EXTENSION powa CASCADEを実行しSQLバージョン5.3.0を確認します。powa.frequencyのリロードでPoWAバックグラウンドワーカーを有効化してPoWA - collectorの接続を確認し、powa_take_snapshot()の実行、powa_functionsおよびpowa_serversメタデータの検証、さらにC SRFのpowa_stat_user_functions()およびpowa_stat_all_rel()を呼び出します。"
+  },
+  "roaringbitmap:roaringbitmap-32bit-ops-aggregates-and-indexes:c9ba9398c2b1c1ec7b6aee915aa6ca15a2433006774342a77d1fa246f6c765f6": {
+    "extension": "roaringbitmap",
+    "scenarioId": "roaringbitmap-32bit-ops-aggregates-and-indexes",
+    "sourceEn": "Creates SQL version 1.3 without preloading, verifies 32-bit roaringbitmap construction, set operations (or/and/andnot/xor/cardinality/rank/index/range), aggregates (rb_build_agg/rb_or_agg/rb_and_agg), rb_group_elements_by_source, GUC roaringbitmap.output_format, and btree/hash/gin index usage.",
+    "sourceBlobSha256": "c9ba9398c2b1c1ec7b6aee915aa6ca15a2433006774342a77d1fa246f6c765f6",
+    "ja": "事前ロードなしでSQLバージョン1.3の拡張機能を作成し、32ビットroaringbitmapの構築、集合演算（or/and/andnot/xor/cardinality/rank/index/range）、集約関数（rb_build_agg/rb_or_agg/rb_and_agg）、rb_group_elements_by_source、GUC roaringbitmap.output_format、およびbtree/hash/ginインデックスの利用を検証します。"
+  },
+  "roaringbitmap:roaringbitmap64-ops-aggregates-and-conversion:200aa5a2dab81583ac4dfbe50224b885ffba00409916eac54d9a2a50386d9ada": {
+    "extension": "roaringbitmap",
+    "scenarioId": "roaringbitmap64-ops-aggregates-and-conversion",
+    "sourceEn": "Verifies 64-bit roaringbitmap64 construction with values exceeding 32-bit range, set operations, aggregates (rb64_build_agg/rb64_or_agg), rb64_group_elements_by_source, 32-bit/64-bit conversion, and btree/hash/gin operator classes.",
+    "sourceBlobSha256": "200aa5a2dab81583ac4dfbe50224b885ffba00409916eac54d9a2a50386d9ada",
+    "ja": "32ビット範囲を超える値を用いた64ビットroaringbitmap64の構築、集合演算、集約関数（rb64_build_agg/rb64_or_agg）、rb64_group_elements_by_source、32ビット／64ビット変換、およびbtree/hash/gin演算子クラスを検証します。"
+  },
+  "roaringbitmap:upgrade-1-2-to-1-3:93c4dbe03664615566883c9e0bb35aae45402791e8fbdf3c53c27bbef630140e": {
+    "extension": "roaringbitmap",
+    "scenarioId": "upgrade-1-2-to-1-3",
+    "sourceEn": "Verifies the 1.2 -> 1.3 extension upgrade path installs operator classes and rb_typanalyze/rb64_typanalyze cleanly.",
+    "sourceBlobSha256": "93c4dbe03664615566883c9e0bb35aae45402791e8fbdf3c53c27bbef630140e",
+    "ja": "拡張機能の1.2から1.3へのアップグレード経路で、演算子クラスおよびrb_typanalyze/rb64_typanalyzeが問題なく導入されることを検証します。"
+  },
+  "rum:rum-btree-array-inverse-and-vacuum:a22786a80e301645f3792e69dfe2d5c05189e9fcececeb01cd5420899ee4b64b": {
+    "extension": "rum",
+    "scenarioId": "rum-btree-array-inverse-and-vacuum",
+    "sourceEn": "Verifies RUM B-tree operator classes (int4, timestamp, text), anyarray similarity/containment (rum_anyarray_ops), inverse tsquery indexing (rum_tsquery_ops), and UPDATE/DELETE/VACUUM lifecycle.",
+    "sourceBlobSha256": "a22786a80e301645f3792e69dfe2d5c05189e9fcececeb01cd5420899ee4b64b",
+    "ja": "RUMのB-tree演算子クラス（int4、timestamp、text）、任意の配列型の類似度・包含判定（rum_anyarray_ops）、逆引きtsqueryインデックス（rum_tsquery_ops）、UPDATE・DELETE・VACUUMの一連の動作を検証します。"
+  },
+  "rum:rum-fulltext-addon-and-distance-ordering:cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85": {
+    "extension": "rum",
+    "scenarioId": "rum-fulltext-addon-and-distance-ordering",
+    "sourceEn": "Creates SQL version 1.3 without preloading, builds RUM full-text indexes (rum_tsvector_ops, rum_tsvector_addon_ops, rum_tsvector_hash_ops), and verifies @@ matching, <=> distance ordering, and index scan plans.",
+    "sourceBlobSha256": "cdccba775c7eb51906493a71cd491deda54f4843c8b4c832856964c0129ddc85",
+    "ja": "プリロードなしでSQLバージョン1.3の拡張機能を作成し、RUM全文検索インデックス（rum_tsvector_ops、rum_tsvector_addon_ops、rum_tsvector_hash_ops）を構築して、@@によるマッチング、<=>による距離順ソート、インデックススキャンの実行計画を検証します。"
+  },
+  "set_user:role-transition-and-reset:9645bead738dd32671a6be1c2c8b863d9e9adc193f8fc37f4c3f2f5fb09afce9": {
+    "extension": "set_user",
+    "scenarioId": "role-transition-and-reset",
+    "sourceEn": "Transitions current_user to a target role, resets to the original superuser, and verifies both state changes and server-log transition entries.",
+    "sourceBlobSha256": "9645bead738dd32671a6be1c2c8b863d9e9adc193f8fc37f4c3f2f5fb09afce9",
+    "ja": "current_userを指定ロールへ切り替えて元の管理者に戻し、状態変更とサーバーログの切替記録を検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "sslutils:create-extension-and-version:29719e1a1b23e598e34ef91c431ec68f5f7117bc07b4a6be89f12a53b2f95214": {
+    "extension": "sslutils",
+    "scenarioId": "create-extension-and-version",
+    "sourceEn": "Runs CREATE EXTENSION sslutils, verifies pg_extension.extversion is 1.4.2, checks sslutils_version(), and confirms the sslutils_owner role is created.",
+    "sourceBlobSha256": "29719e1a1b23e598e34ef91c431ec68f5f7117bc07b4a6be89f12a53b2f95214",
+    "ja": "CREATE EXTENSION sslutilsを実行し、pg_extension.extversionが1.4.2であること、sslutils_version()の返却値、およびsslutils_ownerロールが作成されることを検証します。"
+  },
+  "sslutils:rsa-key-csr-and-self-signed-crt:aa0f74e562453bd3c7c2beb282ce2dc2a1817310a6fa79241be7394b0f098c59": {
+    "extension": "sslutils",
+    "scenarioId": "rsa-key-csr-and-self-signed-crt",
+    "sourceEn": "Generates a 2048-bit RSA private key via openssl_rsa_generate_key(2048), builds a CSR via openssl_rsa_key_to_csr(), issues a self-signed certificate via openssl_csr_to_crt(), and verifies PEM output and expiry checks before DROP EXTENSION sslutils.",
+    "sourceBlobSha256": "aa0f74e562453bd3c7c2beb282ce2dc2a1817310a6fa79241be7394b0f098c59",
+    "ja": "openssl_rsa_generate_key(2048)で2048ビットRSA秘密鍵を生成し、openssl_rsa_key_to_csr()でCSRを作成、openssl_csr_to_crt()で自己署名証明書を発行してPEM出力と有効期限チェックを検証したうえで、DROP EXTENSION sslutilsを実行します。"
+  },
+  "system_stats:system-stats-wmi-and-win32-queries:e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b": {
+    "extension": "system_stats",
+    "scenarioId": "system-stats-wmi-and-win32-queries",
+    "sourceEn": "Creates SQL version 4.0 without preloading, verifies the monitor_system_stats role, and invokes all 10 pg_sys_* monitoring functions on Windows.",
+    "sourceBlobSha256": "e622b87096e3388485474753f900699de4e5416bf71662ba25dc0565335a4a4b",
+    "ja": "事前ロードなしでSQLバージョン4.0を作成し、monitor_system_statsロールを確認したうえで、Windows上の全10個のpg_sys_*監視関数を実行して検証します。"
+  },
+  "timescaledb:apache-only-artifacts-and-license-guc:800f42a1344e22a8e5684aa1903bf891460d7c87a8d08ce64b228674f341f02e": {
+    "extension": "timescaledb",
+    "scenarioId": "apache-only-artifacts-and-license-guc",
+    "sourceEn": "Verifies both timescaledb.dll and timescaledb-2.32.2.dll are installed with zero *tsl* binaries in PgRoot/lib, preloads timescaledb via shared_preload_libraries, runs CREATE EXTENSION timescaledb verifying SQL version 2.32.2, and confirms timescaledb.license defaults to 'apache'.",
+    "sourceBlobSha256": "800f42a1344e22a8e5684aa1903bf891460d7c87a8d08ce64b228674f341f02e",
+    "ja": "timescaledb.dllとtimescaledb-2.32.2.dllがPgRoot/libに配置され*tsl*バイナリが存在しないことを確認し、shared_preload_librariesで事前ロード後にCREATE EXTENSION timescaledbを実行してSQLバージョン2.32.2とtimescaledb.licenseの既定値'apache'を検証します。"
+  },
+  "timescaledb:hypertable-time-bucket-and-chunks:57373f1406a097c0ecac4d55e80bd36af3403eb2195ae86a127c2df7655d5822": {
+    "extension": "timescaledb",
+    "scenarioId": "hypertable-time-bucket-and-chunks",
+    "sourceEn": "Creates a hypertable with create_hypertable(), inserts multi-chunk time-series rows, aggregates with time_bucket(), inspects show_chunks(), and prunes old chunks with drop_chunks().",
+    "sourceBlobSha256": "57373f1406a097c0ecac4d55e80bd36af3403eb2195ae86a127c2df7655d5822",
+    "ja": "create_hypertable()でハイパーテーブルを作成して複数チャンクの時系列データを投入し、time_bucket()による集計、show_chunks()でのチャンク確認、drop_chunks()による古いチャンクの削除を検証します。"
+  },
+  "timescaledb:tsl-features-rejected-and-cleanup:2bb403f017d128b059e6b4b2f830eeb679a8a343e545d4cc80a390bf31177286": {
+    "extension": "timescaledb",
+    "scenarioId": "tsl-features-rejected-and-cleanup",
+    "sourceEn": "Verifies TSL-only functionality (hypertable compression) raises feature_not_supported under the 'apache' license and confirms clean DROP EXTENSION timescaledb CASCADE.",
+    "sourceBlobSha256": "2bb403f017d128b059e6b4b2f830eeb679a8a343e545d4cc80a390bf31177286",
+    "ja": "'apache'ライセンス下でTSL専用機能（ハイパーテーブル圧縮）がfeature_not_supportedエラーになることを確認し、DROP EXTENSION timescaledb CASCADEで正常に削除できることを検証します。"
+  },
+  "timeseries:dependency-staging-and-create-extension:40a1983e9de72a2d4cf226fcf19deb6c508324fb889128daf0135526a6665424": {
+    "extension": "timeseries",
+    "scenarioId": "dependency-staging-and-create-extension",
+    "sourceEn": "Stages SHA-256-verified pg_cron 1.6.8 and pg_partman 5.5.1 from pgextwin/build, starts PostgreSQL with shared_preload_libraries=pg_cron, creates pg_partman, pg_cron, and timeseries, verifies pg_extension.extversion is 0.2.1, and confirms partman-maintenance and timeseries-compression cron jobs are registered.",
+    "sourceBlobSha256": "40a1983e9de72a2d4cf226fcf19deb6c508324fb889128daf0135526a6665424",
+    "ja": "pgextwin/buildからSHA-256検証済みのpg_cron 1.6.8およびpg_partman 5.5.1を配置し、shared_preload_libraries=pg_cronでPostgreSQLを起動してpg_partman・pg_cron・timeseriesを作成し、pg_extension.extversionが0.2.1であることとpartman-maintenanceおよびtimeseries-compressionのcronジョブ登録を検証します。"
+  },
+  "timeseries:partition-retention-and-query-helpers:6cac15dd5e42ca403961d101515f59e899a277d065e0f33673bd6a825c0b08c0": {
+    "extension": "timeseries",
+    "scenarioId": "partition-retention-and-query-helpers",
+    "sourceEn": "Exercises enable_ts_table(), ts_config, part_config, ts_part_info, set_ts_retention_policy(), clear_ts_retention_policy(), set_ts_lead_time(), run_maintenance(), first(), last(), locf(), and date_bin_table() on range-partitioned time-series tables, followed by clean DROP EXTENSION teardown.",
+    "sourceBlobSha256": "6cac15dd5e42ca403961d101515f59e899a277d065e0f33673bd6a825c0b08c0",
+    "ja": "レンジパーティション化された時系列テーブルに対してenable_ts_table()、ts_config、part_config、ts_part_info、set_ts_retention_policy()、clear_ts_retention_policy()、set_ts_lead_time()、run_maintenance()、first()、last()、locf()、date_bin_table()の動作を検証し、DROP EXTENSIONによる後片付けを確認します。"
+  },
+  "vector:create-extension-and-vector-types:6a1772889bfdd5c125e542fc39e309dc88c7bdb3ffe9fd8f41b606550b91a157": {
+    "extension": "vector",
+    "scenarioId": "create-extension-and-vector-types",
+    "sourceEn": "Runs CREATE EXTENSION vector without preloading, verifies SQL version 1.0.0 and relocatable flag, and exercises vector, halfvec, sparsevec, and bit distance operators, functions (vector_dims, l2_normalize, subvector, binary_quantize), and avg/sum aggregates.",
+    "sourceBlobSha256": "6a1772889bfdd5c125e542fc39e309dc88c7bdb3ffe9fd8f41b606550b91a157",
+    "ja": "事前ロードなしでCREATE EXTENSION vectorを実行してSQLバージョン1.0.0とrelocatable属性を確認し、vector・halfvec・sparsevec・bit型の距離演算子、関数（vector_dims、l2_normalize、subvector、binary_quantize）、およびavg/sum集約関数の動作を検証します。"
+  },
+  "vector:hnsw-and-ivfflat-index-scans:f5f0790e19f39f7f8219f1077edbf25ff6259b3eab7cccb1ed978faf7b39e18e": {
+    "extension": "vector",
+    "scenarioId": "hnsw-and-ivfflat-index-scans",
+    "sourceEn": "Verifies custom GUCs (hnsw.ef_search, ivfflat.probes) registered in _PG_init, builds HNSW (vector, halfvec, sparsevec, bit) and IVFFlat (vector) indexes, executes index-backed nearest-neighbor queries with enable_seqscan = off, and cleans up with DROP EXTENSION vector.",
+    "sourceBlobSha256": "f5f0790e19f39f7f8219f1077edbf25ff6259b3eab7cccb1ed978faf7b39e18e",
+    "ja": "_PG_initで登録されるカスタムGUC（hnsw.ef_search、ivfflat.probes）を確認し、HNSW（vector・halfvec・sparsevec・bit）およびIVFFlat（vector）インデックスを作成してenable_seqscan = offでインデックス使用の最近傍検索を実行し、DROP EXTENSION vectorによる後片付けを検証します。"
+  },
+  "wal2json:logical-dml-json:9be590e70ac6fbb687a95b8b6ae110d4ef2348ff7e0ab53a7f0f362cd27d4562": {
+    "extension": "wal2json",
+    "scenarioId": "logical-dml-json",
+    "sourceEn": "Start a logical slot with wal2json format-version 1, commit INSERT, UPDATE and DELETE, decode JSON, assert all three change kinds, and clean up the slot.",
+    "sourceBlobSha256": "9be590e70ac6fbb687a95b8b6ae110d4ef2348ff7e0ab53a7f0f362cd27d4562",
+    "ja": "wal2jsonのフォーマットバージョン1で論理レプリケーションスロットを作成し、INSERT・UPDATE・DELETEをコミットしてJSONをデコードし、3種類の変更とスロットの後片付けを検証します。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  }
+}

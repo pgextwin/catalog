@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "name": "set_user",
+  "displayName": "set_user",
+  "description": "Enables controlled privilege escalation and role switching (replacing SET ROLE) with audit logging, allowlists/blocklists, and parameter safeguards. Requires shared_preload_libraries = 'set_user'.",
+  "repository": "pgextwin/set_user",
+  "license": "PostgreSQL License",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "set_user"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "covered",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "role-transition-and-reset",
+        "description": "Transitions current_user to a target role, resets to the original superuser, and verifies both state changes and server-log transition entries.",
+        "evidence": [
+          "sql-result",
+          "server-log"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/set_user",
+    "path": "config/test-contract.json",
+    "commit": "8c1197f75640b3c0b7e2f18b4901a2e4038665c3"
+  },
+  "upstream": {
+    "repository": "pgaudit/set_user"
+  },
+  "repositoryId": 1406487415,
+  "latestReleaseId": 465564019,
+  "unavailableMajors": [
+    "14"
+  ],
+  "releases": [
+    {
+      "releaseTag": "set_user/v4.3.0-windows.1",
+      "releaseId": 465564019,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T22:54:01Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "4.3.0",
+          "asset": "set_user-REL4_3_0-pg15-windows-x64.zip",
+          "assetId": 819602183,
+          "sha256": "e2200009f99789d398f08c6e1f106091954b67cc34d9495000ffbc9dad1070b3",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/09c206e14404a4de9772712f0a27ae783a0594f9/extensions/set_user/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "set_user-REL4_3_0-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/set_user/v4.3.0-windows.1/set_user-REL4_3_0-pg15-windows-x64.spdx.json",
+              "sha256": "264162ec0560ae3db0fc6d547e42d7974b5c2ee7edc4eb0f8a242554736c250c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "4.3.0",
+          "asset": "set_user-REL4_3_0-pg16-windows-x64.zip",
+          "assetId": 819602226,
+          "sha256": "0a78884ac9d7e6841695a5a602d7581c44317a64d86b06a5675cb8de35603cea",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/09c206e14404a4de9772712f0a27ae783a0594f9/extensions/set_user/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "set_user-REL4_3_0-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/set_user/v4.3.0-windows.1/set_user-REL4_3_0-pg16-windows-x64.spdx.json",
+              "sha256": "3b70c5e6aef7c7bff7aea7d95b58f65133e783e30e826e0e07bbb551915679ab"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "4.3.0",
+          "asset": "set_user-REL4_3_0-pg17-windows-x64.zip",
+          "assetId": 819602255,
+          "sha256": "4ee8289cdab7fd811600a48da48f1c3d6cf3a571ff15df2e4248337e105ac843",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/09c206e14404a4de9772712f0a27ae783a0594f9/extensions/set_user/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "set_user-REL4_3_0-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/set_user/v4.3.0-windows.1/set_user-REL4_3_0-pg17-windows-x64.spdx.json",
+              "sha256": "746a2db3847a0d64464c8e91b51c264e728b2caa611d94062fc6fa24fff501f1"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "4.3.0",
+          "asset": "set_user-REL4_3_0-pg18-windows-x64.zip",
+          "assetId": 819602288,
+          "sha256": "5e295841f3b8f2676ee6e908eca46c52a8a3566af17a4a7d6349b92f745f8ffa",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/09c206e14404a4de9772712f0a27ae783a0594f9/extensions/set_user/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "set_user-REL4_3_0-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/set_user/v4.3.0-windows.1/set_user-REL4_3_0-pg18-windows-x64.spdx.json",
+              "sha256": "0dce86779630d13115f2be9ed25bb2e7dd59213de0561cda41eaad2da7590e3e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "4.3.0",
+          "asset": "set_user-REL4_3_0-pg19-windows-x64.zip",
+          "assetId": 819602318,
+          "sha256": "3c85784c94d8d4386df3845aa69de4271f17d08105f9a66d7f145c1a6f662530",
+          "license": {
+            "name": "PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/09c206e14404a4de9772712f0a27ae783a0594f9/extensions/set_user/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "set_user-REL4_3_0-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/set_user/v4.3.0-windows.1/set_user-REL4_3_0-pg19-windows-x64.spdx.json",
+              "sha256": "f3df325000c6125bd92196dd4d2bc64a4b7f0a9f1181e27778efbe867c01e5f7"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

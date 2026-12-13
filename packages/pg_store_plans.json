@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_store_plans",
+  "displayName": "pg_store_plans",
+  "description": "Records execution plans and aggregate runtime statistics of executed SQL statements alongside pg_stat_statements for plan regression analysis. Requires shared_preload_libraries = 'pg_store_plans' (PG 15–18).",
+  "repository": "pgextwin/pg_store_plans",
+  "license": "BSD-3-Clause",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "pg_store_plans"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-covered",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "real-query-plan-capture",
+        "description": "Check recorded plan and calls for a real statement after shared preload.",
+        "evidence": [
+          "sql-result",
+          "query-plan"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/pg_store_plans",
+    "path": "config/test-contract.json",
+    "commit": "15efd2cbcc4fcf52b7961d181c5f1bc1f468d4b0"
+  },
+  "upstream": {
+    "repository": "ossc-db/pg_store_plans"
+  },
+  "repositoryId": 1425680909,
+  "latestReleaseId": 467591991,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_store_plans/v1.10-windows.1",
+      "releaseId": 467591991,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-03T10:41:30Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.10",
+          "asset": "pg_store_plans-1.10-pg15-windows-x64.zip",
+          "assetId": 826729998,
+          "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_store_plans-1.10-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg15-windows-x64.spdx.json",
+              "sha256": "e52d7a46407de6856acd5fb584b2dcb9a313e6cae65607d30012527790972894"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.10",
+          "asset": "pg_store_plans-1.10-pg16-windows-x64.zip",
+          "assetId": 826730038,
+          "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_store_plans-1.10-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg16-windows-x64.spdx.json",
+              "sha256": "9172c05d0446e22cc1d00ae1ea2fc8056753051de5141d7f6b50881b8de51dd0"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.10",
+          "asset": "pg_store_plans-1.10-pg17-windows-x64.zip",
+          "assetId": 826730071,
+          "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_store_plans-1.10-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg17-windows-x64.spdx.json",
+              "sha256": "b4c88810f682952b2fd4c8123af903259712be18e77cc061d19620e37fb81c8e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.10",
+          "asset": "pg_store_plans-1.10-pg18-windows-x64.zip",
+          "assetId": 826730093,
+          "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+          "license": {
+            "name": "BSD-3-Clause",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/e8c7c4e826624fded625a74279a1fc1fdf4a2b02/extensions/pg_store_plans/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_store_plans-1.10-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_store_plans/v1.10-windows.1/pg_store_plans-1.10-pg18-windows-x64.spdx.json",
+              "sha256": "05a0af5a5bdd072cf708fd1ecc6c45ffcae630cb312be9b510a347db1736fcff"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

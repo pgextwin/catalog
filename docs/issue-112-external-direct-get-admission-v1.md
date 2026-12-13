@@ -8,6 +8,10 @@ unchanged.
 
 ## Why the old design never progresses
 
+> **Historical note (Combo 6):** route Y and its `issue112-external-signed-pin.yml`
+> workflow, policy validator/configuration, and `compare_publisher_intake()`
+> were retired. The live `compare_exact_source()` metadata comparator remains.
+
 The existing `config/issue112-external-publisher-policy.json` / strict
 `external_formal_publisher_policy.py` **deliberately require**
 `formalSourceSpecificAuthorization=false`,

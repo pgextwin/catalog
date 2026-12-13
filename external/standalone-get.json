@@ -2,36 +2,6 @@
   "schemaVersion": "pgextwin-standalone-get/v1",
   "records": [
     {
-      "item": "postgis",
-      "category": "spatial",
-      "pgMajor": "14",
-      "upstreamVersion": "3.6.2",
-      "pgroutingVersion": "4.0.1",
-      "assetName": "postgis-bundle-pg14x64-setup-3.6.2-1.exe",
-      "originalBytes": 104787481,
-      "originalSha256": "f245ddfb104abc14cc2b3533f9023d005e71a493e210b2694caef14637cb5594",
-      "originalProviderUrl": "https://ftp.postgresql.org/pub/postgis/pg14/v3.6.2/win64/postgis-bundle-pg14x64-setup-3.6.2-1.exe",
-      "license": "Multiple (PostGIS and pgRouting primarily GPL-2.0-or-later)",
-      "latest": true,
-      "licenseEvidence": [
-        {
-          "url": "https://raw.githubusercontent.com/postgis/postgis/08d9b9f749fa3531591055db2a736bfb6df47006/LICENSE.TXT",
-          "file": "LICENSE.TXT",
-          "sha256": "81749eea887e78402c9b85896cd629b155bc29256927f818f01001f038146391"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/pgRouting/pgrouting/8988eebdff0e01327c9d48fe7c80b437dc9bc992/LICENSE",
-          "file": "LICENSE",
-          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
-        },
-        {
-          "url": "https://raw.githubusercontent.com/pgRouting/pgrouting/8988eebdff0e01327c9d48fe7c80b437dc9bc992/README.md",
-          "file": "README.md",
-          "sha256": "267633489eded7cdb9992b61169b5d025830c5b28d9eb53bea83c0180fc9b765"
-        }
-      ]
-    },
-    {
       "item": "pgbouncer",
       "category": "tools",
       "pgMajor": null,
@@ -53,31 +23,74 @@
           "file": "pgbouncer-1.26.1-windows-x86_64/COPYRIGHT",
           "sha256": "d7388fd779866b8eef57ce88801169027a4ca1e936c7d1ab4e6537eee95c6477"
         }
-      ]
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+      }
     },
     {
       "item": "psqlodbc",
       "category": "drivers",
       "pgMajor": null,
-      "upstreamVersion": "13.02.0000",
-      "assetName": "psqlodbc_13_02_0000-x64.zip",
-      "originalBytes": 3868961,
-      "originalSha256": "0d2f93c43752019c5e35f4369b1c32b40671f90a833dff3c7273569b6cbf1808",
-      "originalProviderUrl": "https://ftp.postgresql.org/pub/odbc/versions.old/msi/psqlodbc_13_02_0000-x64.zip",
+      "upstreamVersion": "18.00.0006",
+      "assetName": "psqlodbc_x64.msi",
+      "originalBytes": 4587520,
+      "originalSha256": "8962543113df83410b74f113db1ef80717b65a1dc7869e18c24bd852dd65535f",
+      "originalProviderUrl": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x64.msi",
       "license": "LGPL-2.0-or-later",
       "latest": true,
       "licenseEvidence": [
         {
-          "url": "https://raw.githubusercontent.com/postgresql-interfaces/psqlodbc/ccd36c486ab2eb1c2a7cb0692666a96e34f81427/license.txt",
+          "url": "https://raw.githubusercontent.com/postgresql-interfaces/psqlodbc/96fa03dbc968c40920c907bf18d3b4cbd8efeebc/license.txt",
           "file": "license.txt",
           "sha256": "3892f5f0585c553b72d0d4942d5a75935d0e8b0dcd0f5caa000a6853d648c67b"
         },
         {
-          "url": "https://ftp.postgresql.org/pub/odbc/versions.old/msi/psqlodbc_13_02_0000-x64.zip",
-          "file": "README.txt",
-          "sha256": "6c0f9eeb65345061c45a12916f58037b434fe687eb91fccb360f32f35ca44991"
+          "url": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x64.msi",
+          "file": "installer/lgpl.rtf (MSI LicenseAgreementDlg LicenseText)",
+          "sha256": "46877f59ecaf27ce07f67f5645b5bec7d9f9628f2e1c047fbd99a3be980870cd"
         }
-      ]
+      ],
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release MSI bytes and size verified at intake and pinned by SHA-256."
+      }
+    },
+    {
+      "item": "psqlodbc",
+      "category": "drivers",
+      "pgMajor": null,
+      "upstreamVersion": "18.00.0006",
+      "assetName": "psqlodbc_x86.msi",
+      "originalBytes": 4087808,
+      "originalSha256": "b5e3d749a148d56b184984b23305794c3d602317b30215945a5ca7c5233dc24a",
+      "originalProviderUrl": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x86.msi",
+      "license": "LGPL-2.0-or-later",
+      "latest": true,
+      "licenseEvidence": [
+        {
+          "url": "https://raw.githubusercontent.com/postgresql-interfaces/psqlodbc/96fa03dbc968c40920c907bf18d3b4cbd8efeebc/license.txt",
+          "file": "license.txt",
+          "sha256": "3892f5f0585c553b72d0d4942d5a75935d0e8b0dcd0f5caa000a6853d648c67b"
+        },
+        {
+          "url": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x86.msi",
+          "file": "installer/lgpl.rtf (MSI LicenseAgreementDlg LicenseText)",
+          "sha256": "46877f59ecaf27ce07f67f5645b5bec7d9f9628f2e1c047fbd99a3be980870cd"
+        }
+      ],
+      "upstreamVerification": {
+        "strength": "https-pin-only",
+        "method": "intake-byte-hash-pin",
+        "verifiedAt": "2026-12-12T16:00:00Z",
+        "notes": "Upstream GitHub Release MSI bytes and size verified at intake and pinned by SHA-256."
+      }
     }
   ]
 }

@@ -117,7 +117,7 @@ jobs:
             $match=[regex]::Match($result, 'CATALOG_COMMIT=([0-9a-f]{40})')
             if (!$match.Success) { throw 'Missing signed feed source commit' }
             $source=$match.Groups[1].Value
-            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $receipt
+            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $receipt -FetchCentralManifest
             $index=Invoke-RestMethod 'https://raw.githubusercontent.com/pgextwin/catalog/main/index.json'
             $expected=[string[]]@($index.extensions)
             $actual=[string[]]@($receipt.packages | Select-Object -ExpandProperty extension -Unique)

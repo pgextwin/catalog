@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-WF = (ROOT / '.github/workflows/issue112-external-public-get-e2e.yml').read_text()
+WF = (ROOT / '.github/workflows/external-public-get-e2e.yml').read_text()
 PS = (ROOT / 'scripts/issue112-public-original-get-e2e.ps1').read_text()
 
 
@@ -50,16 +50,16 @@ class PublicGetGuard(unittest.TestCase):
         for text in ("GITHUB_EVENT_NAME -cne 'workflow_run'",
                      "Join-Path $env:GITHUB_WORKSPACE 'external/direct-get.json'",
                      'pgextwin-external-direct-get/v1', '$manifest.records -isnot [array]',
-                     "@('14','15','16','17','18')", '$row.licenseEvidence.Count -lt 1',
+                     "@('14','15','16','17','18','19')", '$row.licenseEvidence.Count -lt 1',
                      '$row.upstreamVersion', 'if (-not $identities.Add($identity)) { throw',
                      'if ($row.latest -eq $true)', '$expected.Count -lt 1 -or $expected.Count -gt 1000',
                      'Expected CLI EXE missing',
                      '& $CliPath download-all --source external --pg all --output $dest',
                      'if ($cliExit -ne 0)', 'throw "Actual $CliKind CLI provider GET failed',
-                     '$originals.Count -ne $expected.Count', 'Missing exact original',
+                     '$originals.Count -ne $activeExpected.Count', 'Missing exact original',
                      'Get-FileHash', '$original.Length -ne $pin.bytes -or $hash -cne $pin.sha',
                      'DIRECT_PATH_ORIGINAL_GET_E2E=PASS CLI_KIND=$CliKind',
-                     'FILE_COUNT=$($expected.Count)', 'MIRROR=DENY',
+                     'FILE_COUNT=$($activeExpected.Count)', 'MIRROR=DENY',
                      'Remove-Item -LiteralPath $dest -Recurse -Force'):
             self.assertIn(text, PS)
         for text in ('--external-admission', '--external-bundle', 'gh release create',

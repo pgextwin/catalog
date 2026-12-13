@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pgtap",
+  "displayName": "pgTAP",
+  "upstreamRepository": "theory/pgtap",
+  "description": "Unit testing framework for PostgreSQL providing assertion functions for schemas, queries, and triggers with TAP (Test Anything Protocol) output. SQL-only extension; no preload required.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "theory/pgtap",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/pgtap",
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pgtap.json"
+  },
+  "research": {
+    "lastReviewed": "2026-10-22",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/pgtap/releases/tag/v1.3.4-windows.1",
+      "https://github.com/theory/pgtap"
+    ],
+    "windowsBinarySources": []
+  }
+}

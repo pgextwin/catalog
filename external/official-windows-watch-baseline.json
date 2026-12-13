@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "pgextwin-official-windows-watch-baseline/v1",
+  "readOnly": true,
+  "updatedAt": "2026-12-13T01:50:22Z",
+  "notes": "Baseline of known official Windows builds for self-built extensions. Weekly watcher reports only new official detections, PG major coverage expansions, or official version catch-ups (>= self-built version). ZIP assets are inspected for Windows binaries (.dll/.exe/.msi/.pyd) to prevent Linux .deb false positives.",
+  "knownOfficial": {
+    "hypopg": {
+      "upstreamRepository": "HypoPG/hypopg",
+      "officialVersion": "1.4.1",
+      "pgMajors": [
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "sources": [
+        {
+          "sourceKind": "github-releases",
+          "releaseTag": "1.4.1",
+          "pgMajors": [
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ]
+        }
+      ]
+    },
+    "pg_permissions": {
+      "upstreamRepository": "cybertec-postgresql/pg_permissions",
+      "officialVersion": "1.4.1",
+      "pgMajors": [
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "sources": [
+        {
+          "sourceKind": "official-directory:cybertec",
+          "releaseTag": "1.4.1",
+          "pgMajors": [
+            "15",
+            "16",
+            "17",
+            "18"
+          ]
+        }
+      ]
+    },
+    "pg_qualstats": {
+      "upstreamRepository": "powa-team/pg_qualstats",
+      "officialVersion": "2.1.1",
+      "pgMajors": [
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "sources": [
+        {
+          "sourceKind": "github-releases",
+          "releaseTag": "2.1.1",
+          "pgMajors": [
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ]
+        }
+      ]
+    },
+    "pg_show_plans": {
+      "upstreamRepository": "cybertec-postgresql/pg_show_plans",
+      "officialVersion": "2.1.8",
+      "pgMajors": [
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "sources": [
+        {
+          "sourceKind": "official-directory:cybertec",
+          "releaseTag": "2.1.8",
+          "pgMajors": [
+            "15",
+            "16",
+            "17",
+            "18"
+          ]
+        }
+      ]
+    },
+    "pg_squeeze": {
+      "upstreamRepository": "Cybertec-PostgreSQL/pg_squeeze",
+      "officialVersion": "1.9.1",
+      "pgMajors": [
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "sources": [
+        {
+          "sourceKind": "official-directory:cybertec",
+          "releaseTag": "1.9.1",
+          "pgMajors": [
+            "15",
+            "16",
+            "17",
+            "18"
+          ]
+        }
+      ]
+    },
+    "timescaledb": {
+      "upstreamRepository": "timescale/timescaledb",
+      "officialVersion": "2.32.3",
+      "pgMajors": [
+        "16",
+        "17",
+        "18"
+      ],
+      "sources": [
+        {
+          "sourceKind": "github-releases",
+          "releaseTag": "2.32.3",
+          "pgMajors": [
+            "16",
+            "17",
+            "18"
+          ]
+        }
+      ],
+      "holdReason": "Official Windows release bundles TSL (timescaledb-tsl-*.dll); held on Apache-2.0 self-built policy for now."
+    }
+  }
+}
