@@ -130,6 +130,12 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         by_name = {e["extension"]: e for e in feed["extensions"]}
         psp = by_name["pg_show_plans"]
         self.assertEqual({r["origin"] for r in psp["releases"]}, {"central", "external"})
+        pglogical = by_name["pglogical"]
+        self.assertEqual(pglogical["origin"], "central")
+        self.assertEqual(
+            [p["pgMajor"] for p in pglogical["releases"][0]["packages"]],
+            ["15", "16", "17", "18", "19"],
+        )
         postgis = by_name["postgis"]
         self.assertEqual(postgis["origin"], "external")
         self.assertEqual(
@@ -216,6 +222,12 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         self.validator.validate(feed)
         by_name = {e["extension"]: e for e in feed["extensions"]}
 
+        pglogical = by_name["pglogical"]
+        self.assertEqual(pglogical["origin"], "central")
+        self.assertEqual(
+            [p["pgMajor"] for p in pglogical["releases"][0]["packages"]],
+            ["15", "16", "17", "18", "19"],
+        )
         postgis = by_name["postgis"]
         self.assertEqual(postgis["origin"], "external")
         self.assertEqual(postgis["releases"][0]["packages"][0]["zipProfile"], "large-bundle")

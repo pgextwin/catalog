@@ -39,6 +39,7 @@
     "pgfaceting",
     "pgfr_analyze",
     "pgfr_record",
+    "pglogical",
     "pgmq",
     "pgq",
     "pgtap",
@@ -281,6 +282,12 @@
       "path": "identities/pgfr_record.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pgfr_record.json"
+    },
+    {
+      "name": "pglogical",
+      "path": "identities/pglogical.json",
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/pglogical.json"
     },
     {
       "name": "pgmq",

@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "name": "pglogical",
+  "displayName": "pglogical",
+  "description": "Provides logical streaming replication for PostgreSQL (2ndQuadrant/pglogical) including pglogical.dll, pglogical_output.dll, and pglogical_create_subscriber.exe. Requires shared_preload_libraries = 'pglogical' and wal_level = logical.",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "pglogical"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": true,
+      "clientExecutable": {
+        "required": true,
+        "packagePaths": [
+          "bin/pglogical_create_subscriber.exe"
+        ]
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "covered",
+      "clientExecutable": "covered",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-applicable"
+    },
+    "functionalScenarios": [
+      {
+        "id": "create-extension-and-background-worker",
+        "description": "Preloads pglogical via shared_preload_libraries with wal_level=logical, runs CREATE EXTENSION pglogical verifying SQL version 2.4.8 and pglogical.pglogical_version(), and confirms the pglogical supervisor background worker is running in pg_stat_activity.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "logical-output-slot-and-node-lifecycle",
+        "description": "Configures output_plugin_libraries when supported by the PostgreSQL minor, creates and drops a pglogical_output logical replication slot, creates and drops a pglogical node, and cleanly runs DROP EXTENSION pglogical.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "client-executable-startup",
+        "description": "Executes installed bin/pglogical_create_subscriber.exe --help and verifies exit code 0 and usage output without missing DLL or access-violation failures.",
+        "evidence": [
+          "client-executable"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/pglogical/tests/test-contract.json",
+    "commit": "cf5aeb0ee37d2fafaefd29d91f9032a4c31e52bc"
+  },
+  "upstream": {
+    "repository": "2ndQuadrant/pglogical"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 480544414,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pglogical/v2.4.8-windows.1",
+      "releaseId": 480544414,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-13T15:30:05Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.4.8",
+          "asset": "pglogical-REL2_4_8-pg15-windows-x64.zip",
+          "assetId": 875171770,
+          "sha256": "393ef09ddc25eb5f0a6f1945d15d48c7fa697ecb7dde45d2aa6c517c1463a019",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cf5aeb0ee37d2fafaefd29d91f9032a4c31e52bc/extensions/pglogical/licenses/COPYRIGHT"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pglogical-REL2_4_8-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pglogical/v2.4.8-windows.1/pglogical-REL2_4_8-pg15-windows-x64.spdx.json",
+              "sha256": "9be0429214116cf5657f5814af0d42ed28f12fa7ecf11c611691d152e9576d98"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.4.8",
+          "asset": "pglogical-REL2_4_8-pg16-windows-x64.zip",
+          "assetId": 875171819,
+          "sha256": "8d048f97f9889b12573f888e294bf3bc2f52e2cee53c15aba92fd3cbe4784aae",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cf5aeb0ee37d2fafaefd29d91f9032a4c31e52bc/extensions/pglogical/licenses/COPYRIGHT"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pglogical-REL2_4_8-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pglogical/v2.4.8-windows.1/pglogical-REL2_4_8-pg16-windows-x64.spdx.json",
+              "sha256": "ebcf1afe3e20b49832b06408ea19c0cfb50d1706af7eeceff429bff1dcf98068"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.4.8",
+          "asset": "pglogical-REL2_4_8-pg17-windows-x64.zip",
+          "assetId": 875171878,
+          "sha256": "17b34eb1179bd9d50bd2e52a8122962acc043465f5ba974b17421647fa4dfc62",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cf5aeb0ee37d2fafaefd29d91f9032a4c31e52bc/extensions/pglogical/licenses/COPYRIGHT"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pglogical-REL2_4_8-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pglogical/v2.4.8-windows.1/pglogical-REL2_4_8-pg17-windows-x64.spdx.json",
+              "sha256": "d2bb0f4930ab418ce48d97fdc7c7274f2f58c2fbb296946dbafbc7084cdf0c49"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.4.8",
+          "asset": "pglogical-REL2_4_8-pg18-windows-x64.zip",
+          "assetId": 875171909,
+          "sha256": "25ca011bfd7153068f82cedbb16eaac750c989d33cca8e9c1e4b2218ced6eca0",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cf5aeb0ee37d2fafaefd29d91f9032a4c31e52bc/extensions/pglogical/licenses/COPYRIGHT"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pglogical-REL2_4_8-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pglogical/v2.4.8-windows.1/pglogical-REL2_4_8-pg18-windows-x64.spdx.json",
+              "sha256": "75c90e5010ff1ab25a17cdde39ec1bd5eb6025054414c83a87557d7d39cbc8f4"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "2.4.8",
+          "asset": "pglogical-REL2_4_8-pg19-windows-x64.zip",
+          "assetId": 875171955,
+          "sha256": "7a0f92a3a3b8919f8010a27bb29605290b38167420ba58d1d0f2764d3ea7e587",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/cf5aeb0ee37d2fafaefd29d91f9032a4c31e52bc/extensions/pglogical/licenses/COPYRIGHT"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pglogical-REL2_4_8-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pglogical/v2.4.8-windows.1/pglogical-REL2_4_8-pg19-windows-x64.spdx.json",
+              "sha256": "0122cb7675900a2f53eceaa9d95dba81d0affa0d9f707b645953c7c489c7b6a3"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

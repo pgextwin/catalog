@@ -251,6 +251,13 @@
     "sourceBlobSha256": "845ab211fc14a6350021cea1c3f00e74264569fe8ae02d9cc32084e1c625505d",
     "ja": "待機イベント・アクティビティ・ロック・ステートメントのスナップショットを軽量なリングバッファテーブルへ定期記録するフライトレコーダー拡張機能です。純 SQL/PLpgSQL 拡張機能で、pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
   },
+  "pglogical.distribution": {
+    "extension": "pglogical",
+    "purpose": "distribution",
+    "sourceEn": "Provides logical streaming replication for PostgreSQL (2ndQuadrant/pglogical) including pglogical.dll, pglogical_output.dll, and pglogical_create_subscriber.exe. Requires shared_preload_libraries = 'pglogical' and wal_level = logical.",
+    "sourceBlobSha256": "a23c784134e834623ca1aa9e98e144d146b82e555f88028038c8599715e0667e",
+    "ja": "PostgreSQL向けの論理ストリーミングレプリケーション拡張機能（2ndQuadrant/pglogical）で、pglogical.dll・pglogical_output.dll・pglogical_create_subscriber.exeを同梱します。shared_preload_libraries = 'pglogical' および wal_level = logical の設定が必要です。"
+  },
   "pgmq.distribution": {
     "extension": "pgmq",
     "purpose": "distribution",
@@ -633,6 +640,13 @@
     "sourceEn": "Server-side flight recorder that periodically captures wait-event, activity, lock, and statement snapshots into lightweight ring-buffer tables. Pure SQL/PLpgSQL extension; requires pg_cron (PG 15–18; PG 19 unsupported upstream).",
     "sourceBlobSha256": "845ab211fc14a6350021cea1c3f00e74264569fe8ae02d9cc32084e1c625505d",
     "ja": "待機イベント・アクティビティ・ロック・ステートメントのスナップショットを軽量なリングバッファテーブルへ定期記録するフライトレコーダー拡張機能です。純 SQL/PLpgSQL 拡張機能で、pg_cron が必要です（PG 15〜18 対応、PG 19 は上流未対応）。"
+  },
+  "pglogical.landscape": {
+    "extension": "pglogical",
+    "purpose": "landscape",
+    "sourceEn": "Provides logical streaming replication for PostgreSQL (2ndQuadrant/pglogical) including pglogical.dll, pglogical_output.dll, and pglogical_create_subscriber.exe. Requires shared_preload_libraries = 'pglogical' and wal_level = logical.",
+    "sourceBlobSha256": "a23c784134e834623ca1aa9e98e144d146b82e555f88028038c8599715e0667e",
+    "ja": "PostgreSQL向けの論理ストリーミングレプリケーション拡張機能（2ndQuadrant/pglogical）で、pglogical.dll・pglogical_output.dll・pglogical_create_subscriber.exeを同梱します。shared_preload_libraries = 'pglogical' および wal_level = logical の設定が必要です。"
   },
   "pgmq.landscape": {
     "extension": "pgmq",

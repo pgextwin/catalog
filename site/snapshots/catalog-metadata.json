@@ -359,13 +359,6 @@
       "lastCommitDate": "2025-12-21",
       "archived": false
     },
-    "semihkiroglu/pglogical-windows": {
-      "latestReleaseTag": "2.4.8-w1",
-      "latestReleaseDate": "2026-09-02",
-      "latestReleaseKind": "release",
-      "lastCommitDate": "2026-11-14",
-      "archived": false
-    },
     "sraoss/pg_ivm": {
       "latestReleaseTag": "v1.17",
       "latestReleaseDate": "2026-10-18",
@@ -782,6 +775,16 @@
         "pgfr_record-v2.32.1-pg16-windows-x64.zip": 115498,
         "pgfr_record-v2.32.1-pg17-windows-x64.zip": 115500,
         "pgfr_record-v2.32.1-pg18-windows-x64.zip": 115497
+      }
+    },
+    "pglogical": {
+      "releaseTag": "pglogical/v2.4.8-windows.1",
+      "assets": {
+        "pglogical-REL2_4_8-pg15-windows-x64.zip": 188423,
+        "pglogical-REL2_4_8-pg16-windows-x64.zip": 188095,
+        "pglogical-REL2_4_8-pg17-windows-x64.zip": 187936,
+        "pglogical-REL2_4_8-pg18-windows-x64.zip": 188324,
+        "pglogical-REL2_4_8-pg19-windows-x64.zip": 189381
       }
     },
     "pgmq": {

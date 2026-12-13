@@ -181,6 +181,10 @@
     "pgfr_record": [
       "monitoring"
     ],
+    "pglogical": [
+      "integration-fdw",
+      "ops-maintenance"
+    ],
     "pgmq": [
       "queue-messaging"
     ],

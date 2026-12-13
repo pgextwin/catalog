@@ -28,7 +28,7 @@ class SiteMetadataSnapshotTests(TestCase):
         )
         self.assertEqual(errors, [])
         self.assertGreaterEqual(len(self.snapshot["upstreamRepositories"]), 55)
-        self.assertEqual(len(self.snapshot["selfBuiltAssetSizes"]), 51)
+        self.assertEqual(len(self.snapshot["selfBuiltAssetSizes"]), 52)
 
     def test_archived_and_null_release_repos_are_faithfully_recorded(self) -> None:
         h3 = self.snapshot["upstreamRepositories"]["zachasme/h3-pg"]
@@ -122,7 +122,7 @@ class WebsiteUnifiedMetadataRenderingTests(TestCase):
             manifest = build_pages.build_site(ROOT / "site" / "inputs.json", out_dir)
             self.assertIn("catalogMetadata", manifest)
             self.assertEqual(manifest["catalogMetadata"]["path"], "site/snapshots/catalog-metadata.json")
-            self.assertEqual(manifest["catalogMetadata"]["selfBuiltExtensionCount"], 51)
+            self.assertEqual(manifest["catalogMetadata"]["selfBuiltExtensionCount"], 52)
 
             en_html = (out_dir / "en" / "index.html").read_text(encoding="utf-8")
             ja_html = (out_dir / "ja" / "index.html").read_text(encoding="utf-8")
@@ -136,7 +136,7 @@ class WebsiteUnifiedMetadataRenderingTests(TestCase):
 
             # Purpose tags & compact modal architecture rendered on home
             self.assertIn("extensionTags", manifest)
-            self.assertEqual(manifest["extensionTags"]["taggedExtensionCount"], 51)
+            self.assertEqual(manifest["extensionTags"]["taggedExtensionCount"], 52)
             self.assertIn('id="tag-chips"', en_html)
             self.assertIn('id="sort-select"', en_html)
             self.assertIn('id="detail-dialog"', en_html)
@@ -164,9 +164,8 @@ class WebsiteUnifiedMetadataRenderingTests(TestCase):
             # External & standalone cards on CLI page show license, origin, verification, PG range, size, upstream link
             self.assertIn("Upstream official binary (OSGeo)", en_cli_html)
             self.assertIn("上流公式バイナリ（OSGeo）", ja_cli_html)
-            self.assertIn("Community binary (semihkiroglu/pglogical-windows)", en_cli_html)
-            self.assertIn("コミュニティビルド（semihkiroglu/pglogical-windows）", ja_cli_html)
-            self.assertIn('href="https://github.com/2ndQuadrant/pglogical"', en_cli_html)
+            self.assertNotIn("semihkiroglu/pglogical-windows", en_cli_html)
+            self.assertIn('href="https://github.com/2ndQuadrant/pglogical"', en_html)
             self.assertIn('href="https://github.com/pgbouncer/pgbouncer"', en_cli_html)
             self.assertIn("83.6 MB–124.0 MB", en_cli_html)
             self.assertIn("SHA-256 &amp; size pinned at intake (2026-12-12 UTC)", en_cli_html)

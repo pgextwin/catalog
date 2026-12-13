@@ -197,11 +197,13 @@ internal static class ExternalDirectGetTests
         {
             var actual = File.ReadAllBytes("external/direct-get.json");
             var pins = Select(actual, "all");
-            foreach (var extension in new[] { "oracle_fdw", "pglogical", "pg_crash", "pg_show_plans" })
+            foreach (var extension in new[] { "oracle_fdw", "pg_crash", "pg_show_plans" })
                 check(pins.Count(pin => pin.Extension == extension) == 4,
                     "Catalog latest external support covers PG15–18: " + extension);
             check(!pins.Any(pin => pin.Extension == "pgvector"),
                 "Community pgvector 0.8.7 is excluded from external direct-get");
+            check(!pins.Any(pin => pin.Extension == "pglogical"),
+                "Community pglogical is replaced by central pgextwin/build");
             check(Select(actual, "18", "oracle_fdw", "2.9.0")
                 .Single().AssetId == 442625860 &&
                 Select(actual, "18", "pg_show_plans", "2.1.8")

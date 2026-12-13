@@ -10,15 +10,6 @@
         "ja": "差分更新によるストリームテーブル"
       }
     },
-    "pglogical": {
-      "displayName": "pglogical",
-      "upstreamRepository": "2ndQuadrant/pglogical",
-      "providerKind": "community",
-      "description": {
-        "en": "Logical replication",
-        "ja": "論理レプリケーション"
-      }
-    },
     "pg_crash": {
       "displayName": "pg_crash",
       "upstreamRepository": "cybertec-postgresql/pg_crash",
