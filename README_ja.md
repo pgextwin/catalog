@@ -57,7 +57,7 @@ Windows CLI v0.7.0では、PostgreSQLが入っていないPCでも、拡張機�
 
 | 対象 | 公式 URL | 判断理由 |
 | --- | --- | --- |
-| TimescaleDB | [TimescaleDB 公式 GitHub Releases](https://github.com/timescale/timescaledb/releases) | 上流公式の Windows リリースには TSL バイナリ（timescaledb-tsl-*.dll）が同梱されるため、Apache-2.0 のみの pgextwin 自前ビルドを提供しています。 |
+| TimescaleDB | [TimescaleDB 公式 GitHub Releases（TSL 同梱）](https://github.com/timescale/timescaledb/releases) | pgextwin では Apache-2.0 のみの自前ビルド（-DAPACHE_ONLY=1）を提供しています。上流公式の Windows リリースは、非 OSI ライセンスの TSL バイナリ（timescaledb-tsl-*.dll）を同梱し、ZIP 内に LICENSE/NOTICE が含まれない等の理由から不採用としています。TSL 機能が必要な場合は、TSL 同梱の公式リリース URL から直接取得してください。 |
 | HypoPG | [HypoPG 公式 GitHub Releases](https://github.com/HypoPG/hypopg/releases) | 上流公式 Windows バイナリは 1.4.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。 |
 | pg_qualstats | [pg_qualstats 公式 GitHub Releases](https://github.com/powa-team/pg_qualstats/releases) | 上流公式 Windows バイナリは 2.1.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。 |
 | pg_permissions | [CYBERTEC 公式 Windows リポジトリ](https://repository.cybertec.at/windows/public/) | CYBERTEC 公式 Windows バイナリ（1.4.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。 |

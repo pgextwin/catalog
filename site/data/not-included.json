@@ -185,12 +185,12 @@
           },
           "officialUrl": "https://github.com/timescale/timescaledb/releases",
           "officialLabel": {
-            "en": "TimescaleDB GitHub Releases",
-            "ja": "TimescaleDB 公式 GitHub Releases"
+            "en": "TimescaleDB GitHub Releases (TSL-bundled)",
+            "ja": "TimescaleDB 公式 GitHub Releases（TSL 同梱）"
           },
           "reason": {
-            "en": "Official Windows releases bundle TSL binaries (timescaledb-tsl-*.dll); pgextwin provides Apache-2.0-only self-built binaries instead.",
-            "ja": "上流公式の Windows リリースには TSL バイナリ（timescaledb-tsl-*.dll）が同梱されるため、Apache-2.0 のみの pgextwin 自前ビルドを提供しています。"
+            "en": "pgextwin provides Apache-2.0-only self-built binaries (-DAPACHE_ONLY=1). Official Windows releases are not adopted because they bundle TSL binaries (timescaledb-tsl-*.dll) under a non-OSI license and omit LICENSE/NOTICE files in the ZIP, among other unresolved provenance/notice issues. If you need TSL features, obtain the TSL-bundled official release from TimescaleDB GitHub Releases.",
+            "ja": "pgextwin では Apache-2.0 のみの自前ビルド（-DAPACHE_ONLY=1）を提供しています。上流公式の Windows リリースは、非 OSI ライセンスの TSL バイナリ（timescaledb-tsl-*.dll）を同梱し、ZIP 内に LICENSE/NOTICE が含まれない等の理由から不採用としています。TSL 機能が必要な場合は、TSL 同梱の公式リリース URL から直接取得してください。"
           }
         },
         {

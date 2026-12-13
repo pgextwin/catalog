@@ -102,5 +102,23 @@ class NotIncludedSourceAndSyncTests(TestCase):
                 self.assertIn('data-not-included-id="timescaledb"', html_text)
 
 
+    def test_timescaledb_tsl_non_adoption_guidance_en_and_ja(self) -> None:
+        self_built_tier = next(
+            t for t in self.cfg["tiers"] if t["id"] == "official-not-adopted-self-built"
+        )
+        ts = next(item for item in self_built_tier["items"] if item["id"] == "timescaledb")
+        self.assertEqual(ts["officialUrl"], "https://github.com/timescale/timescaledb/releases")
+        self.assertIn("TSL", ts["officialLabel"]["en"])
+        self.assertIn("TSL", ts["officialLabel"]["ja"])
+        self.assertIn("Apache-2.0", ts["reason"]["en"])
+        self.assertIn("non-OSI", ts["reason"]["en"])
+        self.assertIn("LICENSE/NOTICE", ts["reason"]["en"])
+        self.assertIn("TSL", ts["reason"]["en"])
+        self.assertIn("Apache-2.0", ts["reason"]["ja"])
+        self.assertIn("非 OSI", ts["reason"]["ja"])
+        self.assertIn("LICENSE/NOTICE", ts["reason"]["ja"])
+        self.assertIn("TSL", ts["reason"]["ja"])
+
+
 if __name__ == "__main__":
     main()

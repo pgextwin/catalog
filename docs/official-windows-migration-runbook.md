@@ -23,8 +23,8 @@
     - **既存公式ビルドの PostgreSQL メジャー対応範囲拡大**（`PG_COVERAGE_EXPANDED`）
     - **既存公式ビルドの版追いつき**（`VERSION_CAUGHT_UP`: ベースライン時点で自前ビルド版未満だった公式ビルドが現行自前ビルド版以上へ追いつき、未採用の場合。例: `pg_permissions`・`pg_squeeze` 等の CYBERTEC 拡張）
     - 上記 2 件の同時発生（`PG_COVERAGE_AND_VERSION_CAUGHT_UP`）
-- **現時点の保留記録**:
-  - `timescaledb` は上流公式 Windows ビルドが存在し版も自前版以上だが、公式 ZIP に TSL バイナリ（`timescaledb-tsl-*.dll`）が同梱されているため、現時点では Apache-2.0 自前ビルド方針を維持し移行保留とする（ベースラインに `holdReason` として記録）。
+- **公式版不採用の記録**:
+  - `timescaledb` は上流公式 Windows ビルドが存在し版も自前版以上だが、公式 ZIP に非 OSI ライセンスの TSL バイナリ（`timescaledb-tsl-*.dll`）が同梱され ZIP 内に LICENSE/NOTICE が含まれない等の理由から公式版は不採用とし、pgextwin は Apache-2.0 自前ビルド（`-DAPACHE_ONLY=1`）を提供する。TSL が必要な利用者には TSL 同梱の公式 URL（<https://github.com/timescale/timescaledb/releases>）を案内する（ベースラインに `holdReason`、`site/data/not-included.json`・Website・README に明記）。
 
 ---
 
