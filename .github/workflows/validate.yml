@@ -56,3 +56,23 @@ jobs:
 
       - name: Run .NET synthetic contract tests (offline)
         run: dotnet run --project dotnet/tests/PgExtWin.Contract.Tests --configuration Release --no-build
+
+      - name: Build static site and run projection parity & browser smoke
+        run: |
+          OUT_DIR="${{ runner.temp }}/pages-output"
+          python3 scripts/build_pages.py --inputs site/inputs.json --output "$OUT_DIR"
+          node site/tests/projection-parity.mjs \
+            --inputs site/inputs.json \
+            --site "$OUT_DIR" \
+            --output "${{ runner.temp }}/pages-projection-parity.json"
+          python3 -m http.server 8137 --directory "$OUT_DIR" &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8137/ja/index.html >/dev/null && break
+            sleep 1
+          done
+          node site/tests/pages-smoke.mjs \
+            --base http://127.0.0.1:8137 \
+            --trace "${{ runner.temp }}/pages-request-trace.json" \
+            --filters-out "${{ runner.temp }}/pages-filter-results.json"
