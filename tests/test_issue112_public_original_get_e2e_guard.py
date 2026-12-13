@@ -66,7 +66,7 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
         self.assertIn('persist-credentials: false', WF)
         self.assertEqual(re.findall(r'uses: (\S+)', WF), [
             'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
-            'actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9',
+            'actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73',
         ])
         self.assertEqual(re.findall(r'^\s+(?:contents|actions|id-token|attestations): (\w+)$', WF, re.M), ['read', 'read'])
         self.assertIn('runs-on: windows-latest', WF)
