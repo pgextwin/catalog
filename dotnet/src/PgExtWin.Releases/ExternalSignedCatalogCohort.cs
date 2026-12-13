@@ -197,6 +197,9 @@ public static class ExternalSignedCatalogCohort
             if (osgeo || standalone && category == "spatial" && name == "postgis" &&
                 row.TryGetProperty("pgroutingVersion", out _))
                 Add("pgrouting", Text("pgroutingVersion"));
+            if ((osgeo || standalone && category == "spatial" && name == "postgis") &&
+                row.TryGetProperty("pgSphereVersion", out _))
+                Add("pg_sphere", Text("pgSphereVersion"));
         }
         return records;
     }

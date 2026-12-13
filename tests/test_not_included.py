@@ -90,7 +90,7 @@ class NotIncludedSourceAndSyncTests(TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp) / "pages-out"
             manifest = build_pages.build_site(ROOT / "site" / "inputs.json", out_dir)
-            self.assertEqual(manifest["counts"]["notIncludedCliUnsupported"], 9)
+            self.assertEqual(manifest["counts"]["notIncludedCliUnsupported"], 8)
             self.assertEqual(manifest["counts"]["notIncludedOfficialNotAdopted"], 5)
             for lang in ("en", "ja"):
                 html_text = (out_dir / lang / "index.html").read_text(encoding="utf-8")

@@ -44,7 +44,6 @@ Windows CLI v0.7.0では、PostgreSQLが入っていないPCでも、拡張機�
 | PGroonga | [PGroonga 公式 GitHub Releases](https://github.com/pgroonga/pgroonga/releases) | PGroonga 4.1.1 の PGP 署名は検証済みですが、同梱 MRuby コンポーネント（LEGAL 内の mruby-file-stat 等）のライセンス根拠が未解決のため CLI 対象から分離しています。 |
 | pg_lockout | [CYBERTEC 公式 Windows リポジトリ](https://repository.cybertec.at/windows/public/) | 対象の Windows パッケージのライセンス根拠を確認できていません。 |
 | pg_prohibit_commands | [CYBERTEC 公式 Windows リポジトリ](https://repository.cybertec.at/windows/public/) | 対象の Windows パッケージのライセンス根拠を確認できていません。 |
-| pgSphere | [PostGIS / OSGeo 公式 Windows リリース](https://postgis.net/documentation/getting_started/install_windows/released_versions/) | PostGIS / OSGeo の Windows バンドルに同梱されているため、pgextwin での単体ビルド・CLI 独立エントリは予定していません。 |
 | pgAgent 4.2.3-1 | [pgAdmin / pgAgent 公式ドキュメント](https://www.pgadmin.org/docs/pgadmin4/latest/pgagent.html) | ソースには PostgreSQL License が適用されますが、インストーラー全体の利用条件が確認できず、同梱の補助 EXE 3 本もライセンスを確認できるソースの版に紐づけられませんでした。 |
 | EDB Language Pack 3.13-1 / 4.12-1 | [EDB 公式ダウンロードページ](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads) | パッケージ全体の利用条件が確認できず、第三者ライセンスの通知にも OpenSSL、SQLite、MSVC ランタイム、pip 同梱ライブラリの記載がありません。 |
 | ASP Bluefin 1.7.0-1 | [EDB 公式ダウンロードページ](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads) | 同梱の EnterpriseDB Limited Use License 2.10 は社内での非商用評価に利用を限り、配布を禁止しています。 |

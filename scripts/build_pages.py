@@ -577,7 +577,9 @@ def build_landscape_browse_records(
     by_name: dict[str, dict] = {r["name"]: dict(r) for r in landscape_records}
     decisions = decisions_cfg["decisions"]
     package_details = decisions_cfg["packageDetails"]
-    bundle_aliases = {b["sourceItem"]: b for b in decisions_cfg.get("bundleAliases", [])}
+    bundle_aliases: dict[str, list[dict]] = {}
+    for b in decisions_cfg.get("bundleAliases", []):
+        bundle_aliases.setdefault(b["sourceItem"], []).append(b)
     suppressed_sources = set(decisions_cfg.get("suppressWindowsBinarySources", []))
 
     for name, dec in decisions.items():
@@ -615,8 +617,11 @@ def build_landscape_browse_records(
         for pkg in pkg_list:
             item_name = pkg.get("extension") or pkg.get("item")
             add_pkg(item_name, route, pkg)
-            if item_name in bundle_aliases:
-                add_pkg(bundle_aliases[item_name]["bundledItem"], route, pkg)
+            for alias in bundle_aliases.get(item_name, ()):
+                version_field = alias.get("versionField")
+                if version_field and not pkg.get(version_field):
+                    continue
+                add_pkg(alias["bundledItem"], route, pkg)
 
     for name, rec in by_name.items():
         dec = decisions.get(name)
@@ -1070,6 +1075,8 @@ def render_landscape_card(
             entry_html = f'{esc(ver_str)} · {esc(target)} · <code>{esc(pkg["assetName"])}</code>'
             if pkg.get("pgroutingVersion"):
                 entry_html += f' · pgRouting {esc(pkg["pgroutingVersion"])}'
+            if pkg.get("pgSphereVersion"):
+                entry_html += f' · pgSphere {esc(pkg["pgSphereVersion"])}'
             if pkg.get("sourceRepo"):
                 entry_html += f' · {esc(pkg["sourceRepo"])}'
                 search_terms.append(pkg["sourceRepo"])
@@ -1197,11 +1204,14 @@ def render_cli_included_items(direct_records: list[dict], standalone_records: li
     for ext, rows in grouped.items():
         majors = sorted({int(r["pgMajor"]) for r in rows if r.get("pgMajor")})
         range_str = format_major_ranges(majors)
-        if ext == "postgis" and any(r.get("pgroutingVersion") for r in rows):
+        if ext == "postgis" and (any(r.get("pgroutingVersion") for r in rows) or any(r.get("pgSphereVersion") for r in rows)):
+            has_pgr = any(r.get("pgroutingVersion") for r in rows)
+            has_pgs = any(r.get("pgSphereVersion") for r in rows)
+            parts = ["PostGIS"] + (["pgRouting"] if has_pgr else []) + (["pgSphere"] if has_pgs else [])
             if lang == "ja":
-                items_html.append(f"<li>PostGIS／pgRoutingバンドル：PostgreSQL {esc(range_str.replace('–', '～'))}</li>")
+                items_html.append(f"<li>{'／'.join(parts)}バンドル：PostgreSQL {esc(range_str.replace('–', '～'))}</li>")
             else:
-                items_html.append(f"<li>PostGIS/pgRouting bundles: PostgreSQL {esc(range_str)}</li>")
+                items_html.append(f"<li>{'/'.join(parts)} bundles: PostgreSQL {esc(range_str)}</li>")
         else:
             versions = sorted({r["upstreamVersion"] for r in rows})
             ver = versions[0] if len(versions) == 1 else ", ".join(versions)

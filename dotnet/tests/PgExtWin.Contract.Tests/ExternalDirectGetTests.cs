@@ -128,6 +128,7 @@ internal static class ExternalDirectGetTests
             row["provider"] = "osgeo";
             row["extension"] = "postgis";
             row["pgroutingVersion"] = "4.0.1";
+            if (pg == "15") row["pgSphereVersion"] = "1.5.2";
             row["sourceRepo"] = "postgis/postgis";
             row["releaseTag"] = version;
             row["assetName"] = name;
@@ -138,10 +139,11 @@ internal static class ExternalDirectGetTests
         check(bundles.Count == 2 &&
             bundles.SequenceEqual(Select(Bytes(), "all", "postgis")) &&
             bundles.SequenceEqual(Select(Bytes(), "all", "pgrouting", "4.0.1")) &&
+            Select(Bytes(), "all", "pg_sphere", "1.5.2").Single() == bundles[0] &&
             Select(Bytes(), "all", "postgis", "3.6.2")
                 .Single() == bundles[0],
-            "PostGIS, pgRouting and bulk select the same bundles using their own versions");
-        foreach (var extension in new[] { "postgis", "pgrouting" })
+            "PostGIS, pgRouting, pg_sphere (only where declared) and bulk select the same bundles using their own versions");
+        foreach (var extension in new[] { "postgis", "pgrouting", "pg_sphere" })
         {
             var denied = false;
             try { Select(Bytes(), "18", extension, "4.0.2"); }
@@ -208,9 +210,11 @@ internal static class ExternalDirectGetTests
             var postgis = Select(actual, "all", "postgis");
             var pgrouting401 = Select(actual, "all", "pgrouting", "4.0.1");
             var pgrouting403 = Select(actual, "all", "pgrouting", "4.0.3");
+            var pgsphere152 = Select(actual, "all", "pg_sphere", "1.5.2");
             check(postgis.Count == 5 &&
                 pgrouting401.SequenceEqual(postgis.Where(pin => pin.PgMajor == "15")) &&
                 pgrouting403.SequenceEqual(postgis.Where(pin => pin.PgMajor != "15")) &&
+                pgsphere152.SequenceEqual(postgis) &&
                 postgis.SequenceEqual(pins.Where(pin => pin.Provider == ExternalProviderAssetTransport.OsgeoProvider)) &&
                 postgis.Single(pin => pin.PgMajor == "15").OriginalBytes == 123_986_945 &&
                 postgis.Single(pin => pin.PgMajor == "19").OriginalBytes == 83_588_096,

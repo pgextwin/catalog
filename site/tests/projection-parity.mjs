@@ -341,15 +341,18 @@ function main() {
   for (const [name, dec] of Object.entries(decisionsCfg.decisions)) {
     if (dec.displayName) expectedLandscapeIds.add(name);
   }
-  for (const r of directRecords) {
-    const item = r.extension || r.item;
-    expectedLandscapeIds.add(item);
-    if (item === "postgis") expectedLandscapeIds.add("pgrouting");
+  const bundleAliasesBySource = new Map();
+  for (const alias of decisionsCfg.bundleAliases || []) {
+    const list = bundleAliasesBySource.get(alias.sourceItem) || [];
+    list.push(alias);
+    bundleAliasesBySource.set(alias.sourceItem, list);
   }
-  for (const r of standaloneRecords) {
+  for (const r of [...directRecords, ...standaloneRecords]) {
     const item = r.extension || r.item;
     expectedLandscapeIds.add(item);
-    if (item === "postgis") expectedLandscapeIds.add("pgrouting");
+    for (const alias of bundleAliasesBySource.get(item) || []) {
+      if (!alias.versionField || r[alias.versionField]) expectedLandscapeIds.add(alias.bundledItem);
+    }
   }
 
   const rootHtml = readFileSync(join(siteDir, "index.html"), "utf8");
@@ -600,19 +603,24 @@ function main() {
     assert.deepEqual([...jaLand.keys()].sort(), [...expectedLandscapeIds].sort());
     assert.deepEqual([...enLand.keys()], [...jaLand.keys()], "EN and JA landscape orders differ");
 
-    // Verify external direct (24) & standalone (3) assets appear in their respective cards (including pgrouting bundle)
+    // Verify external direct & standalone assets appear in their respective cards (including pgrouting & pg_sphere bundle aliases)
     for (const pkg of [...directRecords, ...standaloneRecords]) {
-      const targetNames = [pkg.extension || pkg.item];
-      if (targetNames[0] === "postgis") targetNames.push("pgrouting");
+      const sourceItem = pkg.extension || pkg.item;
+      const targetNames = [sourceItem];
+      for (const alias of bundleAliasesBySource.get(sourceItem) || []) {
+        if (!alias.versionField || pkg[alias.versionField]) targetNames.push(alias.bundledItem);
+      }
       for (const target of targetNames) {
         assert.ok(enLand.get(target).includes(pkg.assetName), `Missing external asset ${pkg.assetName} in ${target} (en)`);
         assert.ok(jaLand.get(target).includes(pkg.assetName), `Missing external asset ${pkg.assetName} in ${target} (ja)`);
       }
     }
-    assert.ok(enLand.get("pgrouting").includes("Available in the same package as PostGIS."));
-    assert.ok(jaLand.get("pgrouting").includes("PostGISと同じパッケージに同梱されています。"));
+    for (const bundled of ["pgrouting", "pg_sphere"]) {
+      assert.ok(enLand.get(bundled).includes("Available in the same package as PostGIS."), `Missing EN bundle note on ${bundled}`);
+      assert.ok(jaLand.get(bundled).includes("PostGISと同じパッケージに同梱されています。"), `Missing JA bundle note on ${bundled}`);
+      assert.ok(!enLand.get(bundled).includes("External Windows binary sources"), `Unexpected sources block on ${bundled}`);
+    }
     assert.ok(!enLand.get("postgis").includes("External Windows binary sources"));
-    assert.ok(!enLand.get("pgrouting").includes("External Windows binary sources"));
 
     // Verify license-excluded entries clear packages and sources
     for (const exName of ["pgagent", "edb_language_pack", "asp_bluefin"]) {
@@ -622,7 +630,7 @@ function main() {
 
     // Verify all registry source URLs and evidence URLs where not suppressed/license-excluded
     for (const rec of landscapeRegistry) {
-      if (["postgis", "pgrouting"].includes(rec.name)) continue;
+      if (["postgis", "pgrouting", "pg_sphere"].includes(rec.name)) continue;
       for (const src of rec.windowsBinarySources) {
         assert.ok(enLand.get(rec.name).includes(src.url), `Missing source URL on ${rec.name}`);
       }
@@ -662,11 +670,11 @@ function main() {
     if (standaloneItemNames.has("postgis")) standaloneItemNames.add("pgrouting");
     assert.deepEqual(countByStatus, {
       implemented: 50,
-      "external-direct": 7,
+      "external-direct": 8,
       "external-standalone": standaloneItemNames.size,
       candidate: 3,
       "license-excluded": 3,
-      "not-planned": 4,
+      "not-planned": 3,
     });
     const vendorMatches = siteJs.filterLandscape(filtersData.landscape, { lang: "en", sourceType: "vendor" }).map((x) => x.name).sort();
     assert.deepEqual(vendorMatches, ["pg_hint_plan", "pg_repack", "pgaudit"]);

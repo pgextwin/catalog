@@ -443,7 +443,8 @@
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg15/archive/postgis-bundle-pg15-3.6.2x64.zip",
       "upstreamVersion": "3.6.2",
       "pgroutingVersion": "4.0.1",
-      "license": "Multiple (PostGIS, pgRouting and bundled components)",
+      "pgSphereVersion": "1.5.2",
+      "license": "Multiple (PostGIS, pgRouting, pg_sphere and bundled components)",
       "latest": true,
       "licenseEvidence": [
         {
@@ -460,6 +461,11 @@
           "url": "https://github.com/autotools-mirror/gettext/blob/v0.19.8/gettext-runtime/intl/dcigettext.c",
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
+        },
+        {
+          "url": "https://github.com/postgrespro/pgsphere/blob/36db9b9e084bb5933bf253f5d161299e54d36ca3/COPYRIGHT.pg_sphere",
+          "file": "COPYRIGHT.pg_sphere",
+          "sha256": "624fe87f220e257e56bd577f34e806e5d2e840a35d019b940ff5ad1c5016ca36"
         }
       ],
       "zipProfile": "large-bundle",
@@ -485,7 +491,8 @@
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg16/postgis-bundle-pg16-3.7.0x64.zip",
       "upstreamVersion": "3.7.0",
       "pgroutingVersion": "4.0.3",
-      "license": "Multiple (PostGIS, pgRouting and bundled components)",
+      "pgSphereVersion": "1.5.2",
+      "license": "Multiple (PostGIS, pgRouting, pg_sphere and bundled components)",
       "latest": true,
       "licenseEvidence": [
         {
@@ -502,6 +509,11 @@
           "url": "https://github.com/autotools-mirror/gettext/blob/v0.19.8/gettext-runtime/intl/dcigettext.c",
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
+        },
+        {
+          "url": "https://github.com/postgrespro/pgsphere/blob/36db9b9e084bb5933bf253f5d161299e54d36ca3/COPYRIGHT.pg_sphere",
+          "file": "COPYRIGHT.pg_sphere",
+          "sha256": "624fe87f220e257e56bd577f34e806e5d2e840a35d019b940ff5ad1c5016ca36"
         }
       ],
       "zipProfile": "large-bundle",
@@ -527,7 +539,8 @@
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg17/postgis-bundle-pg17-3.7.0x64.zip",
       "upstreamVersion": "3.7.0",
       "pgroutingVersion": "4.0.3",
-      "license": "Multiple (PostGIS, pgRouting and bundled components)",
+      "pgSphereVersion": "1.5.2",
+      "license": "Multiple (PostGIS, pgRouting, pg_sphere and bundled components)",
       "latest": true,
       "licenseEvidence": [
         {
@@ -544,6 +557,11 @@
           "url": "https://github.com/autotools-mirror/gettext/blob/v0.19.8/gettext-runtime/intl/dcigettext.c",
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
+        },
+        {
+          "url": "https://github.com/postgrespro/pgsphere/blob/36db9b9e084bb5933bf253f5d161299e54d36ca3/COPYRIGHT.pg_sphere",
+          "file": "COPYRIGHT.pg_sphere",
+          "sha256": "624fe87f220e257e56bd577f34e806e5d2e840a35d019b940ff5ad1c5016ca36"
         }
       ],
       "zipProfile": "large-bundle",
@@ -569,7 +587,8 @@
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg18/postgis-bundle-pg18-3.7.0x64.zip",
       "upstreamVersion": "3.7.0",
       "pgroutingVersion": "4.0.3",
-      "license": "Multiple (PostGIS, pgRouting and bundled components)",
+      "pgSphereVersion": "1.5.2",
+      "license": "Multiple (PostGIS, pgRouting, pg_sphere and bundled components)",
       "latest": true,
       "licenseEvidence": [
         {
@@ -586,6 +605,11 @@
           "url": "https://github.com/autotools-mirror/gettext/blob/v0.19.8/gettext-runtime/intl/dcigettext.c",
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
+        },
+        {
+          "url": "https://github.com/postgrespro/pgsphere/blob/36db9b9e084bb5933bf253f5d161299e54d36ca3/COPYRIGHT.pg_sphere",
+          "file": "COPYRIGHT.pg_sphere",
+          "sha256": "624fe87f220e257e56bd577f34e806e5d2e840a35d019b940ff5ad1c5016ca36"
         }
       ],
       "zipProfile": "large-bundle",
@@ -611,7 +635,8 @@
       "originalProviderUrl": "https://download-cache.osgeo.org/postgis/windows/pg19/postgis-bundle-pg19-3.7.0x64.zip",
       "upstreamVersion": "3.7.0",
       "pgroutingVersion": "4.0.3",
-      "license": "Multiple (PostGIS, pgRouting and bundled components)",
+      "pgSphereVersion": "1.5.2",
+      "license": "Multiple (PostGIS, pgRouting, pg_sphere and bundled components)",
       "latest": true,
       "licenseEvidence": [
         {
@@ -628,6 +653,11 @@
           "url": "https://github.com/autotools-mirror/gettext/blob/v0.19.8/gettext-runtime/intl/dcigettext.c",
           "file": "gettext-runtime/intl/dcigettext.c",
           "sha256": "b7e56b40512b8e22c6f79eee5d5674270dfe6cf2d02d81fd0024a630ba06c991"
+        },
+        {
+          "url": "https://github.com/postgrespro/pgsphere/blob/36db9b9e084bb5933bf253f5d161299e54d36ca3/COPYRIGHT.pg_sphere",
+          "file": "COPYRIGHT.pg_sphere",
+          "sha256": "624fe87f220e257e56bd577f34e806e5d2e840a35d019b940ff5ad1c5016ca36"
         }
       ],
       "zipProfile": "large-bundle",

@@ -79,13 +79,12 @@
     "ja": "PostGISのWindowsバンドルにpgSphereが含まれており、専用パイプラインを追加する優先度は高くありません。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
-  "pg_sphere.source:fd47be9b964b9ae14f82be86074f8b3cf25b7031bf5ab37acc769621bec4d8b1": {
+  "pg_sphere.source:54d08ceb6b2ec27c5298a6df519f4185e7f9c1253ceeb4d33af78f3d69835b71": {
     "extension": "pg_sphere",
     "field": "windowsBinarySources.notes",
-    "sourceEn": "pgSphere artifacts are under the bundle's extras directories; verify the actual target major and compatible DLLs.",
-    "sourceBlobSha256": "fd47be9b964b9ae14f82be86074f8b3cf25b7031bf5ab37acc769621bec4d8b1",
-    "ja": "pgSphereの成果物はバンドルのextrasディレクトリ内にあります。対応するPGメジャーバージョンとDLLの互換性を確認してください。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Verified from OSGeo PostGIS Windows bundle ZIPs for PostgreSQL 15 (PostGIS 3.6.2) and PostgreSQL 16-19 (PostGIS 3.7.0): all five bundles ship pg_sphere 1.5.2 (lib/pg_sphere.dll, share/extension/pg_sphere.control, pg_sphere_version.txt at postgrespro/pgsphere commit 36db9b9e084bb5933bf253f5d161299e54d36ca3 with USE_HEALPIX=0, and BSD-3-Clause COPYRIGHT.pg_sphere).",
+    "sourceBlobSha256": "54d08ceb6b2ec27c5298a6df519f4185e7f9c1253ceeb4d33af78f3d69835b71",
+    "ja": "PostgreSQL 15（PostGIS 3.6.2）およびPostgreSQL 16〜19（PostGIS 3.7.0）向けのOSGeo PostGIS WindowsバンドルZIPの一次確認により、全5バンドルにpg_sphere 1.5.2（lib/pg_sphere.dll、share/extension/pg_sphere.control、postgrespro/pgsphere コミット 36db9b9e084bb5933bf253f5d161299e54d36ca3・USE_HEALPIX=0 を示す pg_sphere_version.txt、および BSD-3-Clause の COPYRIGHT.pg_sphere）が同梱されていることを確認済みです。"
   },
   "pg_stat_monitor.source:0861feb7e1a8157ced4dc9c2e354c92d4ec41ddaa64330b442d0bc00189158be": {
     "extension": "pg_stat_monitor",

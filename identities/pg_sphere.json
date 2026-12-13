@@ -10,7 +10,7 @@
   },
   "research": {
     "status": "not-planned",
-    "lastReviewed": "2026-10-08",
+    "lastReviewed": "2026-12-13",
     "reasonCode": "existing-windows-distribution",
     "notPlannedReason": "PostGIS Windows bundles now ship pgSphere binaries; niche demand does not justify a duplicate standalone pipeline.",
     "notPlannedReasonJa": "PostGIS Windowsバンドルから既存の配布物を取得できるため、現時点では独立配布の優先度が低いため。",
@@ -21,12 +21,12 @@
     "windowsBinarySources": [
       {
         "provider": "PostGIS / OSGeo Windows bundle",
-        "type": "community",
-        "url": "https://postgis.net/documentation/getting_started/install_windows/enabling_postgis/",
+        "type": "upstream-official",
+        "url": "https://postgis.net/documentation/getting_started/install_windows/released_versions/",
         "availability": "public",
         "postgresqlDistribution": "standard-postgresql",
-        "compatibility": "manual-verification-required",
-        "notes": "pgSphere artifacts are under the bundle's extras directories; verify the actual target major and compatible DLLs."
+        "compatibility": "standard-postgresql",
+        "notes": "Verified from OSGeo PostGIS Windows bundle ZIPs for PostgreSQL 15 (PostGIS 3.6.2) and PostgreSQL 16-19 (PostGIS 3.7.0): all five bundles ship pg_sphere 1.5.2 (lib/pg_sphere.dll, share/extension/pg_sphere.control, pg_sphere_version.txt at postgrespro/pgsphere commit 36db9b9e084bb5933bf253f5d161299e54d36ca3 with USE_HEALPIX=0, and BSD-3-Clause COPYRIGHT.pg_sphere)."
       }
     ]
   }
