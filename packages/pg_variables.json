@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_variables",
+  "displayName": "pg_variables",
+  "description": "Provides typed session and package variables—including scalar values and record sets—with optional transactional rollback behavior. No preload required (PG 15–18).",
+  "repository": "pgextwin/pg_variables",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-covered",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "variable-transaction-and-sessions",
+        "description": "Check set/get, transaction rollback and separated backend sessions.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/pg_variables",
+    "path": "config/test-contract.json",
+    "commit": "3b9b3ae3196d2298a627161e883cd7e35642dadd"
+  },
+  "upstream": {
+    "repository": "postgrespro/pg_variables"
+  },
+  "repositoryId": 1425679720,
+  "latestReleaseId": 467497721,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_variables/v1.2.1-windows.1",
+      "releaseId": 467497721,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-03T09:19:38Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.2.1",
+          "asset": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+          "assetId": 826445871,
+          "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a8ba48cf1958f14a2ee34126013e0aea48f71454/extensions/pg_variables/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_variables-v1.2.1-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_variables/v1.2.1-windows.1/pg_variables-v1.2.1-pg15-windows-x64.spdx.json",
+              "sha256": "d7eec410dd3287b36fbd8142bcee69892785efbce4da087e65c878e4eda84b36"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.2.1",
+          "asset": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+          "assetId": 826445906,
+          "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a8ba48cf1958f14a2ee34126013e0aea48f71454/extensions/pg_variables/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_variables-v1.2.1-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_variables/v1.2.1-windows.1/pg_variables-v1.2.1-pg16-windows-x64.spdx.json",
+              "sha256": "0a62cde00062c802f18160976c347cfc110a4b5af4e9cfeed1626f715c2bf95f"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.2.1",
+          "asset": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+          "assetId": 826445928,
+          "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a8ba48cf1958f14a2ee34126013e0aea48f71454/extensions/pg_variables/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_variables-v1.2.1-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_variables/v1.2.1-windows.1/pg_variables-v1.2.1-pg17-windows-x64.spdx.json",
+              "sha256": "141902fe6f87f9d17edabb06408537326eb33ec1741ff417e1eeec3b3ae9bab2"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.2.1",
+          "asset": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+          "assetId": 826445961,
+          "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a8ba48cf1958f14a2ee34126013e0aea48f71454/extensions/pg_variables/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_variables-v1.2.1-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_variables/v1.2.1-windows.1/pg_variables-v1.2.1-pg18-windows-x64.spdx.json",
+              "sha256": "05564b7bd7b18e649833bb9a950bc6af00bdab20ddf4b71661df96b899904a99"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

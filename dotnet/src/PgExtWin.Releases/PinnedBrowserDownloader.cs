@@ -6,15 +6,17 @@ using System.Text.RegularExpressions;
 namespace PgExtWin.Releases;
 
 /// <summary>
-/// GitHub original Release browser transport: uses the exact pinned asset
-/// URL/SHA256; after bounded 502/503/504 it may use only the same native
-/// repository's exact pinned numeric GitHub REST asset-ID GET endpoint.
-/// GitHub REST rate limits cannot block it. Numeric IDs are policy PINNED,
-/// not live REST verified: the manifest must explicitly report that boundary.
-/// Original extension Sigstore signatures are NOT verified.
+/// Unified original asset downloader:
+/// - For central/legacy origins: uses the exact pinned GitHub Release browser URL
+///   (with bounded 502/503/504 fallback to the pinned numeric GitHub REST asset-ID
+///   endpoint) and verifies SHA-256, zipProfile bounds, and ZIP header.
+/// - For external/standalone origins: delegates to HttpsPinVerifier using the
+///   signed downloadUrl, allowed host list, exact byte size, SHA-256, and zipProfile.
+/// Original extension Sigstore signatures are NOT verified here.
 /// </summary>
 public sealed class PinnedBrowserDownloader : IDisposable
 {
+    internal const long MaxAssetBytes = 64 * 1024 * 1024;
     private readonly HttpClient http;
     public PinnedBrowserDownloader(HttpMessageHandler? handler = null)
     {
@@ -24,17 +26,23 @@ public sealed class PinnedBrowserDownloader : IDisposable
             UseCookies = false,
             AutomaticDecompression = DecompressionMethods.None
         }, disposeHandler: true) { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("pgextwin-cli-frozen-browser/0.2.2");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("pgextwin-cli-frozen-browser/0.8.0");
     }
 
     public async Task<DownloadReceipt> DownloadAsync(ReleasePins pin,
         string outputDirectory, CancellationToken cancellationToken = default,
         Action<string>? progress = null)
     {
+        if (pin.IsExternalOrigin)
+            return await HttpsPinVerifier.DownloadAsync(pin, outputDirectory, http, cancellationToken, progress);
+
         if (!Regex.IsMatch(pin.Extension, @"\A[a-z][a-z0-9_]*\z",
                 RegexOptions.CultureInvariant) ||
-            !Regex.IsMatch(pin.PgMajor, @"\A1[4-8]\z") ||
-            !PinnedReleaseSelector.SafeAssetName(pin.Tag) ||
+            !Regex.IsMatch(pin.PgMajor, @"\A(1[4-9]|2[0-9]|3[0-2])\z") ||
+            !PinnedReleaseSelector.IsAllowedRepository(pin.Repository, pin.Extension) ||
+            (pin.Repository == PinnedReleaseSelector.CentralRepository &&
+             pin.RepositoryId != PinnedReleaseSelector.CentralRepositoryId) ||
+            !PinnedReleaseSelector.SafeReleaseTag(pin.Tag, pin.Repository, pin.Extension) ||
             !PinnedReleaseSelector.SafeAssetName(pin.AssetName) ||
             !pin.AssetName.StartsWith(pin.Extension + "-", StringComparison.Ordinal) ||
             !pin.AssetName.EndsWith("-pg" + pin.PgMajor + "-windows-x64.zip",
@@ -43,6 +51,13 @@ public sealed class PinnedBrowserDownloader : IDisposable
             pin.RepositoryId <= 0 || pin.ReleaseId <= 0 ||
             !pin.AssetIds.TryGetValue(pin.AssetName, out var assetId) || assetId <= 0)
             throw new InvalidDataException("Unpinned ZIP browser request");
+
+        var maxBytes = HttpsPinVerifier.ResolveZipProfile(pin.ZipProfile, pin.AssetName).MaxCompressedOriginalBytes;
+        var canonicalUrl = "https://github.com/" + pin.Repository +
+            "/releases/download/" + pin.Tag + "/" + pin.AssetName;
+        if (pin.DownloadUrl is not null &&
+            !string.Equals(pin.DownloadUrl, canonicalUrl, StringComparison.Ordinal))
+            throw new InvalidDataException("Pinned downloadUrl does not match canonical GitHub Release URL");
 
         var directory = Path.GetFullPath(outputDirectory);
         if (!Directory.Exists(directory))
@@ -55,18 +70,17 @@ public sealed class PinnedBrowserDownloader : IDisposable
             string.Equals(Path.GetFileName(x), pin.AssetName,
                 StringComparison.OrdinalIgnoreCase)))
             throw new IOException("ZIP destination already exists; no overwrite");
-        var source = new Uri("https://github.com/pgextwin/" + pin.Extension +
-            "/releases/download/" + pin.Tag + "/" + pin.AssetName);
+        var source = new Uri(canonicalUrl);
         var temp = Path.Combine(directory, "." + pin.AssetName + "." +
             Guid.NewGuid().ToString("N") + ".part");
         try
         {
-            using var response = await GetPublicAssetAsync(source, pin.Extension, assetId, cancellationToken);
+            using var response = await GetPublicAssetAsync(source, pin.Repository, assetId, cancellationToken);
             var media = response.Content.Headers.ContentType?.MediaType;
             if (media is "application/json" or "text/html" or "text/plain")
                 throw new InvalidDataException("GitHub browser asset is not ZIP bytes");
             if (response.Content.Headers.ContentLength is long length &&
-                (length < 4 || length > ReadOnlyReleaseDownloader.MaxAssetBytes))
+                (length < 4 || length > maxBytes))
                 throw new InvalidDataException("ZIP browser Content-Length exceeds bound");
             await using var file = new FileStream(temp, FileMode.CreateNew,
                 FileAccess.Write, FileShare.None, 81920, FileOptions.Asynchronous);
@@ -82,8 +96,8 @@ public sealed class PinnedBrowserDownloader : IDisposable
                     var n = await stream.ReadAsync(bytes.AsMemory(0, bytes.Length),
                         cancellationToken);
                     if (n == 0) break;
-                    if (count + n > ReadOnlyReleaseDownloader.MaxAssetBytes)
-                        throw new InvalidDataException("ZIP exceeds 64MiB download cap");
+                    if (count + n > maxBytes)
+                        throw new InvalidDataException("ZIP exceeds profile download cap");
                     hash.AppendData(bytes, 0, n);
                     await file.WriteAsync(bytes.AsMemory(0, n), cancellationToken);
                     count += n;
@@ -97,6 +111,7 @@ public sealed class PinnedBrowserDownloader : IDisposable
             finally { ArrayPool<byte>.Shared.Return(bytes); }
             await file.FlushAsync(cancellationToken);
             if (count < 4 ||
+                (pin.Bytes is long pinnedBytes && count != pinnedBytes) ||
                 (response.Content.Headers.ContentLength is long declared && count != declared) ||
                 Convert.ToHexStringLower(hash.GetHashAndReset()) != pin.AssetSha256)
                 throw new InvalidDataException("Original browser ZIP SHA256 or size mismatch");
@@ -123,11 +138,9 @@ public sealed class PinnedBrowserDownloader : IDisposable
     }
 
     private async Task<HttpResponseMessage> GetPublicAssetAsync(Uri initial,
-        string extension, long assetId, CancellationToken cancellationToken)
+        string repository, long assetId, CancellationToken cancellationToken)
     {
-        // This endpoint is derived ONLY from the already verified native pin,
-        // never from a response Location or an untrusted external source.
-        var apiAsset = new Uri("https://api.github.com/repos/pgextwin/" + extension +
+        var apiAsset = new Uri("https://api.github.com/repos/" + repository +
             "/releases/assets/" + assetId);
         Uri next = initial;
         bool apiAttempted = false;
@@ -137,19 +150,12 @@ public sealed class PinnedBrowserDownloader : IDisposable
             if (next.Scheme != Uri.UriSchemeHttps || next.Port != 443 ||
                 !string.IsNullOrEmpty(next.UserInfo) || !string.IsNullOrEmpty(next.Fragment) ||
                 !(next.Host == "github.com" && hop == 0 ||
-                  hop > 0 && (next.Host == "release-assets.githubusercontent.com" ||
-                    next.Host == "objects.githubusercontent.com" ||
-                    next.Host == "github-releases.githubusercontent.com" ||
+                  hop > 0 && (HttpsPinVerifier.GitHubReleaseCdnHosts.Contains(next.Host) ||
                     apiAttempted && next.AbsoluteUri == apiAsset.AbsoluteUri)))
                 throw new InvalidDataException("Untrusted original Release browser redirect");
             if (!visited.Add(next.AbsoluteUri))
                 throw new InvalidDataException("ZIP browser redirect cycle");
-            // Retry only transient upstream HTTP 502/503/504 on the SAME
-            // already-approved URL. Never retry redirects, 403/429, invalid
-            // content, wrong digests or any other trust/authorization failure.
             HttpResponseMessage response;
-            // API admission is one GET; only the existing browser/CDN leg
-            // retains its previously bounded three-attempt transient policy.
             var maxRetries = next.Host == "api.github.com" ? 0 : 2;
             for (var attempt = 0; ; attempt++)
             {

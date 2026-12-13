@@ -13,8 +13,11 @@ from pathlib import Path
 import re
 
 from catalog_drift_live_readonly import GitHubReadOnly, blob_sha, unique_json_pairs
-from verified_release_record import INTAKE_ALLOWED, Denied, require
+from verified_release_record import (
+    INTAKE_ALLOWED, Denied, identity_blob_sha, project_first_intake_files, require,
+)
 from verify_signed_fleet_release import generate
+from package_ledger import DIRECTORY, json_bytes
 
 REPO = "pgextwin/catalog"
 PREFIX = ".github/catalog-release-requests/"
@@ -87,8 +90,9 @@ def resolve(api, env, event):
             and event.get("after") == sha and event.get("ref") == "refs/heads/main"
             and human(event.get("sender")) and env.get("GITHUB_ACTOR") == "ShutenOishi"
             and event.get("created") is False and event.get("deleted") is False
-            and type(event.get("commits")) is list and len(event["commits"]) == 1
-            and event["commits"][0].get("id") == sha, "not one authenticated human main commit")
+            and type(event.get("commits")) is list
+            and all(type(item) is dict and type(item.get("id")) is str for item in event["commits"])
+            and sha in {item["id"] for item in event["commits"]}, "not an authenticated human main push")
     run = api.get(REPO,"actions/runs/"+env["GITHUB_RUN_ID"])
     require(type(run.get("id")) is int and run["id"] == int(env["GITHUB_RUN_ID"])
             and run.get("repository",{}).get("full_name") == REPO and run.get("head_branch") == "main"
@@ -98,12 +102,13 @@ def resolve(api, env, event):
     branch = api.get(REPO,"branches/main")
     require(branch.get("protected") is True and branch.get("commit",{}).get("sha") == sha, "main stale/unprotected")
     commit = api.get(REPO,"commits/"+sha)
-    require(commit.get("sha") == sha and len(commit.get("parents", [])) == 1
+    parents = commit.get("parents")
+    require(commit.get("sha") == sha and type(parents) is list and len(parents) in (1, 2)
             and type(event.get("before")) is str and SHA.fullmatch(event["before"])
-            and commit["parents"][0].get("sha") == event["before"]
+            and parents[0].get("sha") == event["before"]
             and commit.get("commit",{}).get("verification",{}).get("verified") is True
             and commit.get("commit",{}).get("verification",{}).get("reason") == "valid"
-            and commit.get("committer",{}).get("login") == "web-flow", "signed squash identity missing")
+            and commit.get("committer",{}).get("login") == "web-flow", "signed GitHub merge identity missing")
     files = commit.get("files")
     require(type(files) is list, "commit files unavailable")
     selected = [f for f in files if str(f.get("filename", "")).startswith(PREFIX)
@@ -126,6 +131,12 @@ def resolve(api, env, event):
                 [(f.get("filename"),f.get("sha"),f.get("status")) for f in files], "request PR/commit blobs differ")
     head = pr.get("head",{}).get("sha", "")
     require(SHA.fullmatch(head), "invalid request head")
+    pushed = [item["id"] for item in event["commits"]]
+    if len(parents) == 2:
+        require(parents[1].get("sha") == head and len(pushed) == 2 and set(pushed) == {head, sha},
+                "request merge must contain the exact validated PR head")
+    else:
+        require(pushed == [sha], "request squash must contain one authenticated main commit")
     checks = api.get(REPO,"commits/"+head+"/check-runs?per_page=100")
     require(type(checks.get("check_runs")) is list and checks.get("total_count") == len(checks["check_runs"]), "CI pagination")
     rules = branch.get("protection",{}).get("required_status_checks",{}).get("checks")
@@ -151,13 +162,42 @@ def resolve(api, env, event):
 
 def verify(api, request, verifier=generate):
     before = release_identity(api,request)
-    record = Path("extensions")/(request["extension"]+".json")
-    mapped, audit = verifier(request["extension"],request["releaseTag"],record)
+    ledger = Path(DIRECTORY)/(request["extension"]+".json")
+    identity = Path("identities")/(request["extension"]+".json")
+    expected_id_blob = identity_blob_sha(identity)
+    mapped, audit = verifier(request["extension"],request["releaseTag"],ledger)
     require(audit.get("status") == "VERIFIED" and audit.get("repository") == "pgextwin/"+request["extension"]
             and audit.get("tag") == request["releaseTag"]
+            and audit.get("identityBlobSha") == expected_id_blob
+            and identity_blob_sha(identity) == expected_id_blob
             and release_identity(api,request) == before,
             "signed verification or final immutable Release snapshot differs")
     return mapped, audit
+
+
+def write_artifact(output, request, mapped, audit, envelope, *, root=Path(".")):
+    name = request["extension"]
+    filename = name + ".json"
+    is_initial = not (Path(root) / DIRECTORY / filename).is_file()
+    projected = {}
+    if is_initial:
+        projected = project_first_intake_files(
+            name,
+            mapped,
+            expected_identity_blob_sha=audit.get("identityBlobSha"),
+            root=root,
+        )
+    output.mkdir(exist_ok=False)
+    (output / DIRECTORY).mkdir()
+    (output / DIRECTORY / filename).write_bytes(json_bytes(mapped))
+    for rel_path, doc in projected.items():
+        target = output / rel_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(json_bytes(doc))
+    (output / "verified-catalog-record.json").write_text(
+        json.dumps(audit, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    (output / "audit.json").write_text(json.dumps(envelope, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
@@ -172,11 +212,13 @@ def main():
         else:
             mapped, audit = verify(api,request)
             output = Path(os.environ["RUNNER_TEMP"])/"verified-catalog-chat-request"
-            output.mkdir(exist_ok=False)
-            (output/(request["extension"]+".json")).write_text(json.dumps(mapped,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-            out.update(status="VERIFIED_PUBLIC_RELEASE_RECORD_ONLY",extension=request["extension"],
-                       releaseId=request["releaseId"],releaseTag=request["releaseTag"],audit=audit)
-            (output/"audit.json").write_text(json.dumps(out,indent=2)+"\n",encoding="utf-8")
+            envelope = {**out, "status": "VERIFIED_PUBLIC_RELEASE_RECORD_ONLY",
+                        "extension": request["extension"],
+                        "releaseId": request["releaseId"],
+                        "releaseTag": request["releaseTag"],
+                        "audit": audit}
+            write_artifact(output, request, mapped, audit, envelope, root=Path("."))
+            out = envelope
             with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as stream:
                 stream.write("verified=true\n")
         code = 0

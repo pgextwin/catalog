@@ -1,91 +1,78 @@
-# Issue #112 — verified public CLI external original GET (GET-only)
+# Download original external Windows packages with the CLI
 
 [日本語](#日本語) | [English](#english)
 
 ## 日本語
 
-**提供元からの原本ZIP直接取得に限定。** pgextwinは外部ZIPを再配布・ミラー・再圧縮・インストールしません。
-公開CLIと**期限内の**Build/main由来の署名付き取得認可がそろい、Catalogの保護mainにある
-最新選択と原本のRelease・Asset ID／サイズ／SHA256が一致するときだけ取得します。
-期限切れ、署名不正、未承認の拡張・PGメジャー・バージョン、権限不足は **DENY** です。
-
-[正式CLI v0.3.15 Release](https://github.com/pgextwin/catalog/releases/tag/cli-v0.3.15)
-から `pgextwin.exe` と `SHA256SUMS.txt` を取得し、実行ファイルのSHA256を確認してください。
-出力先フォルダーは事前に作成し、Windows PowerShellで実行します。
+Windows x64版CLI v0.3.18では、PostgreSQLが入っていないPCでも、外部提供元の拡張機能、
+空間拡張バンドル、ツール、ドライバーを取得できます。[CLIのリリース一覧](https://github.com/pgextwin/catalog/releases)から
+`pgextwin.exe` と `SHA256SUMS.txt` を取得し、実行ファイルのSHA-256を確認してください。
 
 ```powershell
-# 認可済みの最新原本を、観測済みの全PGメジャーについて一括取得
-.\pgextwin.exe download-all --source external --pg all --output C:\pgextwin-originals
-
-# PG18だけ
-.\pgextwin.exe download-all --source external --pg 18 --output C:\pgextwin-originals
-
-# 拡張名＋バージョン指定（署名済み最新選択に存在するものだけ）
-.\pgextwin.exe download-all --source external --pg all --extension oracle_fdw --version 2.9.0 --output C:\pgextwin-originals
+New-Item -ItemType Directory -Force C:\pgextwin-originals
+.\pgextwin.exe download pgvector --version 0.8.7 --pg 18 --output C:\pgextwin-originals
+.\pgextwin.exe list --category spatial --pg 14
+.\pgextwin.exe search odbc --category drivers
+.\pgextwin.exe download psqlodbc --output C:\pgextwin-originals
+.\pgextwin.exe download postgis --pg 14 --version 3.6.2 --output C:\pgextwin-originals
+.\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
 ```
 
-`--extension` と `--version` は、追加の提供元や過去のリリースを許可するオプションではありません。
-`--version` は `--extension` と併用し、正確に署名済みの対象だけを絞ります。
-`--pg all` は**全PGに対する互換性の保証ではなく**、署名済みで登録されたPGメジャーの原本を選びます。
-CLIはダウンロードしたZIPを新しいサブディレクトリへまとめて確定し、一部失敗したセットを成功扱いしません。
+カテゴリは `extensions`（拡張機能）、`spatial`（空間拡張）、`tools`（ツール）、`drivers`（ドライバー）です。
+`--pg` では取得対象のPostgreSQLメジャーバージョンを指定します。バージョンに依存しないファイルも取得対象になります。
+`--pg` を省くと、カタログに記録されたすべてのPostgreSQLメジャーバージョンが対象になります。
+名前を指定して取得するには `download ITEM` を使います。`--version EXACT` を付けるとカタログに記録された版を指定でき、
+省略すると最新として記録された版を取得します。複数のパッケージをまとめて取得するには `download-all` を使います。
+PostGISとpgRoutingは同じバンドルを取得します。
 
-**2026-11-13 11:00 JSTに成功が確認された範囲**：
-`oracle_fdw` 2.9.0（PG14～18：5 ZIP）、
-コミュニティ版 `pgvector` 0.8.7（PG14～18：5 ZIP）、
-`pg_trickle` 0.108.3（PG18：1 ZIP）、計 **11 ZIP / 9,743,563 bytes**。
-[Windows E2E Run 43348662236](https://github.com/pgextwin/catalog/actions/runs/43348662236)
-で正式ReleaseのCLIを認証し、全11件の原本サイズ・SHA256照合に成功しました。
-これは**その時点の認可・動作証跡**であり、将来の署名期限や新しいバージョンへの永続的な許可ではありません。
+すべてのファイルのSHA-256とバイト数を確認してから、出力先に新しいサブフォルダーを作って原本をまとめて保存します。
+CLIはファイルの展開や実行を行いません。ライセンスの根拠と照合値は[拡張機能カタログ](../external/direct-get.json)と
+[追加パッケージのカタログ](../external/standalone-get.json)で確認できます。oracle_fdwに必要なOracle Clientは別途入手します。
 
-GitHubの匿名REST APIは時間枠の制限を受けます。HTTP 403のときは、
-認可期限とレート制限を区別してください。必要なら適切な読み取り権限の
-`GH_TOKEN` または `GITHUB_TOKEN` をプロセス環境に設定できます。
-トークンをコマンド引数・ログ・Issueへ書き込まないでください。
-認可の更新や署名チェックの迂回はできません。
-
-**未認可の追加提供元**：PostGIS / pgRouting（OSGeoバンドル）、PGroonga、
-TimescaleDB等の調査・検証は正式取得認可と別です。
-候補JSONや独立SHA256の一致だけでは、公開CLIの取得対象には追加されません。
-OSGeoの最新バンドル1件の選択は現時点では**非公開のレビュー計画**です。
-
-原本のZIPの取得は、ライセンス上の再配布許諾やWindowsでの動作、
-Oracle Instant Client等の別途必要な依存ファイルの提供を意味しません。
-ZIPの適用・インストールについては提供元の手順とライセンスを確認してください。
+署名付きpgextwinフィードから取得する場合は `download-all --pg 18`、個別取得には
+`download pg_cron --source pgextwin --pg 18` を使います。
 
 ## English
 
-The published CLI can perform a user-local **direct original-provider GET**,
-not a mirror, repackage, redistribution or installation. It requires a
-nonexpired independent Build/main Sigstore admission bound to the current
-protected Catalog latest selection and exact release/asset/byte identities.
-There is **no unsigned or historical fallback**.
-
-Download `pgextwin.exe` and `SHA256SUMS.txt` from the
-[CLI v0.3.15 Release](https://github.com/pgextwin/catalog/releases/tag/cli-v0.3.15)
-and verify its SHA256 before running. Create the output parent directory first.
+Windows x64 CLI v0.3.18 downloads original external extensions, spatial
+bundles, tools, and drivers on a PC without PostgreSQL. Get `pgextwin.exe` and
+`SHA256SUMS.txt` from the [CLI releases](https://github.com/pgextwin/catalog/releases)
+and verify the executable's SHA-256. Use an existing output directory or omit
+`--output` to use the current directory.
 
 ```powershell
-.\pgextwin.exe download-all --source external --pg all --output C:\pgextwin-originals
-.\pgextwin.exe download-all --source external --pg 18 --output C:\pgextwin-originals
-.\pgextwin.exe download-all --source external --pg all --extension pgvector --version 0.8.7 --output C:\pgextwin-originals
+New-Item -ItemType Directory -Force C:\pgextwin-originals
+.\pgextwin.exe download pgvector --version 0.8.7 --pg 18 --output C:\pgextwin-originals
+.\pgextwin.exe list --category spatial --pg 14
+.\pgextwin.exe search odbc --category drivers
+.\pgextwin.exe download psqlodbc --output C:\pgextwin-originals
+.\pgextwin.exe download postgis --pg 14 --version 3.6.2 --output C:\pgextwin-originals
+.\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
 ```
 
-`--pg all` selects only **individually admitted** PostgreSQL majors, not
-unobserved compatibility. `--version` requires `--extension` and filters
-the **current signed** cohort; it cannot authorize an unsigned older version.
-The original ZIPs are verified as a single atomic batch in a new output
-subdirectory, with no successful partial commit.
+Categories are `extensions`, `spatial`, `tools`, and `drivers`. Browse with
+`list` or `search TERM`. Add `--format json` for structured results.
+`--pg` filters by the target PostgreSQL major, with major-independent packages
+available for any selection. The external default is all recorded majors.
+Use `download ITEM` for a named package. Add `--version EXACT` for an exact
+recorded version, or omit it for the version marked latest in the Catalog.
+Use `download-all` for bulk selections.
 
-At 2026-11-13 11:00 JST, genuine Windows
-[E2E Run 43348662236](https://github.com/pgextwin/catalog/actions/runs/43348662236)
-verified the published CLI v0.3.15 and 11 original ZIPs / 9,743,563 bytes:
-oracle_fdw 2.9.0 (PG14–18), community pgvector 0.8.7 (PG14–18),
-and pg_trickle 0.108.3 (PG18). This is a historical passing observation,
-not a permanent admission; expired signed admissions fail closed.
+PostGIS and pgRouting select the same bundle. PG14 uses the upstream installer
+and PG15–18 use the existing OSGeo ZIPs. PgBouncer and psqlODBC use the projects’
+Windows ZIPs. Check licenses, exact versions, provider URLs, and file pins in
+the [external extension manifest](../external/direct-get.json) and the
+[standalone package manifest](../external/standalone-get.json).
+Oracle Client is a separate dependency of oracle_fdw.
 
-Anonymous GitHub REST quotas can yield HTTP 403; a read-scoped environment
-`GH_TOKEN` or `GITHUB_TOKEN` may be used for authenticated checks.
-Never expose tokens or bypass the expiry or signed admission. PostGIS,
-pgRouting, PGroonga and TimescaleDB remain **review candidates, not
-publicly admitted GET-only sources**. Verify provider licenses,
-dependencies and installation prerequisites separately.
+Each download checks the original file’s SHA-256 and exact size. The CLI saves
+a completed selection in a new subdirectory. For example, `download psqlodbc`
+writes under `pgextwin-external-psqlodbc-all/any/psqlodbc/`. Files are left
+intact. The CLI requires no EDB registration and performs no installation.
+
+Use `download-all --pg 18` for the signed pgextwin feed, or
+`download pg_cron --source pgextwin --pg 18` to select a single signed-feed
+record. The v0.3.17 `--extension` option on external bulk downloads remains
+available to existing scripts. Without a category filter, it still selects from
+the earlier ZIP catalog and preserves the legacy receipt. Local `list` and `search`
+continue to accept `--catalog-dir` with the existing local metadata formats.

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using PgExtWin.Core;
@@ -8,20 +9,28 @@ using PgExtWin.Core;
 
 namespace PgExtWin.Releases;
 
-// NONAUTHORIZING transport primitive. Only a future independently signed
-// source-specific admission path may invoke it. No CLI command calls this type.
-// Never construct these pins from local discovery/review JSON.
+// Original provider byte pins selected by the external Catalog fetch path.
 internal sealed record ExternalOriginalPin(
     string Extension, string PgMajor, string SourceRepo, long RepositoryId,
     string Tag, long ReleaseId, string AssetName, long AssetId,
-    long OriginalBytes, string OriginalSha256, string OriginalProviderUrl);
+    long OriginalBytes, string OriginalSha256, string OriginalProviderUrl,
+    string? Provider = null, string? ZipProfile = null);
 
 internal sealed class ExternalProviderAssetTransport : IDisposable
 {
+    internal const string StandaloneProvider = "standalone";
+    internal const string OsgeoProvider = "osgeo";
+
+    internal static bool IsExternalZipMajor(string? major) =>
+        major is "14" or "15" or "16" or "17" or "18" or "19";
+
+    internal static bool IsDirectHttps(ExternalOriginalPin pin) =>
+        pin.Provider is OsgeoProvider or StandaloneProvider ||
+        (pin.RepositoryId == 0 && pin.ReleaseId == 0 && pin.AssetId == 0);
+
     private readonly HttpClient http;
-    // One transport instance per signed, atomic CLI batch. Cache GitHub JSON only
-    // in memory; revalidate every pin against the snapshot before each asset GET.
-    // No disk cache, cross-batch reuse, or substitution for signed admission.
+    // One transport per atomic CLI batch. Cache GitHub metadata in memory;
+    // verify the Catalog byte pin against every downloaded original.
     private readonly Dictionary<string, JsonElement> metadataSnapshots = new(StringComparer.Ordinal);
     private static readonly Regex Repo = new(
         @"\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z", RegexOptions.CultureInvariant);
@@ -41,23 +50,52 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
         http.DefaultRequestHeaders.UserAgent.ParseAdd("pgextwin-external-original-nonpublishing/1");
     }
 
-    // Reused by the all-or-nothing external batch preflight. This is pin
-    // shape validation only, NEVER independent signed admission.
+    // Shared pin shape validation for the all-or-nothing external batch.
     internal static void ValidatePin(ExternalOriginalPin pin)
     {
+        if (pin.Provider == StandaloneProvider)
+        {
+            if (!Extension.IsMatch(pin.Extension) || !PinnedReleaseSelector.SafeAssetName(pin.Extension) ||
+                (pin.PgMajor != "any" && !Regex.IsMatch(pin.PgMajor, @"\A[1-9][0-9]*\z")) ||
+                !PinnedReleaseSelector.SafeAssetName(pin.AssetName) ||
+                !Hash.IsMatch(pin.OriginalSha256) || pin.OriginalBytes <= 0 ||
+                pin.OriginalBytes > HttpsPinVerifier.MaxStandaloneBytes)
+                throw new InvalidDataException("Invalid standalone original asset pin");
+            _ = HttpsPinVerifier.ValidateUrl(pin.OriginalProviderUrl, pin.AssetName);
+            return;
+        }
+
+        if (pin.Provider is not (null or OsgeoProvider))
+            throw new InvalidDataException("Invalid or unpinned external original asset");
+
         if (!Extension.IsMatch(pin.Extension) ||
-            !Regex.IsMatch(pin.PgMajor, @"\A1[4-8]\z") ||
+            !IsExternalZipMajor(pin.PgMajor) ||
             !Repo.IsMatch(pin.SourceRepo) ||
             pin.SourceRepo.StartsWith("pgextwin/", StringComparison.OrdinalIgnoreCase) ||
             !PinnedReleaseSelector.SafeAssetName(pin.Tag) ||
             !PinnedReleaseSelector.SafeAssetName(pin.AssetName) ||
             !pin.AssetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
             !Hash.IsMatch(pin.OriginalSha256) ||
-            pin.RepositoryId <= 0 || pin.ReleaseId <= 0 || pin.AssetId <= 0 ||
-            pin.OriginalBytes is < 4 or > ExternalOriginalZipIntegrity.MaxOriginalBytes ||
-            pin.OriginalProviderUrl != "https://github.com/" + pin.SourceRepo +
-                "/releases/download/" + pin.Tag + "/" + pin.AssetName)
+            pin.OriginalBytes < 4 ||
+            pin.OriginalBytes > ExternalOriginalZipIntegrity.ProfileFor(pin).MaxCompressedOriginalBytes)
             throw new InvalidDataException("Invalid or unpinned external original asset");
+
+        var uri = HttpsPinVerifier.ValidateUrl(pin.OriginalProviderUrl, pin.AssetName);
+        if (IsDirectHttps(pin))
+        {
+            if (pin.RepositoryId != 0 || pin.ReleaseId != 0 || pin.AssetId != 0)
+                throw new InvalidDataException("Direct HTTPS pin must not carry synthetic GitHub IDs");
+            if (string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("GitHub external asset must include pinned repository/release/asset IDs");
+        }
+        else
+        {
+            var expectedGitHubUrl = "https://github.com/" + pin.SourceRepo +
+                "/releases/download/" + pin.Tag + "/" + pin.AssetName;
+            if (pin.RepositoryId <= 0 || pin.ReleaseId <= 0 || pin.AssetId <= 0 ||
+                !string.Equals(pin.OriginalProviderUrl, expectedGitHubUrl, StringComparison.Ordinal))
+                throw new InvalidDataException("Invalid or unpinned external original asset");
+        }
     }
 
     internal async Task<DownloadReceipt> DownloadAsync(
@@ -74,91 +112,79 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
         var final = Path.Combine(folder, pin.AssetName);
         RequireAbsent(folder, pin.AssetName);
 
-        var baseUrl = "https://api.github.com/repos/" + pin.SourceRepo;
+        var directHttps = IsDirectHttps(pin);
+        if (!directHttps)
         {
-            var root = await CachedMetadataAsync(baseUrl, token);
-            if (root.GetProperty("full_name").GetString() != pin.SourceRepo ||
-                root.GetProperty("id").GetInt64() != pin.RepositoryId)
-                throw new InvalidDataException("External repository identity mismatch");
-        }
-        {
-            var root = await CachedMetadataAsync(baseUrl + "/releases/tags/" + pin.Tag, token);
-            if (root.GetProperty("id").GetInt64() != pin.ReleaseId ||
-                root.GetProperty("tag_name").GetString() != pin.Tag ||
-                root.GetProperty("draft").ValueKind != JsonValueKind.False ||
-                root.GetProperty("published_at").ValueKind != JsonValueKind.String)
-                throw new InvalidDataException("External Release identity/state mismatch");
-
-            var items = root.GetProperty("assets");
-            if (items.ValueKind != JsonValueKind.Array ||
-                items.GetArrayLength() is < 1 or > 200)
-                throw new InvalidDataException("Invalid external Release asset inventory");
-            var ids = new HashSet<long>();
-            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            bool matched = false;
-            foreach (var item in items.EnumerateArray())
+            var baseUrl = "https://api.github.com/repos/" + pin.SourceRepo;
             {
-                var id = item.GetProperty("id").GetInt64();
-                var name = item.GetProperty("name").GetString() ?? "";
-                if (id <= 0 || !PinnedReleaseSelector.SafeAssetName(name) ||
-                    !ids.Add(id) || !names.Add(name))
-                    throw new InvalidDataException("Duplicate/unsafe external Release asset");
-                if (id == pin.AssetId || name == pin.AssetName)
-                {
-                    // GitHub's older Release assets often expose digest: null.
-                    // Never invent a provider digest or treat absence as a
-                    // successful hash: the *separately signed* admission pins
-                    // SHA256 and we verify the full actual ZIP bytes below.
-                    // A present, conflicting API digest always DENIES.
-                    var digest = item.GetProperty("digest");
-                    var digestMatches = digest.ValueKind switch
-                    {
-                        JsonValueKind.Null => true, // Independent signed byte pin required.
-                        JsonValueKind.String =>
-                            digest.GetString() == "sha256:" + pin.OriginalSha256,
-                        _ => false
-                    };
-                    if (id != pin.AssetId || name != pin.AssetName ||
-                        item.GetProperty("size").GetInt64() != pin.OriginalBytes ||
-                        !digestMatches ||
-                        item.GetProperty("state").GetString() != "uploaded" ||
-                        item.GetProperty("browser_download_url").GetString() != pin.OriginalProviderUrl)
-                        throw new InvalidDataException("External Release asset pin mismatch");
-                    matched = true;
-                }
+                var root = await CachedMetadataAsync(baseUrl, token);
+                if (root.GetProperty("full_name").GetString() != pin.SourceRepo ||
+                    root.GetProperty("id").GetInt64() != pin.RepositoryId)
+                    throw new InvalidDataException("External repository identity mismatch");
             }
-            if (!matched)
-                throw new InvalidDataException("External Release asset ID absent");
+            {
+                var root = await CachedMetadataAsync(baseUrl + "/releases/tags/" + pin.Tag, token);
+                if (root.GetProperty("id").GetInt64() != pin.ReleaseId ||
+                    root.GetProperty("tag_name").GetString() != pin.Tag ||
+                    root.GetProperty("draft").ValueKind != JsonValueKind.False ||
+                    root.GetProperty("published_at").ValueKind != JsonValueKind.String)
+                    throw new InvalidDataException("External Release identity/state mismatch");
+
+                var items = root.GetProperty("assets");
+                if (items.ValueKind != JsonValueKind.Array ||
+                    items.GetArrayLength() is < 1 or > 200)
+                    throw new InvalidDataException("Invalid external Release asset inventory");
+                var ids = new HashSet<long>();
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                bool matched = false;
+                foreach (var item in items.EnumerateArray())
+                {
+                    var id = item.GetProperty("id").GetInt64();
+                    var name = item.GetProperty("name").GetString() ?? "";
+                    if (id <= 0 || !PinnedReleaseSelector.SafeAssetName(name) ||
+                        !ids.Add(id) || !names.Add(name))
+                        throw new InvalidDataException("Duplicate/unsafe external Release asset");
+                    if (id == pin.AssetId || name == pin.AssetName)
+                    {
+                        var digest = item.GetProperty("digest");
+                        var digestMatches = digest.ValueKind switch
+                        {
+                            JsonValueKind.Null => true, // Full byte pin verified below.
+                            JsonValueKind.String =>
+                                digest.GetString() == "sha256:" + pin.OriginalSha256,
+                            _ => false
+                        };
+                        if (id != pin.AssetId || name != pin.AssetName ||
+                            item.GetProperty("size").GetInt64() != pin.OriginalBytes ||
+                            !digestMatches ||
+                            item.GetProperty("state").GetString() != "uploaded" ||
+                            item.GetProperty("browser_download_url").GetString() != pin.OriginalProviderUrl)
+                            throw new InvalidDataException("External Release asset pin mismatch");
+                        matched = true;
+                    }
+                }
+                if (!matched)
+                    throw new InvalidDataException("External Release asset ID absent");
+            }
         }
 
-        // The provider's EXACT browser_download_url is independently owner-signed
-        // and already matched against the GitHub Release asset ID, name and size.
-        // Download through github.com (not anonymous REST /releases/assets/ID)
-        // to conserve GitHub's shared anonymous REST budget. Strict redirect
-        // allowlist and independent full-byte SHA256/ZIP checks remain mandatory.
-        // On 403/404/mismatch do NOT fall back to an unreviewed transport.
         var url = new Uri(pin.OriginalProviderUrl);
-        using var response = await OriginalAsync(url, token);
+        using var response = await HttpsPinVerifier.SendPinnedGetAsync(http, url, token);
         if (response.Content.Headers.ContentLength is long size && size != pin.OriginalBytes)
             throw new InvalidDataException("External original HTTP length mismatch");
+        if (pin.Provider == StandaloneProvider)
+            return await SaveStandaloneAsync(response.Content, pin, folder, final, token);
         if (response.Content.Headers.ContentType?.MediaType is
             "application/json" or "text/html" or "text/plain")
             throw new InvalidDataException("External provider returned metadata instead of ZIP");
         await using var stream = await response.Content.ReadAsStreamAsync(token);
-        using var buffer = new MemoryStream();
-        var block = new byte[81920];
-        while (true)
-        {
-            int n = await stream.ReadAsync(block, token);
-            if (n == 0) break;
-            if (buffer.Length + n > pin.OriginalBytes)
-                throw new InvalidDataException("External original exceeds pinned byte size");
-            await buffer.WriteAsync(block.AsMemory(0, n), token);
-        }
-        // Reuse the strict original ZIP digest, size, traversal, links,
-        // decompression bounds and CRC verification already used offline.
-        var bytes = buffer.ToArray();
-        ExternalOriginalZipIntegrity.Verify(bytes, pin.OriginalBytes, pin.OriginalSha256);
+        var bytes = new byte[(int)pin.OriginalBytes];
+        try { await stream.ReadExactlyAsync(bytes, token); }
+        catch (EndOfStreamException e)
+        { throw new InvalidDataException("External original shorter than pinned byte size", e); }
+        if (await stream.ReadAsync(new byte[1], token) != 0)
+            throw new InvalidDataException("External original exceeds pinned byte size");
+        ExternalOriginalZipIntegrity.Verify(bytes, pin);
         RequireAbsent(folder, pin.AssetName);
         var temporary = Path.Combine(folder, "." + pin.AssetName + "." +
             Guid.NewGuid().ToString("N") + ".part");
@@ -178,11 +204,48 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
         }
     }
 
+    private static async Task<DownloadReceipt> SaveStandaloneAsync(
+        HttpContent content, ExternalOriginalPin pin, string folder, string final, CancellationToken token)
+    {
+        var temporary = final + "." + Guid.NewGuid().ToString("N") + ".part";
+        try
+        {
+            await using var input = await content.ReadAsStreamAsync(token);
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var buffer = new byte[81920];
+            long bytes = 0;
+            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write,
+                FileShare.None, buffer.Length, FileOptions.Asynchronous))
+            {
+                int read;
+                while ((read = await input.ReadAsync(buffer, token)) != 0)
+                {
+                    if (read > pin.OriginalBytes - bytes)
+                        throw new InvalidDataException("External original exceeds pinned byte size");
+                    bytes += read;
+                    hash.AppendData(buffer.AsSpan(0, read));
+                    await output.WriteAsync(buffer.AsMemory(0, read), token);
+                }
+            }
+            if (bytes != pin.OriginalBytes ||
+                Convert.ToHexStringLower(hash.GetHashAndReset()) != pin.OriginalSha256)
+                throw new InvalidDataException("External original differs from pinned SHA256 or size");
+
+            RequireAbsent(folder, pin.AssetName);
+            File.Move(temporary, final, overwrite: false);
+            return new DownloadReceipt(final, pin.OriginalSha256, bytes,
+                pin.RepositoryId, pin.ReleaseId, pin.AssetId);
+        }
+        finally
+        {
+            if (File.Exists(temporary)) File.Delete(temporary);
+        }
+    }
+
     private async Task<JsonElement> CachedMetadataAsync(string url, CancellationToken token)
     {
         if (metadataSnapshots.TryGetValue(url, out var snapshot))
             return snapshot;
-        // JsonElement.Clone owns its backing data after JsonDocument disposal.
         using var document = await JsonAsync(url, token);
         snapshot = document.RootElement.Clone();
         metadataSnapshots.Add(url, snapshot);
@@ -211,52 +274,6 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
             await buffer.WriteAsync(block.AsMemory(0, n), token);
         }
         return StrictJson.Parse(buffer.ToArray());
-    }
-
-    private async Task<HttpResponseMessage> OriginalAsync(Uri initial, CancellationToken token)
-    {
-        // The initial URL is derived only from ValidatePin's canonical
-        // https://github.com/REPO/releases/download/TAG/ASSET identity.
-        // Never accept another host as an original-provider starting point.
-        if (initial.Host != "github.com" || initial.Scheme != Uri.UriSchemeHttps ||
-            !initial.IsDefaultPort || initial.UserInfo.Length != 0 ||
-            initial.Fragment.Length != 0)
-            throw new InvalidDataException("Untrusted signed provider URL");
-        var url = initial;
-        var visited = new HashSet<string>(StringComparer.Ordinal);
-        for (int hop = 0; hop < 5; hop++)
-        {
-            if (url.Scheme != Uri.UriSchemeHttps || !url.IsDefaultPort ||
-                url.UserInfo.Length != 0 || url.Fragment.Length != 0 ||
-                (hop == 0 ? url != initial :
-                    url.Host is not ("release-assets.githubusercontent.com" or
-                        "objects.githubusercontent.com" or "github-releases.githubusercontent.com")) ||
-                !visited.Add(url.AbsoluteUri))
-                throw new InvalidDataException("Untrusted external original redirect");
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
-            var response = await http.SendAsync(request,
-                HttpCompletionOption.ResponseHeadersRead, token);
-            if (response.StatusCode is HttpStatusCode.MovedPermanently or
-                HttpStatusCode.Redirect or HttpStatusCode.RedirectMethod or
-                HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect)
-            {
-                var next = response.Headers.Location;
-                response.Dispose();
-                if (next is null || !next.IsAbsoluteUri)
-                    throw new InvalidDataException("Relative external redirect rejected");
-                url = next;
-                continue;
-            }
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                int status = (int)response.StatusCode;
-                response.Dispose();
-                throw new HttpRequestException("External original HTTP " + status);
-            }
-            return response;
-        }
-        throw new InvalidDataException("External original redirect limit reached");
     }
 
     private static void RequireAbsent(string parent, string name)

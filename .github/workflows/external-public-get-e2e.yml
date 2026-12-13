@@ -1,0 +1,170 @@
+name: Issue112 real Windows original-provider GET-only E2E (no publication)
+
+# Only genuine successful protected-main original-push attempt-1 Validate.
+# Relevant direct-path changes exercise an unpublished private Windows CLI.
+# Public EXE authentication is provenance/version evidence only, not direct GET proof.
+# Never runs on PR, synthetic push, dispatch, schedule or arbitrary artifacts.
+on:
+  workflow_run:
+    workflows: ["Validate catalog"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  authenticate-original-main:
+    if: >-
+      github.repository == 'pgextwin/catalog' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      source: ${{ steps.gate.outputs.source }}
+    steps:
+      - name: Authenticate exact-main direct-path relevance after original Validate
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CATALOG_SHA: ${{ github.event.workflow_run.head_sha }}
+          VALIDATE_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$CATALOG_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          branch="$(gh api repos/pgextwin/catalog/branches/main)"
+          [[ "$(jq -r '.protected' <<< "$branch")" == true ]]
+          [[ "$(jq -r '.commit.sha' <<< "$branch")" == "$CATALOG_SHA" ]] || { echo 'Stale main; no GET'; exit 1; }
+          run="$(gh api "repos/pgextwin/catalog/actions/runs/$VALIDATE_RUN")"
+          jq -e --arg sha "$CATALOG_SHA" '
+            .status=="completed" and .conclusion=="success" and
+            .event=="push" and .head_branch=="main" and .head_sha==$sha and
+            .run_attempt==1 and .path==".github/workflows/validate.yml" and
+            .repository.full_name=="pgextwin/catalog"
+          ' <<< "$run" >/dev/null
+          jobs="$(gh api "repos/pgextwin/catalog/actions/runs/$VALIDATE_RUN/jobs?per_page=100")"
+          jq -e 'any(.jobs[]; .name=="validate" and .conclusion=="success")' <<< "$jobs" >/dev/null
+          commit="$(gh api "repos/pgextwin/catalog/commits/$CATALOG_SHA")"
+          jq -e '
+            .commit.verification.verified==true and .commit.verification.reason=="valid" and
+            .committer.login=="web-flow" and
+            .commit.committer.email=="noreply@github.com"
+          ' <<< "$commit" >/dev/null
+          # Match relevant added/modified paths; unrelated license/evidence files
+          # in the same merge do not disqualify a direct-path exercise.
+          if ! jq -e '
+            any(.files[]?;
+              (.status=="added" or .status=="modified") and
+              (.filename | IN(
+                "external/direct-get.json",
+                "external/standalone-get.json",
+                "dotnet/src/PgExtWin.Cli/Program.cs",
+                "dotnet/src/PgExtWin.Releases/ExternalDownloadItem.cs",
+                "dotnet/src/PgExtWin.Releases/ExternalSignedCatalogCohort.cs",
+                "dotnet/src/PgExtWin.Releases/ExternalProviderAssetTransport.cs",
+                "dotnet/src/PgExtWin.Releases/ExternalOriginalBatchStager.cs",
+                "dotnet/src/PgExtWin.Releases/AtomicOriginalBatchDirectory.cs",
+                "dotnet/src/PgExtWin.Releases/ExternalOriginalZipIntegrity.cs",
+                "dotnet/src/PgExtWin.Releases/AtomicStageGuard.cs",
+                ".github/workflows/external-public-get-e2e.yml",
+                "scripts/issue112-public-original-get-e2e.ps1"
+              ))
+            )
+          ' <<< "$commit" >/dev/null; then
+            echo 'NO_DIRECT_PATH_CHANGE; DIRECT_E2E=NOT_TESTED; no provider GET'
+            exit 0
+          fi
+          echo "source=$CATALOG_SHA" >> "$GITHUB_OUTPUT"
+          echo "AUTHENTIC_DIRECT_PATH_GET_GATE=PASS SHA=$CATALOG_SHA"
+
+  windows-real-original-get:
+    needs: authenticate-original-main
+    if: needs.authenticate-original-main.outputs.source != ''
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out exact protected Catalog postmerge source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.authenticate-original-main.outputs.source }}
+          persist-credentials: false
+      - name: Set up pinned .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.100'
+      - name: Compile unpublished Windows x64 CLI E2E candidate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $folder=Join-Path $env:RUNNER_TEMP 'issue112-private-cli'
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=11.0.0 -p:PublishTrimmed=true -p:TrimMode=full -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false --output $folder --nologo
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path (Join-Path $folder 'pgextwin.exe'))) { throw 'Private Windows CLI build missing' }
+      - name: Prove private direct-path provider bytes with the actual CLI
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Write-Output 'PUBLIC_DIRECT_GET=NOT_TESTED PROOF_SCOPE=PROVENANCE_VERSION_ONLY'
+          & ./scripts/issue112-public-original-get-e2e.ps1 -CliKind private -CliPath (Join-Path $env:RUNNER_TEMP 'issue112-private-cli/pgextwin.exe')
+      - name: Authenticate public Windows CLI provenance/version evidence only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $policy=Get-Content config/cli-external-get-formal-publisher-v1.json -Raw | ConvertFrom-Json
+          if ($policy.publishAuthorized -ne $true) {
+            Write-Output 'PUBLIC_CLI_PROVENANCE=SKIPPED_NO_FORMAL_CLI_RELEASE'
+            exit 0
+          }
+          $project=[xml](Get-Content dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -Raw)
+          $version=[string]$project.Project.PropertyGroup.Version
+          if ($version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or
+              $policy.approvedVersion -cne $version) { throw 'CLI release policy version mismatch' }
+          $tag="cli-v$version"
+          $releaseError=Join-Path $env:RUNNER_TEMP 'cli-release-lookup.stderr'
+          $releaseJson=gh api "repos/pgextwin/catalog/releases/tags/$tag" 2> $releaseError
+          if ($LASTEXITCODE -ne 0) {
+            if ((Get-Content $releaseError -Raw) -match 'HTTP 404') {
+              Write-Output 'PUBLIC_CLI_PROVENANCE=SKIPPED_PENDING_FORMAL_OWNER_RELEASE'
+              exit 0
+            }
+            throw 'CLI Release lookup failed'
+          }
+          $release=$releaseJson | ConvertFrom-Json
+          if ($release.draft -ne $false -or $release.tag_name -cne $tag) {
+            throw 'Authorized public CLI Release not found'
+          }
+          $source=[string]$release.target_commitish
+          if ($source -cnotmatch '^[0-9a-f]{40}$') { throw 'Invalid public CLI source commit' }
+          $ref=gh api "repos/pgextwin/catalog/git/ref/tags/$tag" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $ref.object.type -cne 'commit' -or $ref.object.sha -cne $source) {
+            throw 'Public CLI tag does not match its source'
+          }
+          $comparison=gh api "repos/pgextwin/catalog/compare/$source...$env:GITHUB_SHA" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $comparison.status -cnotin @('ahead','identical')) {
+            throw 'Public CLI source is not on protected main ancestry'
+          }
+          $assets=@($release.assets | Where-Object { $_.name -ceq 'pgextwin.exe' -and $_.state -ceq 'uploaded' })
+          if ($assets.Count -ne 1 -or $assets[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$') {
+            throw 'Missing unique public CLI digest'
+          }
+          $expected=([string]$assets[0].digest).Substring(7)
+          $dir=Join-Path $env:RUNNER_TEMP 'issue112-public-cli'
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          gh release download $tag --repo pgextwin/catalog --pattern pgextwin.exe --dir $dir
+          if ($LASTEXITCODE -ne 0) { throw 'Public CLI download failed' }
+          $exe=Join-Path $dir 'pgextwin.exe'
+          $actual=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne $expected -or (& $exe --version).Trim() -cne $version -or $LASTEXITCODE -ne 0) {
+            throw 'Public CLI original bytes or version mismatch'
+          }
+          $proof=gh attestation verify $exe --repo pgextwin/catalog --signer-workflow pgextwin/catalog/.github/workflows/cli-candidate.yml --source-ref refs/heads/main --source-digest $source --deny-self-hosted-runners --format json
+          if ($LASTEXITCODE -ne 0 -or @(($proof | ConvertFrom-Json)).Count -lt 1) {
+            throw 'Public CLI independent Sigstore provenance verification failed'
+          }
+          Write-Output "PUBLIC_CLI_BYTES_AND_SIGSTORE=PASS PROOF_SCOPE=PROVENANCE_VERSION_ONLY VERSION=$version SHA256=$actual SOURCE=$source"

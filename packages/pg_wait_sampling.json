@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_wait_sampling",
+  "displayName": "pg_wait_sampling",
+  "description": "Samples PostgreSQL wait events via a background worker to build wait-event history and per-query wait profiles for bottleneck diagnosis. Requires shared_preload_libraries = 'pg_wait_sampling'.",
+  "repository": "pgextwin/pg_wait_sampling",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "pg_wait_sampling"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": true,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "covered",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "create-extension-and-query-collector",
+        "description": "Starts PostgreSQL with shared preload, creates SQL version 1.1, and queries current waits, collector history, and collector profile.",
+        "evidence": [
+          "sql-result",
+          "background-worker-side-effect"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/pg_wait_sampling",
+    "path": "config/test-contract.json",
+    "commit": "0f45f3c266ab1074f5b36378401486588051477c"
+  },
+  "upstream": {
+    "repository": "postgrespro/pg_wait_sampling"
+  },
+  "repositoryId": 1462269382,
+  "latestReleaseId": 464892159,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_wait_sampling/v1.1.11-windows.1",
+      "releaseId": 464892159,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T14:23:57Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.1.11",
+          "asset": "pg_wait_sampling-v1.1.11-pg15-windows-x64.zip",
+          "assetId": 817755565,
+          "sha256": "7d570f80ab3eb600d076c5207d10850fb400c013f53c7b087122780cc6ee73db",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/5aa2a646be79d089dac25634cced73c9e780210c/extensions/pg_wait_sampling/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_wait_sampling-v1.1.11-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_wait_sampling/v1.1.11-windows.1/pg_wait_sampling-v1.1.11-pg15-windows-x64.spdx.json",
+              "sha256": "893df3b355f54910e00c32c2d589022728572963b9c34d3afa1dcf3abea38575"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.1.11",
+          "asset": "pg_wait_sampling-v1.1.11-pg16-windows-x64.zip",
+          "assetId": 817755597,
+          "sha256": "34b2da8b69acf9641c40550bacbb9f8c60efb88d44ca5cdb722e823baa5d4c9d",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/5aa2a646be79d089dac25634cced73c9e780210c/extensions/pg_wait_sampling/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_wait_sampling-v1.1.11-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_wait_sampling/v1.1.11-windows.1/pg_wait_sampling-v1.1.11-pg16-windows-x64.spdx.json",
+              "sha256": "19a2c41b9bbea87d73a2df659e70c777b99fd1a884e74525043e268de6664dfa"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.1.11",
+          "asset": "pg_wait_sampling-v1.1.11-pg17-windows-x64.zip",
+          "assetId": 817755627,
+          "sha256": "c9696e977832c191ca9d0ffade64b8fd975bd1451bf127e3b24abead820b48ea",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/5aa2a646be79d089dac25634cced73c9e780210c/extensions/pg_wait_sampling/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_wait_sampling-v1.1.11-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_wait_sampling/v1.1.11-windows.1/pg_wait_sampling-v1.1.11-pg17-windows-x64.spdx.json",
+              "sha256": "a998a3dca7654aff795f9c7bfe830ce57bf5e49349ee394bd98e87e08c5867af"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.1.11",
+          "asset": "pg_wait_sampling-v1.1.11-pg18-windows-x64.zip",
+          "assetId": 817755657,
+          "sha256": "b371e2c60a54ece49b0a8a59b68d2f7e8634e0962d3dbe404030d0951e579071",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/5aa2a646be79d089dac25634cced73c9e780210c/extensions/pg_wait_sampling/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_wait_sampling-v1.1.11-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_wait_sampling/v1.1.11-windows.1/pg_wait_sampling-v1.1.11-pg18-windows-x64.spdx.json",
+              "sha256": "cc9ea9f275adc894ede57117a19d4c7f503efbdb2b364d5c7e2b0ecc4813233c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.1.11",
+          "asset": "pg_wait_sampling-v1.1.11-pg19-windows-x64.zip",
+          "assetId": 817755690,
+          "sha256": "a15cff52103afd555a743377840f713e7ce43d9338eac7f6ae55747412a25a1b",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/5aa2a646be79d089dac25634cced73c9e780210c/extensions/pg_wait_sampling/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_wait_sampling-v1.1.11-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_wait_sampling/v1.1.11-windows.1/pg_wait_sampling-v1.1.11-pg19-windows-x64.spdx.json",
+              "sha256": "80ebe1fee37e3262a4ef859a83c0c95d078619e6685ae7b43035c370dbd98abf"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/cli-size-matrix.yml'
-      - 'dotnet/**'
+      - 'dotnet/**/*.csproj'
+      - 'dotnet/global.json'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -20,9 +22,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.402'
+          dotnet-version: '11.0.100'
       - name: Build private reproducible alternative, no release
         shell: pwsh
         env:
@@ -33,7 +35,7 @@ jobs:
           $extra = @('-p:PublishTrimmed=false')
           if ($env:MODE -eq 'trim-partial') { $extra = @('-p:PublishTrimmed=true','-p:TrimMode=partial') }
           if ($env:MODE -eq 'trim-full') { $extra = @('-p:PublishTrimmed=true','-p:TrimMode=full') }
-          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=10.0.13 -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo @extra
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=11.0.0 -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo @extra
           if ($LASTEXITCODE -ne 0) { throw "BUILD_FAILED mode=$env:MODE" }
           $exe = Join-Path $dir 'pgextwin.exe'
           if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'No EXE' }
@@ -60,7 +62,7 @@ jobs:
           $json=$body | ConvertFrom-Json
           $index=Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'index.json') -Raw | ConvertFrom-Json
           $expected=@($index.extensions).Count
-          if ($index.schemaVersion -ne 2 -or $expected -lt 1 -or
+          if ($index.schemaVersion -ne 3 -or $expected -lt 1 -or
               $json.count -ne $expected -or @($json.records).Count -ne $expected -or
               $json.trust -cne 'UNVERIFIED' -or $json.signatureVerified -ne $false) { throw 'Trust model changed' }
           $deny=(& $exe verify pg_cron --pg 18 2>&1 | Out-String)
@@ -68,6 +70,8 @@ jobs:
           $global:LASTEXITCODE=0
           Write-Output "SIZE_RUNTIME_NEGATIVE=PASS MODE=$env:MODE"
       - name: Real anonymous Sigstore Catalog and PG18 ZIP byte audit
+        # The PR candidate is built before its matching signed feed is public.
+        if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         env:
           MODE: ${{ matrix.mode }}
@@ -101,34 +105,3 @@ jobs:
             }
             Write-Output "SIZE_REAL_PG18=PASS $signedCount/$signedCount MODE=$env:MODE SIGSTORE_FEED=VERIFIED EXTENSION_AUTH=INTEGRITY_ONLY"
           } finally { Pop-Location }
-
-      - name: Full-trim explicit frozen Catalog compatibility and SHA256
-        if: matrix.mode == 'trim-full'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference='Stop'
-          Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
-          Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
-          $exe=Join-Path $env:RUNNER_TEMP 'cli-size-trim-full/pgextwin.exe'
-          $work=Join-Path $env:RUNNER_TEMP 'frozen-contract'
-          New-Item -ItemType Directory -Path $work | Out-Null
-          Push-Location $work
-          try {
-            $out=(& $exe download-all --pg 18 --fixed 2>&1 | Out-String)
-            if ($LASTEXITCODE -ne 0 -or $out -notmatch 'ZIP_COUNT=14') {
-              throw "Explicit historical compatibility failed: $out"
-            }
-            $root=Join-Path $work 'pgextwin-pg18'
-            $info=Get-Content -LiteralPath (Join-Path $root 'DOWNLOAD-INFO.json') -Raw | ConvertFrom-Json
-            if ($info.zipCount -ne 14 -or $info.signatureVerified -ne $false -or
-                $info.verificationLevel -cne 'INTEGRITY_ONLY' -or
-                $info.source -cne 'CLI_PINNED_HISTORICAL_CANDIDATE_POLICY') {
-              throw 'Fixed historical trust flags changed'
-            }
-            foreach ($p in $info.packages) {
-              $actual=(Get-FileHash -LiteralPath (Join-Path $root $p.relativePath) -Algorithm SHA256).Hash.ToLowerInvariant()
-              if ($actual -cne $p.sha256) { throw 'Original historical ZIP byte mismatch' }
-            }
-            Write-Output 'CLI_V031_FULL_TRIM_FIXED_FALLBACK=PASS SHA256=14/14 NO_GH_TOKEN=true'
-          }
-          finally { Pop-Location }

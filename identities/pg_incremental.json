@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_incremental",
+  "upstreamRepository": "CrunchyData/pg_incremental",
+  "description": "Builds reliable incremental batch processing pipelines over sequences, time intervals, and file lists with automatic progress tracking and optional pg_cron scheduling. No preload required.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "CrunchyData/pg_incremental",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pg_incremental.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-11",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pg_incremental/v1.6.1-windows.1",
+      "https://github.com/CrunchyData/pg_incremental"
+    ],
+    "windowsBinarySources": []
+  }
+}

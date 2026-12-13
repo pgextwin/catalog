@@ -1,18 +1,14 @@
 name: CLI anonymous latest no-token acceptance
 on:
-  pull_request:
-    paths:
-      - 'dotnet/**'
-      - '.github/workflows/cli-anonymous-latest.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'dotnet/**'
-      - '.github/workflows/cli-anonymous-latest.yml'
+  workflow_call:
+    inputs:
+      source:
+        required: true
+        type: string
+
 permissions:
   contents: read
 jobs:
-  # Retain legacy job ID/name so existing branch-protection contexts remain stable.
   anonymous-real-70:
     name: Anonymous default-command Windows 70 ZIP acceptance (no GH_TOKEN)
     runs-on: windows-latest
@@ -20,15 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.source }}
           persist-credentials: false
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.402'
+          dotnet-version: '11.0.100'
       - name: Build private latest-capable Windows EXE
         shell: pwsh
         run: |
           $dir=Join-Path $env:RUNNER_TEMP 'anon-cli'
-          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=10.0.13 -p:PublishTrimmed=true -p:TrimMode=full -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=11.0.0 -p:PublishTrimmed=true -p:TrimMode=full -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
       - name: Exact anonymous signed latest PG cohort full-batch smoke
         shell: pwsh
@@ -59,18 +56,7 @@ jobs:
             $match=[regex]::Match($log, 'CATALOG_COMMIT=([0-9a-f]{40})')
             if (!$match.Success) { throw 'Missing signed feed source commit' }
             $source=$match.Groups[1].Value
-            $cohort=Invoke-RestMethod -Uri "https://raw.githubusercontent.com/pgextwin/catalog/$source/config/cli-feed-majors.json"
-            $approved=[string[]]@($cohort.postgresqlMajors)
-            $actual=[string[]]@($manifest.packages | ForEach-Object { [string]$_.pgMajor } | Sort-Object -Unique)
-            $extensions=[string[]]@($manifest.packages | ForEach-Object { [string]$_.extension } | Sort-Object -Unique)
-            $pairs=@($manifest.packages | ForEach-Object { "$($_.extension)|$($_.pgMajor)" })
-            if ($cohort.schemaVersion -ne 1 -or $approved.Count -lt 1 -or
-                ($approved -join ',') -cne ($actual -join ',') -or
-                $zipCount -ne ($approved.Count * $extensions.Count) -or
-                @($pairs | Sort-Object -Unique).Count -ne $zipCount -or
-                (Split-Path $folder -Leaf) -cne "pgextwin-pg$($approved[0])-$($approved[-1])") {
-              throw 'Signed latest cohort and actual ZIP matrix differ'
-            }
+            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $manifest -FetchCentralManifest
             $count=0
             foreach ($row in $manifest.packages) {
               $path=Join-Path $folder $row.relativePath

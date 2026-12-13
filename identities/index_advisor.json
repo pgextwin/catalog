@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "index_advisor",
+  "upstreamRepository": "supabase/index_advisor",
+  "description": "Analyzes SQL queries and recommends indexes that reduce estimated execution cost by evaluating candidates via hypothetical indexes. SQL-only extension; requires hypopg.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "supabase/index_advisor",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/index_advisor.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-11",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/index_advisor/v0.2.1-windows.1",
+      "https://github.com/supabase/index_advisor"
+    ],
+    "windowsBinarySources": []
+  }
+}

@@ -1,5 +1,11 @@
 # Issue #112 — source-specific external Publisher intake boundary
 
+> **Historical note (Combo 6):** route Y has been retired. The
+> `issue112-external-signed-pin.yml` workflow, deny-only signed-pin helpers,
+> formal policy validator/configuration, and `compare_publisher_intake()` are
+> no longer active. `compare_exact_source()` and the historical Run
+> `41817355221` record remain preserved.
+
 Status: **READ-ONLY ORIGIN-METADATA MATCH, NOT AUTHORIZED**. This
 independently mergeable step adds
 [`scripts/external_provider_release_identity.py`](../scripts/external_provider_release_identity.py)
@@ -81,8 +87,10 @@ must be established before any direct provider GET.
 
 ## Separate external source-kind policy (protected candidate, still DENY)
 
-The protected [external source-specific Publisher policy](../config/issue112-external-publisher-policy.json)
-and strict [policy verifier](../scripts/external_formal_publisher_policy.py)
+The protected external source-specific Publisher policy
+(`../config/issue112-external-publisher-policy.json`, retired by Combo 6)
+and strict policy verifier (`../scripts/external_formal_publisher_policy.py`,
+retired by Combo 6)
 introduce `EXTERNAL_GITHUB_RELEASE_ASSET` without inheriting the native
 `publisher` Environment, App identity, installation, or owner-comment signing
 source kind. The exact two original-source IDs, required licensing/NOTICE

@@ -1,42 +1,64 @@
 name: CLI latest Catalog real Windows GET-only canary
 on:
-  pull_request:
-    paths:
-      - 'dotnet/**'
-      - '.github/workflows/cli-authenticated-latest-canary.yml'
-  push:
+  workflow_run:
+    workflows: ["Publish Sigstore-attested public Catalog ZIP selection feed"]
     branches: [main]
-    paths:
-      - 'dotnet/**'
-      - '.github/workflows/cli-authenticated-latest-canary.yml'
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
+  publication:
+    if: github.repository == 'pgextwin/catalog' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      ready: ${{ steps.status.outputs.ready }}
+    steps:
+      - name: Resolve the completed metadata publication job
+        id: status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FEED_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          published="$(gh api --paginate "repos/pgextwin/catalog/actions/runs/$FEED_RUN_ID/jobs" \
+            --jq '.jobs[] | select(.name == "publish-metadata-only" and .conclusion == "success") | .id')"
+          if [[ -n "$published" ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  anonymous:
+    needs: publication
+    if: needs.publication.outputs.ready == 'true'
+    uses: ./.github/workflows/cli-anonymous-latest.yml
+    with:
+      source: ${{ github.event.workflow_run.head_sha }}
+
   latest-real-70:
     name: Exact signed-Catalog main metadata and real 70 ZIP Windows E2E (nonpublishing)
-    if: github.repository == 'pgextwin/catalog'
+    needs: publication
+    if: needs.publication.outputs.ready == 'true'
     runs-on: windows-latest
     timeout-minutes: 35
-    permissions:
-      contents: read
-      actions: read
     steps:
       - name: Checkout source without write credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - name: Setup pinned .NET SDK
-        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.402'
+          dotnet-version: '11.0.100'
       - name: Publish private self-contained win-x64 CLI (no Release)
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           $dir=Join-Path $env:RUNNER_TEMP 'latest-cli'
-          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=10.0.13 -p:PublishTrimmed=true -p:TrimMode=full -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=11.0.0 -p:PublishTrimmed=true -p:TrimMode=full -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo
           if ($LASTEXITCODE -ne 0) { throw 'CLI build failed' }
           $exe=Join-Path $dir 'pgextwin.exe'
           if (!(Test-Path -LiteralPath $exe)) { throw 'CLI EXE missing' }
@@ -72,21 +94,10 @@ jobs:
             $match=[regex]::Match($receipt, 'CATALOG_COMMIT=([0-9a-f]{40})')
             if (!$match.Success) { throw 'Missing signed feed source commit' }
             $source=$match.Groups[1].Value
-            $cohort=Invoke-RestMethod -Uri "https://raw.githubusercontent.com/pgextwin/catalog/$source/config/cli-feed-majors.json"
-            $approved=[string[]]@($cohort.postgresqlMajors)
-            $actual=[string[]]@($info.packages | ForEach-Object { [string]$_.pgMajor } | Sort-Object -Unique)
-            $extensions=[string[]]@($info.packages | ForEach-Object { [string]$_.extension } | Sort-Object -Unique)
-            $pairs=@($info.packages | ForEach-Object { "$($_.extension)|$($_.pgMajor)" })
-            if ($cohort.schemaVersion -ne 1 -or $approved.Count -lt 1 -or
-                ($approved -join ',') -cne ($actual -join ',') -or
-                $expected -ne ($approved.Count * $extensions.Count) -or
-                @($pairs | Sort-Object -Unique).Count -ne $expected -or
-                (Split-Path $folder -Leaf) -cne "pgextwin-pg$($approved[0])-$($approved[-1])") {
-              throw 'Signed latest cohort and actual ZIP matrix differ'
-            }
+            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $info -FetchCentralManifest
             $hashes=0
             foreach ($row in $info.packages) {
-              if ($row.catalogCommit -notmatch '^[0-9a-f]{40}$' -or $row.releaseTag -notmatch '^[a-zA-Z0-9._-]+$') { throw 'Unpinned latest receipt' }
+              if ($row.catalogCommit -notmatch '^[0-9a-f]{40}$' -or $row.releaseTag -notmatch '^([a-z][a-z0-9_]*/)?[a-zA-Z0-9._-]+$') { throw 'Unpinned latest receipt' }
               $file=Join-Path $folder $row.relativePath
               if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw 'Missing real ZIP' }
               if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -cne $row.sha256) { throw 'Real ZIP bytes wrong' }
