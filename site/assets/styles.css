@@ -205,3 +205,9 @@ button:disabled { opacity: 0.7; cursor: wait; }
   font-weight: 750;
   vertical-align: middle;
 }
+
+.not-included-section { margin-top: 2rem; }
+.not-included-tier { margin-top: 1.5rem; }
+.not-included-tier h3 { margin: 0 0 0.45rem; }
+.not-included-table th, .not-included-table td { vertical-align: top; }
+.not-included-item-link { display: inline-block; margin-top: 0.25rem; font-size: 0.85rem; }

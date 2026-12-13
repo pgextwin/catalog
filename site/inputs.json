@@ -18,6 +18,7 @@
   "cliReleasePath": "site/cli-release.json",
   "landscapeDecisionsPath": "site/data/landscape-decisions.json",
   "cliContentPath": "site/data/cli-content.json",
+  "notIncludedPath": "site/data/not-included.json",
   "translationsDir": "site/i18n",
   "templatesDir": "site/templates",
   "assetsDir": "site/assets",

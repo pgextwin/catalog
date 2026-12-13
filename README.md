@@ -31,6 +31,40 @@ The CLI checks the SHA-256 and exact size of each original file before saving it
 [Download guide](docs/issue-112-public-external-original-get.md) ·
 [CLI releases](https://github.com/pgextwin/catalog/releases)
 
+<!-- BEGIN:not-included-section -->
+## Excluded extensions and packages
+
+Items below are intentionally listed separately from the pgextwin download catalog. Use the official links if you need the upstream distributions directly.
+
+### Not supported by the CLI
+
+Extensions, bundles, and installers that cannot be downloaded with the pgextwin CLI due to unresolved license evidence, restrictive redistribution terms, or project scope.
+
+| Extension / Package | Official URL | Reason |
+| --- | --- | --- |
+| PGroonga | [PGroonga GitHub Releases](https://github.com/pgroonga/pgroonga/releases) | PGroonga 4.1.1 PGP signatures are verified, but third-party license evidence for bundled MRuby components (such as mruby-file-stat in LEGAL) remains unresolved. |
+| pg_lockout | [CYBERTEC Windows Repository](https://repository.cybertec.at/windows/public/) | License evidence for the exact Windows package is still unavailable. |
+| pg_prohibit_commands | [CYBERTEC Windows Repository](https://repository.cybertec.at/windows/public/) | License evidence for the exact Windows package is still unavailable. |
+| pgSphere | [PostGIS / OSGeo Windows Releases](https://postgis.net/documentation/getting_started/install_windows/released_versions/) | Shipped inside the PostGIS / OSGeo Windows bundles rather than as a standalone pgextwin package; no separate CLI entry is planned. |
+| pgAgent 4.2.3-1 | [pgAdmin / pgAgent Documentation](https://www.pgadmin.org/docs/pgadmin4/latest/pgagent.html) | The source uses the PostgreSQL License, but the Windows installer has no package-wide terms and three bundled helper EXEs could not be traced to a licensed source revision. |
+| EDB Language Pack 3.13-1 / 4.12-1 | [EDB PostgreSQL Downloads](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads) | Package-wide terms are missing, and the third-party notice omits OpenSSL, SQLite, the MSVC runtime, and libraries bundled with pip. |
+| ASP Bluefin 1.7.0-1 | [EDB PostgreSQL Downloads](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads) | The bundled EnterpriseDB Limited Use License 2.10 limits use to internal, non-commercial evaluation and prohibits distribution. |
+| PostgreSQL minor-update installers | [PostgreSQL Windows Downloads](https://www.postgresql.org/download/windows/) | PostgreSQL server installers and minor updates are outside pgextwin's extension-focused scope. |
+| EDB commercial tools | [EDB Downloads](https://www.enterprisedb.com/downloads) | PEM, Migration Toolkit, and other registration-required commercial tools are outside pgextwin's download scope. |
+
+### Official Windows builds not adopted (provided via pgextwin self-builds)
+
+Extensions that have upstream official Windows binaries, but pgextwin does not adopt those official binaries and instead distributes signed self-built packages.
+
+| Extension / Package | Official URL | Reason |
+| --- | --- | --- |
+| TimescaleDB | [TimescaleDB GitHub Releases](https://github.com/timescale/timescaledb/releases) | Official Windows releases bundle TSL binaries (timescaledb-tsl-*.dll); pgextwin provides Apache-2.0-only self-built binaries instead. |
+| HypoPG | [HypoPG GitHub Releases](https://github.com/HypoPG/hypopg/releases) | Official Windows binaries stop at 1.4.1 (PG 10–16); pgextwin provides newer self-built binaries (PG 15–19) to avoid downgrading. |
+| pg_qualstats | [pg_qualstats GitHub Releases](https://github.com/powa-team/pg_qualstats/releases) | Official Windows binaries stop at 2.1.1 (PG 10–16); pgextwin provides newer self-built binaries (PG 15–19) to avoid downgrading. |
+| pg_permissions | [CYBERTEC Windows Repository](https://repository.cybertec.at/windows/public/) | CYBERTEC official Windows binaries are older (1.4.1, PG 15–18) than pgextwin's self-built release (PG 15–19); kept on self-built binaries until official builds catch up. |
+| pg_squeeze | [CYBERTEC Windows Repository](https://repository.cybertec.at/windows/public/) | CYBERTEC official Windows binaries are older (1.9.1, PG 15–18) than pgextwin's self-built release (PG 15–19); kept on self-built binaries until official builds catch up. |
+<!-- END:not-included-section -->
+
 ## What you can check
 
 - Whether a package is published for your PostgreSQL major version.

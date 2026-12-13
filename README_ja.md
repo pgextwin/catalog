@@ -30,6 +30,40 @@ Windows CLI v0.7.0では、PostgreSQLが入っていないPCでも、拡張機�
 [ダウンロード手順](docs/issue-112-public-external-original-get.md) ·
 [CLIのリリース一覧](https://github.com/pgextwin/catalog/releases)
 
+<!-- BEGIN:not-included-section -->
+## 対応しない拡張機能・パッケージ
+
+以下の項目は pgextwin のダウンロード一覧とは別枠で掲載しています。上流公式の配布物が必要な場合は、各公式リンクから直接ご確認ください。
+
+### CLI 非対応
+
+ライセンス根拠の未解決、再配布制限、またはプロジェクトの対象範囲外であることから、pgextwin CLI では取得できない拡張機能・パッケージです。
+
+| 対象 | 公式 URL | 判断理由 |
+| --- | --- | --- |
+| PGroonga | [PGroonga 公式 GitHub Releases](https://github.com/pgroonga/pgroonga/releases) | PGroonga 4.1.1 の PGP 署名は検証済みですが、同梱 MRuby コンポーネント（LEGAL 内の mruby-file-stat 等）のライセンス根拠が未解決のため CLI 対象から分離しています。 |
+| pg_lockout | [CYBERTEC 公式 Windows リポジトリ](https://repository.cybertec.at/windows/public/) | 対象の Windows パッケージのライセンス根拠を確認できていません。 |
+| pg_prohibit_commands | [CYBERTEC 公式 Windows リポジトリ](https://repository.cybertec.at/windows/public/) | 対象の Windows パッケージのライセンス根拠を確認できていません。 |
+| pgSphere | [PostGIS / OSGeo 公式 Windows リリース](https://postgis.net/documentation/getting_started/install_windows/released_versions/) | PostGIS / OSGeo の Windows バンドルに同梱されているため、pgextwin での単体ビルド・CLI 独立エントリは予定していません。 |
+| pgAgent 4.2.3-1 | [pgAdmin / pgAgent 公式ドキュメント](https://www.pgadmin.org/docs/pgadmin4/latest/pgagent.html) | ソースには PostgreSQL License が適用されますが、インストーラー全体の利用条件が確認できず、同梱の補助 EXE 3 本もライセンスを確認できるソースの版に紐づけられませんでした。 |
+| EDB Language Pack 3.13-1 / 4.12-1 | [EDB 公式ダウンロードページ](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads) | パッケージ全体の利用条件が確認できず、第三者ライセンスの通知にも OpenSSL、SQLite、MSVC ランタイム、pip 同梱ライブラリの記載がありません。 |
+| ASP Bluefin 1.7.0-1 | [EDB 公式ダウンロードページ](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads) | 同梱の EnterpriseDB Limited Use License 2.10 は社内での非商用評価に利用を限り、配布を禁止しています。 |
+| PostgreSQL のマイナーアップデート用インストーラー | [PostgreSQL 公式 Windows ダウンロード](https://www.postgresql.org/download/windows/) | PostgreSQL サーバー本体およびマイナーアップデート用インストーラーは pgextwin の対象外です。 |
+| EDB の商用ツール | [EDB 公式ダウンロード](https://www.enterprisedb.com/downloads) | PEM、Migration Toolkit など、EDB への登録が必要な商用ツールは pgextwin の取得対象外です。 |
+
+### 公式ビルド不採用（pgextwin 自前ビルドで提供中）
+
+上流公式の Windows バイナリが存在するものの、ライセンス構成やバージョン・対応 PG 範囲の理由から公式ビルドを採用せず、pgextwin 自前ビルドを提供している拡張機能です。
+
+| 対象 | 公式 URL | 判断理由 |
+| --- | --- | --- |
+| TimescaleDB | [TimescaleDB 公式 GitHub Releases](https://github.com/timescale/timescaledb/releases) | 上流公式の Windows リリースには TSL バイナリ（timescaledb-tsl-*.dll）が同梱されるため、Apache-2.0 のみの pgextwin 自前ビルドを提供しています。 |
+| HypoPG | [HypoPG 公式 GitHub Releases](https://github.com/HypoPG/hypopg/releases) | 上流公式 Windows バイナリは 1.4.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。 |
+| pg_qualstats | [pg_qualstats 公式 GitHub Releases](https://github.com/powa-team/pg_qualstats/releases) | 上流公式 Windows バイナリは 2.1.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。 |
+| pg_permissions | [CYBERTEC 公式 Windows リポジトリ](https://repository.cybertec.at/windows/public/) | CYBERTEC 公式 Windows バイナリ（1.4.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。 |
+| pg_squeeze | [CYBERTEC 公式 Windows リポジトリ](https://repository.cybertec.at/windows/public/) | CYBERTEC 公式 Windows バイナリ（1.9.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。 |
+<!-- END:not-included-section -->
+
 ## 確認できる情報
 
 - 利用中のPostgreSQLメジャーバージョン向けの公開状況

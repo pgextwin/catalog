@@ -1248,6 +1248,109 @@ def render_cli_included_items(direct_records: list[dict], standalone_records: li
     return "".join(items_html)
 
 
+
+def _require_bilingual(obj: object, label: str) -> dict[str, str]:
+    if not isinstance(obj, dict):
+        raise ValueError(f"Expected bilingual mapping for {label}")
+    out: dict[str, str] = {}
+    for lang in ("en", "ja"):
+        val = obj.get(lang)
+        if not isinstance(val, str) or not val.strip():
+            raise ValueError(f"Missing non-empty {lang!r} text for {label}")
+        out[lang] = val
+    return out
+
+
+def validate_not_included_config(cfg: object) -> dict:
+    if not isinstance(cfg, dict) or cfg.get("schemaVersion") != 1:
+        raise ValueError("Unsupported not-included.json schemaVersion")
+    _require_bilingual(cfg.get("sectionHeading"), "not-included.sectionHeading")
+    _require_bilingual(cfg.get("sectionIntro"), "not-included.sectionIntro")
+    tiers = cfg.get("tiers")
+    if not isinstance(tiers, list) or not tiers:
+        raise ValueError("not-included.json tiers must be a non-empty list")
+    tier_ids: list[str] = []
+    seen_item_ids: set[str] = set()
+    for tier in tiers:
+        if not isinstance(tier, dict) or not isinstance(tier.get("id"), str) or not tier["id"].strip():
+            raise ValueError("Invalid tier entry in not-included.json")
+        tid = tier["id"]
+        tier_ids.append(tid)
+        _require_bilingual(tier.get("heading"), f"tier.{tid}.heading")
+        _require_bilingual(tier.get("intro"), f"tier.{tid}.intro")
+        items = tier.get("items")
+        if not isinstance(items, list) or not items:
+            raise ValueError(f"Tier {tid} must have a non-empty items list")
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"].strip():
+                raise ValueError(f"Invalid item entry in tier {tid}")
+            iid = item["id"]
+            if iid in seen_item_ids:
+                raise ValueError(f"Duplicate not-included item id: {iid}")
+            seen_item_ids.add(iid)
+            _require_bilingual(item.get("displayName"), f"item.{iid}.displayName")
+            if not safe_https_url(item.get("officialUrl")):
+                raise ValueError(f"Unsafe or missing officialUrl on not-included item {iid}: {item.get('officialUrl')!r}")
+            _require_bilingual(item.get("officialLabel"), f"item.{iid}.officialLabel")
+            _require_bilingual(item.get("reason"), f"item.{iid}.reason")
+    required_tiers = {"cli-unsupported", "official-not-adopted-self-built"}
+    if not required_tiers.issubset(set(tier_ids)):
+        raise ValueError(f"not-included.json must contain tiers {sorted(required_tiers)}")
+    return cfg
+
+
+def render_not_included_section(
+    not_included_cfg: dict,
+    lang: str,
+    ui: dict,
+    distributed_names: set[str] | None = None,
+) -> str:
+    u = ui[lang]
+    parts: list[str] = [
+        f'<p class="eyebrow">{esc(u["notIncludedEyebrow"])}</p>',
+        f'<h2 id="not-included-heading">{esc(not_included_cfg["sectionHeading"][lang])}</h2>',
+        f'<p>{esc(not_included_cfg["sectionIntro"][lang])}</p>',
+    ]
+    for tier in not_included_cfg["tiers"]:
+        tid = tier["id"]
+        rows: list[str] = []
+        for item in tier["items"]:
+            iid = item["id"]
+            name_cell = esc(item["displayName"][lang])
+            if tid == "official-not-adopted-self-built" and distributed_names and iid in distributed_names:
+                name_cell += (
+                    f'<br><a class="inline-link not-included-item-link" '
+                    f'href="#extension-{esc(iid)}" data-catalog-target="{esc(iid)}">'
+                    f'{esc(u["notIncludedSelfBuiltLink"])}</a>'
+                )
+            url_cell = (
+                f'<a class="inline-link" href="{esc(item["officialUrl"])}" '
+                f'target="_blank" rel="noopener noreferrer">{esc(item["officialLabel"][lang])}</a>'
+            )
+            reason_cell = esc(item["reason"][lang])
+            rows.append(
+                f'<tr data-not-included-id="{esc(iid)}">'
+                f'<th scope="row">{name_cell}</th>'
+                f'<td>{url_cell}</td>'
+                f'<td>{reason_cell}</td>'
+                f'</tr>'
+            )
+        parts.append(
+            f'<div class="not-included-tier" data-not-included-tier="{esc(tid)}">'
+            f'<h3 id="not-included-{esc(tid)}">{esc(tier["heading"][lang])}</h3>'
+            f'<p>{esc(tier["intro"][lang])}</p>'
+            f'<div class="binary-table-scroll"><table class="binary-table not-included-table">'
+            f'<thead><tr>'
+            f'<th scope="col">{esc(u["notIncludedColItem"])}</th>'
+            f'<th scope="col">{esc(u["notIncludedColOfficial"])}</th>'
+            f'<th scope="col">{esc(u["notIncludedColReason"])}</th>'
+            f'</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody>'
+            f'</table></div></div>'
+        )
+    return "\n      ".join(parts)
+
+
 def render_template(template_text: str, mapping: dict[str, str]) -> str:
     rendered = template_text
     for key, value in mapping.items():
@@ -1274,6 +1377,7 @@ def render_home_page(
     ext_count: int,
     landscape_grid_html: str,
     landscape_count: int,
+    not_included_section_html: str,
 ) -> str:
     u = ui[lang]
     other_lang = "ja" if lang == "en" else "en"
@@ -1363,6 +1467,7 @@ def render_home_page(
             "jumpBrowseDownloads": esc(u["jumpBrowseDownloads"]),
             "jumpCliLabel": esc(format_template(u["jumpCliLabel"], version=version)),
             "jumpLandscape": esc(u["jumpLandscape"]),
+            "jumpNotIncluded": esc(u["jumpNotIncluded"]),
             "jumpAbout": esc(u["jumpAbout"]),
             "quickstartEyebrow": esc(u["quickstartEyebrow"]),
             "quickstartHeading": esc(u["quickstartHeading"]),
@@ -1399,6 +1504,7 @@ def render_home_page(
             "landscapeCountText": esc(landscape_count_text),
             "landscapeEmptyFiltered": esc(u["landscapeEmptyFiltered"]),
             "landscapeGridHtml": landscape_grid_html,
+            "notIncludedSectionHtml": not_included_section_html,
             "lifecycleEyebrow": esc(u["lifecycleEyebrow"]),
             "lifecycleHeading": esc(u["lifecycleHeading"]),
             "lifecycleBodyHtml": u["lifecycleBodyHtml"],
@@ -1569,6 +1675,7 @@ def build_site(
 
     decisions_cfg = read_json(repo_root / inputs_cfg["landscapeDecisionsPath"])
     cli_content = read_json(repo_root / inputs_cfg["cliContentPath"])
+    not_included_cfg = validate_not_included_config(read_json(repo_root / inputs_cfg["notIncludedPath"]))
 
     i18n_dir = repo_root / inputs_cfg["translationsDir"]
     ui = read_json(i18n_dir / "ui.json")
@@ -1663,7 +1770,11 @@ def build_site(
         record_file("site.js", (assets_dir / "site.js").read_bytes())
         record_file("index.html", render_template(redirect_tpl, {"siteBaseUrl": esc(site_base_url)}).encode("utf-8"))
 
+        dist_names = {r["name"] for r in dist_records}
         for lang in ("en", "ja"):
+            not_included_html = render_not_included_section(
+                not_included_cfg, lang, ui, distributed_names=dist_names
+            )
             home_html = render_home_page(
                 lang=lang,
                 template_text=home_tpl,
@@ -1679,6 +1790,7 @@ def build_site(
                 ext_count=len(dist_records),
                 landscape_grid_html="\n        ".join(rendered_land_cards[lang]),
                 landscape_count=len(browse_records),
+                not_included_section_html=not_included_html,
             )
             record_file(f"{lang}/index.html", home_html.encode("utf-8"))
 
@@ -1722,6 +1834,12 @@ def build_site(
                 "landscapeDisplayed": len(browse_records),
                 "externalDirectRecords": len(direct_records),
                 "externalStandaloneRecords": len(standalone_records),
+                "notIncludedCliUnsupported": len(
+                    next(t["items"] for t in not_included_cfg["tiers"] if t["id"] == "cli-unsupported")
+                ),
+                "notIncludedOfficialNotAdopted": len(
+                    next(t["items"] for t in not_included_cfg["tiers"] if t["id"] == "official-not-adopted-self-built")
+                ),
             },
             "filtersFile": filters_filename,
             "files": dict(sorted(written_files.items())),

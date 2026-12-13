@@ -319,6 +319,7 @@ function main() {
   const descI18n = readJson(join(repoRoot, inputs.translationsDir, "descriptions.json"));
   const scenI18n = readJson(join(repoRoot, inputs.translationsDir, "scenarios.json"));
   const decisionsCfg = readJson(join(repoRoot, inputs.landscapeDecisionsPath));
+  const notIncludedCfg = readJson(join(repoRoot, inputs.notIncludedPath));
 
   const distRecords = distIndex.extensions.map((name) => {
     const identity = readJson(join(repoRoot, inputs.catalogPaths.identitiesDir, `${name}.json`));
@@ -707,6 +708,35 @@ function main() {
       releaseId: cliMeta.releaseId,
       exeBytes: cliMeta.assets.exe.sizeBytes,
       exeSha256: cliMeta.assets.exe.sha256,
+    };
+  });
+
+  // 8. Not-included separate external-link section parity (two tiers, EN/JA)
+  runCheck("not_included_section_parity", () => {
+    const cliTier = notIncludedCfg.tiers.find((t) => t.id === "cli-unsupported");
+    const selfBuiltTier = notIncludedCfg.tiers.find((t) => t.id === "official-not-adopted-self-built");
+    assert.ok(cliTier && selfBuiltTier, "Missing required tiers in not-included.json");
+    assert.equal(manifest.counts.notIncludedCliUnsupported, cliTier.items.length);
+    assert.equal(manifest.counts.notIncludedOfficialNotAdopted, selfBuiltTier.items.length);
+    for (const [lang, html] of [["en", enHtml], ["ja", jaHtml]]) {
+      const niMatch = html.match(/<section class="info not-included-section"[^>]*>([\s\S]*?)<\/section>/);
+      assert.ok(niMatch, `Missing not-included-section (${lang})`);
+      const niHtml = decodeHtml(niMatch[1]);
+      assert.ok(niHtml.includes(notIncludedCfg.sectionHeading[lang]), `Missing sectionHeading (${lang})`);
+      for (const tier of notIncludedCfg.tiers) {
+        assert.ok(niHtml.includes(`data-not-included-tier="${tier.id}"`), `Missing tier ${tier.id} (${lang})`);
+        assert.ok(niHtml.includes(tier.heading[lang]), `Missing tier heading ${tier.id} (${lang})`);
+        for (const item of tier.items) {
+          assert.ok(niHtml.includes(`data-not-included-id="${item.id}"`), `Missing item ${item.id} (${lang})`);
+          assert.ok(niHtml.includes(item.displayName[lang]), `Missing displayName ${item.id} (${lang})`);
+          assert.ok(niHtml.includes(item.officialUrl), `Missing officialUrl ${item.id} (${lang})`);
+          assert.ok(niHtml.includes(item.reason[lang]), `Missing reason ${item.id} (${lang})`);
+        }
+      }
+    }
+    return {
+      cliUnsupported: cliTier.items.length,
+      officialNotAdoptedSelfBuilt: selfBuiltTier.items.length,
     };
   });
 

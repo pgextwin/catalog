@@ -256,7 +256,13 @@
     "prereleaseBadge": "Pre-release",
     "stableBadge": "Release",
     "translationPending": "Translation pending",
-    "upstreamAliasTemplate": "(upstream: {upstream})"
+    "upstreamAliasTemplate": "(upstream: {upstream})",
+    "jumpNotIncluded": "Excluded items",
+    "notIncludedEyebrow": "External links",
+    "notIncludedColItem": "Extension / Package",
+    "notIncludedColOfficial": "Official URL",
+    "notIncludedColReason": "Reason",
+    "notIncludedSelfBuiltLink": "pgextwin downloads"
   },
   "ja": {
     "languageName": "日本語",
@@ -514,6 +520,12 @@
     "prereleaseBadge": "プレリリース",
     "stableBadge": "リリース",
     "translationPending": "翻訳待ち",
-    "upstreamAliasTemplate": "（上流: {upstream}）"
+    "upstreamAliasTemplate": "（上流: {upstream}）",
+    "jumpNotIncluded": "非対応・不採用",
+    "notIncludedEyebrow": "別枠（外部リンク）",
+    "notIncludedColItem": "対象",
+    "notIncludedColOfficial": "公式 URL",
+    "notIncludedColReason": "判断理由",
+    "notIncludedSelfBuiltLink": "pgextwin 配布一覧"
   }
 }
