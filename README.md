@@ -58,7 +58,7 @@ Extensions that have upstream official Windows binaries, but pgextwin does not a
 
 | Extension / Package | Official URL | Reason |
 | --- | --- | --- |
-| TimescaleDB | [TimescaleDB GitHub Releases](https://github.com/timescale/timescaledb/releases) | Official Windows releases bundle TSL binaries (timescaledb-tsl-*.dll); pgextwin provides Apache-2.0-only self-built binaries instead. |
+| TimescaleDB | [TimescaleDB GitHub Releases (TSL-bundled)](https://github.com/timescale/timescaledb/releases) | pgextwin provides Apache-2.0-only self-built binaries (-DAPACHE_ONLY=1). Official Windows releases are not adopted because they bundle TSL binaries (timescaledb-tsl-*.dll) under a non-OSI license and omit LICENSE/NOTICE files in the ZIP, among other unresolved provenance/notice issues. If you need TSL features, obtain the TSL-bundled official release from TimescaleDB GitHub Releases. |
 | HypoPG | [HypoPG GitHub Releases](https://github.com/HypoPG/hypopg/releases) | Official Windows binaries stop at 1.4.1 (PG 10–16); pgextwin provides newer self-built binaries (PG 15–19) to avoid downgrading. |
 | pg_qualstats | [pg_qualstats GitHub Releases](https://github.com/powa-team/pg_qualstats/releases) | Official Windows binaries stop at 2.1.1 (PG 10–16); pgextwin provides newer self-built binaries (PG 15–19) to avoid downgrading. |
 | pg_permissions | [CYBERTEC Windows Repository](https://repository.cybertec.at/windows/public/) | CYBERTEC official Windows binaries are older (1.4.1, PG 15–18) than pgextwin's self-built release (PG 15–19); kept on self-built binaries until official builds catch up. |

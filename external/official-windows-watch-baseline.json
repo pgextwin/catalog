@@ -145,7 +145,7 @@
           ]
         }
       ],
-      "holdReason": "Official Windows release bundles TSL (timescaledb-tsl-*.dll); held on Apache-2.0 self-built policy for now."
+      "holdReason": "Official Windows release is not adopted because it bundles TSL binaries (timescaledb-tsl-*.dll) under a non-OSI license and omits LICENSE/NOTICE files in the ZIP, among other unresolved provenance/notice issues; pgextwin provides Apache-2.0-only self-built binaries (-DAPACHE_ONLY=1). Users who need TSL should use https://github.com/timescale/timescaledb/releases."
     }
   }
 }
