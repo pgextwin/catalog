@@ -226,14 +226,12 @@ async function main() {
       search.value = "";
       search.dispatchEvent(new Event("input", {bubbles: true}));
 
+      const pgOptions = [...pg.options].map(o => o.value);
+
       pg.value = "19";
       pg.dispatchEvent(new Event("change", {bubbles: true}));
       const pg19Count = document.querySelectorAll("#extensions article:not([hidden])").length;
       const pg19QuickDls = document.querySelectorAll("#extensions article:not([hidden]) .quick-dl-btn").length;
-
-      pg.value = "14";
-      pg.dispatchEvent(new Event("change", {bubbles: true}));
-      const pg14 = [...document.querySelectorAll("#extensions article:not([hidden])")].map(a => a.dataset.extension);
 
       pg.value = "";
       pg.dispatchEvent(new Event("change", {bubbles: true}));
@@ -259,12 +257,13 @@ async function main() {
       document.getElementById("dialog-close").click();
       const dialogClosed = !dialog.open;
 
-      return { repoSearch, postgisBannerVisible, pg19Count, pg19QuickDls, pg14, searchAiTag, firstDesc, dialogOpened, dialogTitle, metadataVisible, dialogClosed };
+      return { repoSearch, postgisBannerVisible, pgOptions, pg19Count, pg19QuickDls, searchAiTag, firstDesc, dialogOpened, dialogTitle, metadataVisible, dialogClosed };
     })()`);
     assert.deepEqual(homeFilterResults.repoSearch, ["pg_hint_plan"]);
     assert.equal(homeFilterResults.postgisBannerVisible, true);
     assert.ok(homeFilterResults.pg19Count > 0 && homeFilterResults.pg19QuickDls === homeFilterResults.pg19Count);
-    assert.deepEqual(homeFilterResults.pg14, []);
+    assert.equal(homeFilterResults.pgOptions.includes("14"), false);
+    assert.ok(homeFilterResults.pgOptions.includes("19") && homeFilterResults.pgOptions.includes("15"));
     assert.ok(homeFilterResults.searchAiTag.includes("vector") && homeFilterResults.searchAiTag.includes("pg_bigm"));
     assert.equal(homeFilterResults.firstDesc, "wal2json");
     assert.equal(homeFilterResults.dialogOpened, true);
