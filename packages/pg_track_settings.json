@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_track_settings",
+  "displayName": "pg_track_settings",
+  "description": "Tracks historical changes to PostgreSQL server configuration parameters and per-role/per-database settings over time. SQL-only extension; no preload required.",
+  "repository": "pgextwin/pg_track_settings",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "snapshot-and-settings-query",
+        "description": "Creates pg_track_settings, takes a settings snapshot via pg_track_settings_snapshot(), and verifies pg_track_settings() and pg_track_reboot_log() return expected records.",
+        "evidence": [
+          "sql-result"
+        ]
+      },
+      {
+        "id": "track-setting-change-diff-and-log",
+        "description": "Changes work_mem between two snapshots and verifies pg_track_settings_log() and pg_track_settings_diff() report the recorded change accurately.",
+        "evidence": [
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/pg_track_settings",
+    "path": "config/test-contract.json",
+    "commit": "cab930525dfef66982ec44a23addb93233d2d6ce"
+  },
+  "upstream": {
+    "repository": "rjuju/pg_track_settings"
+  },
+  "repositoryId": 1459305919,
+  "latestReleaseId": 464274665,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "pg_track_settings/v2.1.2-windows.1",
+      "releaseId": 464274665,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-01T04:18:05Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "2.1.2",
+          "asset": "pg_track_settings-2.1.2-pg15-windows-x64.zip",
+          "assetId": 815737568,
+          "sha256": "ad8a7784670a22db9da2ef297e9fe6e8406ca086cd15da56be77ff118e31f57c",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d6d21489d93ab27b0cf113dd4bcc1a5f72ae4da1/extensions/pg_track_settings/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_track_settings-2.1.2-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_track_settings/v2.1.2-windows.1/pg_track_settings-2.1.2-pg15-windows-x64.spdx.json",
+              "sha256": "e82d198e9304992b65fd6e546019534b5a8014f678749b38caf6679f7aaaf85a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "2.1.2",
+          "asset": "pg_track_settings-2.1.2-pg16-windows-x64.zip",
+          "assetId": 815737600,
+          "sha256": "605d7063058ff7e736fdb2680a6ff94ffbd9f17283f2b11dd98a1ce1ba6d2488",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d6d21489d93ab27b0cf113dd4bcc1a5f72ae4da1/extensions/pg_track_settings/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_track_settings-2.1.2-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_track_settings/v2.1.2-windows.1/pg_track_settings-2.1.2-pg16-windows-x64.spdx.json",
+              "sha256": "9ac42ebe6df66a812f53c32eb1f481b0ba51582db2afe577ba11f43b5d4eac1a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "2.1.2",
+          "asset": "pg_track_settings-2.1.2-pg17-windows-x64.zip",
+          "assetId": 815737628,
+          "sha256": "15d94e9ac3897e3a747d4d2ea7d010e08f63ad5144c8e88c5051c3f939e4e190",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d6d21489d93ab27b0cf113dd4bcc1a5f72ae4da1/extensions/pg_track_settings/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_track_settings-2.1.2-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_track_settings/v2.1.2-windows.1/pg_track_settings-2.1.2-pg17-windows-x64.spdx.json",
+              "sha256": "75991d2ba1712fc4f0ddc757d3379055b910adf801dd4d049d8d835b8e475b0a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "2.1.2",
+          "asset": "pg_track_settings-2.1.2-pg18-windows-x64.zip",
+          "assetId": 815737654,
+          "sha256": "27c19480ff85037cad15910518d9c2c5d56e104bc47b535eb2142a55d7e7230f",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d6d21489d93ab27b0cf113dd4bcc1a5f72ae4da1/extensions/pg_track_settings/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_track_settings-2.1.2-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_track_settings/v2.1.2-windows.1/pg_track_settings-2.1.2-pg18-windows-x64.spdx.json",
+              "sha256": "42e20d75048f893e5e5de2562277c37bf15684e194a3f72d3123dbc34040b3e2"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "2.1.2",
+          "asset": "pg_track_settings-2.1.2-pg19-windows-x64.zip",
+          "assetId": 815737675,
+          "sha256": "629d7144f113b1c5a7a0047191fa48e0d64b40a74bf729e59dca6767a7a5c241",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/d6d21489d93ab27b0cf113dd4bcc1a5f72ae4da1/extensions/pg_track_settings/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_track_settings-2.1.2-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_track_settings/v2.1.2-windows.1/pg_track_settings-2.1.2-pg19-windows-x64.spdx.json",
+              "sha256": "53b4218950d2278177c744768e41407198a06af61f81b282ab1f1e99375ff2b3"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

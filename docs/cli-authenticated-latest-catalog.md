@@ -1,33 +1,44 @@
-# pgextwin CLI v0.3.0 — locally verified Sigstore Catalog feed
+# pgextwin CLI — locally verified Sigstore Catalog feed
 
 ## Behavior
 
-The user command `pgextwin.exe download-all --pg all` selects the **Catalog-registered** published Release per extension and retrieves the 14 × PG14–18 original public ZIPs; `--pg 18` restricts to 14. The `--latest` argument is equivalent to the default. `--fixed` retains the frozen historical 2026-10-17 policy and original packages from v0.2.2.
+Use `pgextwin download hypopg --source pgextwin --pg 15` to get the newest approved HypoPG Windows x64 ZIP for PostgreSQL 15. Add `--version 1.4.4` to get that exact upstream version if its package is in the signed inventory. An unavailable version produces a selection error. Named downloads without `--source` use the external Catalog.
 
-Unlike PR #123's experimental GitHub REST online metadata verifier, v0.3.0 does **not call anonymous GitHub REST APIs**. The #125 first default attempt correctly failed with HTTP403 and was **not** waived. Instead, the protected-main signed-feed publisher introduced in PR #126 runs only after an independently verified exact-main `Validate catalog` push SUCCESS. A separate GitHub Actions OIDC signer signs `catalog-latest.json` using Sigstore; a separate write-scoped job cryptographically validates the original signed bytes before create-only **metadata-only** Release publication.
+`pgextwin download-all --pg all` selects the latest approved ZIP for every extension and supported PostgreSQL major. Use `--pg MAJOR` for a single major. The default bulk mode is `--latest`. `--fixed` selects the historical snapshot. Internal `--version` requires a named download from the signed feed.
+
+
+The signed feed supplies pgextwin builds for its approved PostgreSQL cohort,
+starting at PG15. For external originals, select an item with
+`pgextwin download postgis --source external --pg 18`. Independently pinned
+local policies are inputs to `pgextwin verify report`.
+
+Automatic downloads require CLI v0.6.0 once the v3 feed becomes the public latest. CLI v0.4.0 and v0.5.0 read the previous v2 format.
+
+External downloads (the `external/direct-get.json` / `external/standalone-get.json` records) require CLI v0.6.1 or later. v0.6.1 accepts multi-architecture standalone records (for example psqlODBC 18.00.0006 as separate x64 and x86 records). Earlier CLIs fail closed with an `InvalidDataException` when parsing the current standalone record set — they serve no incorrect bytes — so upgrade to v0.6.1 for external downloads.
+
+A protected-main signed-feed publisher runs only after an independently verified exact-main `Validate catalog` push SUCCESS. A GitHub Actions OIDC signer signs `catalog-latest.json` using Sigstore; a separate write-scoped job cryptographically validates the original signed bytes before create-only Release publication as the repository's latest Release.
 
 Each public feed Release has a create-only `catalog-feed-<40-char-sha>` tag and exactly:
-- `catalog-latest.json` — raw Catalog SHA256 digests for 15 files and 70 published asset URL, original SHA256, Repo/Release/Asset IDs.
-- `catalog-latest.sigstore.json` — its original GitHub Actions Sigstore/SLSA signature bundle.
 
-Current public feed: [GitHub Catalog latest stable Release](https://github.com/pgextwin/catalog/releases/latest).
+- `catalog-latest.json` contains the signed inventory (`pgextwin-signed-catalog-zip-feed/v3`). Each extension has a repository ID, latest Release tag, and one or more Catalog-approved Releases. Each Release has its GitHub ID and Catalog admission commit. Its packages carry the PostgreSQL major, exact upstream version, ZIP name, asset ID, SHA-256 and commit-pinned license evidence.
+- `catalog-latest.sigstore.json` contains the GitHub Actions Sigstore/SLSA bundle.
 
-The CLI retrieves both files from `https://github.com/pgextwin/catalog/releases/latest/download/...` using bounded, HTTPS-only redirects to approved GitHub asset hosts, no API calls or GitHub account login. It rejects cross-release feed/bundle redirects. **Before accepting any metadata**, the CLI verifies the bundle cryptographically using the pinned **Sigstore 1.1.1** managed verifier and a TUF trust root independent of the feed. The exact GitHub Actions OIDC issuer, signer workflow SAN, protected main ref, source repository ID and SHA, SLSA predicate and verified timestamps must match. It then fetches the 15 Catalog JSON files by exact immutable commit SHA and rehashes every byte against the signed feed, checks all 14 latest tags/70 asset URLs/digests/IDs, and invokes the existing bounded `PinnedBrowserDownloader` and all-or-nothing `BatchReleaseDownloader.StageAsync`.
+Each latest Release covers the required PostgreSQL majors. The feed declares the optional major when at least one latest package supports it. History may contain fewer majors. The protected Catalog controls current admission for each historical package. Removing a history row withdraws it in the next signed feed.
 
-`DOWNLOAD-INFO.json` records each package's original Catalog commit/Release tag/SHA256 and `source=SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS`, `releaseMetadataVerified=false` because numeric GitHub Release IDs are **signed feed pins** and not live API audited by the client, `verificationLevel=INTEGRITY_ONLY`, `signatureVerified=false` for **original extension ZIP signatures**, `provenanceVerified=false` for the same originals, `installAuthorized=false` and `publicationAuthorized=false`. `CATALOG_AUTH=SIGSTORE_VERIFIED_FEED` means *only the Catalog feed's* Sigstore attestation passed.
+[Current public Catalog feed Release](https://github.com/pgextwin/catalog/releases/latest)
+
+## Retrieval and verification
+
+The CLI resolves `https://github.com/pgextwin/catalog/releases/latest/download/catalog-latest.json` exactly once, through bounded, HTTPS-only redirects to approved GitHub asset hosts. From that redirect chain it takes the exact `catalog-feed-<40-char-sha>` Release tag and fetches `catalog-latest.sigstore.json` pinned to that same tag, so a latest advance during the fetch cannot mix two Releases. There is no discovery ref, no alternate asset name and no fallback: a 404, a redirect to a different tag, or any verification failure is a fetch failure.
+
+**Before accepting any metadata**, the CLI verifies the bundle cryptographically using the pinned **Sigstore 1.1.1** managed verifier and a TUF trust root independent of the feed. The exact GitHub Actions OIDC issuer, signer workflow SAN, protected main ref, source repository ID and SHA, SLSA predicate and verified timestamps must match. The CLI validates package key uniqueness and latest pointers in the authenticated inventory. Both latest and exact selection use the same inventory and bounded `PinnedBrowserDownloader` to verify original ZIP bytes. Bulk download stages all selected ZIPs before committing the output directory.
+
+`DOWNLOAD-INFO.json` records the actual ZIP count and each package’s Catalog commit, Release tag, PostgreSQL major, version, license and SHA-256 and `source=SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS`, `releaseMetadataVerified=false` because numeric GitHub Release IDs are **signed feed pins** and not live API audited by the client, `verificationLevel=INTEGRITY_ONLY`, `signatureVerified=false` for **original extension ZIP signatures**, `provenanceVerified=false` for the same originals, `installAuthorized=false` and `publicationAuthorized=false`. `CATALOG_AUTH=SIGSTORE_VERIFIED_FEED` means *only the Catalog feed's* Sigstore attestation passed.
+
+External binaries are a separate path: the CLI reads `external/direct-get.json` / `external/standalone-get.json` records directly and does not route them through the signed feed or any signed admission.
 
 ## Safety, availability and policy
 
-- Any incorrect Sigstore identity, revoked/missing trust root, incorrect original ZIP SHA256, unsigned/mismatched feed, cross-Release redirect, unexpected Catalog commit, stale/missing raw files, HTTP 403/429, incomplete 70 entries, duplicate/unsafe names or output collisions fail closed.
-- A GitHub stable `releases/latest` pointer is an online freshness locator. Stateles clients cannot prove an absent new signed feed against rollback by a compromised GitHub Release latest pointer. The signed feed provenance and exact immutable contents are independently authenticated; automatic update freshness still depends on GitHub's public latest Release endpoint. No mutable untrusted feed hash authorizes itself.
-- This new metadata-only Release **does not publish/authorize any extension ZIP or bundle**, change #75 GO B/G4/G5, upgrade historical P1 acceptance, or attest the extension original ZIP bytes individually.
-- Existing v0.2.2 CLI, Releases and safety gates remain intact.
-
-## Acceptance gates
-
-1. PR #126 produced a real signed metadata feed via [Run 39239324505](https://github.com/pgextwin/catalog/actions/runs/39239324505): protected current-main Validate, Sigstore genuine attestation, independent signed-asset verification, create-only Release, re-read and byte compare.
-2. v0.3.0 independent Windows PR, postmerge, clean **tokenless** Windows 70/70 real ZIP checks must succeed and use only public signed feed. Test failures cannot be waived.
-3. Protected-main CLI R6 genuine original EXE Sigstore SLSA, source commit identity, SHA256, .NET runtime and NuGet third-party licensing/SBOM verification must succeed.
-4. Only then a separately signed **CLI-only** R7 publication intent may authorize a unique v0.3.0 Release. Finally fetch the public original EXE and re-verify the default command's actual 70 ZIP SHA256 on Windows.
-
-No step above is an original extension Publisher authorization; it cannot turn INTEGRITY_ONLY into extension SIGNATURE_VERIFIED.
+- Any incorrect Sigstore identity, revoked/missing trust root, incorrect original ZIP SHA256, unsigned/mismatched feed, cross-Release redirect, unexpected Catalog commit, HTTP 403/429, incomplete package rows, duplicate/unsafe names or output collisions fail closed.
+- A GitHub `releases/latest` pointer is an online freshness locator. Stateless clients cannot prove an absent new signed feed against rollback by a compromised GitHub Release latest pointer. The signed feed provenance and exact immutable contents are independently authenticated; automatic update freshness still depends on GitHub's public latest Release endpoint. No mutable untrusted feed hash authorizes itself.
+- A feed Release **does not publish or authorize any extension ZIP**, and does not attest the extension original ZIP bytes individually. The feed signature never turns INTEGRITY_ONLY into extension SIGNATURE_VERIFIED.

@@ -4,7 +4,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-WF = (ROOT / ".github/workflows/issue112-external-public-get-e2e.yml").read_text()
+WF = (ROOT / ".github/workflows/external-public-get-e2e.yml").read_text()
 PS = (ROOT / "scripts/issue112-public-original-get-e2e.ps1").read_text()
 COMMAND = "& $CliPath download-all --source external --pg all --output $dest"
 PASS = "DIRECT_PATH_ORIGINAL_GET_E2E=PASS"
@@ -50,7 +50,7 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
             'dotnet/src/PgExtWin.Releases/AtomicOriginalBatchDirectory.cs',
             'dotnet/src/PgExtWin.Releases/ExternalOriginalZipIntegrity.cs',
             'dotnet/src/PgExtWin.Releases/AtomicStageGuard.cs',
-            '.github/workflows/issue112-external-public-get-e2e.yml',
+            '.github/workflows/external-public-get-e2e.yml',
             'scripts/issue112-public-original-get-e2e.ps1',
         })
         self.assertNotIn('length', predicate)  # extra license/evidence files are allowed
@@ -85,7 +85,7 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
             "@('extension','pgMajor','upstreamVersion','license','assetName','originalSha256')",
             '$row.$field -isnot [string]', '[string]::IsNullOrWhiteSpace($row.$field)',
             '$row.licenseEvidence -isnot [array]', '$row.licenseEvidence.Count -lt 1',
-            '$row.latest -isnot [bool]', "$row.pgMajor -cnotin @('14','15','16','17','18')",
+            '$row.latest -isnot [bool]', "$row.pgMajor -cnotin @('14','15','16','17','18','19')",
             "[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)",
             "$identity=$row.extension + ':' + $row.pgMajor + ':' + $row.upstreamVersion",
             'if (-not $identities.Add($identity)) { throw',
@@ -99,7 +99,7 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
 
     def test_latest_only_selection_and_dynamic_nonempty_batch_bound(self):
         selection = PS.split('if ($row.latest -eq $true) {', 1)[1].split('\n    }', 1)[0]
-        self.assertIn("@{path=$path;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}", selection)
+        self.assertIn("@{path=$path;v4Path=$v4Path;hybrid=$isHybrid;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}", selection)
         self.assertIn("""$major=if ($null -eq $row.pgMajor) { 'any' } else { "pg$($row.pgMajor)" }""", PS)
         self.assertIn("$path=Join-Path 'pgextwin-external-all' $major $row.item $row.assetName", PS)
         self.assertIn('if (-not $selectedPaths.Add($path)) { throw', selection)
@@ -128,17 +128,17 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
         for text in (
             "$row.originalSha256 -cnotmatch '^[0-9a-f]{64}$'",
             '$row.originalBytes -lt 4 -or $row.originalBytes -gt 67108864',
-            "Get-ChildItem -LiteralPath $dest -Recurse -File)",
-            'if ($originals.Count -ne $expected.Count) {',
+            "Get-ChildItem -LiteralPath $dest -Recurse -File",
+            'if ($originals.Count -ne $activeExpected.Count) {',
             'throw "Original cohort completeness mismatch:',
-            'foreach ($pin in $expected)',
+            'foreach ($pin in $activeExpected)',
             '''$path=Join-Path 'pgextwin-external-all' "pg$($row.pgMajor)" $row.extension $row.assetName''',
-            '$path=Join-Path $dest $pin.path',
+            '$path=Join-Path $dest $relPath',
             'if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw',
             'Get-FileHash -LiteralPath $original.FullName -Algorithm SHA256',
             'if ($original.Length -ne $pin.bytes -or $hash -cne $pin.sha) {',
             'throw "Original provider exact byte mismatch',
-            'FILE_COUNT=$($expected.Count) MIRROR=DENY',
+            'FILE_COUNT=$($activeExpected.Count) MIRROR=DENY',
         ):
             self.assertIn(text, PS)
             self.assertLess(PS.index(text), PS.index(PASS) if not text.startswith('FILE_COUNT') else len(PS))
@@ -146,7 +146,7 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
     def test_tokens_removed_and_diagnostics_cannot_be_acceptance(self):
         for token in ('GH_TOKEN', 'GITHUB_TOKEN'):
             self.assertLess(PS.index('Remove-Item Env:' + token), PS.index(COMMAND))
-        failure = PS.split('if ($cliExit -ne 0) {', 1)[1].split('$originals=@(', 1)[0]
+        failure = PS.split('if ($cliExit -ne 0) {', 1)[1].split('$isV4Layout=', 1)[0]
         self.assertIn('ANON_CATALOG_HTTP_DIAGNOSTIC', failure)
         self.assertIn('-TimeoutSec 10 -MaximumRedirection 0', failure)
         self.assertIn('STATUS=UNAVAILABLE (DENY)', failure)
@@ -189,9 +189,11 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
                      'gh release upload', 'contents: write', 'id-token: write',
                      '--external-admission', '--external-bundle'):
             self.assertNotIn(text, WF + PS)
-        # Historical archival validation is deliberately retained in general Validate.
-        self.assertIn('python scripts/validate_public_get_pin.py --catalog .',
-                      (ROOT / '.github/workflows/validate.yml').read_text())
+        # Phase 5: legacy v1 admission validator and archive-pin-audit workflow are retired.
+        self.assertNotIn('python scripts/validate_public_get_pin.py --catalog .',
+                         (ROOT / '.github/workflows/validate.yml').read_text())
+        self.assertFalse((ROOT / '.github/workflows/archive-pin-audit.yml').exists())
+        self.assertFalse((ROOT / 'scripts/validate_public_get_pin.py').exists())
 
 
 if __name__ == '__main__':

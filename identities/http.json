@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "http",
+  "upstreamRepository": "pramsey/pgsql-http",
+  "description": "HTTP client extension for retrieving web pages and calling REST APIs (GET, POST, PUT, DELETE) directly from SQL. No preload required; statically links libcurl with Windows Schannel TLS.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "pramsey/pgsql-http",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "MIT",
+    "ledgerPath": "packages/http.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-11",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/http/v1.7.2-windows.1",
+      "https://github.com/pramsey/pgsql-http"
+    ],
+    "windowsBinarySources": []
+  }
+}

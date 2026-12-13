@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_repack",
+  "displayName": "pg_repack",
+  "description": "Reorganizes tables and indexes online to reclaim bloat and optionally restore cluster order with minimal locking. No preload required; includes both the server DLL and the pg_repack.exe client executable.",
+  "repository": "pgextwin/pg_repack",
+  "license": "BSD-style and PostgreSQL License",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": true,
+        "packagePaths": [
+          "bin/pg_repack.exe"
+        ]
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "covered",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "table-repack-preserves-rows",
+        "description": "Runs pg_repack.exe against a real table and verifies row-count preservation and a changed relation filenode after the physical rewrite.",
+        "evidence": [
+          "client-executable",
+          "sql-result",
+          "physical-storage"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/pg_repack",
+    "path": "config/test-contract.json",
+    "commit": "60fda0740528bf84ff578c5b730969efcbf5ec49"
+  },
+  "upstream": {
+    "repository": "reorg/pg_repack"
+  },
+  "repositoryId": 1406488287,
+  "latestReleaseId": 470053372,
+  "unavailableMajors": [
+    "14"
+  ],
+  "releases": [
+    {
+      "releaseTag": "v1.5.3-windows.2",
+      "releaseId": 408452263,
+      "publishedAt": "2026-10-10T00:28:51Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "14",
+          "version": "1.5.3",
+          "asset": "pg_repack-ver_1.5.3-pg14-windows-x64.zip",
+          "assetId": 626572278,
+          "sha256": "068a415077f8859f98f7859cda57ce31025cabeb5d1b06a0828d0ecf25667c82",
+          "license": {
+            "name": "BSD-style and PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/pg_repack/blob/b9912670576e643ac2c04bb590c412500088d725/COPYRIGHT",
+              "https://github.com/pgextwin/pg_repack/blob/60fda0740528bf84ff578c5b730969efcbf5ec49/licenses/COPYRIGHT.postgresql"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_repack-ver_1.5.3-pg14-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_repack/releases/download/v1.5.3-windows.2/pg_repack-ver_1.5.3-pg14-windows-x64.spdx.json",
+              "sha256": "dbffb343023da5383c5e47da278530218df7c0c8d9d63bf95dd35e772137496e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": true,
+              "asset": "pg_repack-ver_1.5.3-pg14-windows-x64.vulnerabilities.json",
+              "downloadUrl": "https://github.com/pgextwin/pg_repack/releases/download/v1.5.3-windows.2/pg_repack-ver_1.5.3-pg14-windows-x64.vulnerabilities.json",
+              "sha256": "96370622d80a8fd7a233e6355f1de6d72e6d1b3136d7bf5aa9580b7e2f6a5f16"
+            }
+          }
+        }
+      ],
+      "admission": {
+        "catalogCommit": "f6338108550a0eceaa02f68ee2ba311562cf4282"
+      }
+    },
+    {
+      "releaseTag": "pg_repack/v1.5.3-windows.1",
+      "releaseId": 470053372,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-05T05:33:33Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.5.3",
+          "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg15-windows-x64.zip",
+          "assetId": 835405222,
+          "sha256": "6e449e685adca20b1a37075d21926ca8b26c17a1652a2fc995fce7d78237de4e",
+          "license": {
+            "name": "BSD-style and PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_repack/v1.5.3-windows.1/pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg15-windows-x64.spdx.json",
+              "sha256": "8b1b58482cea6a7222ad768755da9cc3732192cea3e872abf2d8a1261545b196"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.5.3",
+          "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg16-windows-x64.zip",
+          "assetId": 835405242,
+          "sha256": "8844dd3f5798d45ea06ab122f872a54c886ee807bc58639cb3c7703cb58c5d81",
+          "license": {
+            "name": "BSD-style and PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_repack/v1.5.3-windows.1/pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg16-windows-x64.spdx.json",
+              "sha256": "5baaa6b621d71c296b6ed8ca37966be8cdc04f50aa16f5c7f96003e65fc09f72"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.5.3",
+          "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg17-windows-x64.zip",
+          "assetId": 835405261,
+          "sha256": "e53867bcd650c02fef30b17aae83a7e6c7dc855ede10dbd9ba37582f7076a177",
+          "license": {
+            "name": "BSD-style and PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_repack/v1.5.3-windows.1/pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg17-windows-x64.spdx.json",
+              "sha256": "e520203aa52cb92da3ad66a8410ae3fe843a4fe62e282cbf1dbaa345b7add47e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.5.3",
+          "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg18-windows-x64.zip",
+          "assetId": 835405281,
+          "sha256": "d81579ac8dbe7b3cc63c9b9308836a0ccd75812d9b5e496f5a1c86ba2b0047b0",
+          "license": {
+            "name": "BSD-style and PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT",
+              "https://github.com/pgextwin/build/blob/f41f396c8d7d8de5a8bb59dc326d4ef54bdd7c15/extensions/pg_repack/licenses/COPYRIGHT.postgresql"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_repack/v1.5.3-windows.1/pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg18-windows-x64.spdx.json",
+              "sha256": "6f759fbb77dc1d7020b513085abd072e645078bd11c9400de08c2dc7ce4548e4"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.5.3",
+          "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg19-windows-x64.zip",
+          "assetId": 835405304,
+          "sha256": "d9aaeb94b64c8856c106ccffb221575b16e07ef8c289844df3232e321809da55",
+          "license": {
+            "name": "BSD-style and PostgreSQL License",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/404595f73cb0176b95d520b5148b141b8edd1dbf/extensions/pg_repack/licenses/COPYRIGHT"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_repack/v1.5.3-windows.1/pg_repack-ceda969343edc6884cb7e12af157b1e72eace3d5-pg19-windows-x64.spdx.json",
+              "sha256": "021a03aef399f5567a14b9717e6143495668efd67ab385d20e40fe65a8aa2c0c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

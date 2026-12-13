@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "name": "hypopg",
+  "displayName": "HypoPG",
+  "description": "Creates hypothetical (virtual) indexes to test how the PostgreSQL query planner responds with EXPLAIN without building real indexes on disk. Preload is optional and no disk space is consumed.",
+  "repository": "pgextwin/hypopg",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "optional",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-covered",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "hypothetical-index-changes-plan",
+        "description": "Create a hypothetical index in the same backend, verify EXPLAIN changes from Seq Scan to Index Scan with no physical index, and verify reset restores the baseline.",
+        "evidence": [
+          "sql-result",
+          "query-plan"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/hypopg",
+    "path": "config/test-contract.json",
+    "commit": "62158f77bf1d1f369ca9ad5486833890a7b11003"
+  },
+  "upstream": {
+    "repository": "HypoPG/hypopg"
+  },
+  "repositoryId": 1412861605,
+  "latestReleaseId": 471749328,
+  "unavailableMajors": [
+    "14"
+  ],
+  "releases": [
+    {
+      "releaseTag": "v1.4.4-windows.1",
+      "releaseId": 424739121,
+      "admission": {
+        "catalogCommit": "edb355a78558aa0e848861de04ba6dd406117b18"
+      },
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.4.4",
+          "asset": "hypopg-1.4.4-pg15-windows-x64.zip",
+          "assetId": 679393427,
+          "sha256": "12bba2aec37a46b191f63eba624bbe9ddd168baabaf8d622fb8f5f55fdf88ba9",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/hypopg/blob/771ef1c84db382d070b22d03c22be142f24c7fee/LICENSE"
+            ]
+          }
+        }
+      ],
+      "legacyInventoryCommit": "34da9eb5f08491b37859cf834fd9a833440ba3fe"
+    },
+    {
+      "releaseTag": "hypopg/v1.4.6-windows.1",
+      "releaseId": 471749328,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-07T02:49:29Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.4.6",
+          "asset": "hypopg-1.4.6-pg15-windows-x64.zip",
+          "assetId": 843579445,
+          "sha256": "595c770f1890f692e8a29e4d411a82e8a5c51e1bdb865f451abd1d2aba32806b",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ad7072d41d8fab3dc1261164996be4ce8130cead/extensions/hypopg/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "hypopg-1.4.6-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/hypopg/v1.4.6-windows.1/hypopg-1.4.6-pg15-windows-x64.spdx.json",
+              "sha256": "f325e6e53560d39fc1e219c4b36283824a09260a810c0549ef793297870bb79e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.4.6",
+          "asset": "hypopg-1.4.6-pg16-windows-x64.zip",
+          "assetId": 843579487,
+          "sha256": "7b406facbb16d4f75197c6c74bd1d84e9cdb57e19359a30ef577b1f8f3b20a62",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ad7072d41d8fab3dc1261164996be4ce8130cead/extensions/hypopg/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "hypopg-1.4.6-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/hypopg/v1.4.6-windows.1/hypopg-1.4.6-pg16-windows-x64.spdx.json",
+              "sha256": "2e13fb7a5abf39eff552df0f8d1dec91db63f54122c6ad2ec4a382abc4fc4170"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.4.6",
+          "asset": "hypopg-1.4.6-pg17-windows-x64.zip",
+          "assetId": 843579510,
+          "sha256": "a81787e55a62a91a118c987d338819b2738a45064dac43926d78c721f102dd9d",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ad7072d41d8fab3dc1261164996be4ce8130cead/extensions/hypopg/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "hypopg-1.4.6-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/hypopg/v1.4.6-windows.1/hypopg-1.4.6-pg17-windows-x64.spdx.json",
+              "sha256": "ffa30618f34e5323064929a4235b3583501eb70a09876c13929feb7f83c5fc1c"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.4.6",
+          "asset": "hypopg-1.4.6-pg18-windows-x64.zip",
+          "assetId": 843579540,
+          "sha256": "cfb66736520f6f8df2446d3e6bc4eda92e52771a03c460f07df08b1026ee447d",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ad7072d41d8fab3dc1261164996be4ce8130cead/extensions/hypopg/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "hypopg-1.4.6-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/hypopg/v1.4.6-windows.1/hypopg-1.4.6-pg18-windows-x64.spdx.json",
+              "sha256": "7a12e241adbc7a8d71fe6d54b6254458b8fcca2942fb3aa8620b8f0fa92bb4d9"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.4.6",
+          "asset": "hypopg-1.4.6-pg19-windows-x64.zip",
+          "assetId": 843579561,
+          "sha256": "16ab5a1e12ed6255d524c1358f3fa1ff80525353d881102fbeba6a7a68ecf8a3",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/ad7072d41d8fab3dc1261164996be4ce8130cead/extensions/hypopg/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "hypopg-1.4.6-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/hypopg/v1.4.6-windows.1/hypopg-1.4.6-pg19-windows-x64.spdx.json",
+              "sha256": "2d2752a6e912e5cde8e2b01ab776246fbecb0f22717642c5854618848399b83f"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

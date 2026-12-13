@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_cron",
+  "displayName": "pg_cron",
+  "description": "Runs scheduled SQL commands and maintenance jobs inside PostgreSQL using standard cron syntax via a background worker. Requires shared_preload_libraries = 'pg_cron'.",
+  "repository": "pgextwin/pg_cron",
+  "license": "PostgreSQL-style",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [
+      "pg_cron"
+    ],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "shared",
+      "backgroundWorker": true,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "covered",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "not-covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "scheduled-job-executes",
+        "description": "Schedules a one-second cron job in background-worker mode and verifies the job inserts a probe row.",
+        "evidence": [
+          "background-worker-side-effect",
+          "sql-result"
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/pg_cron",
+    "path": "config/test-contract.json",
+    "commit": "71b000736fcc9853c3f835ab809234ad7fb795b4"
+  },
+  "upstream": {
+    "repository": "citusdata/pg_cron"
+  },
+  "repositoryId": 1406140967,
+  "latestReleaseId": 467844031,
+  "unavailableMajors": [
+    "14"
+  ],
+  "releases": [
+    {
+      "releaseTag": "pg_cron/v1.6.8-windows.1",
+      "releaseId": 467844031,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-03T14:13:25Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.6.8",
+          "asset": "pg_cron-v1.6.8-pg15-windows-x64.zip",
+          "assetId": 827491924,
+          "sha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/26ae4c0c44bf72dc7d1d4e92c9278e5e264f3feb/extensions/pg_cron/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_cron-v1.6.8-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_cron/v1.6.8-windows.1/pg_cron-v1.6.8-pg15-windows-x64.spdx.json",
+              "sha256": "411e0734001897038b4707376787bd9e6f9c0c9222848c9aea09e72d2d3a5a8d"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.6.8",
+          "asset": "pg_cron-v1.6.8-pg16-windows-x64.zip",
+          "assetId": 827491957,
+          "sha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/26ae4c0c44bf72dc7d1d4e92c9278e5e264f3feb/extensions/pg_cron/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_cron-v1.6.8-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_cron/v1.6.8-windows.1/pg_cron-v1.6.8-pg16-windows-x64.spdx.json",
+              "sha256": "56cce8e22e86d1e7ab9b01d827af2e89677dd21fd2e57a8aed1ed3e6f1ef8b80"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.6.8",
+          "asset": "pg_cron-v1.6.8-pg17-windows-x64.zip",
+          "assetId": 827491992,
+          "sha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/26ae4c0c44bf72dc7d1d4e92c9278e5e264f3feb/extensions/pg_cron/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_cron-v1.6.8-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_cron/v1.6.8-windows.1/pg_cron-v1.6.8-pg17-windows-x64.spdx.json",
+              "sha256": "a71c88af42cf16839a44a4f4653bcdef328430b2ef33cad1d4a957dc1815f79a"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.6.8",
+          "asset": "pg_cron-v1.6.8-pg18-windows-x64.zip",
+          "assetId": 827492026,
+          "sha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/26ae4c0c44bf72dc7d1d4e92c9278e5e264f3feb/extensions/pg_cron/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_cron-v1.6.8-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_cron/v1.6.8-windows.1/pg_cron-v1.6.8-pg18-windows-x64.spdx.json",
+              "sha256": "e43675cebcccfd346e892821281e45d82d98483462ec13e1a88f170bbc86091e"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.6.8",
+          "asset": "pg_cron-v1.6.8-pg19-windows-x64.zip",
+          "assetId": 827492054,
+          "sha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/26ae4c0c44bf72dc7d1d4e92c9278e5e264f3feb/extensions/pg_cron/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pg_cron-v1.6.8-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pg_cron/v1.6.8-windows.1/pg_cron-v1.6.8-pg19-windows-x64.spdx.json",
+              "sha256": "567715d412d4e556ccf4395313b98fddb0f42563189af373b1c204cc1292d951"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
