@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "odbc_fdw",
+  "upstreamRepository": "CartoDB/odbc_fdw",
+  "description": "Foreign Data Wrapper for querying external databases (such as SQL Server, MySQL, or Oracle) through the Windows ODBC Driver Manager. No preload required; requires an appropriate Windows ODBC driver for the target database.",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "CartoDB/odbc_fdw",
+    "sealedUpstream": false
+  },
+  "distribution": {
+    "repository": "pgextwin/odbc_fdw",
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/odbc_fdw.json"
+  },
+  "research": {
+    "lastReviewed": "2026-11-19",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/odbc_fdw/releases/tag/v0.5.2.3-windows.1",
+      "https://github.com/CartoDB/odbc_fdw"
+    ],
+    "windowsBinarySources": []
+  }
+}

@@ -30,15 +30,15 @@ if ($standalone.schemaVersion -cne 'pgextwin-standalone-get/v1' -or
 $identities=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $selectedPaths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 $expected=@(foreach ($row in $manifest.records) {
-    # SelectDirect validates every row, including non-latest historical versions.
+    # Match ValidatePin's external ZIP major range for every row, including historical versions.
     foreach ($field in @('extension','pgMajor','upstreamVersion','license','assetName','originalSha256')) {
         if ($row.$field -isnot [string] -or [string]::IsNullOrWhiteSpace($row.$field)) {
             throw "Missing exact-version direct record field: $field"
         }
     }
     if ($row.licenseEvidence -isnot [array] -or $row.licenseEvidence.Count -lt 1 -or
-        $row.latest -isnot [bool] -or $row.pgMajor -cnotin @('14','15','16','17','18')) {
-        throw 'Direct record license evidence/latest/PG14-18 scope invalid'
+        $row.latest -isnot [bool] -or $row.pgMajor -cnotin @('14','15','16','17','18','19')) {
+        throw 'Direct record license evidence/latest/PG14-19 scope invalid'
     }
     $identity=$row.extension + ':' + $row.pgMajor + ':' + $row.upstreamVersion
     if (-not $identities.Add($identity)) { throw "Duplicate direct identity: $identity" }
@@ -58,16 +58,19 @@ $expected=@(foreach ($row in $manifest.records) {
     # --pg all, no extension/version: only latest:true across all supported majors.
     if ($row.latest -eq $true) {
         $path=Join-Path 'pgextwin-external-all' "pg$($row.pgMajor)" $row.extension $row.assetName
+        $v4Path=Join-Path 'pgextwin-pg15-19' "pg$($row.pgMajor)" $row.assetName
+        $isHybrid=Test-Path -LiteralPath (Join-Path $env:GITHUB_WORKSPACE "packages/$($row.extension).json") -PathType Leaf
         if (-not $selectedPaths.Add($path)) { throw 'Duplicate selected ZIP path' }
-        @{path=$path;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}
+        @{path=$path;v4Path=$v4Path;hybrid=$isHybrid;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}
     }
 })
 $expected+=@(foreach ($row in $standalone.records) {
     if ($row.latest -ne $true) { continue }
     $major=if ($null -eq $row.pgMajor) { 'any' } else { "pg$($row.pgMajor)" }
     $path=Join-Path 'pgextwin-external-all' $major $row.item $row.assetName
+    $v4Path=Join-Path 'pgextwin-pg15-19' $major $row.assetName
     if (-not $selectedPaths.Add($path)) { throw 'Duplicate selected original path' }
-    @{path=$path;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/standalone-get.json'}
+    @{path=$path;v4Path=$v4Path;hybrid=$false;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/standalone-get.json'}
 })
 if ($expected.Count -lt 1 -or $expected.Count -gt 1000) { throw 'Direct selected batch bound is 1-1000' }
 if (-not (Test-Path -LiteralPath $CliPath -PathType Leaf)) { throw 'Expected CLI EXE missing' }
@@ -102,19 +105,22 @@ try {
         }
         throw "Actual $CliKind CLI provider GET failed (exit=$cliExit)"
     }
-    $originals=@(Get-ChildItem -LiteralPath $dest -Recurse -File)
-    if ($originals.Count -ne $expected.Count) {
-        throw "Original cohort completeness mismatch: expected=$($expected.Count) got=$($originals.Count)"
+    $isV4Layout=Test-Path -LiteralPath (Join-Path $dest 'pgextwin-pg15-19/DOWNLOAD-INFO.json') -PathType Leaf
+    $activeExpected=if ($isV4Layout) { @($expected | Where-Object { -not $_.hybrid }) } else { $expected }
+    $originals=@(Get-ChildItem -LiteralPath $dest -Recurse -File | Where-Object { -not $isV4Layout -or $_.Name -cne 'DOWNLOAD-INFO.json' })
+    if ($originals.Count -ne $activeExpected.Count) {
+        throw "Original cohort completeness mismatch: expected=$($activeExpected.Count) got=$($originals.Count)"
     }
-    foreach ($pin in $expected) {
-        $path=Join-Path $dest $pin.path
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing exact original $($pin.path)" }
+    foreach ($pin in $activeExpected) {
+        $relPath=if ($isV4Layout) { $pin.v4Path } else { $pin.path }
+        $path=Join-Path $dest $relPath
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing exact original $relPath" }
         $original=Get-Item -LiteralPath $path
         $hash=(Get-FileHash -LiteralPath $original.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
         if ($original.Length -ne $pin.bytes -or $hash -cne $pin.sha) {
-            throw "Original provider exact byte mismatch for $($pin.path)"
+            throw "Original provider exact byte mismatch for $relPath"
         }
-        Write-Output "REAL_WINDOWS_ORIGINAL_PROVIDER_BYTE=PASS SOURCE=$($pin.source) CLI_KIND=$CliKind FILE=$($pin.path) BYTES=$($original.Length) SHA256=$hash"
+        Write-Output "REAL_WINDOWS_ORIGINAL_PROVIDER_BYTE=PASS SOURCE=$($pin.source) CLI_KIND=$CliKind FILE=$relPath BYTES=$($original.Length) SHA256=$hash"
     }
 } finally {
     try {
@@ -129,4 +135,4 @@ try {
         Write-Warning "STAGING_CLEANUP_WARNING CLI_KIND=$CliKind ERROR=$cleanupError" -WarningAction Continue
     }
 }
-Write-Output "DIRECT_PATH_ORIGINAL_GET_E2E=PASS CLI_KIND=$CliKind FILE_COUNT=$($expected.Count) MIRROR=DENY"
+Write-Output "DIRECT_PATH_ORIGINAL_GET_E2E=PASS CLI_KIND=$CliKind FILE_COUNT=$($activeExpected.Count) MIRROR=DENY"

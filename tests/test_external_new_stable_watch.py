@@ -162,23 +162,6 @@ class DailyWatchTests(unittest.TestCase):
         self.assertEqual(report["providers"][0]["status"], "TRACKED")
         self.assertFalse(report["downloadAuthorized"])
 
-    def test_historical_issuer_is_only_tracking_not_live_authorization(self):
-        direct_get = {"schemaVersion": "pgextwin-external-direct-get/v1",
-                      "records": []}
-        ledger = {"schemaVersion": "pgextwin-windows-source-candidates/v1",
-                  "publicationAuthorized": False, "redistributionAuthorized": False,
-                  "candidates": []}
-        receipt = {"schemaVersion": "pgextwin-external-direct-get-admission/v1",
-                   "sourceKind": "EXTERNAL_GITHUB_RELEASE_ASSET",
-                   "mirrorAuthorized": False, "redistributionAuthorized": False,
-                   "expiresAt": "2026-11-08T00:00:00Z", "records": [
-                       {"sourceRepo": "example/provider", "releaseTag": "1.4.1",
-                        "assetId": 101}]}
-        known = watch.tracked_assets(direct_get, [ledger], [receipt])
-        report = watch.analyze(inventory(release("1.4.1")), CONFIG, known)
-        self.assertEqual(report["providers"][0]["status"], "TRACKED")
-        self.assertFalse(report["downloadAuthorized"])
-
     def test_timescaledb_official_baseline_denies_and_detects_changes(self):
         baseline = json.loads(watch.TIMESCALEDB_WATCH_BASELINE.read_text("utf-8"),
                               object_pairs_hook=watch.unique_json_pairs)

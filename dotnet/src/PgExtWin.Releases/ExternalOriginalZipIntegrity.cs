@@ -42,24 +42,25 @@ public static class ExternalOriginalZipIntegrity
         MaxTotalUncompressedBytes: MaxUncompressedBytes,
         MaxEntries: MaxEntries);
 
-    // OSGeo PG18 design profile: 96 MiB original / 96 MiB single entry / 2 GiB total / 25,000 entries.
-    internal static readonly OriginalZipResourceProfile OsgeoPg18Profile = new(
-        MaxCompressedOriginalBytes: 96L * 1024 * 1024,
-        MaxEntryUncompressedBytes: 96L * 1024 * 1024,
-        MaxTotalUncompressedBytes: 2L * 1024 * 1024 * 1024,
-        MaxEntries: 25_000);
+    internal static OriginalZipResourceProfile StandardProfile => DefaultOriginalProfile;
 
-    // PG15 is 118.2 MiB. Across PG15–18 the largest member is under 59 MiB,
-    // the largest expanded total is under 290 MiB, and the most entries is 1,659.
-    private static readonly OriginalZipResourceProfile OsgeoDirectProfile = new(
+    // Large-bundle ZIP profile (e.g. spatial bundles up to 128 MiB compressed / 320 MiB expanded / 2,000 entries).
+    internal static readonly OriginalZipResourceProfile LargeBundleProfile = new(
         MaxCompressedOriginalBytes: 128L * 1024 * 1024,
         MaxEntryUncompressedBytes: 64L * 1024 * 1024,
         MaxTotalUncompressedBytes: 320L * 1024 * 1024,
         MaxEntries: 2_000);
 
+    internal static OriginalZipResourceProfile ProfileFor(string? zipProfile) => zipProfile switch
+    {
+        null or HttpsPinVerifier.StandardZipProfile => StandardProfile,
+        HttpsPinVerifier.LargeBundleZipProfile => LargeBundleProfile,
+        _ => throw new InvalidDataException("Unsupported zipProfile: " + zipProfile)
+    };
+
     internal static OriginalZipResourceProfile ProfileFor(ExternalOriginalPin pin) =>
-        pin.Provider == ExternalProviderAssetTransport.OsgeoProvider
-            ? OsgeoDirectProfile : DefaultOriginalProfile;
+        ProfileFor(pin.ZipProfile ?? (pin.Provider == ExternalProviderAssetTransport.OsgeoProvider
+            ? HttpsPinVerifier.LargeBundleZipProfile : HttpsPinVerifier.StandardZipProfile));
 
     public sealed record Receipt(long OriginalBytes, string OriginalSha256,
         int ArchiveMembers, string Scope = "INTEGRITY_ONLY_NOT_AUTHORIZED");
@@ -69,18 +70,6 @@ public static class ExternalOriginalZipIntegrity
 
     internal static Receipt Verify(byte[] original, ExternalOriginalPin pin) =>
         VerifyWithProfile(original, pin.OriginalBytes, pin.OriginalSha256, ProfileFor(pin));
-
-    // Exact OSGeo PG18 original ONLY (replaced in place upstream on 2026-11-14,
-    // re-verified 2026-11-15; prior audits on the previous bytes do not carry over).
-    // This does not authorize a GET or a Publisher; ordinary GitHub Release ZIP limits remain unchanged.
-    internal static Receipt VerifyOsgeoExactCandidate(
-        byte[] original, long expectedSize, string expectedSha256)
-    {
-        if (expectedSize != 83_739_256L ||
-            expectedSha256 != "ac9e9486b3f9161ad86aea948c99b34ca67438f59263f91d2bcb961b51c7a419")
-            throw new InvalidDataException("Different OSGeo candidate original DENY");
-        return VerifyWithProfile(original, expectedSize, expectedSha256, OsgeoPg18Profile);
-    }
 
     internal static Receipt VerifyWithProfile(byte[] original, long expectedSize,
         string expectedSha256, OriginalZipResourceProfile profile,

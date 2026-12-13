@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Issue #75: strict shared signed Catalog auto-merge negative tests (offline)."""
 import base64
+from contextlib import chdir
 import copy
 import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from unittest.mock import patch, Mock
 
@@ -21,6 +25,7 @@ TAG = "v2.10.15-windows.2"
 SHA = "a" * 40
 NAME = "plpgsql_check"
 BRANCH = "auto-catalog/" + NAME + "-" + TAG
+WINDOWS_SMOKE = "Independent Windows CLI runtime and hash verification"
 
 
 def local():
@@ -67,8 +72,7 @@ def pr_fixture(name=NAME, tag=TAG):
                  "repo": {"full_name": "pgextwin/catalog"}},
         "base": {"ref": "main"}, "commits": 1
     }
-    files = [{"filename": "extensions/" + name + ".json",
-              "status": "modified"}]
+    files = [{"filename": "packages/" + name + ".json", "status": "modified"}]
     commits = [{"commit": {"message": "catalog: verified operator release " + name + " " + tag}}]
     return pr, files, commits
 
@@ -81,11 +85,11 @@ def run_fixture():
     }
 
 
-def checks():
-    return {"total_count": 2, "check_runs": [
+def checks(*names):
+    return {"total_count": len(names), "check_runs": [
         {"name": name, "head_sha": SHA, "status": "completed",
          "conclusion": "success", "app": {"id": 15368}}
-        for name in sorted(mod.REQUIRED_CHECKS)
+        for name in names
     ]}
 
 
@@ -191,6 +195,95 @@ class FleetSignedCatalogMerge(unittest.TestCase):
         self.assertIn("grep -F 'HTTP 401' \"$RUNNER_TEMP/catalog-token-final-status\"", cleanup)
         self.assertIn("exit 1", cleanup)
         self.assertNotIn("|| true", cleanup)
+
+    @unittest.skipUnless(shutil.which("bash"), "bash is required")
+    def test_proof_cleanup_retries_revocation_race_and_fails_closed(self):
+        # Real Run 46603597536 (job 142490659579): probe DELETE + 401 succeeded,
+        # then cleanup's final GET briefly returned 200 due to GitHub propagation lag.
+        workflow = (ROOT / ".github/workflows/auto-merge-verified-release.yml").read_text()
+        cleanup = workflow.split(
+            "      - name: Revoke proof token even if checkout, proof or output fails", 1
+        )[1].split("      - name: Preserve nonpublishing scope", 1)[0]
+        script = textwrap.dedent(cleanup.split("        run: |\n", 1)[1])
+
+        def run_cleanup(final_responses):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_path = Path(tmp)
+                state_file = tmp_path / "state.json"
+                state_file.write_text(json.dumps({
+                    "calls": 0,
+                    "responses": [
+                        # Initial GET sees 401 (probe already revoked).
+                        {"rc": 1, "stderr": "gh: Bad credentials (HTTP 401)\n"},
+                        *final_responses,
+                    ],
+                }), encoding="utf-8")
+                sleeps_file = tmp_path / "sleeps.txt"
+                gh_stub = tmp_path / "gh_stub.py"
+                gh_stub.write_text(
+                    "import json, sys\n"
+                    "from pathlib import Path\n"
+                    "state_path = Path(sys.argv[1])\n"
+                    "state = json.loads(state_path.read_text())\n"
+                    "idx = state['calls']\n"
+                    "state['calls'] = idx + 1\n"
+                    "state_path.write_text(json.dumps(state))\n"
+                    "resp = state['responses'][min(idx, len(state['responses']) - 1)]\n"
+                    "if resp.get('stderr'):\n"
+                    "    sys.stderr.write(resp['stderr'])\n"
+                    "sys.exit(resp['rc'])\n",
+                    encoding="utf-8",
+                )
+                harness = (
+                    'gh() { "$PYTHON_BIN" "$GH_STUB_PY" "$STATE_FILE" "$@"; }\n'
+                    'sleep() { printf "%s\n" "$1" >> "$SLEEPS_FILE"; }\n'
+                )
+                env = os.environ.copy()
+                env["RUNNER_TEMP"] = str(tmp_path)
+                env["PYTHON_BIN"] = sys.executable
+                env["GH_STUB_PY"] = str(gh_stub)
+                env["STATE_FILE"] = str(state_file)
+                env["SLEEPS_FILE"] = str(sleeps_file)
+                proc = subprocess.run(
+                    ["bash", "-c", harness + script],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                )
+                sleeps = sleeps_file.read_text().splitlines() if sleeps_file.exists() else []
+                return proc, sleeps
+
+        ok_200 = {"rc": 0, "stderr": ""}
+        err_401 = {"rc": 1, "stderr": "gh: Bad credentials (HTTP 401)\n"}
+        err_500 = {"rc": 1, "stderr": "gh: Internal Server Error (HTTP 500)\n"}
+        err_403 = {"rc": 1, "stderr": "gh: Resource not accessible (HTTP 403)\n"}
+
+        # Immediate 401 succeeds without sleeping.
+        proc, sleeps = run_cleanup([err_401])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(sleeps, [])
+
+        # Transient active 200 responses followed by 401 succeed within retry bound.
+        proc, sleeps = run_cleanup([ok_200, ok_200, err_401])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(sleeps, ["3", "3"])
+
+        # Transient non-401 error followed by 401 succeeds within retry bound.
+        proc, sleeps = run_cleanup([err_500, err_401])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(sleeps, ["3"])
+
+        # Persistent active 200 exhausts retries and fails closed.
+        proc, sleeps = run_cleanup([ok_200])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("::error::Catalog App proof token remains active", proc.stdout)
+        self.assertEqual(len(sleeps), 9)
+
+        # Persistent non-401 error exhausts retries and fails closed.
+        proc, sleeps = run_cleanup([err_403])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("::error::Catalog App proof token revocation check did not return HTTP 401", proc.stdout)
+        self.assertEqual(len(sleeps), 9)
 
     def test_actual_deployment_policy_obeys_its_explicit_protected_optin(self):
         current = json.loads((ROOT / "config" / "verified-release-auto-merge.json").read_text())
@@ -305,7 +398,16 @@ class FleetSignedCatalogMerge(unittest.TestCase):
             lambda p,f,c: p.update(draft=True),
             lambda p,f,c: f.append({"filename": ".github/workflows/validate.yml",
                                     "status": "modified"}),
+            lambda p,f,c: f.append({"filename": "extensions/" + NAME + ".json",
+                                    "status": "modified"}),
+            lambda p,f,c: f.append({"filename": "identities/" + NAME + ".json",
+                                    "status": "modified"}),
+            lambda p,f,c: f.append({"filename": "identities/index.candidate.json",
+                                    "status": "modified"}),
+            lambda p,f,c: f.append({"filename": "index.json",
+                                    "status": "modified"}),
             lambda p,f,c: f[0].update(status="added"),
+            lambda p,f,c: f.pop(),  # Empty PR diff must be denied.
             lambda p,f,c: c[0]["commit"].update(message="catalog: propose " + NAME + " " + TAG),
             lambda p,f,c: p["head"].update(ref="auto-catalog/evil-v1.0-windows.1"),
             lambda p,f,c: p["head"].update(ref="auto-catalog/" + NAME + "-../bad"),
@@ -318,25 +420,32 @@ class FleetSignedCatalogMerge(unittest.TestCase):
                                      proposer_id=local()["expectedProposerBotId"])
 
     def test_first_release_is_never_eligible_for_auto_merge_even_with_valid_signed_scope(self):
-        p, f, c = pr_fixture("pgtap", "v1.3.4-windows.1")
-        first_path = "extensions/pgtap.json"
-        landscape_path = "landscape/extensions/pgtap.json"
-        valid_first = [{"filename": first_path, "status": "added"},
-                       {"filename": "index.json", "status": "modified"},
-                       {"filename": landscape_path, "status": "modified"}]
+        p, _, c = pr_fixture("pgtap", "v1.3.4-windows.1")
+        id_path = "identities/pgtap.json"
+        valid_first = [{"filename": "packages/pgtap.json", "status": "added"},
+                       {"filename": id_path, "status": "modified"},
+                       {"filename": "index.json", "status": "modified"}]
         for changed in (valid_first,
-                        valid_first + [{"filename": "landscape/index.json", "status": "modified"}],
-                        [{"filename": first_path, "status": "modified"}],
-                        [{"filename": first_path, "status": "added"},
+                        [{"filename": "packages/pgtap.json", "status": "added"}],
+                        [{"filename": id_path, "status": "modified"}],
+                        [{"filename": "packages/pgtap.json", "status": "added"},
                          {"filename": "evil.json", "status": "modified"}]):
             with self.subTest(files=changed), self.assertRaisesRegex(
                     mod.AutoMergeDenied, "first Catalog Release auto-merge forbidden"):
                 mod.inspect_pr(p, changed, c, proposer_login=local()["expectedProposerLogin"],
                                proposer_id=local()["expectedProposerBotId"], initial=True)
-        # Existing record remains eligible only for its exact one-file modification.
+        # Existing record update may modify ONLY packages/<name>.json; any diff touching
+        # identities/ or index files is rejected even with initial=False.
         p, f, c = pr_fixture("pg_cron", "v1.0.0-windows.1")
         mod.inspect_pr(p, f, c, proposer_login=local()["expectedProposerLogin"],
                        proposer_id=local()["expectedProposerBotId"], initial=False)
+        for extra in ("identities/pg_cron.json", "identities/index.candidate.json",
+                      "extensions/pg_cron.json", "index.json"):
+            with self.subTest(extra=extra), self.assertRaisesRegex(
+                    mod.AutoMergeDenied, "must modify only packages/<name>.json"):
+                mod.inspect_pr(p, f + [{"filename": extra, "status": "modified"}], c,
+                               proposer_login=local()["expectedProposerLogin"],
+                               proposer_id=local()["expectedProposerBotId"], initial=False)
 
     def test_first_release_is_excluded_even_when_a_lower_number_than_valid_update(self):
         first, _, _ = pr_fixture("pgtap", "v1.3.4-windows.1")
@@ -345,10 +454,26 @@ class FleetSignedCatalogMerge(unittest.TestCase):
         existing["number"] = 2
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
-            (root/"extensions").mkdir()
-            (root/"extensions"/"pg_cron.json").write_text("{}")
-            (root/"index.json").write_text(json.dumps({
-                "schemaVersion": 2, "extensions": ["pg_cron"]}))
+            (root / "identities").mkdir()
+            (root / "identities" / "pg_cron.json").write_bytes(
+                (ROOT / "identities" / "pg_cron.json").read_bytes())
+            (root / "identities" / "pgtap.json").write_bytes(
+                (ROOT / "identities" / "pgtap.json").read_bytes())
+            (root / "packages").mkdir()
+            (root / "packages" / "pg_cron.json").write_text("{}")
+
+            def write_index(ext_names):
+                ident_entries = [{
+                    "name": n, "path": f"identities/{n}.json",
+                    "intakeClass": "distributed", "ledgerPath": f"packages/{n}.json",
+                } for n in sorted(ext_names)]
+                (root / "index.json").write_text(json.dumps({
+                    "schemaVersion": 3, "identitiesDir": "identities",
+                    "packagesDir": "packages", "extensions": ext_names,
+                    "identities": ident_entries,
+                }))
+
+            write_index(["pg_cron"])
             before = os.getcwd()
             try:
                 os.chdir(root)
@@ -356,12 +481,15 @@ class FleetSignedCatalogMerge(unittest.TestCase):
                 self.assertEqual([p["number"] for p in result], [2])
                 self.assertEqual(mod.eligible_existing_record_prs([first]), [])
                 # A missing indexed record and an unindexed existing record DENY.
-                (root/"index.json").write_text(json.dumps({
-                    "schemaVersion": 2, "extensions": ["pg_cron", "pgtap"]}))
+                write_index(["pg_cron", "pgtap"])
                 with self.assertRaises(mod.AutoMergeDenied):
                     mod.eligible_existing_record_prs([first])
-                (root/"index.json").write_text(json.dumps({
-                    "schemaVersion": 2, "extensions": []}))
+                write_index(["pgtap"])
+                with self.assertRaises(mod.AutoMergeDenied):
+                    mod.eligible_existing_record_prs([existing])
+                # Missing identity for existing ledger DENIES.
+                write_index(["pg_cron"])
+                (root / "identities" / "pg_cron.json").unlink()
                 with self.assertRaises(mod.AutoMergeDenied):
                     mod.eligible_existing_record_prs([existing])
             finally:
@@ -383,43 +511,74 @@ class FleetSignedCatalogMerge(unittest.TestCase):
             finally:
                 os.chdir(before)
 
-    def test_first_release_projection_denies_unregistered_and_bad_identity(self):
-        import tempfile
+    def test_first_release_projection_denies_unregistered_and_bad_identity_or_blob_mismatch(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "landscape" / "extensions").mkdir(parents=True)
+            (root / "identities").mkdir()
+            (root / "identities" / "pg_cron.json").write_bytes(
+                (ROOT / "identities" / "pg_cron.json").read_bytes())
+            pldebugger_id = json.loads((ROOT / "identities" / "pldebugger.json").read_text("utf-8"))
+            pldebugger_id["research"]["evidenceUrls"] = ["https://github.com/EnterpriseDB/pldebugger"]
+            id_path = root / "identities" / "pldebugger.json"
+            id_path.write_text(json.dumps(pldebugger_id, indent=2) + "\n", encoding="utf-8")
+            blob_sha = mod.identity_blob_sha(id_path)
             (root / "index.json").write_text(json.dumps({
-                "schemaVersion": 2, "extensions": ["pg_cron"]}))
-            (root / "landscape" / "index.json").write_text(json.dumps({
-                "schemaVersion": 1, "extensions": ["pg_cron", "pgtap"]}))
-            record = {
-                "schemaVersion": 2, "name": "pgtap", "repository": "pgextwin/pgtap",
-                "upstream": {"repository": "theory/pgtap"},
-                "displayName": "pgTAP", "description": "PostgreSQL tests",
-                "latest": {"publishedAt": "2026-10-25T00:00:00Z",
-                           "releaseUrl": "https://github.com/pgextwin/pgtap/releases/tag/v1.3.4-windows.1"}
-            }
+                "schemaVersion": 3, "identitiesDir": "identities", "packagesDir": "packages",
+                "extensions": ["pg_cron"],
+                "identities": [{
+                    "name": "pg_cron", "path": "identities/pg_cron.json",
+                    "intakeClass": "distributed", "ledgerPath": "packages/pg_cron.json",
+                }],
+            }))
+            ledger = json.loads((ROOT / "packages" / "pldebugger.json").read_text("utf-8"))
+            legacy = dict(ledger["releases"][0])
+            legacy.pop("admission", None)
+            ledger["releases"] = [legacy]
+            ledger["latestReleaseId"] = legacy["releaseId"]
             previous = os.getcwd()
             try:
                 os.chdir(root)
-                projected = mod.first_release_projection("pgtap", record)
-                self.assertEqual(projected["index.json"]["extensions"], ["pg_cron", "pgtap"])
-                self.assertEqual(projected["landscape/index.json"]["extensions"], ["pg_cron", "pgtap"])
-                self.assertEqual(projected["landscape/extensions/pgtap.json"]["status"], "implemented")
+                projected = mod.first_release_projection(
+                    "pldebugger", ledger, expected_identity_blob_sha=blob_sha)
+                self.assertEqual(set(projected), {"identities/pldebugger.json", "index.json"})
+                self.assertEqual(projected["index.json"]["extensions"], ["pg_cron", "pldebugger"])
+                self.assertIn(
+                    "https://github.com/pgextwin/pldebugger/releases/tag/v1.10-windows.2",
+                    projected["identities/pldebugger.json"]["research"]["evidenceUrls"],
+                )
                 with self.assertRaises(mod.AutoMergeDenied):
-                    mod.first_release_projection("pg_cron", record)
-                bad = copy.deepcopy(record)
+                    mod.first_release_projection("pg_cron", ledger, expected_identity_blob_sha=blob_sha)
+                bad = copy.deepcopy(ledger)
                 bad["upstream"]["repository"] = "attacker/other"
                 with self.assertRaises(mod.AutoMergeDenied):
-                    mod.first_release_projection("pgtap", bad)
+                    mod.first_release_projection("pldebugger", bad, expected_identity_blob_sha=blob_sha)
+                # Mismatched identityBlobSha (stale/changed/None) must fail closed.
+                for wrong_blob in ("0" * 40, None):
+                    with self.assertRaisesRegex(mod.AutoMergeDenied, "identity blob changed"):
+                        mod.first_release_projection("pldebugger", ledger, expected_identity_blob_sha=wrong_blob)
+                pldebugger_id["description"] = "Mutated on main after verification"
+                id_path.write_text(json.dumps(pldebugger_id, indent=2) + "\n", encoding="utf-8")
+                with self.assertRaisesRegex(mod.AutoMergeDenied, "identity blob changed"):
+                    mod.first_release_projection("pldebugger", ledger, expected_identity_blob_sha=blob_sha)
+                # Already indexed must fail.
+                id_path.write_text(json.dumps({**pldebugger_id, "description": ledger["description"]}, indent=2) + "\n")
+                new_blob = mod.identity_blob_sha(id_path)
                 (root / "index.json").write_text(json.dumps({
-                    "schemaVersion": 2, "extensions": ["pg_cron", "pgtap"]}))
+                    "schemaVersion": 3, "identitiesDir": "identities", "packagesDir": "packages",
+                    "extensions": ["pg_cron", "pldebugger"],
+                    "identities": [
+                        {"name": "pg_cron", "path": "identities/pg_cron.json",
+                         "intakeClass": "distributed", "ledgerPath": "packages/pg_cron.json"},
+                        {"name": "pldebugger", "path": "identities/pldebugger.json",
+                         "intakeClass": "distributed", "ledgerPath": "packages/pldebugger.json"},
+                    ],
+                }))
                 with self.assertRaises(mod.AutoMergeDenied):
-                    mod.first_release_projection("pgtap", record)
+                    mod.first_release_projection("pldebugger", ledger, expected_identity_blob_sha=new_blob)
             finally:
                 os.chdir(previous)
 
-    def test_exact_native_ci_latest_attempt_and_app(self):
+    def test_exact_native_ci_latest_attempt(self):
         mod.validate_run([run_fixture()], SHA, BRANCH)
         original = run_fixture()
         tests = [
@@ -435,45 +594,135 @@ class FleetSignedCatalogMerge(unittest.TestCase):
                 "conclusion": "failure"}
         with self.assertRaises(mod.AutoMergeDenied):
             mod.validate_run([original, fail], SHA, BRANCH)
-        mod.validate_checks(checks(), SHA)
+
+    def test_exact_head_validate_requires_success_from_actions_app(self):
+        mod.validate_checks(checks("validate"), SHA)
         for mutate in (
             lambda c: c["check_runs"][0]["app"].update(id=11),
             lambda c: c["check_runs"][0].update(status="in_progress", conclusion=None),
-            lambda c: c["check_runs"].pop(),
+            lambda c: c["check_runs"][0].update(conclusion="skipped"),
             lambda c: c["check_runs"][0].update(head_sha="b"*40),
-            lambda c: c["check_runs"][0].update(name="validate"),
             lambda c: c.update(total_count=101),
         ):
-            obj = checks()
+            obj = checks("validate")
             mutate(obj)
             with self.subTest(mutate=mutate), self.assertRaises(mod.AutoMergeDenied):
                 mod.validate_checks(obj, SHA)
 
+    def test_missing_or_duplicate_validate_is_denied(self):
+        for names in ((), ("pr-readonly-dryrun",), (WINDOWS_SMOKE,)):
+            with self.subTest(names=names), self.assertRaisesRegex(
+                    mod.AutoMergeDenied, "required native Catalog checks missing"):
+                mod.validate_checks(checks(*names), SHA)
+        with self.assertRaisesRegex(mod.AutoMergeDenied, "duplicate required status check name"):
+            mod.validate_checks(checks("validate", "validate"), SHA)
+
+    def test_merge_controller_requires_record_scope_and_validate(self):
+        pr, files, commits = pr_fixture()
+        main_sha = "b" * 40
+        pr.update(base={"ref": "main", "sha": main_sha}, mergeable=True, mergeable_state="clean")
+        repo = "repos/pgextwin/catalog"
+        pull = f"{repo}/pulls/{pr['number']}"
+        file_path = f"{pull}/files?per_page=100"
+        check_path = f"{repo}/commits/{SHA}/check-runs?per_page=100"
+        responses = {
+            "repos/pgextwin/build/contents/metadata/manual-release-downstream.json?ref=main": {
+                "encoding": "base64", "content": base64.b64encode(json.dumps(central()).encode()).decode(),
+            },
+            f"{repo}/branches/main": {"name": "main", "protected": True, "commit": {"sha": main_sha}},
+            f"{repo}/pulls?state=open&base=main&per_page=100": [pr],
+            pull: pr,
+            f"{pull}/commits?per_page=100": commits,
+            f"{repo}/actions/workflows/validate.yml/runs?per_page=100&branch={BRANCH}": {
+                "workflow_runs": [run_fixture()],
+            },
+        }
+        env = {
+            "GITHUB_REPOSITORY": mod.REPO, "GITHUB_REF": "refs/heads/main",
+            "GITHUB_EVENT_NAME": "workflow_run", "GITHUB_SHA": main_sha,
+            "GH_TOKEN": "write-credential", "GH_READ_TOKEN": "read-credential",
+            "PGEXTWIN_CATALOG_AUTOMERGE_ENABLED": "true",
+        }
+        scope_error = "must modify only packages/<name>.json"
+        cli = {"filename": "dotnet/src/PgExtWin.Cli/Program.cs", "status": "modified"}
+        ledger_code = {"filename": "scripts/package_ledger.py", "status": "modified"}
+        workflow = {"filename": ".github/workflows/cli-candidate.yml", "status": "modified"}
+        identity_file = {"filename": f"identities/{NAME}.json", "status": "modified"}
+        candidate_index = {"filename": "identities/index.candidate.json", "status": "modified"}
+        legacy_view = {"filename": f"extensions/{NAME}.json", "status": "modified"}
+        cases = (
+            (files, ("validate",), None),
+            (files, ("pr-readonly-dryrun",), "required native Catalog checks missing"),
+            (files + [legacy_view], ("validate",), scope_error),
+            (files + [identity_file], ("validate",), scope_error),
+            (files + [candidate_index], ("validate",), scope_error),
+            ([identity_file], ("validate",), scope_error),
+            (files + [cli], ("validate",), scope_error),
+            (files + [cli], ("validate", WINDOWS_SMOKE), scope_error),
+            (files + [ledger_code], ("validate",), scope_error),
+            (files + [workflow], ("validate",), scope_error),
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp) / "config.json"
+            config.write_text(json.dumps(local()))
+            with chdir(ROOT), patch.dict(os.environ, env), patch.object(mod, "check_app_scope"):
+                for changed, names, error in cases:
+                    with self.subTest(files=changed, checks=names), \
+                         patch.object(mod, "api", side_effect=responses.__getitem__) as api, \
+                         patch.object(mod, "verify_record") as verify, \
+                         patch.object(mod, "gh", return_value='{"merged": true}') as gh:
+                        responses[file_path] = changed
+                        responses[check_path] = checks(*names)
+                        if error is None:
+                            mod.perform(config)
+                            verify.assert_called_once_with(
+                                NAME, TAG, SHA, read_token=env["GH_READ_TOKEN"], files=changed)
+                            gh.assert_called_once_with("api", "-X", "PUT", f"{pull}/merge",
+                                                       "-f", f"sha={SHA}", "-f", "merge_method=merge")
+                        else:
+                            with self.assertRaisesRegex(mod.AutoMergeDenied, error):
+                                mod.perform(config)
+                            verify.assert_not_called()
+                            gh.assert_not_called()
+                        self.assertEqual(check_path in [call.args[0] for call in api.call_args_list],
+                                         error != scope_error)
+
     def test_signed_verifier_called_with_only_unprivileged_read_token(self):
-        record_path = ROOT / "extensions" / (NAME + ".json")
-        self.assertTrue(record_path.exists())
-        existing = json.loads(record_path.read_text())
-        revised = copy.deepcopy(existing)
-        revised["latest"] = {"releaseTag": TAG}
-        encoded = base64.b64encode(json.dumps(revised).encode()).decode()
+        identity_path = ROOT / "identities" / (NAME + ".json")
+        ledger_path = ROOT / "packages" / (NAME + ".json")
+        self.assertTrue(identity_path.exists() and ledger_path.exists())
+        expected_id_blob = mod.identity_blob_sha(identity_path)
+        revised_ledger = json.loads(ledger_path.read_text())
+        revised_ledger["latestReleaseId"] += 1
+        encoded = base64.b64encode(json.dumps(revised_ledger).encode()).decode()
         seen = []
+        reported_blob = [expected_id_blob]
 
         def fake_run(argv, cwd, env, text, capture_output):
             seen.append((argv, env.get("GH_TOKEN")))
-            path = Path(cwd) / "extensions" / (NAME + ".json")
-            path.write_text(json.dumps(revised))
-            return Mock(returncode=0, stderr="")
+            (Path(cwd) / "packages" / ledger_path.name).write_text(json.dumps(revised_ledger))
+            return Mock(
+                returncode=0,
+                stdout=json.dumps({"status": "VERIFIED", "identityBlobSha": reported_blob[0]}),
+                stderr="",
+            )
 
         old_cwd = os.getcwd()
         try:
             os.chdir(ROOT)
             with patch.object(mod.subprocess, "run", side_effect=fake_run), \
-                 patch.object(mod, "api",
-                              return_value={"encoding": "base64", "content": encoded}):
+                 patch.object(mod, "api", return_value={"encoding": "base64", "content": encoded}):
                 mod.verify_record(NAME, TAG, SHA, read_token="r"*32)
             self.assertEqual(len(seen), 1)
             self.assertEqual(seen[0][1], "r"*32)
             self.assertIn("verify_signed_fleet_release.py", " ".join(seen[0][0]))
+            self.assertIn(f"packages/{NAME}.json", seen[0][0])
+            reported_blob[0] = "0" * 40
+            with patch.object(mod.subprocess, "run", side_effect=fake_run), \
+                 patch.object(mod, "api", return_value={"encoding": "base64", "content": encoded}), \
+                 self.assertRaisesRegex(mod.AutoMergeDenied, "identity blob"):
+                mod.verify_record(NAME, TAG, SHA, read_token="r"*32)
+            reported_blob[0] = expected_id_blob
             with patch.object(mod.subprocess, "run", side_effect=fake_run), \
                  patch.object(mod, "api",
                               return_value={"encoding": "base64",

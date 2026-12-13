@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_textsearch",
+  "upstreamRepository": "timescale/pg_textsearch",
+  "description": "Provides BM25-ranked full-text search indexes for relevance-scored document retrieval in PostgreSQL. Requires shared_preload_libraries = 'pg_textsearch' and a server restart (PG 17–19 only; PG 15–16 unsupported upstream).",
+  "intake": {
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "timescale/pg_textsearch",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/pg_textsearch.json"
+  },
+  "research": {
+    "lastReviewed": "2026-12-08",
+    "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/pg_textsearch/v1.6.1-windows.1",
+      "https://github.com/timescale/pg_textsearch"
+    ],
+    "windowsBinarySources": []
+  }
+}

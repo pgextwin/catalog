@@ -1,6 +1,5 @@
 using System.Reflection;
 using System.Text.Json;
-using System.Net;
 using PgExtWin.Catalog;
 using PgExtWin.Releases;
 using PgExtWin.Cli;
@@ -63,24 +62,21 @@ static async Task<int> RunAsync(string[] args)
         }
         string? directory = null;
         string? pg = null;
-        string? policy = null;
-        string? policySha = null;
         string? output = null;
         string? format = null;
         string? sourceGroup = null;
         string? category = null;
-        string? requestedExtension = null;
         string? requestedVersion = null;
         string? reviewLedger = null;
         string? inputDir = null;
-        bool? latest = null;
+        var latest = false;
         while (i < args.Length)
         {
-            if (args[i] is "--latest" or "--fixed")
+            if (args[i] == "--latest")
             {
-                if (command != "download-all" || latest is not null)
-                    throw new ArgumentException("Latest/fixed choice is only allowed once with download-all");
-                latest = args[i] == "--latest";
+                if (command != "download-all" || latest)
+                    throw new ArgumentException("--latest is only allowed once with download-all");
+                latest = true;
                 i++;
                 continue;
             }
@@ -89,20 +85,13 @@ static async Task<int> RunAsync(string[] args)
             switch (option)
             {
                 case "--catalog-dir":
-                    if (directory is not null) throw new ArgumentException("Duplicate --catalog-dir");
+                    if (directory is not null || command is not ("list" or "search"))
+                        throw new ArgumentException("Unexpected/duplicate --catalog-dir");
                     directory = value; break;
                 case "--pg":
                     if (pg is not null || (value != "all" && !System.Text.RegularExpressions.Regex.IsMatch(value, command is "list" or "search" ? @"\A[1-9][0-9]*(?:\.[0-9]+)?\z" : @"\A[1-9][0-9]*\z")))
                         throw new ArgumentException("Invalid/duplicate --pg");
                     pg = value; break;
-                case "--policy":
-                    if (policy is not null || command is not ("download" or "download-all"))
-                        throw new ArgumentException("Unexpected/duplicate --policy");
-                    policy = value; break;
-                case "--policy-sha256":
-                    if (policySha is not null || command is not ("download" or "download-all"))
-                        throw new ArgumentException("Unexpected/duplicate --policy-sha256");
-                    policySha = value; break;
                 case "--ledger":
                     if (reviewLedger is not null || command != "verify-external-all")
                         throw new ArgumentException("Unexpected/duplicate --ledger");
@@ -111,15 +100,9 @@ static async Task<int> RunAsync(string[] args)
                     if (inputDir is not null || command != "verify-external-all")
                         throw new ArgumentException("Unexpected/duplicate --input-dir");
                     inputDir = value; break;
-                case "--extension":
-                    if (command != "download-all")
-                        throw new ArgumentException("Use download ITEM to select an item by name");
-                    if (requestedExtension is not null)
-                        throw new ArgumentException("Duplicate --extension");
-                    requestedExtension = value; break;
                 case "--version":
                     if (command is not ("download" or "download-all"))
-                        throw new ArgumentException("Use download ITEM --version EXACT to select a recorded external version");
+                        throw new ArgumentException("Use download ITEM --version EXACT to select a recorded version");
                     if (requestedVersion is not null)
                         throw new ArgumentException("Duplicate --version");
                     requestedVersion = value; break;
@@ -143,13 +126,10 @@ static async Task<int> RunAsync(string[] args)
                 default: throw new ArgumentException("Unknown option: " + option);
             }
         }
-        if (requestedExtension is not null && sourceGroup != "external")
-            throw new ArgumentException("The legacy --extension option requires --source external. Use download ITEM to select an item by name.");
         if (command == "verify-external-all")
         {
             if (reviewLedger is null || inputDir is null || pg is null ||
-                directory is not null || sourceGroup is not null || policy is not null ||
-                policySha is not null || output is not null || format is not null || latest is not null)
+                sourceGroup is not null || format is not null)
                 throw new ArgumentException("verify external requires --ledger, --input-dir and --pg");
             // Local-only ZIP integrity verification. No network or source admission.
             var verified = ExternalOriginalZipBatch.VerifyLocal(reviewLedger, inputDir, pg);
@@ -159,115 +139,156 @@ static async Task<int> RunAsync(string[] args)
         }
         if (command is "download" or "download-all")
         {
-            var localPolicy = directory is not null || policy is not null || policySha is not null;
-            var external = sourceGroup == "external" || sourceGroup is null &&
-                !localPolicy && (command == "download" || category is not null);
-            if (external)
-            {
-                if (localPolicy || latest is not null)
-                    throw new ArgumentException("Local policy options and --latest/--fixed apply to pgextwin downloads");
-                log?.Invoke("EXTERNAL_DIRECT_GET_START source=PROVIDER_RELEASE_ASSET");
-                var parent = output ?? Directory.GetCurrentDirectory();
-                if (requestedExtension is not null && category is null)
-                {
-                    // Keep the legacy filtered ZIP batch's path and receipt.
-                    var legacy = await ExternalSignedCatalogCohort.StageDirectAsync(
-                        pg ?? "all", parent, requestedExtension: requestedExtension,
-                        requestedVersion: requestedVersion);
-                    Console.WriteLine($"EXTERNAL_ORIGINAL_GET_ONLY\tZIP_COUNT={legacy.Count}\tBYTES={legacy.Bytes}\t{legacy.Directory}");
-                    return 0;
-                }
-                var result = await ExternalSignedCatalogCohort.DownloadAsync(
-                    pg ?? "all", parent, category, query ?? requestedExtension, requestedVersion);
-                Console.WriteLine($"EXTERNAL_ORIGINAL_GET_ONLY\tFILE_COUNT={result.Count}\tBYTES={result.Bytes}\t{result.Directory}");
-                return 0;
-            }
-            if (sourceGroup == "all")
-                throw new InvalidDataException("Mixed/unsigned external download denied; no fallback");
-            if (category is not null || requestedVersion is not null)
-                throw new ArgumentException("--category and --version apply to external downloads");
-            if (pg is null || query is not null && pg == "all")
-                throw new ArgumentException(query is null
-                    ? "download-all requires --pg MAJOR or --pg all for pgextwin downloads"
-                    : "download requires --pg MAJOR for pgextwin downloads");
-            var auto = !localPolicy;
-            if (!auto && (latest == true || directory is null || policy is null || policySha is null || output is null))
-                throw new ArgumentException("Explicit policy requires --catalog-dir, --policy, --policy-sha256 and --output");
             var outputParent = output ?? Directory.GetCurrentDirectory();
-            Console.WriteLine("PUBLISH=DENY SIGNATURE_VERIFIED=FALSE; Catalog provenance is not original extension Sigstore verification");
-            using var downloader = new ReadOnlyReleaseDownloader(new SocketsHttpHandler
+            var effectiveSource = sourceGroup ?? (category is not null ? "external" : "pgextwin");
+
+            if (command == "download-all" && requestedVersion is not null)
+                throw new ArgumentException("--version requires download ITEM --source pgextwin with the signed Catalog feed");
+            if (latest && effectiveSource == "external")
+                throw new ArgumentException("--latest applies to pgextwin downloads");
+            if (command == "download" && effectiveSource == "pgextwin" && (pg is null || pg == "all"))
+                throw new ArgumentException("download requires --pg MAJOR for pgextwin downloads");
+            if (command == "download-all" && effectiveSource != "external" && pg is null)
+                throw new ArgumentException("download-all requires --pg MAJOR or --pg all for pgextwin downloads");
+
+            var pgQuery = pg ?? "all";
+
+            // Unified v4 signed feed path (with --source as origin filter).
+            if (effectiveSource is "pgextwin" or "all")
             {
-                AllowAutoRedirect = false,
-                UseCookies = false,
-                AutomaticDecompression = DecompressionMethods.None
-            });
-            if (auto && latest != false)
-            {
-                log?.Invoke($"CATALOG_MODE mode=latest pg={pg} authentication=Sigstore");
-                using var selected = await SignedPublicCatalogFeed.AcquireAsync(
-                    outputParent, pg, progress: log);
+                Console.WriteLine("PUBLISH=DENY SIGNATURE_VERIFIED=FALSE; Catalog provenance is not original extension Sigstore verification");
+                log?.Invoke($"CATALOG_MODE mode={(requestedVersion is null ? "latest" : "exact")} source={effectiveSource} pg={pgQuery} authentication=Sigstore");
+                var selected = await SignedPublicCatalogFeed.AcquireAsync(
+                    pgQuery, query, requestedVersion, progress: log,
+                    sourceFilter: effectiveSource, categoryFilter: category);
                 using var browser = new PinnedBrowserDownloader();
                 if (query is not null)
                 {
-                    var single = selected.Pins.SingleOrDefault(
-                        x => x.Extension.Equals(query, StringComparison.OrdinalIgnoreCase))
-                        ?? throw new InvalidDataException("No signed Catalog download matches the item and PostgreSQL major");
-                    var original = await browser.DownloadAsync(single, outputParent, progress: log);
+                    if (selected.Pins.Count == 1)
+                    {
+                        var single = selected.Pins[0];
+                        var original = await browser.DownloadAsync(single, outputParent, progress: log);
+                        Console.WriteLine($"CATALOG_COMMIT={selected.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={selected.SourceReleaseTag}");
+                        Console.WriteLine($"CATALOG_PACKAGE\t{single.Extension}\tPG{single.PgMajor}\t{single.Version}\t{single.Tag}\t{single.License!.Name}\t{string.Join(' ', single.License.EvidenceUrls)}");
+                        Console.WriteLine($"INTEGRITY_ONLY\t{original.Sha256}\t{original.Size}\t{original.FilePath}");
+                        return 0;
+                    }
+                    var itemBatch = await BatchReleaseDownloader.StageAsync(
+                        selected.Pins, pgQuery, outputParent,
+                        (pin, folder, token) => browser.DownloadAsync(pin, folder, token, log),
+                        approvedMajors: selected.ApprovedMajors, progress: log);
                     Console.WriteLine($"CATALOG_COMMIT={selected.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={selected.SourceReleaseTag}");
-                    Console.WriteLine($"INTEGRITY_ONLY\t{original.Sha256}\t{original.Size}\t{original.FilePath}");
+                    Console.WriteLine($"BATCH_INTEGRITY_ONLY\tZIP_COUNT={itemBatch.Count}\tBYTES={itemBatch.Bytes}\t{itemBatch.Directory}");
                     return 0;
                 }
-                var latestBatch = await BatchReleaseDownloader.StageAsync(
-                    selected.Pins, pg, outputParent,
+                var batch = await BatchReleaseDownloader.StageAsync(
+                    selected.Pins, pgQuery, outputParent,
                     (pin, folder, token) => browser.DownloadAsync(pin, folder, token, log),
-                    metadataVerified: false,
-                    sourceOverride: "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
-                    progress: log, approvedMajors: selected.ApprovedMajors);
+                    approvedMajors: selected.ApprovedMajors, progress: log);
                 Console.WriteLine($"CATALOG_COMMIT={selected.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={selected.SourceReleaseTag}");
-                Console.WriteLine($"BATCH_INTEGRITY_ONLY\tZIP_COUNT={latestBatch.Count}\tBYTES={latestBatch.Bytes}\t{latestBatch.Directory}");
-                return 0;
-            }
-            if (command == "download-all")
-            {
-                // All four optional paths absent: trust anchors live in the
-                // current CLI build, never in a live, unpinned HEAD response.
-                log?.Invoke($"CATALOG_MODE mode={(auto ? "fixed" : "external")} pg={pg}");
-                using var bootstrap = auto
-                    ? await TrustedCatalogBootstrap.AcquireAsync(
-                        outputParent, progress: log)
-                    : null;
-                var batch = await BatchReleaseDownloader.RunAsync(
-                    bootstrap?.CatalogPath ?? directory!,
-                    bootstrap?.PolicyFile ?? policy!,
-                    bootstrap is null ? policySha! : TrustedCatalogBootstrap.PolicySha256,
-                    pg, outputParent, downloader,
-                    usePinnedBrowserTransport: auto, progress: log);
                 Console.WriteLine($"BATCH_INTEGRITY_ONLY\tZIP_COUNT={batch.Count}\tBYTES={batch.Bytes}\t{batch.Directory}");
                 return 0;
             }
-            log?.Invoke($"PIN_SELECT_START extension={query} pg={pg}");
-            var pin = PinnedReleaseSelector.FromLocalFiles(directory!, policy!, policySha!, query!, pg);
-            log?.Invoke($"DOWNLOAD_START extension={pin.Extension} pg={pin.PgMajor} asset={pin.AssetName}");
-            var receipt = await downloader.DownloadAsync(pin, output!);
-            log?.Invoke($"DOWNLOAD_VERIFIED extension={pin.Extension} pg={pin.PgMajor} bytes={receipt.Size} sha256={receipt.Sha256} trust=INTEGRITY_ONLY");
-            Console.WriteLine($"INTEGRITY_ONLY\t{receipt.Sha256}\t{receipt.Size}\t{receipt.FilePath}");
+
+            // --source external (or category-filtered download):
+            // First check the unified v4 signed feed for external/standalone pins (Phase 3+).
+            // Before Phase 3 migrates external records into the v4 feed, fall back to
+            // ExternalSignedCatalogCohort (using the generic HttpsPinVerifier).
+            log?.Invoke($"CATALOG_MODE mode={(requestedVersion is null ? "latest" : "exact")} source=external pg={pgQuery} authentication=Sigstore");
+            var v4External = await SignedPublicCatalogFeed.AcquireAsync(
+                pgQuery, query, requestedVersion, progress: log,
+                sourceFilter: "external", categoryFilter: category, allowEmpty: true);
+            if (v4External.Pins.Count > 0)
+            {
+                Console.WriteLine("PUBLISH=DENY SIGNATURE_VERIFIED=FALSE; Catalog provenance is not original extension Sigstore verification");
+                using var browser = new PinnedBrowserDownloader();
+                if (query is not null && v4External.Pins.Count == 1)
+                {
+                    var single = v4External.Pins[0];
+                    var original = await browser.DownloadAsync(single, outputParent, progress: log);
+                    Console.WriteLine($"CATALOG_COMMIT={v4External.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={v4External.SourceReleaseTag}");
+                    Console.WriteLine($"CATALOG_PACKAGE\t{single.Extension}\t{(single.Origin == "standalone" ? "ANY" : "PG" + single.PgMajor)}\t{single.Version}\t{single.Tag}\t{single.License!.Name}\t{string.Join(' ', single.License.EvidenceUrls)}");
+                    Console.WriteLine($"INTEGRITY_ONLY\t{original.Sha256}\t{original.Size}\t{original.FilePath}");
+                    return 0;
+                }
+                var extBatch = await BatchReleaseDownloader.StageAsync(
+                    v4External.Pins, pgQuery, outputParent,
+                    (pin, folder, token) => browser.DownloadAsync(pin, folder, token, log),
+                    approvedMajors: v4External.ApprovedMajors, progress: log);
+                Console.WriteLine($"CATALOG_COMMIT={v4External.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={v4External.SourceReleaseTag}");
+                Console.WriteLine($"BATCH_INTEGRITY_ONLY\tZIP_COUNT={extBatch.Count}\tBYTES={extBatch.Bytes}\t{extBatch.Directory}");
+                return 0;
+            }
+
+            log?.Invoke("EXTERNAL_DIRECT_GET_START source=PROVIDER_RELEASE_ASSET");
+            var result = await ExternalSignedCatalogCohort.DownloadAsync(
+                pgQuery, outputParent, category, query, requestedVersion);
+            Console.WriteLine($"EXTERNAL_ORIGINAL_GET_ONLY\tFILE_COUNT={result.Count}\tBYTES={result.Bytes}\t{result.Directory}");
             return 0;
         }
         if (directory is null)
         {
-            if (sourceGroup is not (null or "external"))
-                throw new ArgumentException("Use --catalog-dir to browse local pgextwin or candidate metadata");
-            var downloads = await ExternalSignedCatalogCohort.ListDownloadsAsync(pg ?? "all", category, query);
+            var effectiveSource = sourceGroup ?? "all";
+            var pgQuery = pg ?? "all";
+            var v4Selection = await SignedPublicCatalogFeed.AcquireAsync(
+                pgQuery, progress: log, sourceFilter: effectiveSource,
+                categoryFilter: category, allowEmpty: true);
+
+            if (v4Selection.Pins.Count == 0 && effectiveSource == "external")
+            {
+                // Pre-Phase-3 fallback while external records remain in direct-get/standalone-get.
+                var downloads = await ExternalSignedCatalogCohort.ListDownloadsAsync(pgQuery, category, query);
+                if (format == "json")
+                    Console.WriteLine(JsonSerializer.Serialize(downloads.ToArray(),
+                        CliJsonContext.Default.ExternalDownloadItemArray));
+                else
+                    foreach (var item in downloads)
+                    {
+                        var target = item.PgMajor is null ? "any PG" : "PG" + item.PgMajor;
+                        Console.WriteLine($"{item.Name}\t{item.Category}\t{target}\t{item.Version}\t{item.License}\t{item.AssetName}");
+                    }
+                return downloads.Count == 0 ? 3 : 0;
+            }
+
+            var filtered = v4Selection.Pins
+                .Where(pin => query is null ||
+                    pin.Extension.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    (pin.Version?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    pin.AssetName.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(pin => pin.Origin, StringComparer.Ordinal)
+                .ThenBy(pin => pin.Extension, StringComparer.Ordinal)
+                .ThenBy(pin => pin.PgMajor, StringComparer.Ordinal)
+                .ToArray();
+
             if (format == "json")
-                Console.WriteLine(JsonSerializer.Serialize(downloads.ToArray(),
-                    CliJsonContext.Default.ExternalDownloadItemArray));
+            {
+                var items = filtered.Select(pin => new CliUnifiedFeedItem(
+                    pin.Extension,
+                    pin.Origin,
+                    pin.Category,
+                    pin.Origin == "standalone" ? null : pin.PgMajor,
+                    pin.Version ?? "",
+                    pin.AssetName,
+                    pin.License?.Name ?? "",
+                    pin.DownloadUrl,
+                    pin.AssetSha256,
+                    pin.Bytes,
+                    pin.ZipProfile,
+                    pin.UpstreamVerification?.Strength,
+                    pin.UpstreamVerification?.Method,
+                    pin.IsLatest)).ToArray();
+                Console.WriteLine(JsonSerializer.Serialize(items,
+                    CliJsonContext.Default.CliUnifiedFeedItemArray));
+            }
             else
-                foreach (var item in downloads)
+            {
+                foreach (var pin in filtered)
                 {
-                    var target = item.PgMajor is null ? "any PG" : "PG" + item.PgMajor;
-                    Console.WriteLine($"{item.Name}\t{item.Category}\t{target}\t{item.Version}\t{item.License}\t{item.AssetName}");
+                    var target = pin.Origin == "standalone" ? "any PG" : "PG" + pin.PgMajor;
+                    Console.WriteLine($"{pin.Extension}\t{pin.Origin}\t{target}\t{pin.Version}\t{pin.License?.Name}\t{pin.AssetName}");
                 }
-            return downloads.Count == 0 ? 3 : 0;
+            }
+            return filtered.Length == 0 ? 3 : 0;
         }
         if (category is not null)
             throw new ArgumentException("--category filters downloadable entries. Omit --catalog-dir to use it.");

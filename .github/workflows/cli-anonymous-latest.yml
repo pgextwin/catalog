@@ -1,20 +1,14 @@
 name: CLI anonymous latest no-token acceptance
 on:
-  pull_request:
-    paths:
-      - 'dotnet/**'
-      - '.github/workflows/cli-anonymous-latest.yml'
-      - 'scripts/check-cli-signed-feed-receipt.ps1'
-  push:
-    branches: [main]
-    paths:
-      - 'dotnet/**'
-      - '.github/workflows/cli-anonymous-latest.yml'
-      - 'scripts/check-cli-signed-feed-receipt.ps1'
+  workflow_call:
+    inputs:
+      source:
+        required: true
+        type: string
+
 permissions:
   contents: read
 jobs:
-  # Retain legacy job ID/name so existing branch-protection contexts remain stable.
   anonymous-real-70:
     name: Anonymous default-command Windows 70 ZIP acceptance (no GH_TOKEN)
     runs-on: windows-latest
@@ -22,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.source }}
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -61,7 +56,7 @@ jobs:
             $match=[regex]::Match($log, 'CATALOG_COMMIT=([0-9a-f]{40})')
             if (!$match.Success) { throw 'Missing signed feed source commit' }
             $source=$match.Groups[1].Value
-            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $manifest
+            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $manifest -FetchCentralManifest
             $count=0
             foreach ($row in $manifest.packages) {
               $path=Join-Path $folder $row.relativePath

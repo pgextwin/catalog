@@ -10,37 +10,23 @@ using PgExtWin.Core;
 namespace PgExtWin.Releases;
 
 // Original provider byte pins selected by the external Catalog fetch path.
-// Historical signed-admission callers reuse the same transport and staging.
 internal sealed record ExternalOriginalPin(
     string Extension, string PgMajor, string SourceRepo, long RepositoryId,
     string Tag, long ReleaseId, string AssetName, long AssetId,
     long OriginalBytes, string OriginalSha256, string OriginalProviderUrl,
-    string? Provider = null);
+    string? Provider = null, string? ZipProfile = null);
 
 internal sealed class ExternalProviderAssetTransport : IDisposable
 {
     internal const string StandaloneProvider = "standalone";
     internal const string OsgeoProvider = "osgeo";
 
-    // Direct HTTPS provider assets use no synthetic GitHub identities.
-    internal static bool IsCybertec(ExternalOriginalPin pin) =>
-        pin.SourceRepo == "cybertec-postgresql/" + pin.Extension &&
-        pin.RepositoryId == 0 && pin.ReleaseId == 0 && pin.AssetId == 0 &&
-        pin.PgMajor is "15" or "16" or "17" or "18" &&
-        pin.OriginalProviderUrl == "https://repository.cybertec.at/windows/public/" +
-            pin.PgMajor + "/extension/" + pin.AssetName;
+    internal static bool IsExternalZipMajor(string? major) =>
+        major is "14" or "15" or "16" or "17" or "18" or "19";
 
     internal static bool IsDirectHttps(ExternalOriginalPin pin) =>
-        pin.Provider is OsgeoProvider or StandaloneProvider || IsCybertec(pin);
-
-    private static bool IsOsgeoBundle(ExternalOriginalPin pin) =>
-        pin.Extension == "postgis" && pin.SourceRepo == "postgis/postgis" &&
-        pin.PgMajor is "15" or "16" or "17" or "18" &&
-        pin.RepositoryId == 0 && pin.ReleaseId == 0 && pin.AssetId == 0 &&
-        OsgeoVersion.IsMatch(pin.Tag) &&
-        pin.AssetName == $"postgis-bundle-pg{pin.PgMajor}-{pin.Tag}x64.zip" &&
-        pin.OriginalProviderUrl ==
-            $"https://download-cache.osgeo.org/postgis/windows/pg{pin.PgMajor}/{pin.AssetName}";
+        pin.Provider is OsgeoProvider or StandaloneProvider ||
+        (pin.RepositoryId == 0 && pin.ReleaseId == 0 && pin.AssetId == 0);
 
     private readonly HttpClient http;
     // One transport per atomic CLI batch. Cache GitHub metadata in memory;
@@ -52,8 +38,6 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
         @"\A[a-z][a-z0-9_]*\z", RegexOptions.CultureInvariant);
     private static readonly Regex Hash = new(
         @"\A[0-9a-f]{64}\z", RegexOptions.CultureInvariant);
-    private static readonly Regex OsgeoVersion = new(
-        @"\A[0-9]+\.[0-9]+\.[0-9]+\z", RegexOptions.CultureInvariant);
 
     internal ExternalProviderAssetTransport(HttpMessageHandler? handler = null)
     {
@@ -75,24 +59,17 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
                 (pin.PgMajor != "any" && !Regex.IsMatch(pin.PgMajor, @"\A[1-9][0-9]*\z")) ||
                 !PinnedReleaseSelector.SafeAssetName(pin.AssetName) ||
                 !Hash.IsMatch(pin.OriginalSha256) || pin.OriginalBytes <= 0 ||
-                !Uri.TryCreate(pin.OriginalProviderUrl, UriKind.Absolute, out var url) ||
-                url.Scheme != Uri.UriSchemeHttps || !url.IsDefaultPort ||
-                url.UserInfo.Length != 0 || url.Fragment.Length != 0)
+                pin.OriginalBytes > HttpsPinVerifier.MaxStandaloneBytes)
                 throw new InvalidDataException("Invalid standalone original asset pin");
+            _ = HttpsPinVerifier.ValidateUrl(pin.OriginalProviderUrl, pin.AssetName);
             return;
         }
 
-        var validProvider = pin.Provider switch
-        {
-            OsgeoProvider => IsOsgeoBundle(pin),
-            null => IsCybertec(pin) ||
-                (pin.RepositoryId > 0 && pin.ReleaseId > 0 && pin.AssetId > 0 &&
-                 pin.OriginalProviderUrl == "https://github.com/" + pin.SourceRepo +
-                    "/releases/download/" + pin.Tag + "/" + pin.AssetName),
-            _ => false
-        };
+        if (pin.Provider is not (null or OsgeoProvider))
+            throw new InvalidDataException("Invalid or unpinned external original asset");
+
         if (!Extension.IsMatch(pin.Extension) ||
-            !Regex.IsMatch(pin.PgMajor, @"\A1[4-8]\z") ||
+            !IsExternalZipMajor(pin.PgMajor) ||
             !Repo.IsMatch(pin.SourceRepo) ||
             pin.SourceRepo.StartsWith("pgextwin/", StringComparison.OrdinalIgnoreCase) ||
             !PinnedReleaseSelector.SafeAssetName(pin.Tag) ||
@@ -100,9 +77,25 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
             !pin.AssetName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
             !Hash.IsMatch(pin.OriginalSha256) ||
             pin.OriginalBytes < 4 ||
-            pin.OriginalBytes > ExternalOriginalZipIntegrity.ProfileFor(pin).MaxCompressedOriginalBytes ||
-            !validProvider)
+            pin.OriginalBytes > ExternalOriginalZipIntegrity.ProfileFor(pin).MaxCompressedOriginalBytes)
             throw new InvalidDataException("Invalid or unpinned external original asset");
+
+        var uri = HttpsPinVerifier.ValidateUrl(pin.OriginalProviderUrl, pin.AssetName);
+        if (IsDirectHttps(pin))
+        {
+            if (pin.RepositoryId != 0 || pin.ReleaseId != 0 || pin.AssetId != 0)
+                throw new InvalidDataException("Direct HTTPS pin must not carry synthetic GitHub IDs");
+            if (string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("GitHub external asset must include pinned repository/release/asset IDs");
+        }
+        else
+        {
+            var expectedGitHubUrl = "https://github.com/" + pin.SourceRepo +
+                "/releases/download/" + pin.Tag + "/" + pin.AssetName;
+            if (pin.RepositoryId <= 0 || pin.ReleaseId <= 0 || pin.AssetId <= 0 ||
+                !string.Equals(pin.OriginalProviderUrl, expectedGitHubUrl, StringComparison.Ordinal))
+                throw new InvalidDataException("Invalid or unpinned external original asset");
+        }
     }
 
     internal async Task<DownloadReceipt> DownloadAsync(
@@ -153,11 +146,6 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
                         throw new InvalidDataException("Duplicate/unsafe external Release asset");
                     if (id == pin.AssetId || name == pin.AssetName)
                     {
-                        // GitHub's older Release assets often expose digest: null.
-                        // Never invent a provider digest or treat absence as a
-                        // successful hash: the Catalog record (or historical admission) pins
-                        // SHA256 and we verify the full actual ZIP bytes below.
-                        // A present, conflicting API digest always DENIES.
                         var digest = item.GetProperty("digest");
                         var digestMatches = digest.ValueKind switch
                         {
@@ -178,17 +166,10 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
                 if (!matched)
                     throw new InvalidDataException("External Release asset ID absent");
             }
-
         }
 
-        // Direct provider originals retain the Catalog SHA256/ZIP checks.
-        // OSGeo and Cybertec use their exact HTTPS URLs without redirects.
         var url = new Uri(pin.OriginalProviderUrl);
-        using var response = !directHttps || pin.Provider == StandaloneProvider && url.Host == "github.com"
-            ? await OriginalAsync(url, token)
-            : await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
-        if (response.StatusCode != HttpStatusCode.OK)
-            throw new HttpRequestException("External original HTTP " + (int)response.StatusCode);
+        using var response = await HttpsPinVerifier.SendPinnedGetAsync(http, url, token);
         if (response.Content.Headers.ContentLength is long size && size != pin.OriginalBytes)
             throw new InvalidDataException("External original HTTP length mismatch");
         if (pin.Provider == StandaloneProvider)
@@ -203,8 +184,6 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
         { throw new InvalidDataException("External original shorter than pinned byte size", e); }
         if (await stream.ReadAsync(new byte[1], token) != 0)
             throw new InvalidDataException("External original exceeds pinned byte size");
-        // Reuse the strict original ZIP digest, size, traversal, links,
-        // decompression bounds and CRC verification already used offline.
         ExternalOriginalZipIntegrity.Verify(bytes, pin);
         RequireAbsent(folder, pin.AssetName);
         var temporary = Path.Combine(folder, "." + pin.AssetName + "." +
@@ -267,7 +246,6 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
     {
         if (metadataSnapshots.TryGetValue(url, out var snapshot))
             return snapshot;
-        // JsonElement.Clone owns its backing data after JsonDocument disposal.
         using var document = await JsonAsync(url, token);
         snapshot = document.RootElement.Clone();
         metadataSnapshots.Add(url, snapshot);
@@ -296,52 +274,6 @@ internal sealed class ExternalProviderAssetTransport : IDisposable
             await buffer.WriteAsync(block.AsMemory(0, n), token);
         }
         return StrictJson.Parse(buffer.ToArray());
-    }
-
-    private async Task<HttpResponseMessage> OriginalAsync(Uri initial, CancellationToken token)
-    {
-        // The initial URL is derived only from ValidatePin's canonical
-        // https://github.com/REPO/releases/download/TAG/ASSET identity.
-        // Never accept another host as an original-provider starting point.
-        if (initial.Host != "github.com" || initial.Scheme != Uri.UriSchemeHttps ||
-            !initial.IsDefaultPort || initial.UserInfo.Length != 0 ||
-            initial.Fragment.Length != 0)
-            throw new InvalidDataException("Untrusted signed provider URL");
-        var url = initial;
-        var visited = new HashSet<string>(StringComparer.Ordinal);
-        for (int hop = 0; hop < 5; hop++)
-        {
-            if (url.Scheme != Uri.UriSchemeHttps || !url.IsDefaultPort ||
-                url.UserInfo.Length != 0 || url.Fragment.Length != 0 ||
-                (hop == 0 ? url != initial :
-                    url.Host is not ("release-assets.githubusercontent.com" or
-                        "objects.githubusercontent.com" or "github-releases.githubusercontent.com")) ||
-                !visited.Add(url.AbsoluteUri))
-                throw new InvalidDataException("Untrusted external original redirect");
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
-            var response = await http.SendAsync(request,
-                HttpCompletionOption.ResponseHeadersRead, token);
-            if (response.StatusCode is HttpStatusCode.MovedPermanently or
-                HttpStatusCode.Redirect or HttpStatusCode.RedirectMethod or
-                HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect)
-            {
-                var next = response.Headers.Location;
-                response.Dispose();
-                if (next is null || !next.IsAbsoluteUri)
-                    throw new InvalidDataException("Relative external redirect rejected");
-                url = next;
-                continue;
-            }
-            if (response.StatusCode != HttpStatusCode.OK)
-            {
-                int status = (int)response.StatusCode;
-                response.Dispose();
-                throw new HttpRequestException("External original HTTP " + status);
-            }
-            return response;
-        }
-        throw new InvalidDataException("External original redirect limit reached");
     }
 
     private static void RequireAbsent(string parent, string name)
