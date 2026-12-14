@@ -58,7 +58,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $dir=Join-Path $env:RUNNER_TEMP 'latest-cli'
-          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 -p:PublishAot=true -p:RuntimeFrameworkVersion=11.0.0 -p:StripSymbols=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishAot=true -p:RuntimeFrameworkVersion=11.0.0 -p:StripSymbols=true -p:OptimizationPreference=Size -p:InvariantGlobalization=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo
           if ($LASTEXITCODE -ne 0) { throw 'CLI build failed' }
           $exe=Join-Path $dir 'pgextwin.exe'
           if (!(Test-Path -LiteralPath $exe)) { throw 'CLI EXE missing' }

@@ -45,7 +45,7 @@ jobs:
         shell: pwsh
         run: |
           $dir = Join-Path $env:RUNNER_TEMP 'cli-candidate'
-          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 -p:PublishAot=true -p:RuntimeFrameworkVersion=11.0.0 -p:StripSymbols=true -p:DebugType=none -p:DebugSymbols=false -o $dir
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishAot=true -p:RuntimeFrameworkVersion=11.0.0 -p:StripSymbols=true -p:OptimizationPreference=Size -p:InvariantGlobalization=true -p:DebugType=none -p:DebugSymbols=false -o $dir
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
           $exe = Join-Path $dir 'pgextwin.exe'
           if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Binary missing' }
