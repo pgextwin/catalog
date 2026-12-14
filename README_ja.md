@@ -1,8 +1,8 @@
-# pgextwin カタログ
+# pgextwin カタログ — Windows x64 向け PostgreSQL 拡張機能
 
 [English](README.md) | 日本語
 
-PostgreSQL拡張機能の**非公式Windows x64バイナリ**を探す場合は、[pgextwinの日本語サイト](https://pgextwin.github.io/catalog/ja/)をご利用ください。
+PostgreSQL 15〜19 対応の **52 拡張機能の非公式 Windows x64 バイナリ**を探す場合は、[pgextwin の日本語カタログ](https://pgextwin.github.io/catalog/ja/)をご利用ください。[pgextwin Windows CLI](https://pgextwin.github.io/catalog/ja/cli.html) を使えば、pgextwin 独自ビルドに加えて外部提供元のパッケージ（PostGIS／pgRouting バンドル、`oracle_fdw`、`pg_trickle`、PgBouncer、psqlODBC など）も CLI 一つでまとめて取得できます。
 
 このリポジトリは、サイトに掲載するダウンロード情報を管理しています。**ZIPファイルの配布先ではありません。** pgextwin独自ビルドの最新バイナリとリリースノートは、拡張機能名付きタグで[中央buildリポジトリのReleases](https://github.com/pgextwin/build/releases)に公開されます。過去の独自ビルドはアーカイブ済みの個別リポジトリに残っています。外部成果物は元の配布先を維持しているため、カタログのバージョン別リンクをご利用ください。
 
@@ -21,12 +21,10 @@ pgextwin の拡張機能名は、上流リポジトリ名ではなく PostgreSQL
 
 ## Windows CLIでパッケージを取得する
 
-Windows CLI v0.7.0では、PostgreSQLが入っていないPCでも、拡張機能、空間拡張バンドル、
-ツール、ドライバーを検索して取得できます。`pgextwin download pgvector --version 0.8.7 --pg 18`
-でPostgreSQL 18用のpgvector 0.8.7の外部ZIPを取得できます。`pgextwin download-all --pg 18`
-を使うと、PostgreSQL 18用のpgextwin配布ZIPをまとめて取得できます。
+Windows CLI v0.8.0では、統一署名付きカタログフィードv4を使い、PostgreSQLが入っていないPCでも拡張機能、空間拡張バンドル（PostGIS／pgRouting）、ツール（PgBouncer）、ドライバー（psqlODBC）を検索して取得できます。たとえば `pgextwin download oracle_fdw --pg 18` や `pgextwin download postgis --pg 19` で外部提供元のパッケージを、`pgextwin download vector --source pgextwin --pg 18` でpgextwin配布の拡張機能を、`pgextwin download-all --pg 18` でPostgreSQL 18用のpgextwin配布ZIPをまとめて取得できます。
 ファイルを保存する前に、SHA-256と正確なバイト数を照合します。
 
+[CLIガイドと対応状況](https://pgextwin.github.io/catalog/ja/cli.html) ·
 [ダウンロード手順](docs/issue-112-public-external-original-get.md) ·
 [CLIのリリース一覧](https://github.com/pgextwin/catalog/releases)
 
@@ -76,4 +74,4 @@ PostgreSQLのサポートが終了しても、過去のバイナリが残る場�
 
 利用中のPostgreSQLメジャーバージョンと一致するZIPを選び、SHA-256を照合してください。インストール手順は各拡張機能のREADMEを、機能や制限事項は上流プロジェクトの説明を参照してください。pgextwinはPostgreSQL、EDB、各拡張機能の開発元とは独立しています。
 
-[日本語カタログ](https://pgextwin.github.io/catalog/ja/) · [English catalog](https://pgextwin.github.io/catalog/en/)
+[日本語カタログ](https://pgextwin.github.io/catalog/ja/) · [Windows CLI（日本語）](https://pgextwin.github.io/catalog/ja/cli.html) · [English catalog](https://pgextwin.github.io/catalog/en/) · [ビルド・リリース](https://github.com/pgextwin/build)

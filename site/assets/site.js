@@ -253,8 +253,7 @@
     document.documentElement.classList.add("js-enhanced");
     initThemeToggle();
 
-    const filtersUrl = document.documentElement.dataset.filtersUrl;
-    if (!filtersUrl) return;
+    const filtersUrl = document.documentElement.dataset.filtersUrl || "";
 
     const lang = document.documentElement.lang === "ja" ? "ja" : "en";
     const pageType = document.documentElement.dataset.page || "home";
@@ -925,6 +924,8 @@
     }
 
     wireInteractions();
+
+    if (!filtersUrl) return;
 
     fetch(filtersUrl)
       .then((response) => {

@@ -403,8 +403,10 @@ function main() {
       assert.ok(html.includes('href="../styles.css"'), `Missing relative CSS (${lang})`);
       assert.ok(html.includes('src="../site.js"'), `Missing relative JS (${lang})`);
       assert.ok(!html.includes("raw.githubusercontent.com"), `Unexpected raw.githubusercontent.com fetch ref (${lang})`);
-      const scripts = [...html.matchAll(/<script\b[^>]*>/gi)];
-      assert.equal(scripts.length, 1, `Expected exactly 1 script tag on ${lang}/index.html`);
+      const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].filter(
+        ([, attrs]) => !/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)
+      );
+      assert.equal(scripts.length, 1, `Expected exactly 1 executable script tag on ${lang}/index.html`);
       verifyHomeGuidance(html, lang);
     }
     assert.ok(!siteJsCode.includes("raw.githubusercontent.com"), "site.js must not reference raw.githubusercontent.com");
@@ -414,8 +416,10 @@ function main() {
       assert.ok(cliHtml.includes('href="../styles.css"'), `CLI page must use relative CSS (${lang})`);
       assert.ok(cliHtml.includes('src="../site.js"'), `CLI page must use shared site.js (${lang})`);
       assert.ok(!cliHtml.includes("raw.githubusercontent.com"), `Unexpected raw.githubusercontent.com fetch ref on CLI (${lang})`);
-      const cliScripts = [...cliHtml.matchAll(/<script\b[^>]*>/gi)];
-      assert.equal(cliScripts.length, 1, `Expected exactly 1 script tag on ${lang}/cli.html`);
+      const cliScripts = [...cliHtml.matchAll(/<script\b([^>]*)>/gi)].filter(
+        ([, attrs]) => !/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)
+      );
+      assert.equal(cliScripts.length, 1, `Expected exactly 1 executable script tag on ${lang}/cli.html`);
     }
     assert.ok(!enHtml.includes('id="landscape-grid"'), "Home EN must not duplicate landscape grid");
     assert.ok(!jaHtml.includes('id="landscape-grid"'), "Home JA must not duplicate landscape grid");

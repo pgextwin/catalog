@@ -1,8 +1,8 @@
-# pgextwin catalog
+# pgextwin catalog — PostgreSQL Extensions for Windows x64
 
 [日本語](README_ja.md) | English
 
-The [pgextwin website](https://pgextwin.github.io/catalog/en/) is the recommended place to find published **unofficial Windows x64 PostgreSQL extension binaries**.
+The [pgextwin website](https://pgextwin.github.io/catalog/en/) is the recommended place to browse **52 unofficial Windows x64 PostgreSQL extension binaries** (PostgreSQL 15–19) and get the [pgextwin Windows CLI](https://pgextwin.github.io/catalog/en/cli.html) to download pgextwin builds alongside external packages (PostGIS/pgRouting bundles, `oracle_fdw`, `pg_trickle`, PgBouncer, psqlODBC, and more) in one tool.
 
 This repository contains the download information used by that website. It is **not** where ZIP files are hosted. Current pgextwin native binary packages and release notes are on the [central build Releases page](https://github.com/pgextwin/build/releases), with extension-qualified tags. Historical native releases remain in the archived extension repositories. External packages retain their own original download sources; use the catalog's version-specific links.
 
@@ -21,13 +21,10 @@ and verification evidence, see [external sources and selection policy](docs/issu
 
 ## Download packages with the Windows CLI
 
-Windows CLI v0.7.0 lists and downloads extensions, spatial bundles, tools,
-and drivers without requiring a PostgreSQL installation. Use
-`pgextwin download pgvector --version 0.8.7 --pg 18` to fetch the named
-external ZIP, or `pgextwin download-all --pg 18` to fetch the pgextwin ZIPs
-for PostgreSQL 18 in bulk.
+Windows CLI v0.8.0 lists and downloads extensions, spatial bundles (PostGIS / pgRouting), tools (PgBouncer), and drivers (psqlODBC) from the unified signed Catalog feed v4 without requiring a PostgreSQL installation. For example, run `pgextwin download oracle_fdw --pg 18` or `pgextwin download postgis --pg 19` to fetch external provider packages, `pgextwin download vector --source pgextwin --pg 18` to fetch a pgextwin-built extension, or `pgextwin download-all --pg 18` to download all pgextwin ZIPs for PostgreSQL 18 in bulk.
 The CLI checks the SHA-256 and exact size of each original file before saving it.
 
+[CLI guide & package availability](https://pgextwin.github.io/catalog/en/cli.html) ·
 [Download guide](docs/issue-112-public-external-original-get.md) ·
 [CLI releases](https://github.com/pgextwin/catalog/releases)
 
@@ -77,4 +74,4 @@ A published binary may remain available after the associated PostgreSQL version 
 
 Select the ZIP for your PostgreSQL major version, verify its checksum, and follow the extension's own installation instructions. Consult the upstream project for functionality and limitations. The pgextwin project is independent of PostgreSQL, EDB and the upstream extension authors.
 
-[English catalog](https://pgextwin.github.io/catalog/en/) · [日本語カタログ](https://pgextwin.github.io/catalog/ja/)
+[English catalog](https://pgextwin.github.io/catalog/en/) · [Windows CLI (EN)](https://pgextwin.github.io/catalog/en/cli.html) · [日本語カタログ](https://pgextwin.github.io/catalog/ja/) · [Build & Releases](https://github.com/pgextwin/build)
