@@ -562,7 +562,7 @@
       for (const item of matches.slice(0, 6)) {
         const li = document.createElement("li");
         const a = document.createElement("a");
-        a.href = `./cli.html?landscape=${encodeURIComponent(item.name)}#landscape-heading`;
+        a.href = `./packages/${encodeURIComponent(item.name)}/`;
         a.textContent = (item.displayName && item.displayName[lang]) || item.name;
         li.appendChild(a);
         frag.appendChild(li);

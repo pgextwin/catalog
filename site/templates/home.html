@@ -41,6 +41,7 @@
         <nav class="primary-nav" aria-label="{{navMainAria}}">
           <a href="./" aria-current="page">{{navCatalogTab}}</a>
           <a href="./cli.html">{{navCliTab}} <span class="nav-pill">v{{cliVersion}}</span></a>
+          <a href="./guide.html">{{navGuideTab}}</a>
         </nav>
         <div class="topbar-utils">
           <nav class="language-nav" aria-label="{{navLanguageLabel}}">{{languageNavHtml}}</nav>
@@ -159,6 +160,8 @@
       {{cliHomeTeaserHtml}}
     </section>
 
+    {{hubDirectorySectionHtml}}
+
     <section class="info not-included-section" aria-labelledby="not-included-heading">
       {{notIncludedSectionHtml}}
     </section>
@@ -198,6 +201,7 @@
         <a href="https://github.com/pgextwin/build">{{footerBuild}}</a>
         <a href="https://github.com/pgextwin/catalog">{{footerCatalog}}</a>
         <a href="./cli.html">{{footerCli}}</a>
+        <a href="./guide.html">{{footerGuide}}</a>
       </div>
       <section class="release-limitations" role="note" aria-labelledby="release-limitations-title">
         <h2 id="release-limitations-title">{{releaseLimitationsTitle}}</h2>

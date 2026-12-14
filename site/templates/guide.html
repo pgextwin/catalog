@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="{{lang}}" data-page="guide" data-generated-utc-date="{{effectiveDate}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{metaDescription}}">
+  <title>{{pageTitle}}</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="canonical" href="{{siteBaseUrl}}{{lang}}/guide.html">
+  <link rel="alternate" hreflang="en" href="{{siteBaseUrl}}en/guide.html">
+  <link rel="alternate" hreflang="ja" href="{{siteBaseUrl}}ja/guide.html">
+  <link rel="alternate" hreflang="x-default" href="{{siteBaseUrl}}en/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="pgextwin">
+  <meta property="og:title" content="{{pageTitle}}">
+  <meta property="og:description" content="{{metaDescription}}">
+  <meta property="og:url" content="{{siteBaseUrl}}{{lang}}/guide.html">
+  <meta property="og:locale" content="{{ogLocale}}">
+  <meta property="og:locale:alternate" content="{{ogLocaleAlternate}}">
+  <meta property="og:image" content="{{siteBaseUrl}}og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ogImageAlt}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{pageTitle}}">
+  <meta name="twitter:description" content="{{metaDescription}}">
+  <meta name="twitter:image" content="{{siteBaseUrl}}og-card.png">
+  <link rel="stylesheet" href="../styles.css">
+  {{jsonLdHtml}}
+</head>
+<body>
+  <a class="skip-link" href="#steps-heading">{{skipLink}}</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <div class="topbar">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true">pg</span>
+          <span class="brand-name">{{heroEyebrow}}</span>
+        </a>
+        <nav class="primary-nav" aria-label="{{navMainAria}}">
+          <a href="./">{{navCatalogTab}}</a>
+          <a href="./cli.html">{{navCliTab}} <span class="nav-pill">v{{cliVersion}}</span></a>
+          <a href="./guide.html" aria-current="page">{{navGuideTab}}</a>
+        </nav>
+        <div class="topbar-utils">
+          <nav class="language-nav" aria-label="{{navLanguageLabel}}">{{languageNavHtml}}</nav>
+          <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="{{themeToggleLabel}}" title="{{themeToggleLabel}}" hidden>
+            <span class="theme-icon" aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="breadcrumb-nav" aria-label="{{breadcrumbAria}}">
+        <ol class="breadcrumb-list">
+          <li><a href="./">{{navCatalogTab}}</a></li>
+          <li aria-current="page">{{navGuideTab}}</li>
+        </ol>
+      </nav>
+
+      <div class="hero-compact">
+        <div class="hero-copy">
+          <h1>{{h1}}</h1>
+          <p class="lead">{{lead}}</p>
+        </div>
+        <nav class="jump-nav" aria-label="{{tocAriaLabel}}">
+          {{tocLinksHtml}}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell ext-page">
+    <section class="provider-notice" role="note" aria-labelledby="guide-notice-heading">
+      <h2 id="guide-notice-heading">{{noticeTitle}}</h2>
+      <p>{{noticeBody}}</p>
+    </section>
+
+    <section class="ext-page-section" aria-labelledby="steps-heading">
+      <h2 id="steps-heading">{{stepsHeading}}</h2>
+      <div class="guide-steps">
+        {{stepsHtml}}
+      </div>
+    </section>
+
+    <section class="ext-page-section" id="runtime-summary" aria-labelledby="runtime-summary-heading">
+      <h2 id="runtime-summary-heading">{{runtimeSummaryHeading}}</h2>
+      <p class="binary-intro">{{runtimeSummaryIntro}}</p>
+      <div class="guide-runtime-grid">
+        {{runtimeSummaryHtml}}
+      </div>
+    </section>
+
+    <section class="ext-page-section" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+      <h2 id="troubleshooting-heading">{{troubleshootingHeading}}</h2>
+      <p class="binary-intro">{{troubleshootingIntro}}</p>
+      <div class="faq-list">
+        {{faqsHtml}}
+      </div>
+    </section>
+
+    <p class="cli-back">
+      <a class="btn-secondary" href="./">← {{backToCatalog}}</a>
+      <a class="btn-secondary" href="./cli.html">{{openCliGuide}}</a>
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-links">
+        <a href="https://github.com/pgextwin">{{footerGithub}}</a>
+        <a href="https://github.com/pgextwin/build">{{footerBuild}}</a>
+        <a href="https://github.com/pgextwin/catalog">{{footerCatalog}}</a>
+        <a href="./cli.html">{{footerCli}}</a>
+        <a href="./guide.html">{{footerGuide}}</a>
+      </div>
+      <section class="release-limitations" role="note" aria-labelledby="release-limitations-title">
+        <h2 id="release-limitations-title">{{releaseLimitationsTitle}}</h2>
+        <p>{{releaseLimitationsBody}}</p>
+      </section>
+    </div>
+  </footer>
+
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "en": {
+    "pageTitle": "Windows Installation & Troubleshooting Guide for PostgreSQL Extensions | pgextwin",
+    "metaDescription": "Step-by-step guide to installing PostgreSQL 15–19 extension ZIPs on Windows x64: SHA-256 verification, lib/ and share/extension/ layout, shared_preload_libraries, service restart, and version mismatch troubleshooting.",
+    "skipLink": "Skip to installation steps",
+    "eyebrow": "Windows guide",
+    "h1": "Installing PostgreSQL Extensions on Windows x64",
+    "lead": "Practical steps and troubleshooting checks for deploying pgextwin Windows x64 extension ZIPs on PostgreSQL 15–19. Always confirm extension-specific steps in each extension's README and upstream documentation.",
+    "tocAriaLabel": "Guide sections",
+    "toc": [
+      { "id": "before-you-start", "label": "1. Check version & SHA-256" },
+      { "id": "zip-layout", "label": "2. File placement on Windows" },
+      { "id": "preload-restart", "label": "3. shared_preload_libraries & restart" },
+      { "id": "runtime-summary", "label": "4. Runtime requirements overview" },
+      { "id": "troubleshooting", "label": "5. Common troubleshooting" }
+    ],
+    "noticeTitle": "Important scope note",
+    "noticeBody": "pgextwin ZIP packages and the pgextwin Windows CLI are download-only: they do not copy files into your PostgreSQL directory, edit postgresql.conf, or restart services. Test in a non-production environment and take a backup before deploying to production.",
+    "stepsHeading": "Installation workflow on Windows",
+    "steps": [
+      {
+        "id": "before-you-start",
+        "heading": "1. Match your PostgreSQL major version and verify SHA-256",
+        "paragraphs": [
+          "PostgreSQL extension DLLs are compiled against a specific PostgreSQL major version ABI. Before downloading, confirm the exact major version and 64-bit (x64) architecture of your running PostgreSQL server.",
+          "Select the ZIP whose PostgreSQL major version matches your server (for example, PG 18 for PostgreSQL 18.x). Never place a DLL built for a different major version into your installation.",
+          "After downloading, verify the ZIP's SHA-256 checksum in PowerShell against the value shown on the extension page or in SHA256SUMS.txt. If you download with pgextwin.exe, the CLI verifies the SHA-256 and byte size automatically before saving the file."
+        ],
+        "commands": [
+          {
+            "label": "Check your PostgreSQL version via psql",
+            "command": "psql -U postgres -c \"SELECT version();\""
+          },
+          {
+            "label": "Verify the downloaded ZIP checksum in PowerShell",
+            "command": "Get-FileHash .\\downloaded-file.zip -Algorithm SHA256"
+          }
+        ]
+      },
+      {
+        "id": "zip-layout",
+        "heading": "2. Place files in the PostgreSQL installation directory",
+        "paragraphs": [
+          "Extract the ZIP to a temporary folder first and check its contents along with any included PACKAGE-INFO.txt or README. Standard pgextwin extension ZIPs mirror PostgreSQL's installation directory layout:",
+          "Confirm your active PostgreSQL installation directory before copying (for standard EDB Windows installations this is typically under C:\\Program Files\\PostgreSQL\\<major>\\; if pg_config is on PATH, pg_config --pkglibdir and pg_config --sharedir show the exact paths). Writing under Program Files typically requires an Administrator shell.",
+          "Note that external provider packages fetched through the CLI (such as OSGeo PostGIS bundles, PgBouncer, or psqlODBC MSI installers) follow each provider's own packaging and installation instructions rather than the pgextwin ZIP layout."
+        ],
+        "bullets": [
+          "<code>lib\\*.dll</code> → <code>&lt;PostgreSQL-install-dir&gt;\\lib\\</code> (server extension DLLs)",
+          "<code>share\\extension\\*.control</code> and <code>*.sql</code> → <code>&lt;PostgreSQL-install-dir&gt;\\share\\extension\\</code> (extension metadata and SQL scripts)",
+          "<code>bin\\*.exe</code> (only when an extension ships a client executable, such as <code>pg_repack</code>) → <code>&lt;PostgreSQL-install-dir&gt;\\bin\\</code> or another folder on <code>PATH</code>"
+        ],
+        "commands": [
+          {
+            "label": "Inspect pg_config paths (if pg_config is on PATH)",
+            "command": "pg_config --pkglibdir; pg_config --sharedir"
+          }
+        ]
+      },
+      {
+        "id": "preload-restart",
+        "heading": "3. Configure shared_preload_libraries, restart the service, and enable",
+        "paragraphs": [
+          "Check the Runtime section on the extension's catalog page to see whether preloading is required:",
+          "If shared_preload_libraries is required, add the extension module name to postgresql.conf (or run ALTER SYSTEM SET shared_preload_libraries = '...'; while preserving any existing comma-separated entries). Changes to shared_preload_libraries require a full PostgreSQL server restart — a configuration reload is not sufficient.",
+          "On Windows, restart the PostgreSQL service via Services (services.msc), PowerShell Restart-Service (after checking the exact service name with Get-Service *postgres*), or pg_ctl restart -D <data-dir> for a standalone cluster. After restarting, confirm with SHOW shared_preload_libraries; and run CREATE EXTENSION <name>; in your target database if required by that extension."
+        ],
+        "bullets": [
+          "<strong>No preload required</strong> (for example <code>vector</code>, <code>pg_bigm</code>, <code>pg_repack</code>): copy the files and run <code>CREATE EXTENSION &lt;name&gt;;</code> directly without editing <code>postgresql.conf</code>.",
+          "<strong><code>shared_preload_libraries</code> required</strong> (for example <code>pg_cron</code>, <code>pgaudit</code>, <code>timescaledb</code>, <code>pg_stat_monitor</code>): add the module name, restart the PostgreSQL service, then run <code>CREATE EXTENSION &lt;name&gt;;</code> if required.",
+          "<strong>No <code>CREATE EXTENSION</code> required</strong> (for example logical decoding plugins such as <code>wal2json</code>): follow the extension's Runtime note and upstream documentation."
+        ],
+        "commands": [
+          {
+            "label": "Find the PostgreSQL Windows service name in PowerShell",
+            "command": "Get-Service *postgres*"
+          },
+          {
+            "label": "Restart the service in an Administrator PowerShell (replace service name)",
+            "command": "Restart-Service postgresql-x64-18"
+          },
+          {
+            "label": "Verify preloaded libraries and create the extension in psql",
+            "command": "psql -U postgres -c \"SHOW shared_preload_libraries;\""
+          }
+        ]
+      }
+    ],
+    "runtimeSummaryHeading": "4. Current catalog runtime requirements summary",
+    "runtimeSummaryIntro": "Generated automatically from the current pgextwin catalog ({total} self-built extensions). Open any extension page for its exact runtime and CI details.",
+    "runtimeCards": {
+      "noPreloadTitle": "No preload required ({count})",
+      "noPreloadDesc": "Copy files and run CREATE EXTENSION directly (or use as a plugin when CREATE EXTENSION is not required).",
+      "preloadRequiredTitle": "Preload required ({count})",
+      "preloadRequiredDesc": "Require shared_preload_libraries or session preload and a service restart when preloaded at startup.",
+      "preloadOptionalTitle": "Preload optional ({count})",
+      "preloadOptionalDesc": "Can be used without preloading, with optional preload support depending on features used.",
+      "clientExeTitle": "Includes client executable ({count})",
+      "clientExeDesc": "Ships a companion Windows executable under bin\\ in addition to server files."
+    },
+    "troubleshootingHeading": "5. Common Windows troubleshooting checks",
+    "troubleshootingIntro": "When an extension fails to load or start on Windows, check the exact error message in psql, the PostgreSQL server log (inside your data directory's log\\ folder), or Windows Event Viewer (Application log).",
+    "faqs": [
+      {
+        "question": "ERROR: incompatible library \"...dll\": version mismatch (magic block mismatch)",
+        "answer": "The DLL in lib\\ was compiled for a different PostgreSQL major version than the running server. Run SELECT version(); to confirm your PostgreSQL major version, stop the PostgreSQL service, replace the DLL and share\\extension\\ files with the ZIP matching your exact PostgreSQL major version, and start the service again."
+      },
+      {
+        "question": "ERROR: could not open extension control file \"...control\": No such file or directory",
+        "answer": "PostgreSQL could not find the .control file in its active share\\extension\\ directory. Confirm that the files were extracted into the installation directory actually used by the running PostgreSQL service (common when multiple PostgreSQL versions are installed side by side) and that share\\extension\\*.control and *.sql are present directly inside share\\extension\\ rather than nested inside an extra subfolder."
+      },
+      {
+        "question": "ERROR: could not load library \"...dll\": The specified module could not be found",
+        "answer": "Either the DLL is not present in the active PostgreSQL lib\\ folder, or a third-party runtime DLL required by that extension is missing from the PostgreSQL service's PATH. For example, external packages such as oracle_fdw require an Oracle Instant Client runtime matching x64. Check the extension's README and upstream documentation for required runtime dependencies."
+      },
+      {
+        "question": "PostgreSQL fails to start or ignores shared_preload_libraries changes",
+        "answer": "Editing shared_preload_libraries requires a full PostgreSQL restart (reload does not load new shared libraries). When enabling multiple libraries, keep all existing entries in a comma-separated list (for example, shared_preload_libraries = 'pg_stat_statements, pg_cron'). If the service fails to start after a change, inspect the latest log file in the data directory's log\\ folder or Windows Event Viewer to see which module name or parameter caused the error."
+      },
+      {
+        "question": "Access denied or file in use when replacing an extension DLL on Windows",
+        "answer": "Windows locks DLL files while they are loaded by the running postgres.exe process, and Program Files requires Administrator permissions. Stop the PostgreSQL Windows service first, copy the updated files from an Administrator PowerShell or File Explorer prompt, and then start the service again."
+      }
+    ],
+    "relatedLinksHeading": "Next steps",
+    "backToCatalog": "Back to catalog",
+    "openCliGuide": "Open Windows CLI guide"
+  },
+  "ja": {
+    "pageTitle": "Windows向けPostgreSQL拡張機能の導入・トラブルシュート基礎ガイド | pgextwin",
+    "metaDescription": "PostgreSQL 15〜19向けWindows x64拡張機能ZIPの基本導入手順とトラブルシュート。SHA-256照合、lib/・share/extension/配置、shared_preload_libraries、サービス再起動、PGバージョン不一致の対処。",
+    "skipLink": "導入手順へ移動",
+    "eyebrow": "Windows 導入ガイド",
+    "h1": "Windows x64 向け PostgreSQL 拡張機能の導入・トラブルシュート",
+    "lead": "pgextwin が配布する PostgreSQL 15〜19 向け Windows x64 拡張機能 ZIP の基本的な配置・設定手順と、代表的なエラーの切り分けポイントをまとめています。拡張機能固有の設定は必ず各拡張機能の README および上流ドキュメントを確認してください。",
+    "tocAriaLabel": "ガイド目次",
+    "toc": [
+      { "id": "before-you-start", "label": "1. バージョン確認と SHA-256 照合" },
+      { "id": "zip-layout", "label": "2. Windows でのファイル配置" },
+      { "id": "preload-restart", "label": "3. shared_preload_libraries と再起動" },
+      { "id": "runtime-summary", "label": "4. 現行カタログの実行要件サマリー" },
+      { "id": "troubleshooting", "label": "5. よくあるエラーと切り分け" }
+    ],
+    "noticeTitle": "前提・注意事項",
+    "noticeBody": "pgextwin の ZIP 配布物および Windows CLI はダウンロード専用です。PostgreSQL フォルダーへのファイル配置、postgresql.conf の変更、サービス再起動は自動では行いません。本番導入前にバックアップを取得し、検証環境で動作を確認してください。",
+    "stepsHeading": "Windows での基本導入手順",
+    "steps": [
+      {
+        "id": "before-you-start",
+        "heading": "1. PostgreSQL メジャーバージョンの確認と SHA-256 照合",
+        "paragraphs": [
+          "PostgreSQL 拡張機能の DLL は特定の PostgreSQL メジャーバージョンの ABI に合わせてビルドされています。ダウンロード前に、稼働中の PostgreSQL のメジャーバージョンと 64-bit（x64）環境であることを確認してください。",
+          "お使いのサーバーと一致する PostgreSQL メジャーバージョン用の ZIP（例: PostgreSQL 18.x なら PG 18 用）を選択してください。異なるメジャーバージョン向けの DLL を混在させることはできません。",
+          "ダウンロード後は PowerShell で ZIP の SHA-256 を算出し、各拡張機能ページまたは SHA256SUMS.txt の値と一致することを照合します。pgextwin.exe（CLI）で取得した場合は、保存前に SHA-256 とファイルサイズが自動で照合されます。"
+        ],
+        "commands": [
+          {
+            "label": "psql で稼働中の PostgreSQL バージョンを確認",
+            "command": "psql -U postgres -c \"SELECT version();\""
+          },
+          {
+            "label": "PowerShell でダウンロードした ZIP の SHA-256 を照合",
+            "command": "Get-FileHash .\\downloaded-file.zip -Algorithm SHA256"
+          }
+        ]
+      },
+      {
+        "id": "zip-layout",
+        "heading": "2. PostgreSQL インストール先へのファイル配置",
+        "paragraphs": [
+          "まず一時フォルダーに ZIP を展開し、同梱されている PACKAGE-INFO.txt や README、ファイル構成を確認してください。標準的な pgextwin 拡張機能 ZIP は PostgreSQL のインストールディレクトリ構成に対応しています。",
+          "コピー前に稼働中の PostgreSQL インストール先を確認してください（標準的な EDB Windows インストーラー構成では C:\\Program Files\\PostgreSQL\\<major>\\ 配下になるのが一般的です。pg_config に PATH が通っている場合は pg_config --pkglibdir と pg_config --sharedir で実パスを確認できます）。Program Files 配下への書き込みには通常、管理者権限が必要です。",
+          "なお、CLI で取得できる外部提供元のパッケージ（OSGeo の PostGIS バンドル、PgBouncer、psqlODBC の MSI インストーラー等）は pgextwin ZIP 構成ではなく各提供元のパッケージ形式に従うため、提供元の導入手順を確認してください。"
+        ],
+        "bullets": [
+          "<code>lib\\*.dll</code> → <code>&lt;PostgreSQL インストール先&gt;\\lib\\</code>（サーバー拡張機能 DLL）",
+          "<code>share\\extension\\*.control</code> および <code>*.sql</code> → <code>&lt;PostgreSQL インストール先&gt;\\share\\extension\\</code>（拡張機能定義・SQL スクリプト）",
+          "<code>bin\\*.exe</code>（<code>pg_repack</code> などクライアント実行ファイルが付属する拡張機能のみ）→ <code>&lt;PostgreSQL インストール先&gt;\\bin\\</code> または <code>PATH</code> の通ったフォルダー"
+        ],
+        "commands": [
+          {
+            "label": "pg_config で配置先パスを確認（PATH が通っている場合）",
+            "command": "pg_config --pkglibdir; pg_config --sharedir"
+          }
+        ]
+      },
+      {
+        "id": "preload-restart",
+        "heading": "3. shared_preload_libraries の設定・サービス再起動・有効化",
+        "paragraphs": [
+          "各拡張機能ページの「実行要件」セクションで、事前読み込み（preload）が必要かどうかを確認します。",
+          "shared_preload_libraries が必要な拡張機能では、postgresql.conf（または ALTER SYSTEM SET shared_preload_libraries = '...';。既存の設定値がある場合はカンマ区切りで残す）にモジュール名を追記し、PostgreSQL サービスを再起動してください。shared_preload_libraries の反映にはリロードではなくサーバーの再起動が必要です。",
+          "Windows では「サービス」（services.msc）、管理者 PowerShell の Restart-Service（先に Get-Service *postgres* で正確なサービス名を確認）、または単独クラスタの pg_ctl restart -D <データディレクトリ> で再起動できます。再起動後に SHOW shared_preload_libraries; で反映を確認し、必要な拡張機能では対象データベースで CREATE EXTENSION <拡張機能名>; を実行します。"
+        ],
+        "bullets": [
+          "<strong>事前読み込み不要</strong>（例: <code>vector</code>、<code>pg_bigm</code>、<code>pg_repack</code>）：ファイル配置後、<code>postgresql.conf</code> を変更せず <code>CREATE EXTENSION &lt;名前&gt;;</code> を実行できます。",
+          "<strong><code>shared_preload_libraries</code> 必須</strong>（例: <code>pg_cron</code>、<code>pgaudit</code>、<code>timescaledb</code>、<code>pg_stat_monitor</code>）：設定追記とサービス再起動を行い、必要な場合は <code>CREATE EXTENSION &lt;名前&gt;;</code> を実行します。",
+          "<strong><code>CREATE EXTENSION</code> 不要</strong>（例: <code>wal2json</code> などの論理デコーディング出力プラグイン）：各拡張機能の実行要件および上流ドキュメントに従ってください。"
+        ],
+        "commands": [
+          {
+            "label": "PowerShell で PostgreSQL の Windows サービス名を確認",
+            "command": "Get-Service *postgres*"
+          },
+          {
+            "label": "管理者 PowerShell でサービスを再起動（サービス名は環境に合わせて置換）",
+            "command": "Restart-Service postgresql-x64-18"
+          },
+          {
+            "label": "psql で事前読み込み設定の反映を確認",
+            "command": "psql -U postgres -c \"SHOW shared_preload_libraries;\""
+          }
+        ]
+      }
+    ],
+    "runtimeSummaryHeading": "4. 現行カタログの実行要件サマリー",
+    "runtimeSummaryIntro": "現在の pgextwin カタログ（自前ビルド拡張機能 {total}件）から自動集計した一覧です。個別の設定詳細は各拡張機能ページで確認できます。",
+    "runtimeCards": {
+      "noPreloadTitle": "事前読み込み不要（{count}件）",
+      "noPreloadDesc": "ファイル配置後、そのまま CREATE EXTENSION（またはプラグイン利用）が可能です。",
+      "preloadRequiredTitle": "事前読み込み必須（{count}件）",
+      "preloadRequiredDesc": "shared_preload_libraries またはセッション単位の事前読み込みが必要です（shared 設定時は再起動が必要）。",
+      "preloadOptionalTitle": "事前読み込み任意（{count}件）",
+      "preloadOptionalDesc": "事前読み込みなしでも利用でき、利用機能に応じて任意で preload できます。",
+      "clientExeTitle": "クライアント実行ファイル付属（{count}件）",
+      "clientExeDesc": "サーバー側ファイルに加えて bin\\ 配下にクライアント実行ファイルを含みます。"
+    },
+    "troubleshootingHeading": "5. よくあるエラーと切り分けポイント",
+    "troubleshootingIntro": "Windows で拡張機能のロードや起動に失敗した場合は、psql のエラーメッセージに加えて、データディレクトリ内の log\\ 配下のサーバーログや Windows イベントビューアー（アプリケーションログ）で原因を確認してください。",
+    "faqs": [
+      {
+        "question": "ERROR: incompatible library \"...dll\": version mismatch（magic block 不一致）が出る",
+        "answer": "lib\\ に配置した DLL が、稼働中の PostgreSQL と異なるメジャーバージョン向けにビルドされています。SELECT version(); でメジャーバージョンを確認し、PostgreSQL サービスを停止したうえで、一致するメジャーバージョン用の ZIP の DLL と share\\extension\\ ファイルに差し替えてから再起動してください。"
+      },
+      {
+        "question": "ERROR: could not open extension control file \"...control\": No such file or directory が出る",
+        "answer": "稼働中の PostgreSQL が参照している share\\extension\\ に .control ファイルが見つかりません。複数の PostgreSQL バージョンが同居している場合は実際に稼働しているサービスのインストール先を確認し、余計なサブフォルダーの下ではなく share\\extension\\ 直下に *.control と *.sql が配置されているか確認してください。"
+      },
+      {
+        "question": "ERROR: could not load library \"...dll\": The specified module could not be found が出る",
+        "answer": "稼働中 PostgreSQL の lib\\ に DLL が存在しないか、その拡張機能が依存する外部ランタイム DLL が PostgreSQL サービスの PATH 上にありません。たとえば外部パッケージの oracle_fdw では x64 対応の Oracle Instant Client が必要です。各拡張機能の README や上流ドキュメントで前提ライブラリを確認してください。"
+      },
+      {
+        "question": "shared_preload_libraries を変更しても反映されない／PostgreSQL が起動しない",
+        "answer": "shared_preload_libraries はリロードでは反映されないため、サービスの完全な再起動が必要です。複数指定する場合は既存の値を消さずにカンマ区切りで並べてください（例: shared_preload_libraries = 'pg_stat_statements, pg_cron'）。変更後に起動失敗した場合は、データディレクトリの log\\ ログファイルまたはイベントビューアーで該当のモジュール名・構文エラーを確認してください。"
+      },
+      {
+        "question": "Windows で既存の DLL を上書きしようとするとアクセス拒否・使用中エラーになる",
+        "answer": "稼働中の postgres.exe がロードしている DLL は Windows によりロックされます。また Program Files 配下には管理者権限が必要です。PostgreSQL サービスをいったん停止してから管理者権限でファイルを差し替え、再度サービスを起動してください。"
+      }
+    ],
+    "relatedLinksHeading": "関連ページ",
+    "backToCatalog": "カタログへ戻る",
+    "openCliGuide": "Windows CLI ガイドを見る"
+  }
+}

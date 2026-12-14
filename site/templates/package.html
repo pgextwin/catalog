@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="{{lang}}" data-page="package" data-generated-utc-date="{{effectiveDate}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{metaDescription}}">
+  <title>{{pageTitle}}</title>
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="canonical" href="{{canonicalUrl}}">
+  <link rel="alternate" hreflang="en" href="{{enUrl}}">
+  <link rel="alternate" hreflang="ja" href="{{jaUrl}}">
+  <link rel="alternate" hreflang="x-default" href="{{enUrl}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="pgextwin">
+  <meta property="og:title" content="{{pageTitle}}">
+  <meta property="og:description" content="{{metaDescription}}">
+  <meta property="og:url" content="{{canonicalUrl}}">
+  <meta property="og:locale" content="{{ogLocale}}">
+  <meta property="og:locale:alternate" content="{{ogLocaleAlternate}}">
+  <meta property="og:image" content="{{siteBaseUrl}}og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ogImageAlt}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{pageTitle}}">
+  <meta name="twitter:description" content="{{metaDescription}}">
+  <meta name="twitter:image" content="{{siteBaseUrl}}og-card.png">
+  <link rel="stylesheet" href="../../../styles.css">
+  {{jsonLdHtml}}
+</head>
+<body>
+  <a class="skip-link" href="#downloads-heading">{{skipToDownloads}}</a>
+
+  <header class="site-header">
+    <div class="shell">
+      <div class="topbar">
+        <a class="brand" href="../../">
+          <span class="brand-mark" aria-hidden="true">pg</span>
+          <span class="brand-name">{{heroEyebrow}}</span>
+        </a>
+        <nav class="primary-nav" aria-label="{{navMainAria}}">
+          <a href="../../">{{navCatalogTab}}</a>
+          <a href="../../cli.html">{{navCliTab}} <span class="nav-pill">v{{cliVersion}}</span></a>
+          <a href="../../guide.html">{{navGuideTab}}</a>
+        </nav>
+        <div class="topbar-utils">
+          <nav class="language-nav" aria-label="{{navLanguageLabel}}">{{languageNavHtml}}</nav>
+          <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="{{themeToggleLabel}}" title="{{themeToggleLabel}}" hidden>
+            <span class="theme-icon" aria-hidden="true">◐</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="breadcrumb-nav" aria-label="{{breadcrumbAria}}">
+        <ol class="breadcrumb-list">
+          <li><a href="../../">{{navCatalogTab}}</a></li>
+          <li><a href="../../cli.html">{{navCliTab}}</a></li>
+          <li aria-current="page">{{displayName}}</li>
+        </ol>
+      </nav>
+
+      <div class="hero-compact">
+        <div class="hero-copy">
+          <h1>{{h1Html}}</h1>
+          {{descBlockHtml}}
+          <div class="ext-page-facts">{{factsHtml}}</div>
+        </div>
+        <nav class="jump-nav" aria-label="{{jumpNavAria}}">
+          <a class="jump-nav-primary" href="#cli-download-heading">{{cliCommandHeading}}</a>
+          <a href="#downloads-heading">{{externalProviderDownloadsHeading}}</a>
+          <a href="#metadata-heading">{{tabMetadata}}</a>
+          <a href="../../cli.html">{{jumpCliLabel}}</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell ext-page">
+    <section class="provider-notice" role="note" aria-labelledby="provider-notice-heading">
+      <h2 id="provider-notice-heading">{{externalNoticeHeading}}</h2>
+      <p>{{externalNoticeBody}}</p>
+      {{bundleNoteHtml}}
+    </section>
+
+    <section class="ext-page-section" aria-labelledby="cli-download-heading">
+      <h2 id="cli-download-heading">{{cliCommandHeading}}</h2>
+      <div class="code-with-copy">
+        <pre><code>{{cliCommand}}</code></pre>
+        <button class="copy-cmd-btn" type="button" data-copy-text="{{cliCommand}}">{{copyCommand}}</button>
+      </div>
+      <div class="provider-cli-actions">
+        <a class="download-link download-link--compact" href="../../cli.html#download-heading">{{externalCliGetLabel}}</a>
+        <a class="btn-secondary" href="../../guide.html">{{footerGuide}}</a>
+      </div>
+    </section>
+
+    <section class="ext-page-section" aria-labelledby="downloads-heading">
+      <h2 id="downloads-heading">{{externalProviderDownloadsHeading}}</h2>
+      <p class="binary-intro">{{externalProviderDownloadsIntro}}</p>
+      <div class="binary-table-scroll">
+        <table class="binary-table">
+          <thead>
+            <tr>
+              <th scope="col">{{externalColTarget}}</th>
+              <th scope="col">{{externalColFile}}</th>
+              <th scope="col">{{externalColVerification}}</th>
+            </tr>
+          </thead>
+          <tbody>{{tableRowsHtml}}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ext-page-section" aria-labelledby="metadata-heading">
+      <h2 id="metadata-heading">{{tabMetadata}}</h2>
+      <dl class="meta">{{metaHtml}}</dl>
+      {{licenseEvidenceHtml}}
+      {{pgHubLinksHtml}}
+    </section>
+
+    {{relatedSectionHtml}}
+
+    <p class="cli-back">
+      <a class="btn-secondary" href="../../cli.html">← {{navCliTab}}</a>
+      <a class="btn-secondary" href="../../">{{backToCatalog}}</a>
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-links">
+        <a href="https://github.com/pgextwin">{{footerGithub}}</a>
+        <a href="https://github.com/pgextwin/build">{{footerBuild}}</a>
+        <a href="https://github.com/pgextwin/catalog">{{footerCatalog}}</a>
+        <a href="../../cli.html">{{footerCli}}</a>
+        <a href="../../guide.html">{{footerGuide}}</a>
+      </div>
+      <section class="release-limitations" role="note" aria-labelledby="release-limitations-title">
+        <h2 id="release-limitations-title">{{releaseLimitationsTitle}}</h2>
+        <p>{{releaseLimitationsBody}}</p>
+      </section>
+    </div>
+  </footer>
+
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../../../site.js" defer></script>
+</body>
+</html>
