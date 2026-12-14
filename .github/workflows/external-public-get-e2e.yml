@@ -102,7 +102,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $folder=Join-Path $env:RUNNER_TEMP 'issue112-private-cli'
-          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:RuntimeFrameworkVersion=11.0.0 -p:PublishTrimmed=true -p:TrimMode=full -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false --output $folder --nologo
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj --configuration Release --runtime win-x64 -p:PublishAot=true -p:RuntimeFrameworkVersion=11.0.0 -p:StripSymbols=true -p:DebugType=none -p:DebugSymbols=false --output $folder --nologo
           if ($LASTEXITCODE -ne 0 -or !(Test-Path (Join-Path $folder 'pgextwin.exe'))) { throw 'Private Windows CLI build missing' }
       - name: Prove private direct-path provider bytes with the actual CLI
         shell: pwsh

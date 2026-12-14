@@ -109,9 +109,9 @@ jobs:
           $ErrorActionPreference='Stop'
           $v=(& dotnet --version).Trim()
           if ($v -cne '11.0.100') { throw 'Runtime license material obtained with wrong SDK' }
-          dotnet restore dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj --runtime win-x64 -p:RuntimeFrameworkVersion=11.0.0 --nologo
+          dotnet restore dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj --runtime win-x64 -p:PublishAot=true -p:RuntimeFrameworkVersion=11.0.0 --nologo
           if ($LASTEXITCODE -ne 0) { throw 'Pinned runtime pack restore failed' }
-          $source=Join-Path $env:USERPROFILE '.nuget/packages/microsoft.netcore.app.runtime.win-x64/11.0.0'
+          $source=Join-Path $env:USERPROFILE '.nuget/packages/microsoft.netcore.app.runtime.nativeaot.win-x64/11.0.0'
           if (!(Test-Path $source -PathType Container)) { throw 'Pinned Windows runtime pack missing' }
           $license=@(Get-ChildItem $source -Recurse -File | Where-Object { $_.Name -ieq 'LICENSE.TXT' })
           $third=@(Get-ChildItem $source -Recurse -File | Where-Object { $_.Name -ieq 'THIRD-PARTY-NOTICES.TXT' })
