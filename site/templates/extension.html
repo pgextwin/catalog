@@ -41,6 +41,7 @@
         <nav class="primary-nav" aria-label="{{navMainAria}}">
           <a href="../../">{{navCatalogTab}}</a>
           <a href="../../cli.html">{{navCliTab}} <span class="nav-pill">v{{cliVersion}}</span></a>
+          <a href="../../guide.html">{{navGuideTab}}</a>
         </nav>
         <div class="topbar-utils">
           <nav class="language-nav" aria-label="{{navLanguageLabel}}">{{languageNavHtml}}</nav>
@@ -91,14 +92,17 @@
       </div>
       <p class="binary-hint">{{binaryHint}}</p>
       {{cliCmdHtml}}
+      {{hybridExternalHtml}}
       <h3 class="pg-heading">{{postgresqlBinaries}}</h3>
       <ul class="pg-list">{{pgItemsHtml}}</ul>
+      <p class="ext-guide-note">{{extensionGuideHint}} <a class="inline-link" href="../../guide.html">{{extensionGuideLink}}</a></p>
     </section>
 
     <section class="ext-page-section" aria-labelledby="metadata-heading">
       <h2 id="metadata-heading">{{tabMetadata}}</h2>
       <dl class="meta">{{metaHtml}}</dl>
       {{runtimeHtml}}
+      {{hubPillsHtml}}
       <nav class="card-actions" aria-label="{{actionsAria}}">{{actionsLinksHtml}}</nav>
     </section>
 
@@ -125,6 +129,7 @@
         <a href="https://github.com/pgextwin/build">{{footerBuild}}</a>
         <a href="https://github.com/pgextwin/catalog">{{footerCatalog}}</a>
         <a href="../../cli.html">{{footerCli}}</a>
+        <a href="../../guide.html">{{footerGuide}}</a>
       </div>
       <section class="release-limitations" role="note" aria-labelledby="release-limitations-title">
         <h2 id="release-limitations-title">{{releaseLimitationsTitle}}</h2>
