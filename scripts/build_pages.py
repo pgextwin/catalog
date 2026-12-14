@@ -839,18 +839,264 @@ def build_landscape_browse_records(
 
 
 
-def render_upstream_alias_html(name: str, upstream_repo: str | None, u: dict) -> str:
-    """Return an inline upstream-name badge only when upstream repo name differs from extension name."""
+def upstream_short_alias(name: str, upstream_repo: str | None) -> str | None:
+    """Return short upstream repo name only when it differs from extension name."""
     if not upstream_repo or "/" not in upstream_repo:
-        return ""
+        return None
     repo_short = upstream_repo.rsplit("/", 1)[1].strip()
     if not repo_short or repo_short.lower() == name.lower():
+        return None
+    return repo_short
+
+
+def render_upstream_alias_html(name: str, upstream_repo: str | None, u: dict) -> str:
+    """Return an inline upstream-name badge only when upstream repo name differs from extension name."""
+    repo_short = upstream_short_alias(name, upstream_repo)
+    if not repo_short:
         return ""
     label = format_template(u["upstreamAliasTemplate"], upstream=repo_short)
     return f' <span class="extension-upstream-alias">{esc(label)}</span>'
 
 
-def render_distribution_card(
+def og_locales(lang: str) -> tuple[str, str]:
+    return ("ja_JP", "en_US") if lang == "ja" else ("en_US", "ja_JP")
+
+
+def render_json_ld(data: dict) -> str:
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    safe = raw.replace("</", "<\\/")
+    return f'<script type="application/ld+json">{safe}</script>'
+
+
+def strip_html_tags(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
+
+
+def truncate_meta_description(text: str, max_len: int = 160) -> str:
+    clean = re.sub(r"\s+", " ", text).strip()
+    if len(clean) <= max_len:
+        return clean
+    clipped = clean[: max_len - 1].rstrip()
+    if " " in clipped and not has_cjk(clipped):
+        clipped = clipped.rsplit(" ", 1)[0]
+    return clipped.rstrip(".,;:、。") + "…"
+
+
+def build_home_json_ld(
+    lang: str,
+    site_base_url: str,
+    ui: dict,
+    dist_records: list[dict],
+) -> str:
+    u = ui[lang]
+    page_url = f"{site_base_url}{lang}/"
+    items = []
+    for idx, rec in enumerate(dist_records, 1):
+        items.append({
+            "@type": "ListItem",
+            "position": idx,
+            "name": rec["displayName"],
+            "url": f"{site_base_url}{lang}/extensions/{rec['name']}/",
+        })
+    graph = [
+        {
+            "@type": "WebSite",
+            "@id": f"{site_base_url}#website",
+            "name": "pgextwin",
+            "url": site_base_url,
+            "inLanguage": lang,
+            "description": u["homeMetaDescription"],
+        },
+        {
+            "@type": "CollectionPage",
+            "@id": f"{page_url}#webpage",
+            "url": page_url,
+            "name": u["homeTitle"],
+            "description": u["homeMetaDescription"],
+            "inLanguage": lang,
+            "isPartOf": {"@id": f"{site_base_url}#website"},
+            "mainEntity": {
+                "@type": "ItemList",
+                "name": u["catalogHeading"],
+                "numberOfItems": len(dist_records),
+                "itemListElement": items,
+            },
+        },
+    ]
+    return render_json_ld({"@context": "https://schema.org", "@graph": graph})
+
+
+def build_cli_json_ld(
+    lang: str,
+    site_base_url: str,
+    cli_meta: dict,
+    cli_content: dict,
+) -> str:
+    c = cli_content["cliPage"][lang]
+    version = cli_meta["version"]
+    page_url = f"{site_base_url}{lang}/cli.html"
+    steps = [
+        {
+            "@type": "HowToStep",
+            "position": idx,
+            "name": step["title"],
+            "text": strip_html_tags(step["bodyHtml"]),
+        }
+        for idx, step in enumerate(c["flowSteps"], 1)
+    ]
+    graph = [
+        {
+            "@type": "SoftwareApplication",
+            "@id": f"{page_url}#software",
+            "name": "pgextwin CLI",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows x64",
+            "softwareVersion": version,
+            "datePublished": cli_meta["publishedDateUtc"],
+            "url": page_url,
+            "downloadUrl": cli_meta["assets"]["exe"]["downloadUrl"],
+            "inLanguage": lang,
+            "description": format_template(c["metaDescription"], version=version),
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD",
+            },
+        },
+        {
+            "@type": "HowTo",
+            "@id": f"{page_url}#howto",
+            "name": c["flowHeading"],
+            "description": c["lead"],
+            "inLanguage": lang,
+            "step": steps,
+        },
+    ]
+    return render_json_ld({"@context": "https://schema.org", "@graph": graph})
+
+
+def build_extension_json_ld(
+    lang: str,
+    site_base_url: str,
+    record: dict,
+    desc_plain: str,
+    pg_range: str,
+    u: dict,
+) -> str:
+    name = record["name"]
+    display_name = record["displayName"]
+    upstream_repo = record["upstream"]["repository"]
+    alias = upstream_short_alias(name, upstream_repo)
+    page_url = f"{site_base_url}{lang}/extensions/{name}/"
+    home_url = f"{site_base_url}{lang}/"
+    up_url = upstream_repo_url(upstream_repo)
+    pub_raw = record["latest"].get("publishedAt")
+    pub_date = pub_raw[:10] if isinstance(pub_raw, str) and len(pub_raw) >= 10 else None
+    up = record["upstream"]
+    software_ver = up.get("version") or record["latest"]["releaseTag"]
+
+    app: dict[str, object] = {
+        "@type": "SoftwareApplication",
+        "@id": f"{page_url}#software",
+        "name": display_name,
+        "description": desc_plain,
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows x64",
+        "softwareRequirements": f"PostgreSQL {pg_range} (Windows x64)" if pg_range else "PostgreSQL (Windows x64)",
+        "softwareVersion": software_ver,
+        "url": page_url,
+        "inLanguage": lang,
+        "license": record["license"],
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD",
+        },
+    }
+    if alias:
+        app["alternateName"] = alias
+    if pub_date:
+        app["datePublished"] = pub_date
+    if up_url:
+        app["codeRepository"] = up_url
+    rel_url = safe_https_url(record["latest"].get("releaseUrl"))
+    if rel_url:
+        app["downloadUrl"] = rel_url
+
+    breadcrumb = {
+        "@type": "BreadcrumbList",
+        "@id": f"{page_url}#breadcrumb",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": u["navCatalogTab"],
+                "item": home_url,
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": display_name,
+                "item": page_url,
+            },
+        ],
+    }
+    return render_json_ld({"@context": "https://schema.org", "@graph": [breadcrumb, app]})
+
+
+def render_sitemap_xml(
+    site_base_url: str,
+    dist_records: list[dict],
+    effective_date: str,
+    cli_published_date: str,
+) -> bytes:
+    def url_block(en_loc: str, ja_loc: str, loc: str, lastmod: str | None) -> str:
+        lm = f"    <lastmod>{esc(lastmod)}</lastmod>\n" if lastmod and is_valid_calendar_date(lastmod) else ""
+        return (
+            "  <url>\n"
+            f"    <loc>{esc(loc)}</loc>\n"
+            f"{lm}"
+            f'    <xhtml:link rel="alternate" hreflang="en" href="{esc(en_loc)}"/>\n'
+            f'    <xhtml:link rel="alternate" hreflang="ja" href="{esc(ja_loc)}"/>\n'
+            f'    <xhtml:link rel="alternate" hreflang="x-default" href="{esc(en_loc)}"/>\n'
+            "  </url>\n"
+        )
+
+    blocks: list[str] = []
+    en_home = f"{site_base_url}en/"
+    ja_home = f"{site_base_url}ja/"
+    blocks.append(url_block(en_home, ja_home, en_home, effective_date))
+    blocks.append(url_block(en_home, ja_home, ja_home, effective_date))
+
+    en_cli = f"{site_base_url}en/cli.html"
+    ja_cli = f"{site_base_url}ja/cli.html"
+    blocks.append(url_block(en_cli, ja_cli, en_cli, cli_published_date))
+    blocks.append(url_block(en_cli, ja_cli, ja_cli, cli_published_date))
+
+    for rec in dist_records:
+        name = rec["name"]
+        pub_raw = rec["latest"].get("publishedAt")
+        pub_date = pub_raw[:10] if isinstance(pub_raw, str) and len(pub_raw) >= 10 else effective_date
+        en_ext = f"{site_base_url}en/extensions/{name}/"
+        ja_ext = f"{site_base_url}ja/extensions/{name}/"
+        blocks.append(url_block(en_ext, ja_ext, en_ext, pub_date))
+        blocks.append(url_block(en_ext, ja_ext, ja_ext, pub_date))
+
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "".join(blocks)
+        + "</urlset>\n"
+    )
+    return xml.encode("utf-8")
+
+
+def render_robots_txt(site_base_url: str) -> bytes:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {site_base_url}sitemap.xml\n".encode("utf-8")
+
+
+def _prepare_distribution_parts(
     record: dict,
     lang: str,
     ui: dict,
@@ -862,7 +1108,9 @@ def render_distribution_card(
     catalog_metadata: dict | None = None,
     external_direct_majors_by_ext: dict[str, list[int]] | None = None,
     tags_cfg: dict | None = None,
-) -> tuple[str, str]:
+    sub_heading_tag: str = "h4",
+    evidence_heading_tag: str = "h5",
+) -> dict:
     u = ui[lang]
     name = record["name"]
     display_name = record["displayName"]
@@ -1034,7 +1282,7 @@ def render_distribution_card(
     ]
     runtime_lis = "".join(f'<li class="runtime-item">{esc(x)}</li>' for x in runtime_items)
     runtime_html = (
-        f'<section class="runtime-section"><h4>{esc(u["runtime"])}</h4>'
+        f'<section class="runtime-section"><{sub_heading_tag}>{esc(u["runtime"])}</{sub_heading_tag}>'
         f'<ul class="runtime-list">{runtime_lis}</ul>'
         f"</section>"
     )
@@ -1044,7 +1292,7 @@ def render_distribution_card(
     cli_cmd = f".\\pgextwin.exe download {name} --source pgextwin --pg {cli_pg}"
     cli_cmd_html = (
         f'<section class="detail-cli-box">'
-        f'<h4>{esc(u["cliCommandHeading"])}</h4>'
+        f'<{sub_heading_tag}>{esc(u["cliCommandHeading"])}</{sub_heading_tag}>'
         f'<div class="code-with-copy">'
         f'<pre><code data-cli-cmd-ext="{esc(name)}">{esc(cli_cmd)}</code></pre>'
         f'<button class="copy-cmd-btn" type="button" data-copy-text="{esc(cli_cmd)}" data-cli-copy-ext="{esc(name)}">{esc(u["copyCommand"])}</button>'
@@ -1131,7 +1379,7 @@ def render_distribution_card(
             f'{up_major_html}'
             f'<div class="download-row">{dl_row}</div>'
             f'{checksum_html}'
-            f'<section class="evidence"><h5>{esc(u["supplyChainEvidence"])}</h5>{ev_body}</section>'
+            f'<section class="evidence"><{evidence_heading_tag}>{esc(u["supplyChainEvidence"])}</{evidence_heading_tag}>{ev_body}</section>'
             f'</div></details></li>'
         )
 
@@ -1192,40 +1440,108 @@ def render_distribution_card(
     actions_aria = format_template(u["projectLinksAria"], displayName=display_name)
 
     # Compact card face
-    pg_range_label = f"PG {format_major_ranges(majors_asc)}" if majors_asc else ""
+    pg_range_raw = format_major_ranges(majors_asc) if majors_asc else ""
+    pg_range_label = f"PG {pg_range_raw}" if pg_range_raw else ""
     archived_pill = f'<span class="meta-badge meta-badge--archived">{esc(u["archivedBadge"])}</span>' if is_archived else ""
     alias_html = render_upstream_alias_html(name, upstream_repo, u)
     pg_mini_badges = "".join(f'<span class="summary-pg" data-pg="{m}">PG {m}</span>' for m in majors_desc)
+    repo_short = upstream_repo.rsplit("/", 1)[-1] if "/" in upstream_repo else upstream_repo
+    search_parts = [name, display_name, record["description"], desc_plain, upstream_repo, repo_short, record["license"], *tag_labels_for_search]
+    search_text = "\n".join(dict.fromkeys(p for p in search_parts if p))
+
+    return {
+        "u": u,
+        "name": name,
+        "display_name": display_name,
+        "desc_html": desc_html,
+        "desc_plain": desc_plain,
+        "ext_tag_ids": ext_tag_ids,
+        "card_tag_buttons": card_tag_buttons,
+        "pg_range_raw": pg_range_raw,
+        "pg_range_label": pg_range_label,
+        "archived_pill": archived_pill,
+        "alias_html": alias_html,
+        "pg_mini_badges": pg_mini_badges,
+        "preload_chip": preload_chip,
+        "dialog_fact_pills": dialog_fact_pills,
+        "table_rows": table_rows,
+        "cli_cmd_html": cli_cmd_html,
+        "pg_items": pg_items,
+        "meta_html": meta_html,
+        "runtime_html": runtime_html,
+        "actions_aria": actions_aria,
+        "actions_links": actions_links,
+        "scenario_items": scenario_items,
+        "cov_rows": cov_rows,
+        "cap_src_link": cap_src_link,
+        "search_text": search_text,
+    }
+
+
+def render_distribution_card(
+    record: dict,
+    lang: str,
+    ui: dict,
+    descriptions_i18n: dict,
+    scenarios_i18n: dict,
+    pg_lifecycle: dict[str, dict],
+    effective_date: str,
+    *,
+    catalog_metadata: dict | None = None,
+    external_direct_majors_by_ext: dict[str, list[int]] | None = None,
+    tags_cfg: dict | None = None,
+) -> tuple[str, str]:
+    p = _prepare_distribution_parts(
+        record,
+        lang,
+        ui,
+        descriptions_i18n,
+        scenarios_i18n,
+        pg_lifecycle,
+        effective_date,
+        catalog_metadata=catalog_metadata,
+        external_direct_majors_by_ext=external_direct_majors_by_ext,
+        tags_cfg=tags_cfg,
+        sub_heading_tag="h4",
+        evidence_heading_tag="h5",
+    )
+    u = p["u"]
+    name = p["name"]
+    display_name = p["display_name"]
+    permalink_aria = format_template(u["extensionPageLinkAria"], displayName=display_name)
 
     card_html = (
         f'<article class="extension-card" data-extension="{esc(name)}" data-display-name="{esc(display_name)}" '
-        f'data-tags="{esc(",".join(ext_tag_ids))}" data-pg-range="{esc(pg_range_label)}">'
+        f'data-tags="{esc(",".join(p["ext_tag_ids"]))}" data-pg-range="{esc(p["pg_range_label"])}">'
         f'<div class="card-face">'
         f'<div class="card-head">'
-        f'<h3 class="extension-title">{esc(display_name)}{alias_html}</h3>'
-        f'{archived_pill}'
+        f'<h3 class="extension-title">{esc(display_name)}{p["alias_html"]}</h3>'
+        f'{p["archived_pill"]}'
         f'</div>'
-        f'<p class="extension-description">{desc_html}</p>'
-        + (f'<div class="card-tags">{"".join(card_tag_buttons)}</div>' if card_tag_buttons else "")
+        f'<p class="extension-description">{p["desc_html"]}</p>'
+        + (f'<div class="card-tags">{"".join(p["card_tag_buttons"])}</div>' if p["card_tag_buttons"] else "")
         + f'<div class="card-quick-meta">'
-        f'<span class="card-pg-range" title="{esc(pg_range_label)}">{esc(pg_range_label)}</span>'
+        f'<span class="card-pg-range" title="{esc(p["pg_range_label"])}">{esc(p["pg_range_label"])}</span>'
         f'<span class="card-license">{esc(record["license"])}</span>'
-        f'{preload_chip}'
+        f'{p["preload_chip"]}'
         f'</div>'
         f'<div class="card-footer">'
         f'<span class="card-quick-dl" data-quick-dl></span>'
+        f'<div class="card-footer-actions">'
+        f'<a class="inline-link card-permalink" href="./extensions/{esc(name)}/" aria-label="{esc(permalink_aria)}">{esc(u["extensionPageLink"])}</a>'
         f'<button type="button" class="btn-card-open" data-open-extension="{esc(name)}">{esc(u["openDetails"])}</button>'
+        f'</div>'
         f'</div>'
         f'</div>'
         f'<details class="extension-collapse" id="extension-{esc(name)}">'
         f'<summary class="extension-summary">'
-        f'<span class="extension-summary-badges">{pg_mini_badges}</span>'
+        f'<span class="extension-summary-badges">{p["pg_mini_badges"]}</span>'
         f'<span class="summary-affordance">{esc(u["viewDownloads"])}</span>'
         f'</summary>'
         f'<div class="extension-details-body" data-dialog-title="{esc(display_name)}">'
         f'<div class="detail-lead">'
-        f'<p class="detail-desc">{desc_html}</p>'
-        f'<div class="dialog-fact-pills">{"".join(dialog_fact_pills)}</div>'
+        f'<p class="detail-desc">{p["desc_html"]}</p>'
+        f'<div class="dialog-fact-pills">{"".join(p["dialog_fact_pills"])}</div>'
         f'</div>'
         f'<div class="detail-panel" data-panel="downloads">'
         f'<section class="binary-section"><h4>{esc(u["originalWindowsBinaries"])}</h4>'
@@ -1234,33 +1550,211 @@ def render_distribution_card(
         f'<thead><tr><th scope="col">{esc(u["colPostgresql"])}</th>'
         f'<th scope="col">{esc(u["colOriginalZip"])}</th>'
         f'<th scope="col">{esc(u["colSupportingArtifacts"])}</th></tr></thead>'
-        f'<tbody>{"".join(table_rows)}</tbody></table></div>'
+        f'<tbody>{"".join(p["table_rows"])}</tbody></table></div>'
         f'<p class="binary-hint">{esc(u["binaryHint"])}</p></section>'
-        f'{cli_cmd_html}'
+        f'{p["cli_cmd_html"]}'
         f'<h4 class="pg-heading">{esc(u["postgresqlBinaries"])}</h4>'
-        f'<ul class="pg-list">{"".join(pg_items)}</ul>'
+        f'<ul class="pg-list">{"".join(p["pg_items"])}</ul>'
         f'</div>'
         f'<div class="detail-panel" data-panel="metadata">'
-        f'<header class="extension-header"><h3>{esc(display_name)}{alias_html}</h3><p>{desc_html}</p></header>'
+        f'<header class="extension-header"><h3>{esc(display_name)}{p["alias_html"]}</h3><p>{p["desc_html"]}</p></header>'
         f'<h4 class="visually-hidden">{esc(u["overview"])}</h4>'
-        f'<dl class="meta">{meta_html}</dl>'
-        f'{runtime_html}'
-        f'<nav class="card-actions" aria-label="{esc(actions_aria)}">{"".join(actions_links)}</nav>'
+        f'<dl class="meta">{p["meta_html"]}</dl>'
+        f'{p["runtime_html"]}'
+        f'<nav class="card-actions" aria-label="{esc(p["actions_aria"])}">{"".join(p["actions_links"])}</nav>'
         f'</div>'
         f'<div class="detail-panel" data-panel="ci">'
         f'<div class="capabilities-body">'
         f'<h5>{esc(u["testedCapabilities"])}</h5>'
-        f'<ul class="scenario-list">{"".join(scenario_items)}</ul>'
+        f'<ul class="scenario-list">{"".join(p["scenario_items"])}</ul>'
         f'<h5>{esc(u["ciCoverage"])}</h5>'
-        f'<dl class="coverage-list">{"".join(cov_rows)}</dl>'
-        f'<p class="capability-source">{esc(u["capabilitySourcePrefix"])}{cap_src_link}</p>'
+        f'<dl class="coverage-list">{"".join(p["cov_rows"])}</dl>'
+        f'<p class="capability-source">{esc(u["capabilitySourcePrefix"])}{p["cap_src_link"]}</p>'
         f'</div></div>'
         f'</div></details></article>'
     )
-    repo_short = upstream_repo.rsplit("/", 1)[-1] if "/" in upstream_repo else upstream_repo
-    search_parts = [name, display_name, record["description"], desc_plain, upstream_repo, repo_short, record["license"], *tag_labels_for_search]
-    search_text = "\n".join(dict.fromkeys(p for p in search_parts if p))
-    return card_html, search_text
+    return card_html, p["search_text"]
+
+
+def render_extension_page(
+    *,
+    record: dict,
+    lang: str,
+    template_text: str,
+    site_base_url: str,
+    effective_date: str,
+    ui: dict,
+    cli_meta: dict,
+    cli_content: dict,
+    descriptions_i18n: dict,
+    scenarios_i18n: dict,
+    pg_lifecycle: dict[str, dict],
+    dist_records: list[dict],
+    catalog_metadata: dict | None = None,
+    external_direct_majors_by_ext: dict[str, list[int]] | None = None,
+    tags_cfg: dict | None = None,
+) -> str:
+    p = _prepare_distribution_parts(
+        record,
+        lang,
+        ui,
+        descriptions_i18n,
+        scenarios_i18n,
+        pg_lifecycle,
+        effective_date,
+        catalog_metadata=catalog_metadata,
+        external_direct_majors_by_ext=external_direct_majors_by_ext,
+        tags_cfg=tags_cfg,
+        sub_heading_tag="h3",
+        evidence_heading_tag="h4",
+    )
+    u = p["u"]
+    name = p["name"]
+    display_name = p["display_name"]
+    other_lang = "ja" if lang == "en" else "en"
+    lang_nav = (
+        f'<a href="../../../{lang}/extensions/{esc(name)}/" lang="{lang}" aria-current="page">{esc(u["languageName"])}</a>'
+        f'<a href="../../../{other_lang}/extensions/{esc(name)}/" lang="{other_lang}">{esc(u["otherLanguageName"])}</a>'
+    )
+    alias = upstream_short_alias(name, record["upstream"]["repository"])
+    if alias:
+        name_with_upstream = f"{display_name}（上流: {alias}）" if lang == "ja" else f"{display_name} ({alias})"
+    else:
+        name_with_upstream = display_name
+    pg_range = p["pg_range_raw"] or "15–19"
+    page_title = format_template(
+        u["extensionPageTitleTemplate"],
+        nameWithUpstream=name_with_upstream,
+        pgRange=pg_range,
+    )
+    meta_desc = truncate_meta_description(
+        format_template(
+            u["extensionPageMetaTemplate"],
+            nameWithUpstream=name_with_upstream,
+            pgRange=pg_range,
+            description=p["desc_plain"],
+        ),
+        max_len=155 if lang == "en" else 130,
+    )
+    canonical_url = f"{site_base_url}{lang}/extensions/{name}/"
+    en_url = f"{site_base_url}en/extensions/{name}/"
+    ja_url = f"{site_base_url}ja/extensions/{name}/"
+    og_loc, og_alt = og_locales(lang)
+
+    facts_parts: list[str] = []
+    if p["pg_range_label"]:
+        facts_parts.append(f'<span class="card-pg-range">{esc(p["pg_range_label"])}</span>')
+    facts_parts.extend(p["dialog_fact_pills"])
+    if p["preload_chip"]:
+        facts_parts.append(p["preload_chip"])
+
+    # Related extensions sharing at least one purpose tag (deterministic order)
+    my_tags = set(p["ext_tag_ids"])
+    ext_tags_map = (tags_cfg or {}).get("extensions", {})
+    related_cards: list[str] = []
+    if my_tags:
+        for other in dist_records:
+            oname = other["name"]
+            if oname == name:
+                continue
+            otags = set(ext_tags_map.get(oname, []))
+            if not (my_tags & otags):
+                continue
+            odesc_entry = descriptions_i18n.get(f"{oname}.distribution")
+            ostable_ja = (
+                odesc_entry["ja"]
+                if odesc_entry and odesc_entry.get("sourceEn") == other["description"]
+                else None
+            )
+            _, odesc_plain = render_localized_text(
+                other["description"], lang, u, stable_ja=ostable_ja, pending_badge=False
+            )
+            oalias = upstream_short_alias(oname, other["upstream"]["repository"])
+            otitle = other["displayName"] + (f" ({oalias})" if oalias else "")
+            related_cards.append(
+                f'<a class="related-ext-card" href="../{esc(oname)}/">'
+                f'<span class="related-ext-name">{esc(otitle)}</span>'
+                f'<span class="related-ext-desc">{esc(truncate_meta_description(odesc_plain, 95))}</span>'
+                f'</a>'
+            )
+            if len(related_cards) >= 6:
+                break
+
+    related_section_html = ""
+    if related_cards:
+        related_section_html = (
+            f'<section class="ext-page-section" aria-labelledby="related-heading">'
+            f'<h2 id="related-heading">{esc(u["relatedExtensionsHeading"])}</h2>'
+            f'<div class="related-extensions-grid">{"".join(related_cards)}</div>'
+            f'</section>'
+        )
+
+    version = cli_meta["version"]
+    return render_template(
+        template_text,
+        {
+            "lang": lang,
+            "effectiveDate": effective_date,
+            "metaDescription": esc(meta_desc),
+            "pageTitle": esc(page_title),
+            "canonicalUrl": esc(canonical_url),
+            "enUrl": esc(en_url),
+            "jaUrl": esc(ja_url),
+            "siteBaseUrl": esc(site_base_url),
+            "ogLocale": og_loc,
+            "ogLocaleAlternate": og_alt,
+            "ogImageAlt": esc(u["ogImageAlt"]),
+            "jsonLdHtml": build_extension_json_ld(lang, site_base_url, record, p["desc_plain"], pg_range, u),
+            "skipToDownloads": esc(u["skipToDownloads"]),
+            "heroEyebrow": esc(u["heroEyebrow"]),
+            "navMainAria": esc(u["navMainAria"]),
+            "navCatalogTab": esc(u["navCatalogTab"]),
+            "navCliTab": esc(u["navCliTab"]),
+            "cliVersion": esc(version),
+            "navLanguageLabel": esc(u["navLanguageLabel"]),
+            "languageNavHtml": lang_nav,
+            "themeToggleLabel": esc(u["themeToggleLabel"]),
+            "breadcrumbAria": esc(u["breadcrumbAria"]),
+            "displayName": esc(display_name),
+            "h1Html": f'{esc(display_name)}{p["alias_html"]}',
+            "descHtml": p["desc_html"],
+            "factsHtml": "".join(facts_parts),
+            "jumpNavAria": esc(u["jumpNavAria"]),
+            "jumpBrowseDownloads": esc(u["jumpBrowseDownloads"]),
+            "tabMetadata": esc(u["tabMetadata"]),
+            "tabCi": esc(u["tabCi"]),
+            "jumpCliLabel": esc(format_template(u["jumpCliLabel"], version=version)),
+            "originalWindowsBinaries": esc(u["originalWindowsBinaries"]),
+            "binaryIntro": esc(u["binaryIntro"]),
+            "colPostgresql": esc(u["colPostgresql"]),
+            "colOriginalZip": esc(u["colOriginalZip"]),
+            "colSupportingArtifacts": esc(u["colSupportingArtifacts"]),
+            "tableRowsHtml": "".join(p["table_rows"]),
+            "binaryHint": esc(u["binaryHint"]),
+            "cliCmdHtml": p["cli_cmd_html"],
+            "postgresqlBinaries": esc(u["postgresqlBinaries"]),
+            "pgItemsHtml": "".join(p["pg_items"]),
+            "metaHtml": p["meta_html"],
+            "runtimeHtml": p["runtime_html"],
+            "actionsAria": esc(p["actions_aria"]),
+            "actionsLinksHtml": "".join(p["actions_links"]),
+            "ciVerifiesSummary": esc(u["ciVerifiesSummary"]),
+            "testedCapabilities": esc(u["testedCapabilities"]),
+            "scenarioItemsHtml": "".join(p["scenario_items"]),
+            "ciCoverage": esc(u["ciCoverage"]),
+            "covRowsHtml": "".join(p["cov_rows"]),
+            "capabilitySourcePrefix": esc(u["capabilitySourcePrefix"]),
+            "capSrcLinkHtml": p["cap_src_link"],
+            "relatedSectionHtml": related_section_html,
+            "backToCatalog": esc(cli_content["cliPage"][lang]["backToCatalog"]),
+            "footerGithub": esc(u["footerGithub"]),
+            "footerBuild": esc(u["footerBuild"]),
+            "footerCatalog": esc(u["footerCatalog"]),
+            "footerCli": esc(u["footerCli"]),
+            "releaseLimitationsTitle": esc(u["releaseLimitationsTitle"]),
+            "releaseLimitationsBody": esc(u["releaseLimitationsBody"]),
+        },
+    )
 
 
 def landscape_roadmap_text(record: dict, u: dict) -> str:
@@ -1826,6 +2320,7 @@ def render_home_page(
     extensions_html: str,
     ext_count: int,
     not_included_section_html: str,
+    dist_records: list[dict] | None = None,
     tags_cfg: dict | None = None,
     tag_counts: dict[str, int] | None = None,
     metadata_collected_date: str | None = None,
@@ -1904,6 +2399,9 @@ def render_home_page(
     p_attr = ' lang="ja"' if lang == "ja" else ""
     lifecycle_notice_html = f"<p{p_attr}>{esc(notice_text)}</p>"
 
+    og_loc, og_alt = og_locales(lang)
+    home_json_ld = build_home_json_ld(lang, site_base_url, ui, dist_records or [])
+
     return render_template(
         template_text,
         {
@@ -1913,6 +2411,10 @@ def render_home_page(
             "metaDescription": esc(u["homeMetaDescription"]),
             "title": esc(u["homeTitle"]),
             "siteBaseUrl": esc(site_base_url),
+            "ogLocale": og_loc,
+            "ogLocaleAlternate": og_alt,
+            "ogImageAlt": esc(u["ogImageAlt"]),
+            "jsonLdHtml": home_json_ld,
             "skipToDownloads": esc(u["skipToDownloads"]),
             "navMainAria": esc(u["navMainAria"]),
             "navCatalogTab": esc(u["navCatalogTab"]),
@@ -1981,10 +2483,12 @@ def render_home_page(
             "aboutHeading": esc(u["aboutHeading"]),
             "aboutBody": esc(u["aboutBody"]),
             "footerGithub": esc(u["footerGithub"]),
+            "footerBuild": esc(u["footerBuild"]),
             "footerCatalog": esc(u["footerCatalog"]),
             "footerCli": esc(u["footerCli"]),
             "releaseLimitationsTitle": esc(u["releaseLimitationsTitle"]),
             "releaseLimitationsBody": esc(u["releaseLimitationsBody"]),
+            "detailDialogDefaultTitle": esc(u["detailDialogDefaultTitle"]),
             "prevExtension": esc(u["prevExtension"]),
             "nextExtension": esc(u["nextExtension"]),
             "closeDialogAria": esc(u["closeDialogAria"]),
@@ -2083,6 +2587,9 @@ def render_cli_page(
     landscape_status_text = format_template(u["landscapeStatusTemplate"], count=landscape_count)
     landscape_count_text = format_template(u["landscapeCountTemplate"], shown=landscape_count, total=landscape_count)
 
+    og_loc, og_alt = og_locales(lang)
+    cli_json_ld = build_cli_json_ld(lang, site_base_url, cli_meta, cli_content)
+
     return render_template(
         template_text,
         {
@@ -2092,6 +2599,10 @@ def render_cli_page(
             "metaDescription": esc(format_template(c["metaDescription"], version=version)),
             "pageTitle": esc(format_template(c["pageTitle"], version=version)),
             "siteBaseUrl": esc(site_base_url),
+            "ogLocale": og_loc,
+            "ogLocaleAlternate": og_alt,
+            "ogImageAlt": esc(u["ogImageAlt"]),
+            "jsonLdHtml": cli_json_ld,
             "skipLink": esc(c["skipLink"]),
             "navMainAria": esc(u["navMainAria"]),
             "navCatalogTab": esc(u["navCatalogTab"]),
@@ -2173,7 +2684,9 @@ def render_cli_page(
             "releaseNotesBodyHtml": release_notes_html,
             "backToCatalog": esc(c["backToCatalog"]),
             "footerGithub": esc(u["footerGithub"]),
+            "footerBuild": esc(u["footerBuild"]),
             "footerCatalog": esc(u["footerCatalog"]),
+            "detailDialogDefaultTitle": esc(u["detailDialogDefaultTitle"]),
             "prevExtension": esc(u["prevExtension"]),
             "nextExtension": esc(u["nextExtension"]),
             "closeDialogAria": esc(u["closeDialogAria"]),
@@ -2399,6 +2912,7 @@ def build_site(
     redirect_tpl = (tpl_dir / "redirect.html").read_text(encoding="utf-8")
     home_tpl = (tpl_dir / "home.html").read_text(encoding="utf-8")
     cli_tpl = (tpl_dir / "cli.html").read_text(encoding="utf-8")
+    extension_tpl = (tpl_dir / "extension.html").read_text(encoding="utf-8")
 
     # Stage everything in a temporary directory first so failures leave existing output untouched
     output_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -2415,6 +2929,8 @@ def build_site(
         record_file(filters_filename, filters_bytes)
         record_file("styles.css", (assets_dir / "styles.css").read_bytes())
         record_file("site.js", (assets_dir / "site.js").read_bytes())
+        record_file("favicon.svg", (assets_dir / "favicon.svg").read_bytes())
+        record_file("og-card.png", (assets_dir / "og-card.png").read_bytes())
         record_file("index.html", render_template(redirect_tpl, {"siteBaseUrl": esc(site_base_url)}).encode("utf-8"))
 
         for lang in ("en", "ja"):
@@ -2435,6 +2951,7 @@ def build_site(
                 extensions_html="\n        ".join(rendered_ext_cards[lang]),
                 ext_count=len(dist_records),
                 not_included_section_html=not_included_html,
+                dist_records=dist_records,
                 tags_cfg=tags_cfg,
                 tag_counts=tag_counts,
                 metadata_collected_date=metadata_collected_date,
@@ -2460,6 +2977,32 @@ def build_site(
                 metadata_collected_date=metadata_collected_date,
             )
             record_file(f"{lang}/cli.html", cli_html.encode("utf-8"))
+
+            for rec in dist_records:
+                ext_page_html = render_extension_page(
+                    record=rec,
+                    lang=lang,
+                    template_text=extension_tpl,
+                    site_base_url=site_base_url,
+                    effective_date=eff_date,
+                    ui=ui,
+                    cli_meta=cli_meta,
+                    cli_content=cli_content,
+                    descriptions_i18n=descriptions_i18n,
+                    scenarios_i18n=scenarios_i18n,
+                    pg_lifecycle=pg_lifecycle,
+                    dist_records=dist_records,
+                    catalog_metadata=catalog_metadata,
+                    external_direct_majors_by_ext=external_direct_majors_by_ext,
+                    tags_cfg=tags_cfg,
+                )
+                record_file(f"{lang}/extensions/{rec['name']}/index.html", ext_page_html.encode("utf-8"))
+
+        record_file(
+            "sitemap.xml",
+            render_sitemap_xml(site_base_url, dist_records, eff_date, cli_meta["publishedDateUtc"]),
+        )
+        record_file("robots.txt", render_robots_txt(site_base_url))
 
         cli_meta_bytes = (json.dumps(cli_meta, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         record_file("cli-release-metadata.json", cli_meta_bytes)
@@ -2507,6 +3050,7 @@ def build_site(
             ),
             "counts": {
                 "distributedExtensions": len(dist_records),
+                "extensionPages": len(dist_records) * 2,
                 "landscapeRegistry": len(landscape_registry),
                 "landscapeDisplayed": len(browse_records),
                 "externalDirectRecords": len(direct_records),

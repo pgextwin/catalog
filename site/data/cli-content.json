@@ -38,11 +38,11 @@
   },
   "cliPage": {
     "en": {
-      "metaDescription": "Download PostgreSQL extensions, tools, and drivers for Windows x64. CLI v{version} download, command usage, and SHA-256 verification.",
-      "pageTitle": "pgextwin — Windows CLI v{version}",
+      "metaDescription": "Download PostgreSQL 15–19 extensions, PostGIS/pgRouting bundles, oracle_fdw, PgBouncer, and psqlODBC on Windows x64 with pgextwin CLI v{version} and SHA-256 verification.",
+      "pageTitle": "pgextwin CLI v{version} — Download PostgreSQL Extensions for Windows",
       "skipLink": "Skip to CLI download",
       "eyebrow": "pgextwin CLI",
-      "h1": "Windows CLI v{version}",
+      "h1": "PostgreSQL Extensions Windows CLI v{version}",
       "lead": "Download PostgreSQL extension ZIPs on Windows, now including spatial bundles, tools, and drivers. Downloading also works on machines without PostgreSQL installed.",
       "heroDescriptionHtml": "Browse what is available with <code>list</code> and <code>search</code>, fetch one item by name with <code>download</code>, or take a whole selection with <code>download-all</code>. Set <code>--pg</code> to your PostgreSQL major version.",
       "navAriaLabel": "CLI navigation",
@@ -177,11 +177,11 @@
       "backToCatalog": "Back to catalog"
     },
     "ja": {
-      "metaDescription": "PostgreSQL拡張機能・ツール・ドライバをWindows x64でダウンロード。CLI v{version}のダウンロード、コマンド例、SHA-256照合方法。",
-      "pageTitle": "pgextwin — Windows CLI v{version}",
+      "metaDescription": "PostgreSQL 15〜19向け拡張機能・PostGIS/pgRouting・oracle_fdw・PgBouncer・psqlODBCをWindows x64で一括取得。pgextwin CLI v{version}の使い方とSHA-256照合。",
+      "pageTitle": "pgextwin — PostgreSQL拡張機能 Windows CLI v{version}",
       "skipLink": "CLIのダウンロードへ",
       "eyebrow": "pgextwin CLI",
-      "h1": "Windows CLI v{version}",
+      "h1": "PostgreSQL拡張機能 Windows CLI v{version}",
       "lead": "PostgreSQL拡張機能のZIPに加えて、空間拡張・ツール・ドライバもWindowsでダウンロードできます。PostgreSQLが入っていない環境でも、ダウンロードだけなら使えます。",
       "heroDescriptionHtml": "<code>list</code>や<code>search</code>で対象を探し、<code>download</code>で名前を指定して取得できます。まとめて取得する場合は<code>download-all</code>を使います。<code>--pg</code>でお使いのPostgreSQLのメジャーバージョンを指定してください。",
       "navAriaLabel": "ページ内ナビゲーション",
