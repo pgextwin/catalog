@@ -26,7 +26,7 @@ public sealed class PinnedBrowserDownloader : IDisposable
             UseCookies = false,
             AutomaticDecompression = DecompressionMethods.None
         }, disposeHandler: true) { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("pgextwin-cli-frozen-browser/0.8.0");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("pgextwin-cli-frozen-browser/0.8.1");
     }
 
     public async Task<DownloadReceipt> DownloadAsync(ReleasePins pin,

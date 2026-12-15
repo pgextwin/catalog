@@ -21,7 +21,7 @@ pgextwin の拡張機能名は、上流リポジトリ名ではなく PostgreSQL
 
 ## Windows CLIでパッケージを取得する
 
-Windows CLI v0.8.0では、統一署名付きカタログフィードv4を使い、PostgreSQLが入っていないPCでも拡張機能、空間拡張バンドル（PostGIS／pgRouting）、ツール（PgBouncer）、ドライバー（psqlODBC）を検索して取得できます。
+Windows CLI v0.8.1（Native AOT 単一バイナリ）では、統一署名付きカタログフィードv4を使い、PostgreSQLが入っていないPCでも拡張機能、空間拡張バンドル（PostGIS／pgRouting）、ツール（PgBouncer）、ドライバー（psqlODBC）を検索して取得できます。
 
 - **一括取得（おすすめ）**: `pgextwin download-all --pg 18` で PostgreSQL 18 対応の pgextwin 配布拡張機能 ZIP をまとめて取得できます（全対応バージョンは `--pg all`）。外部提供元の拡張機能 ZIP をまとめて取得する場合は `pgextwin download-all --source external --pg 18 --category extensions` を使います。
 - **個別取得・バージョン指定**: 外部提供元のパッケージは `pgextwin download oracle_fdw --pg 18`（バージョン指定は `--version 2.9.0` を追加）や `pgextwin download postgis --pg 19`、pgextwin 配布の個別拡張機能は `pgextwin download vector --source pgextwin --pg 18` で取得できます。

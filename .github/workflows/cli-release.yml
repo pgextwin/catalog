@@ -231,7 +231,9 @@ jobs:
 
           Once the PostgreSQL 19 OSGeo bundle (PostGIS 3.7.0 and pgRouting 4.0.1) is added to the Catalog, listing or downloading external extensions and spatial bundles requires CLI v0.5.0 or later. After the switch, v0.4.0 fails to read the external catalog even with ``--pg 18``. Tool and driver downloads without an explicit category are also affected. Update ``pgextwin.exe`` before the switch and confirm with ``pgextwin --version``. Once the bundle is listed, ``pgextwin download postgis --pg 19`` and ``pgextwin download pgrouting --pg 19`` both get the same ZIP.
 
-          CLI v0.8.0 consumes the unified signed pgextwin Catalog feed v4 (``pgextwin-signed-catalog-feed/v4``), supporting all origins (central, legacy, external, standalone), partial PostgreSQL cohorts (such as ``pg_textsearch`` PG17-19 and ``timescaledb`` PG16-18), generic HTTPS pin verification, and ``--source`` filtering across ``list``, ``search``, ``download``, and ``download-all``. Older CLI versions (v0.7.0 and earlier) cannot read the v4 feed. Update ``pgextwin.exe`` and confirm with ``pgextwin --version``. For example, ``pgextwin download hypopg --source pgextwin --pg 15 --version 1.4.4`` selects HypoPG 1.4.4 for PostgreSQL 15.
+          CLI v0.8.1 is compiled with .NET 11 Native AOT (``PublishAot=true``, ``OptimizationPreference=Size``, ``InvariantGlobalization=true``; PR #668), delivering a smaller self-contained Windows x64 ``pgextwin.exe`` binary with faster startup while preserving full unified signed Catalog feed v4 compatibility.
+
+          CLI v0.8.0+ consumes the unified signed pgextwin Catalog feed v4 (``pgextwin-signed-catalog-feed/v4``), supporting all origins (central, legacy, external, standalone), partial PostgreSQL cohorts (such as ``pg_textsearch`` PG17-19 and ``timescaledb`` PG16-18), generic HTTPS pin verification, and ``--source`` filtering across ``list``, ``search``, ``download``, and ``download-all``. Older CLI versions (v0.7.0 and earlier) cannot read the v4 feed. Update ``pgextwin.exe`` and confirm with ``pgextwin --version``. For example, ``pgextwin download hypopg --source pgextwin --pg 15 --version 1.4.4`` selects HypoPG 1.4.4 for PostgreSQL 15.
 
           ``download-all --pg 18`` uses the signed pgextwin feed. ``verify external`` checks separately obtained ZIPs against a local review ledger.
 
@@ -241,7 +243,9 @@ jobs:
 
           PostgreSQL 19 向けの OSGeo バンドル（PostGIS 3.7.0、pgRouting 4.0.1）がカタログに登録されると、外部拡張・空間バンドルの一覧表示や取得には CLI v0.5.0 以降が必要になります。切替後は v0.4.0 で ``--pg 18`` を指定しても、外部カタログの読み込みに失敗します。カテゴリを省略したツール・ドライバーの取得も対象です。切替前に ``pgextwin.exe`` を更新し、``pgextwin --version`` で確認してください。登録後は ``pgextwin download postgis --pg 19`` と ``pgextwin download pgrouting --pg 19`` のどちらでも同じ ZIP を取得できます。
 
-          CLI v0.8.0 は統一署名済み pgextwin Catalog フィード v4（``pgextwin-signed-catalog-feed/v4``）に対応し、全 origin（central / legacy / external / standalone）、部分コホート（``pg_textsearch`` PG17-19 や ``timescaledb`` PG16-18 など）、汎用 HTTPS ピン検証、および ``list`` / ``search`` / ``download`` / ``download-all`` の ``--source`` フィルタをサポートします。旧版の CLI（v0.7.0 以前）は v4 フィードを読み取れません。``pgextwin.exe`` を更新し、``pgextwin --version`` で確認してください。たとえば ``pgextwin download hypopg --source pgextwin --pg 15 --version 1.4.4`` で PostgreSQL 15 向けの HypoPG 1.4.4 を取得できます。
+          CLI v0.8.1 では .NET 11 Native AOT（``PublishAot=true`` / ``OptimizationPreference=Size`` / ``InvariantGlobalization=true``、PR #668）を有効化し、統一署名済み Catalog フィード v4 との互換性を維持したまま、単一バイナリ ``pgextwin.exe`` のサイズ削減と起動高速化を実現しました。
+
+          CLI v0.8.0 以降は統一署名済み pgextwin Catalog フィード v4（``pgextwin-signed-catalog-feed/v4``）に対応し、全 origin（central / legacy / external / standalone）、部分コホート（``pg_textsearch`` PG17-19 や ``timescaledb`` PG16-18 など）、汎用 HTTPS ピン検証、および ``list`` / ``search`` / ``download`` / ``download-all`` の ``--source`` フィルタをサポートします。旧版の CLI（v0.7.0 以前）は v4 フィードを読み取れません。``pgextwin.exe`` を更新し、``pgextwin --version`` で確認してください。たとえば ``pgextwin download hypopg --source pgextwin --pg 15 --version 1.4.4`` で PostgreSQL 15 向けの HypoPG 1.4.4 を取得できます。
 
           ``download-all --pg 18`` は署名付きpgextwinフィードを使います。``verify external`` は、別途取得したZIPをローカルの確認用台帳と照合します。
           "@ | Set-Content $notes -Encoding utf8
