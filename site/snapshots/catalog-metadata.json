@@ -262,10 +262,10 @@
       "archived": false
     },
     "pgq/pgq": {
-      "latestReleaseTag": "v3.5.2",
-      "latestReleaseDate": "2026-07-09",
+      "latestReleaseTag": "v3.5.3",
+      "latestReleaseDate": "2026-12-14",
       "latestReleaseKind": "release",
-      "lastCommitDate": "2026-07-09",
+      "lastCommitDate": "2026-12-14",
       "archived": false
     },
     "pgroonga/pgroonga": {
@@ -798,13 +798,13 @@
       }
     },
     "pgq": {
-      "releaseTag": "pgq/v3.5.2-windows.1",
+      "releaseTag": "pgq/v3.5.3-windows.1",
       "assets": {
-        "pgq-v3.5.2-pg15-windows-x64.zip": 237632,
-        "pgq-v3.5.2-pg16-windows-x64.zip": 237612,
-        "pgq-v3.5.2-pg17-windows-x64.zip": 237615,
-        "pgq-v3.5.2-pg18-windows-x64.zip": 238068,
-        "pgq-v3.5.2-pg19-windows-x64.zip": 238046
+        "pgq-v3.5.3-pg15-windows-x64.zip": 256667,
+        "pgq-v3.5.3-pg16-windows-x64.zip": 256648,
+        "pgq-v3.5.3-pg17-windows-x64.zip": 256650,
+        "pgq-v3.5.3-pg18-windows-x64.zip": 257105,
+        "pgq-v3.5.3-pg19-windows-x64.zip": 257088
       }
     },
     "pgtap": {
