@@ -1,0 +1,58 @@
+{
+  "id": 482756409,
+  "tag_name": "cli-v0.8.1",
+  "name": "pgextwin CLI v0.8.1",
+  "html_url": "https://github.com/pgextwin/catalog/releases/tag/cli-v0.8.1",
+  "published_at": "2026-12-15T06:11:45Z",
+  "prerelease": true,
+  "draft": false,
+  "target_commitish": "2c94f07cee992c208c25ffc1c936fd655a09ce35",
+  "tagCommit": "2c94f07cee992c208c25ffc1c936fd655a09ce35",
+  "assets": [
+    {
+      "id": 883615616,
+      "name": "DOTNET-LICENSE.txt",
+      "size": 1139,
+      "digest": "sha256:d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+      "browser_download_url": "https://github.com/pgextwin/catalog/releases/download/cli-v0.8.1/DOTNET-LICENSE.txt",
+      "content_type": "application/octet-stream",
+      "state": "uploaded"
+    },
+    {
+      "id": 883615644,
+      "name": "DOTNET-THIRD-PARTY-NOTICES.txt",
+      "size": 93617,
+      "digest": "sha256:e3a241a6cf35167d82bf7e081de9641c59d10d2dbd8824409817bed31980d407",
+      "browser_download_url": "https://github.com/pgextwin/catalog/releases/download/cli-v0.8.1/DOTNET-THIRD-PARTY-NOTICES.txt",
+      "content_type": "application/octet-stream",
+      "state": "uploaded"
+    },
+    {
+      "id": 883615674,
+      "name": "pgextwin.exe",
+      "size": 10376704,
+      "digest": "sha256:e4870867d748262792b6fe12f254e64e94ddfb86bec4abfdf95a47abb5fc9f27",
+      "browser_download_url": "https://github.com/pgextwin/catalog/releases/download/cli-v0.8.1/pgextwin.exe",
+      "content_type": "application/octet-stream",
+      "state": "uploaded"
+    },
+    {
+      "id": 883615747,
+      "name": "pgextwin.spdx.json",
+      "size": 2619,
+      "digest": "sha256:2d6998743e7611c87f24fe3c25e9746f7e6fcef0eed86bf00cc4f80c9206ab05",
+      "browser_download_url": "https://github.com/pgextwin/catalog/releases/download/cli-v0.8.1/pgextwin.spdx.json",
+      "content_type": "application/octet-stream",
+      "state": "uploaded"
+    },
+    {
+      "id": 883615775,
+      "name": "SHA256SUMS.txt",
+      "size": 350,
+      "digest": "sha256:f0515c271747f9cb6d4bdf29ad8373881069bb8184933aad9b3ea6d7ca43896b",
+      "browser_download_url": "https://github.com/pgextwin/catalog/releases/download/cli-v0.8.1/SHA256SUMS.txt",
+      "content_type": "application/octet-stream",
+      "state": "uploaded"
+    }
+  ]
+}

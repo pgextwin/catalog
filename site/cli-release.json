@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "repository": "pgextwin/catalog",
-  "tag": "cli-v0.8.0",
-  "expectedReleaseId": 479601264,
-  "expectedTagCommit": "3c4526c1c4ccb58850064fe1d7a02c7c979b8fc2",
-  "snapshotPath": "site/snapshots/cli-v0.8.0-release.json",
-  "snapshotSha256": "1ff245dc5307269fbd0778c35e20c52bf488c4d4dc3fe1c393df2bb1342d9575",
+  "tag": "cli-v0.8.1",
+  "expectedReleaseId": 482756409,
+  "expectedTagCommit": "2c94f07cee992c208c25ffc1c936fd655a09ce35",
+  "snapshotPath": "site/snapshots/cli-v0.8.1-release.json",
+  "snapshotSha256": "d2dbb1068ad33334ca00c52d8bdc390ba51e5a28ed88a9d76d0fc0a92a00abaa",
   "releaseNotesSummary": {
-    "en": "v{version} ({publishedDate}) reads the unified signed Catalog feed v4 covering pgextwin builds (including partial cohorts such as <code>pg_textsearch</code> and <code>timescaledb</code>), external provider packages (PostGIS/pgRouting bundles, <code>oracle_fdw</code>, <code>pg_crash</code>, <code>pg_trickle</code>, and CYBERTEC official <code>pg_show_plans</code> for PostgreSQL 15-18), and standalone tools/drivers (<code>pgbouncer</code>, <code>psqlodbc</code>). Filter by source with <code>--source pgextwin</code>, <code>--source external</code>, or <code>--source all</code>, and select exact versions such as <code>download hypopg --source pgextwin --pg 15 --version 1.4.4</code>. Older CLI releases (v0.7.0 and earlier) cannot read the v4 feed. The published EXE is {exeBytesFormatted} bytes ({exeSizeMb}).",
-    "ja": "v{version}（{publishedDate}）は統一署名付きカタログフィードv4に対応し、pgextwin配布の拡張機能（<code>pg_textsearch</code>や<code>timescaledb</code>などの部分コホートを含む）、外部提供元のパッケージ（PostGIS／pgRoutingバンドル、<code>oracle_fdw</code>、<code>pg_crash</code>、<code>pg_trickle</code>、PostgreSQL 15〜18向けのCYBERTEC公式<code>pg_show_plans</code>）、スタンドアロンのツール・ドライバー（<code>pgbouncer</code>、<code>psqlodbc</code>）をまとめて扱えます。<code>--source pgextwin</code>／<code>external</code>／<code>all</code>で取得元を絞り込め、<code>download hypopg --source pgextwin --pg 15 --version 1.4.4</code>のようにバージョン指定も可能です。旧版CLI（v0.7.0以前）はv4フィードを読み取れません。公開EXEは{exeBytesFormatted}バイト（{exeSizeMb}）です。"
+    "en": "v{version} ({publishedDate}) is compiled with .NET 11 Native AOT, reducing the self-contained Windows x64 <code>pgextwin.exe</code> to {exeBytesFormatted} bytes ({exeSizeMb}) with faster startup while preserving full compatibility with the unified signed Catalog feed v4. It covers pgextwin builds (including partial cohorts such as <code>pg_textsearch</code> and <code>timescaledb</code>), external provider packages (PostGIS/pgRouting bundles, <code>oracle_fdw</code>, <code>pg_crash</code>, <code>pg_trickle</code>, and CYBERTEC official <code>pg_show_plans</code> for PostgreSQL 15-18), and standalone tools/drivers (<code>pgbouncer</code>, <code>psqlodbc</code>). Use <code>download-all --pg 18</code> for bulk downloads, filter by source with <code>--source pgextwin</code>, <code>--source external</code>, or <code>--source all</code>, or pin exact versions with <code>--version</code>. Older CLI releases (v0.7.0 and earlier) cannot read the v4 feed.",
+    "ja": "v{version}（{publishedDate}）は .NET 11 Native AOT ビルドに対応し、統一署名付きカタログフィードv4との互換性を維持したまま、単一バイナリ <code>pgextwin.exe</code> を {exeBytesFormatted} バイト（{exeSizeMb}）へ小型化・起動高速化しました。pgextwin配布の拡張機能（<code>pg_textsearch</code>や<code>timescaledb</code>などの部分コホートを含む）、外部提供元のパッケージ（PostGIS／pgRoutingバンドル、<code>oracle_fdw</code>、<code>pg_crash</code>、<code>pg_trickle</code>、PostgreSQL 15〜18向けのCYBERTEC公式<code>pg_show_plans</code>）、スタンドアロンのツール・ドライバー（<code>pgbouncer</code>、<code>psqlodbc</code>）をまとめて扱えます。<code>download-all --pg 18</code> で一括取得でき、<code>--source pgextwin</code>／<code>external</code>／<code>all</code>での絞り込みや <code>--version</code> によるバージョン指定にも対応しています。旧版CLI（v0.7.0以前）はv4フィードを読み取れません。"
   }
 }
