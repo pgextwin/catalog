@@ -30,7 +30,7 @@
     "functionalScenarios": [
       {
         "id": "create-extension-queue-lowlevel-and-maintenance",
-        "description": "Runs CREATE EXTENSION pgq as superuser without preloading, verifies SQL version 3.5.2 in pg_catalog, exercises pgq.create_queue, pgq.register_consumer, pgq.insert_event (invoking pgq_lowlevel.dll pgq_insert_event_raw), SQL-driven pgq.ticker(), pgq.next_batch, pgq.get_batch_events, pgq.finish_batch, and pgq.maint_rotate_tables_step1/step2.",
+        "description": "Runs CREATE EXTENSION pgq as superuser without preloading, verifies SQL version 3.5.3 in pg_catalog, exercises pgq.create_queue, pgq.register_consumer, pgq.insert_event (invoking pgq_lowlevel.dll pgq_insert_event_raw), SQL-driven pgq.ticker(), pgq.next_batch, pgq.get_batch_events, pgq.finish_batch, and pgq.maint_rotate_tables_step1/step2.",
         "evidence": [
           "sql-result"
         ]
@@ -47,13 +47,13 @@
   "capabilitiesSource": {
     "repository": "pgextwin/build",
     "path": "extensions/pgq/tests/test-contract.json",
-    "commit": "5d4ca8be38f8da0475eaf1b6c305bddcf0726ecc"
+    "commit": "01c62a8f2c4ef29354641733c11bea5a4072a805"
   },
   "upstream": {
     "repository": "pgq/pgq"
   },
   "repositoryId": 1405931353,
-  "latestReleaseId": 479353523,
+  "latestReleaseId": 482622673,
   "unavailableMajors": [],
   "releases": [
     {
@@ -205,6 +205,169 @@
               "asset": "pgq-v3.5.2-pg19-windows-x64.spdx.json",
               "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgq/v3.5.2-windows.1/pgq-v3.5.2-pg19-windows-x64.spdx.json",
               "sha256": "8b8557a0ff2a05f5ebffa5eebee330e2c375e13ea67f633e6c4918cca06764e0"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ],
+      "admission": {
+        "catalogCommit": "06fca2935fce8b6d28e7b0d7d48a7289bdce2cac"
+      }
+    },
+    {
+      "releaseTag": "pgq/v3.5.3-windows.1",
+      "releaseId": 482622673,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-15T03:15:27Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "3.5.3",
+          "asset": "pgq-v3.5.3-pg15-windows-x64.zip",
+          "assetId": 883030463,
+          "sha256": "e425642638e3aaf413c3846297794a841ad3d1c25bf280f4d1361fc464510c96",
+          "license": {
+            "name": "ISC",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/01c62a8f2c4ef29354641733c11bea5a4072a805/extensions/pgq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgq-v3.5.3-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgq/v3.5.3-windows.1/pgq-v3.5.3-pg15-windows-x64.spdx.json",
+              "sha256": "ff8bcae2e9f8daaa08df6dcbef5b0784d5d998000f5a0ab620ed6d4e9fd137ee"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "3.5.3",
+          "asset": "pgq-v3.5.3-pg16-windows-x64.zip",
+          "assetId": 883030527,
+          "sha256": "f397cdadbf557983aac82e37dd3f56e3c310d6deeefe1b246d200b91f80980c0",
+          "license": {
+            "name": "ISC",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/01c62a8f2c4ef29354641733c11bea5a4072a805/extensions/pgq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgq-v3.5.3-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgq/v3.5.3-windows.1/pgq-v3.5.3-pg16-windows-x64.spdx.json",
+              "sha256": "d325ae2c3a8b3602e6cdbe149f23570eef4759208b15ae673134d1066205d02b"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "3.5.3",
+          "asset": "pgq-v3.5.3-pg17-windows-x64.zip",
+          "assetId": 883030590,
+          "sha256": "6fc415fbbcc991c9461a72fd661da882fa940eb73aabad63923460dcae4bc835",
+          "license": {
+            "name": "ISC",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/01c62a8f2c4ef29354641733c11bea5a4072a805/extensions/pgq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgq-v3.5.3-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgq/v3.5.3-windows.1/pgq-v3.5.3-pg17-windows-x64.spdx.json",
+              "sha256": "aae8dad71bd52d27907b7866ab28d5a07da0178b1e066b0a3ee3a622f2bfac41"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "3.5.3",
+          "asset": "pgq-v3.5.3-pg18-windows-x64.zip",
+          "assetId": 883030634,
+          "sha256": "5d715ae005a55eeed7ff234b5d6e99596d5249b5cefb647b3eb97012c15e514e",
+          "license": {
+            "name": "ISC",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/01c62a8f2c4ef29354641733c11bea5a4072a805/extensions/pgq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgq-v3.5.3-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgq/v3.5.3-windows.1/pgq-v3.5.3-pg18-windows-x64.spdx.json",
+              "sha256": "bdd696765fc29b6cded54cb245b8efc872bc5e7647931a9d92a10081d33447ea"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "3.5.3",
+          "asset": "pgq-v3.5.3-pg19-windows-x64.zip",
+          "assetId": 883030674,
+          "sha256": "265589ea69b0e6195f05c0562375efc2b26859c358b2a1341818cac82c450b48",
+          "license": {
+            "name": "ISC",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/01c62a8f2c4ef29354641733c11bea5a4072a805/extensions/pgq/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "pgq-v3.5.3-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/pgq/v3.5.3-windows.1/pgq-v3.5.3-pg19-windows-x64.spdx.json",
+              "sha256": "0b1316fca2b6788ff408c06dfb9cbc0db76bfa041be453a1a362bbabd935d2ca"
             },
             "sbomAttestation": {
               "available": true
