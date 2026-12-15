@@ -10,12 +10,14 @@ Windows x64版CLI v0.3.18では、PostgreSQLが入っていないPCでも、外�
 
 ```powershell
 New-Item -ItemType Directory -Force C:\pgextwin-originals
+.\pgextwin.exe download-all --pg 18 --output C:\pgextwin-originals
+.\pgextwin.exe download-all --source external --pg 18 --category extensions --output C:\pgextwin-originals
+.\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
 .\pgextwin.exe download pgvector --version 0.8.7 --pg 18 --output C:\pgextwin-originals
-.\pgextwin.exe list --category spatial --pg 14
-.\pgextwin.exe search odbc --category drivers
 .\pgextwin.exe download psqlodbc --output C:\pgextwin-originals
 .\pgextwin.exe download postgis --pg 14 --version 3.6.2 --output C:\pgextwin-originals
-.\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
+.\pgextwin.exe list --category spatial --pg 14
+.\pgextwin.exe search odbc --category drivers
 ```
 
 カテゴリは `extensions`（拡張機能）、`spatial`（空間拡張）、`tools`（ツール）、`drivers`（ドライバー）です。
@@ -42,12 +44,14 @@ and verify the executable's SHA-256. Use an existing output directory or omit
 
 ```powershell
 New-Item -ItemType Directory -Force C:\pgextwin-originals
+.\pgextwin.exe download-all --pg 18 --output C:\pgextwin-originals
+.\pgextwin.exe download-all --source external --pg 18 --category extensions --output C:\pgextwin-originals
+.\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
 .\pgextwin.exe download pgvector --version 0.8.7 --pg 18 --output C:\pgextwin-originals
-.\pgextwin.exe list --category spatial --pg 14
-.\pgextwin.exe search odbc --category drivers
 .\pgextwin.exe download psqlodbc --output C:\pgextwin-originals
 .\pgextwin.exe download postgis --pg 14 --version 3.6.2 --output C:\pgextwin-originals
-.\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
+.\pgextwin.exe list --category spatial --pg 14
+.\pgextwin.exe search odbc --category drivers
 ```
 
 Categories are `extensions`, `spatial`, `tools`, and `drivers`. Browse with
