@@ -146,6 +146,36 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         ]
         self.assertEqual(psp_ext_latest, ["15", "16", "17", "18"])
         self.assertEqual(psp_central_latest, ["15", "16", "17", "18", "19"])
+        external_bulk_latest = [
+            (entry["extension"], p["pgMajor"], p["origin"], p["version"])
+            for entry in feed["extensions"]
+            for r in entry["releases"]
+            for p in r["packages"]
+            if p.get("isLatest") is True and p["origin"] in ("external", "standalone")
+        ]
+        self.assertEqual(len(external_bulk_latest), 21)
+        self.assertEqual(
+            [row[1] for row in external_bulk_latest if row[0] == "pg_show_plans"],
+            ["15", "16", "17", "18"],
+        )
+        official_majors = {(row[0], row[1]) for row in external_bulk_latest}
+        all_source_resolved = [
+            (entry["extension"], p["pgMajor"], p["origin"], p["version"])
+            for entry in feed["extensions"]
+            for r in entry["releases"]
+            for p in r["packages"]
+            if p.get("isLatest") is True
+            and not (p["origin"] in ("central", "legacy") and (entry["extension"], p["pgMajor"]) in official_majors)
+        ]
+        self.assertEqual(len(all_source_resolved), 267)
+        psp_resolved = {row[1]: row[2] for row in all_source_resolved if row[0] == "pg_show_plans"}
+        self.assertEqual(
+            psp_resolved,
+            {"15": "external", "16": "external", "17": "external", "18": "external", "19": "central"},
+        )
+        # Single external item and exact --version entries remain selectable
+        self.assertIn(("pg_show_plans", "18", "external", "2.1.8"), external_bulk_latest)
+        self.assertIn(("oracle_fdw", "18", "external", "2.9.0"), external_bulk_latest)
         pglogical = by_name["pglogical"]
         self.assertEqual(pglogical["origin"], "central")
         self.assertEqual(

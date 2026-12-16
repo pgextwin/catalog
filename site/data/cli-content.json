@@ -136,7 +136,7 @@
         },
         {
           "title": "List external extensions for PostgreSQL 18",
-          "command": ".\\pgextwin.exe list --category extensions --pg 18"
+          "command": ".\\pgextwin.exe list --source external --pg 18"
         },
         {
           "title": "Search for vector packages for PostgreSQL 18",
@@ -279,7 +279,7 @@
         },
         {
           "title": "PostgreSQL 18用の外部拡張機能を一覧表示",
-          "command": ".\\pgextwin.exe list --category extensions --pg 18"
+          "command": ".\\pgextwin.exe list --source external --pg 18"
         },
         {
           "title": "PostgreSQL 18用のベクトル関連パッケージを検索",
