@@ -328,6 +328,24 @@ internal static class SignedPublicCatalogFeedTests
             .Single();
         check(exactOldExt.Origin == "external" && exactOldExt.Tag == olderExternalTag && !exactOldExt.IsLatest,
             "hybrid pg_show_plans exact --version still selects non-latest external history");
+
+        var bulkExternal = SignedPublicCatalogFeed.SelectPins(root, cohort, "all", null, null, "external");
+        check(bulkExternal.Count == 4 &&
+              bulkExternal.All(p => p.Extension == "pg_show_plans" && p.Origin == "external" && p.IsLatest),
+            "bulk --source external selects latest official packages without dropping hybrid external pins");
+
+        var bulkAll = SignedPublicCatalogFeed.SelectPins(root, cohort, "all", null, null, "all");
+        var bulkPsp = bulkAll.Where(p => p.Extension == "pg_show_plans").OrderBy(p => int.Parse(p.PgMajor)).ToArray();
+        check(bulkAll.Count == (Names.Length - 1) * Required.Length + 5 &&
+              bulkPsp.Length == 5 &&
+              bulkPsp.Where(p => p.PgMajor != "19").All(p => p.Origin == "external" && p.Tag == externalTag) &&
+              bulkPsp.Single(p => p.PgMajor == "19").Origin == "central",
+            "bulk --source all preserves official external PG15-18 and central PG19 without central replacement");
+
+        var singleExternal = SignedPublicCatalogFeed.SelectPins(root, cohort, "18", "pg_show_plans", null, "external")
+            .Single();
+        check(singleExternal.Origin == "external" && singleExternal.PgMajor == "18" && singleExternal.Version == "2.1.8",
+            "single external download selects official pg_show_plans for PG18");
     }
 
     private static async Task CheckUnifiedOriginsAndHttpsPinVerifierAsync(Action<bool, string> check)

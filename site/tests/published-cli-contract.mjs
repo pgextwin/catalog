@@ -116,7 +116,8 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
     'download pgrouting --source external --pg 19',
     'download psqlodbc --source external',
     'download-all --source external --pg 18 --category extensions',
-    'download-all --pg 18'
+    'download-all --pg 18',
+    'list --source external --pg 18'
   ]) {
     assert.ok(pageCommands.includes(command), 'Missing CLI example ' + command + ' (' + locale + ')');
   }
