@@ -888,13 +888,13 @@
       }
     },
     "system_stats": {
-      "releaseTag": "system_stats/v4.1-windows.1",
+      "releaseTag": "system_stats/v4.1-windows.2",
       "assets": {
-        "system_stats-v4.1-pg15-windows-x64.zip": 30143,
-        "system_stats-v4.1-pg16-windows-x64.zip": 30132,
-        "system_stats-v4.1-pg17-windows-x64.zip": 30133,
-        "system_stats-v4.1-pg18-windows-x64.zip": 30155,
-        "system_stats-v4.1-pg19-windows-x64.zip": 30143
+        "system_stats-v4.1-pg15-windows-x64.zip": 30095,
+        "system_stats-v4.1-pg16-windows-x64.zip": 30084,
+        "system_stats-v4.1-pg17-windows-x64.zip": 30091,
+        "system_stats-v4.1-pg18-windows-x64.zip": 30114,
+        "system_stats-v4.1-pg19-windows-x64.zip": 30091
       }
     },
     "timescaledb": {
