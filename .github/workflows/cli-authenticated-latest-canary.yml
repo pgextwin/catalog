@@ -26,16 +26,19 @@ jobs:
         run: |
           set -euo pipefail
           jobs_json="$(gh api --paginate "repos/pgextwin/catalog/actions/runs/$FEED_RUN_ID/jobs")"
-          pub_conclusion="$(jq -r '[.jobs[] | select(.name == "publish-metadata-only") | .conclusion] | first // "missing"' <<< "$jobs_json")"
-          if [[ "$pub_conclusion" == "success" ]]; then
+          published="$(jq -r '.jobs[] | select(.name == "publish-metadata-only" and .conclusion == "success") | .id' <<< "$jobs_json")"
+          if [[ -n "$published" ]]; then
             echo 'ready=true' >> "$GITHUB_OUTPUT"
             echo 'reason=published' >> "$GITHUB_OUTPUT"
-          elif [[ "$pub_conclusion" == "skipped" ]]; then
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-            echo 'reason=out_of_scope' >> "$GITHUB_OUTPUT"
           else
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-            echo "reason=unverified_${pub_conclusion}" >> "$GITHUB_OUTPUT"
+            pub_conclusion="$(jq -r '[.jobs[] | select(.name == "publish-metadata-only") | .conclusion] | first // "missing"' <<< "$jobs_json")"
+            if [[ "$pub_conclusion" == "skipped" ]]; then
+              echo 'ready=false' >> "$GITHUB_OUTPUT"
+              echo 'reason=out_of_scope' >> "$GITHUB_OUTPUT"
+            else
+              echo 'ready=false' >> "$GITHUB_OUTPUT"
+              echo "reason=unverified_${pub_conclusion}" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
   anonymous:
