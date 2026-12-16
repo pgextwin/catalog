@@ -12,11 +12,11 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { elements, hasClass, textContent } from "./html-contract.mjs";
-import { verifyPublishedCli } from "./published-cli-contract.mjs";
+import { verifyCliCommandsInHtml, verifyPublishedCli } from "./published-cli-contract.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -736,6 +736,20 @@ function main() {
 
     verifyPublishedCli(enCliHtml, enHtml, "en", cliMeta);
     verifyPublishedCli(jaCliHtml, jaHtml, "ja", cliMeta);
+    const walkHtml = (dir) => {
+      const out = [];
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...walkHtml(full));
+        else if (entry.name.endsWith(".html")) out.push(full);
+      }
+      return out;
+    };
+    const allGeneratedHtml = walkHtml(siteDir);
+    assert.ok(allGeneratedHtml.length > 0, "No generated HTML files found for CLI command contract check");
+    for (const htmlFile of allGeneratedHtml) {
+      verifyCliCommandsInHtml(readFileSync(htmlFile, "utf8"), htmlFile);
+    }
     return {
       cliTag: cliMeta.tag,
       releaseId: cliMeta.releaseId,

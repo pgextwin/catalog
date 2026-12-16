@@ -14,8 +14,8 @@ New-Item -ItemType Directory -Force C:\pgextwin-originals
 .\pgextwin.exe download-all --source external --pg 18 --category extensions --output C:\pgextwin-originals
 .\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
 .\pgextwin.exe download pgvector --version 0.8.7 --pg 18 --output C:\pgextwin-originals
-.\pgextwin.exe download psqlodbc --output C:\pgextwin-originals
-.\pgextwin.exe download postgis --pg 14 --version 3.6.2 --output C:\pgextwin-originals
+.\pgextwin.exe download psqlodbc --source external --output C:\pgextwin-originals
+.\pgextwin.exe download postgis --source external --pg 14 --version 3.6.2 --output C:\pgextwin-originals
 .\pgextwin.exe list --category spatial --pg 14
 .\pgextwin.exe search odbc --category drivers
 ```
@@ -48,8 +48,8 @@ New-Item -ItemType Directory -Force C:\pgextwin-originals
 .\pgextwin.exe download-all --source external --pg 18 --category extensions --output C:\pgextwin-originals
 .\pgextwin.exe download-all --source external --category tools --output C:\pgextwin-originals
 .\pgextwin.exe download pgvector --version 0.8.7 --pg 18 --output C:\pgextwin-originals
-.\pgextwin.exe download psqlodbc --output C:\pgextwin-originals
-.\pgextwin.exe download postgis --pg 14 --version 3.6.2 --output C:\pgextwin-originals
+.\pgextwin.exe download psqlodbc --source external --output C:\pgextwin-originals
+.\pgextwin.exe download postgis --source external --pg 14 --version 3.6.2 --output C:\pgextwin-originals
 .\pgextwin.exe list --category spatial --pg 14
 .\pgextwin.exe search odbc --category drivers
 ```
@@ -70,7 +70,7 @@ the [external extension manifest](../external/direct-get.json) and the
 Oracle Client is a separate dependency of oracle_fdw.
 
 Each download checks the original file’s SHA-256 and exact size. The CLI saves
-a completed selection in a new subdirectory. For example, `download psqlodbc`
+a completed selection in a new subdirectory. For example, `download psqlodbc --source external`
 writes under `pgextwin-external-psqlodbc-all/any/psqlodbc/`. Files are left
 intact. The CLI requires no EDB registration and performs no installation.
 
