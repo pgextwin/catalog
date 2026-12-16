@@ -236,8 +236,8 @@ internal static class SignedPublicCatalogFeedTests
             ExtPkg("15", "2.1.7", "pg_show_plans-15-public-v2.1.7-1.zip", new string('d', 64), false)
         };
 
-        var extensions = new JsonArray();
-        foreach (var name in Names)
+        var extensionNodes = new List<JsonObject>();
+        foreach (var name in Names.Where(n => n != "pg_show_plans"))
         {
             var pkgs = Required.Select(m =>
             {
@@ -245,7 +245,7 @@ internal static class SignedPublicCatalogFeedTests
                 p["isLatest"] = true;
                 return (JsonNode?)p;
             }).ToArray();
-            extensions.Add(new JsonObject
+            extensionNodes.Add(new JsonObject
             {
                 ["extension"] = name,
                 ["origin"] = "legacy",
@@ -254,7 +254,7 @@ internal static class SignedPublicCatalogFeedTests
                 ["releases"] = new JsonArray(Release("v1", 2L, Commit, pkgs))
             });
         }
-        extensions.Add(new JsonObject
+        extensionNodes.Add(new JsonObject
         {
             ["extension"] = "pg_show_plans",
             ["origin"] = "central",
@@ -279,6 +279,12 @@ internal static class SignedPublicCatalogFeedTests
                     ["packages"] = new JsonArray(olderExternalPkgs)
                 })
         });
+
+        var extensions = new JsonArray(
+            extensionNodes
+                .OrderBy(n => n["extension"]!.GetValue<string>(), StringComparer.Ordinal)
+                .Select(n => (JsonNode?)n)
+                .ToArray());
 
         var hybridFeed = new JsonObject
         {
