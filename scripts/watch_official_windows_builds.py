@@ -702,7 +702,36 @@ def evaluate_changes(
     }
 
 
-def render_markdown_report(report: dict, scanned_count: int, errors: list[str]) -> str:
+def summarize_provider_result(
+    *,
+    targets_scanned: int,
+    detected_count: int,
+    errors: list[str],
+    skipped: bool = False,
+) -> dict:
+    if skipped:
+        status = "SKIPPED"
+    elif errors and targets_scanned > 0 and len(errors) < targets_scanned:
+        status = "PARTIAL"
+    elif errors:
+        status = "ERROR"
+    else:
+        status = "OK"
+    return {
+        "status": status,
+        "targetsScanned": targets_scanned,
+        "detectedCount": detected_count,
+        "errorCount": len(errors),
+        "errors": list(errors),
+    }
+
+
+def render_markdown_report(
+    report: dict,
+    scanned_count: int,
+    errors: list[str],
+    provider_results: dict[str, dict] | None = None,
+) -> str:
     lines = [
         "## Official Windows Build Watch (Read-Only)",
         "",
@@ -742,6 +771,19 @@ def render_markdown_report(report: dict, scanned_count: int, errors: list[str]) 
         lines.append(
             "No new official Windows builds, PostgreSQL major coverage expansions, or version catch-ups detected."
         )
+
+    providers = provider_results if provider_results is not None else report.get("providerResults")
+    if providers:
+        lines.append("")
+        lines.append("### Provider Scan Results")
+        lines.append("")
+        lines.append("| Provider | Status | Targets | Detected | Errors |")
+        lines.append("| --- | --- | ---: | ---: | ---: |")
+        for prov_name in sorted(providers):
+            pr = providers[prov_name]
+            lines.append(
+                f"| `{prov_name}` | `{pr['status']}` | {pr['targetsScanned']} | {pr['detectedCount']} | {pr['errorCount']} |"
+            )
 
     if errors:
         lines.append("")
@@ -796,12 +838,14 @@ def run_live_scan(
     root: Path = ROOT,
     token: str | None = None,
     include_osgeo: bool = True,
+    provider_results_out: dict[str, dict] | None = None,
 ) -> tuple[list[dict], dict[str, dict], list[str]]:
     extensions = load_self_built_extensions(root)
     errors: list[str] = []
 
     # 1. Upstream GitHub Releases (deduplicated by repo)
     gh_by_repo: dict[str, dict | None] = {}
+    gh_errors: list[str] = []
     unique_repos = sorted({e["upstreamRepository"] for e in extensions if e["upstreamRepository"]})
     for repo in unique_repos:
         try:
@@ -812,7 +856,9 @@ def run_live_scan(
                 zip_inspector=fetch_zip_entry_names,
             )
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"GitHub Releases {repo}: {exc}")
+            msg = f"GitHub Releases {repo}: {exc}"
+            gh_errors.append(msg)
+            errors.append(msg)
             gh_by_repo[repo.lower()] = None
 
     # 2. Known official vendor directories: CYBERTEC
@@ -822,18 +868,46 @@ def run_live_scan(
         if e["upstreamRepository"].lower().startswith("cybertec-postgresql/")
     }
     cybertec_by_ext: dict[str, dict] = {}
+    cybertec_errors: list[str] = []
     if cybertec_targets:
         try:
             cybertec_by_ext = scan_cybertec_directory(cybertec_targets)
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"CYBERTEC official directory: {exc}")
+            msg = f"CYBERTEC official directory: {exc}"
+            cybertec_errors.append(msg)
+            errors.append(msg)
 
     # 3. Known official vendor directories: OSGeo (read-only health/reference)
+    osgeo_by_ext: dict[str, dict] = {}
+    osgeo_errors: list[str] = []
     if include_osgeo:
         try:
-            scan_osgeo_directory()
+            osgeo_by_ext = scan_osgeo_directory()
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"OSGeo official directory: {exc}")
+            msg = f"OSGeo official directory: {exc}"
+            osgeo_errors.append(msg)
+            errors.append(msg)
+
+    if provider_results_out is not None:
+        provider_results_out.clear()
+        provider_results_out["github-releases"] = summarize_provider_result(
+            targets_scanned=len(unique_repos),
+            detected_count=sum(1 for v in gh_by_repo.values() if v is not None),
+            errors=gh_errors,
+            skipped=len(unique_repos) == 0,
+        )
+        provider_results_out["cybertec"] = summarize_provider_result(
+            targets_scanned=len(cybertec_targets),
+            detected_count=len(cybertec_by_ext),
+            errors=cybertec_errors,
+            skipped=len(cybertec_targets) == 0,
+        )
+        provider_results_out["osgeo"] = summarize_provider_result(
+            targets_scanned=1 if include_osgeo else 0,
+            detected_count=len(osgeo_by_ext),
+            errors=osgeo_errors,
+            skipped=not include_osgeo,
+        )
 
     observed = merge_observations(extensions, gh_by_repo, cybertec_by_ext)
     return extensions, observed, errors
@@ -848,7 +922,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    extensions, observed, errors = run_live_scan(ROOT, token=token)
+    provider_results: dict[str, dict] = {}
+    extensions, observed, errors = run_live_scan(
+        ROOT, token=token, provider_results_out=provider_results
+    )
     scanned_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     if args.write_baseline:
@@ -877,9 +954,10 @@ def main(argv: list[str] | None = None) -> int:
     report = evaluate_changes(observed, baseline, direct_get)
     report["scannedAt"] = scanned_at
     report["scannedSelfBuiltCount"] = len(extensions)
+    report["providerResults"] = provider_results
     report["warnings"] = errors
 
-    md = render_markdown_report(report, len(extensions), errors)
+    md = render_markdown_report(report, len(extensions), errors, provider_results=provider_results)
     if args.output_json:
         args.output_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if args.output_md:

@@ -361,5 +361,47 @@ class OfficialWindowsWatchTests(unittest.TestCase):
         self.assertNotIn("git push", wf)
 
 
+
+    def test_provider_results_distinguish_status_and_render_table(self):
+        ok = watch.summarize_provider_result(targets_scanned=3, detected_count=2, errors=[])
+        partial = watch.summarize_provider_result(
+            targets_scanned=3, detected_count=1, errors=["GitHub Releases org/repo: timeout"]
+        )
+        err = watch.summarize_provider_result(
+            targets_scanned=1, detected_count=0, errors=["OSGeo official directory: HTTP 503"]
+        )
+        skipped = watch.summarize_provider_result(
+            targets_scanned=0, detected_count=0, errors=[], skipped=True
+        )
+        self.assertEqual(ok["status"], "OK")
+        self.assertEqual(partial["status"], "PARTIAL")
+        self.assertEqual(err["status"], "ERROR")
+        self.assertEqual(skipped["status"], "SKIPPED")
+
+        providers = {
+            "github-releases": partial,
+            "cybertec": ok,
+            "osgeo": err,
+        }
+        report = {
+            "unchangedKnownCount": 2,
+            "actionableCount": 0,
+            "fingerprint": "0" * 16,
+            "findings": [],
+            "providerResults": providers,
+        }
+        md = watch.render_markdown_report(report, 10, partial["errors"] + err["errors"])
+        self.assertIn("### Provider Scan Results", md)
+        self.assertIn("| `github-releases` | `PARTIAL` | 3 | 1 | 1 |", md)
+        self.assertIn("| `cybertec` | `OK` | 3 | 2 | 0 |", md)
+        self.assertIn("| `osgeo` | `ERROR` | 1 | 0 | 1 |", md)
+
+    def test_external_windows_sources_doc_references_active_watch_workflow(self):
+        doc_text = (watch.ROOT / "docs/issue-112-external-windows-sources.md").read_text(encoding="utf-8")
+        self.assertIn(".github/workflows/official-windows-watch.yml", doc_text)
+        self.assertNotIn("workflow `issue112-external-discovery.yml` runs on", doc_text)
+        self.assertNotIn("`issue112-osgeo-readonly.yml` workflow runs hostile", doc_text)
+
+
 if __name__ == "__main__":
     unittest.main()

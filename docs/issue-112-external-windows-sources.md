@@ -141,9 +141,11 @@ scanned by `scripts/discover_external_windows_releases.py`. Its read-only
 GitHub API loop requires an explicit terminal empty page, checks release/asset
 IDs, filenames, owner/repository-bound HTTPS URLs, duplicate IDs, bytes and
 API SHA256 formatting, then reports additions/removals/metadata modifications
-against **two pinned historical baseline snapshots**. The optional Actions
-workflow `issue112-external-discovery.yml` runs on relevant PR/main changes
-or on an explicit workflow dispatch. It does not add recurring cron, commit to
+against **two pinned historical baseline snapshots**. The historical `issue112-external-discovery.yml` workflow has been retired and
+is no longer present in `.github/workflows/`; active read-only weekly detection
+now runs via `.github/workflows/official-windows-watch.yml` (weekly schedule and
+explicit `workflow_dispatch`, reporting per-provider results for GitHub Releases,
+CYBERTEC, and OSGeo). It does not add recurring cron, commit to
 main, upload a Release, update the signed feed, or automatically authorize
 downloads. A newly discovered source requires an allowlist change through
 protected CI; new upstream Release versions are flagged when the scan is
@@ -198,10 +200,11 @@ to 8.0–9.6, **not** 80–96. New `pg19` path presence does not certify GA.
 It records whether an MD5 sidecar appears but never accepts MD5 as SHA256,
 signature, provenance or original-byte validation.
 
-The scanner emits local **metadata-only** JSON to the Actions runner temp
-folder; on PR/main changes and explicit dispatch the read-only
-`issue112-osgeo-readonly.yml` workflow runs hostile offline tests and the
-finite online index scan. No ZIP/EXE/MD5 body download, unpacking, install,
+The scanner emits local **metadata-only** JSON; the historical
+`issue112-osgeo-readonly.yml` workflow has been retired and is no longer present
+in `.github/workflows/`. Offline tests run in `.github/workflows/validate.yml`,
+and read-only OSGeo directory health checks run in
+`.github/workflows/official-windows-watch.yml`. No ZIP/EXE/MD5 body download, unpacking, install,
 signed Catalog feed mutation, publication, mirror or stateful scheduled task
 is performed. This directory scanner is **not** a GitHub Release adapter and
 does not grant source-chooser priority to any particular extension.
