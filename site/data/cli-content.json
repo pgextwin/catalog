@@ -11,7 +11,7 @@
         },
         {
           "title": "One named item (oracle_fdw for PostgreSQL 18)",
-          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
+          "command": ".\\pgextwin.exe download oracle_fdw --source external --pg 18"
         }
       ],
       "descriptionHtml": "Start with <code>download-all --pg &lt;major&gt;</code> to download all supported extensions for your PostgreSQL version in one step, or use <code>download</code> to fetch a single named item.",
@@ -28,7 +28,7 @@
         },
         {
           "title": "個別に取得（PostgreSQL 18用のoracle_fdw）",
-          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
+          "command": ".\\pgextwin.exe download oracle_fdw --source external --pg 18"
         }
       ],
       "descriptionHtml": "まずは<code>download-all --pg &lt;major&gt;</code>で対応バージョンの拡張機能をまとめて一括取得できます。1件だけ取得したい場合は<code>download</code>を使います。",
@@ -66,18 +66,18 @@
         {
           "heading": "Download packages in bulk (recommended first step)",
           "commands": [
-            ".\\pgextwin.exe download-all --pg <major|all> [--output <dir>] [--latest|--fixed]",
+            ".\\pgextwin.exe download-all --pg <major|all> [--output <dir>] [--latest]",
             ".\\pgextwin.exe download-all --source external [--pg <major|all>] [--category <category>] [--output <dir>]"
           ],
-          "noteHtml": "Recommended for getting started: <code>download-all --pg 18</code> downloads all supported pgextwin extension ZIPs for PostgreSQL 18 in one command (use <code>--pg all</code> for all supported majors, or <code>--fixed</code> for the historical pgextwin snapshot). Add <code>--source external</code> to bulk-download external provider packages (omitting <code>--pg</code> selects all recorded PostgreSQL majors). Use <code>--output</code> to choose an existing directory, or save to the current directory by default. Add <code>--verbose</code> for detailed diagnostics."
+          "noteHtml": "Recommended for getting started: <code>download-all --pg 18</code> downloads all supported pgextwin extension ZIPs for PostgreSQL 18 in one command (use <code>--pg all</code> for all supported majors). Add <code>--source external</code> to bulk-download external provider packages (omitting <code>--pg</code> selects all recorded PostgreSQL majors). Use <code>--output</code> to choose an existing directory, or save to the current directory by default. Add <code>--verbose</code> for detailed diagnostics."
         },
         {
           "heading": "Download one named item or specific version",
           "commands": [
-            ".\\pgextwin.exe download <item> [--version <version>] [--pg <major|all>] [--category <category>] [--output <dir>]",
-            ".\\pgextwin.exe download <item> --source pgextwin --pg <major> [--version <version>] [--output <dir>]"
+            ".\\pgextwin.exe download <item> --source pgextwin --pg <major> [--version <version>] [--output <dir>]",
+            ".\\pgextwin.exe download <item> --source external [--pg <major|all>] [--version <version>] [--category <category>] [--output <dir>]"
           ],
-          "noteHtml": "Named downloads use external providers by default. Add <code>--version</code> to select an exact version recorded in the Catalog, for external packages and for pgextwin-distributed extensions fetched with <code>--source pgextwin</code>."
+          "noteHtml": "Named downloads default to <code>--source pgextwin</code> when <code>--source</code> and <code>--category</code> are omitted. Add <code>--source external</code> for external provider packages (or <code>--source all</code> to match both origins), and add <code>--version</code> to select an exact version recorded in the Catalog."
         },
         {
           "heading": "Browse and search",
@@ -112,11 +112,11 @@
         },
         {
           "title": "Download oracle_fdw for PostgreSQL 18 (single item)",
-          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
+          "command": ".\\pgextwin.exe download oracle_fdw --source external --pg 18"
         },
         {
           "title": "Download oracle_fdw 2.9.0 for PostgreSQL 18 (specific version)",
-          "command": ".\\pgextwin.exe download oracle_fdw --version 2.9.0 --pg 18"
+          "command": ".\\pgextwin.exe download oracle_fdw --source external --version 2.9.0 --pg 18"
         },
         {
           "title": "Download HypoPG 1.4.4 for PostgreSQL 15 (specific pgextwin version)",
@@ -124,15 +124,15 @@
         },
         {
           "title": "Download PostGIS for PostgreSQL 19",
-          "command": ".\\pgextwin.exe download postgis --pg 19"
+          "command": ".\\pgextwin.exe download postgis --source external --pg 19"
         },
         {
           "title": "Download pgRouting for PostgreSQL 19",
-          "command": ".\\pgextwin.exe download pgrouting --pg 19"
+          "command": ".\\pgextwin.exe download pgrouting --source external --pg 19"
         },
         {
           "title": "Download the psqlODBC driver",
-          "command": ".\\pgextwin.exe download psqlodbc"
+          "command": ".\\pgextwin.exe download psqlodbc --source external"
         },
         {
           "title": "List external extensions for PostgreSQL 18",
@@ -209,18 +209,18 @@
         {
           "heading": "まとめて取得（一括取得）",
           "commands": [
-            ".\\pgextwin.exe download-all --pg <major|all> [--output <dir>] [--latest|--fixed]",
+            ".\\pgextwin.exe download-all --pg <major|all> [--output <dir>] [--latest]",
             ".\\pgextwin.exe download-all --source external [--pg <major|all>] [--category <category>] [--output <dir>]"
           ],
-          "noteHtml": "まずはここから：<code>download-all --pg 18</code>で、PostgreSQL 18対応のpgextwin配布拡張機能ZIPをまとめて一括取得できます（全対応バージョンは<code>--pg all</code>、過去の固定版は<code>--fixed</code>）。外部提供元のパッケージをまとめて取得する場合は<code>--source external</code>を付けます（<code>--pg</code>省略時はカタログに記録されたすべてのPostgreSQLメジャーバージョンが対象）。<code>--output</code>で保存先の既存フォルダーを指定でき、省略時は作業中のフォルダーに保存します。詳細な実行ログを表示するには<code>--verbose</code>を付けます。"
+          "noteHtml": "まずはここから：<code>download-all --pg 18</code>で、PostgreSQL 18対応のpgextwin配布拡張機能ZIPをまとめて一括取得できます（全対応バージョンは<code>--pg all</code>）。外部提供元のパッケージをまとめて取得する場合は<code>--source external</code>を付けます（<code>--pg</code>省略時はカタログに記録されたすべてのPostgreSQLメジャーバージョンが対象）。<code>--output</code>で保存先の既存フォルダーを指定でき、省略時は作業中のフォルダーに保存します。詳細な実行ログを表示するには<code>--verbose</code>を付けます。"
         },
         {
           "heading": "名前・バージョンを指定して個別取得",
           "commands": [
-            ".\\pgextwin.exe download <item> [--version <version>] [--pg <major|all>] [--category <category>] [--output <dir>]",
-            ".\\pgextwin.exe download <item> --source pgextwin --pg <major> [--version <version>] [--output <dir>]"
+            ".\\pgextwin.exe download <item> --source pgextwin --pg <major> [--version <version>] [--output <dir>]",
+            ".\\pgextwin.exe download <item> --source external [--pg <major|all>] [--version <version>] [--category <category>] [--output <dir>]"
           ],
-          "noteHtml": "既定では外部の提供元から取得します。<code>--version</code>でカタログに記録されたバージョンを指定できます（外部パッケージと、<code>--source pgextwin</code>で取得するpgextwin配布の拡張機能の両方）。"
+          "noteHtml": "<code>--source</code>と<code>--category</code>を省略した場合、既定では<code>--source pgextwin</code>（pgextwin配布）から取得します。外部提供元のパッケージを取得する場合は<code>--source external</code>（両方対象は<code>--source all</code>）を明記してください。<code>--version</code>でカタログに記録されたバージョンを指定できます。"
         },
         {
           "heading": "一覧表示と検索",
@@ -255,11 +255,11 @@
         },
         {
           "title": "PostgreSQL 18用のoracle_fdwを個別取得",
-          "command": ".\\pgextwin.exe download oracle_fdw --pg 18"
+          "command": ".\\pgextwin.exe download oracle_fdw --source external --pg 18"
         },
         {
           "title": "PostgreSQL 18用のoracle_fdw 2.9.0をバージョン指定で取得",
-          "command": ".\\pgextwin.exe download oracle_fdw --version 2.9.0 --pg 18"
+          "command": ".\\pgextwin.exe download oracle_fdw --source external --version 2.9.0 --pg 18"
         },
         {
           "title": "PostgreSQL 15用のHypoPG 1.4.4をバージョン指定で取得（pgextwin配布）",
@@ -267,15 +267,15 @@
         },
         {
           "title": "PostgreSQL 19用のPostGISを取得",
-          "command": ".\\pgextwin.exe download postgis --pg 19"
+          "command": ".\\pgextwin.exe download postgis --source external --pg 19"
         },
         {
           "title": "PostgreSQL 19用のpgRoutingを取得",
-          "command": ".\\pgextwin.exe download pgrouting --pg 19"
+          "command": ".\\pgextwin.exe download pgrouting --source external --pg 19"
         },
         {
           "title": "psqlODBCドライバーを取得",
-          "command": ".\\pgextwin.exe download psqlodbc"
+          "command": ".\\pgextwin.exe download psqlodbc --source external"
         },
         {
           "title": "PostgreSQL 18用の外部拡張機能を一覧表示",
