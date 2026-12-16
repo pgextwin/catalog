@@ -1081,19 +1081,89 @@ def build_external_package_json_ld(
     alias = upstream_short_alias(name, upstream_repo)
     up_url = upstream_repo_url(upstream_repo)
 
-    arches = sorted({_asset_arch(p.get("assetName", "")) for p in all_ext_pkgs if _asset_arch(p.get("assetName", ""))})
-    os_str = "Windows x64, Windows x86" if any(a in ("x86", "win32") for a in arches) else "Windows x64"
+    def _ver_sort_key(ver: str) -> tuple[tuple[int, int | str], ...]:
+        parts = re.split(r"([0-9]+)", ver or "")
+        return tuple((0, int(tok)) if tok.isdigit() else (1, tok) for tok in parts if tok)
+
+    def _arch_rank(arch_val: str) -> int:
+        return 0 if arch_val == "x64" else (1 if arch_val in ("x86", "win32") else 2)
 
     ver_field = bundle_alias.get("versionField") if bundle_alias else None
-    versions = [
-        str(p.get(ver_field) or p.get("upstreamVersion") or "")
-        for p in all_ext_pkgs
-        if p.get(ver_field) or p.get("upstreamVersion")
-    ]
-    software_ver = versions[-1] if versions else ""
+    normalized_pkgs: list[dict[str, object]] = []
+    for pkg in all_ext_pkgs:
+        asset_name = str(pkg.get("assetName") or "")
+        arch_val = _asset_arch(asset_name) or "x64"
+        pg_raw = pkg.get("pgMajor")
+        pg_str = str(pg_raw) if pg_raw is not None else None
+        ver_val = str(pkg.get(ver_field) or pkg.get("upstreamVersion") or "")
+        dl_url = safe_https_url(pkg.get("originalProviderUrl"))
+        normalized_pkgs.append({
+            "pgMajor": pg_str,
+            "pgInt": int(pg_str) if (pg_str and pg_str.isdigit()) else -1,
+            "arch": arch_val,
+            "version": ver_val,
+            "downloadUrl": dl_url,
+            "assetName": asset_name,
+            "latest": pkg.get("latest") is True,
+        })
 
-    dl_urls = [safe_https_url(p.get("originalProviderUrl")) for p in all_ext_pkgs]
-    dl_urls = [x for x in dl_urls if x]
+    # Canonical deterministic order independent of input row order.
+    normalized_pkgs.sort(
+        key=lambda r: (
+            int(r["pgInt"]),
+            _arch_rank(str(r["arch"])),
+            str(r["arch"]),
+            _ver_sort_key(str(r["version"])),
+            str(r["assetName"]),
+        )
+    )
+
+    arches = sorted({str(r["arch"]) for r in normalized_pkgs}, key=lambda a: (_arch_rank(a), a))
+    os_str = ", ".join(f"Windows {a}" for a in arches) if arches else "Windows x64"
+
+    # Select canonical primary record (prefer latest, x64, highest version, highest PG major)
+    # so top-level softwareVersion and downloadUrl always correspond to the same package.
+    primary_candidates = [r for r in normalized_pkgs if r["latest"]] or normalized_pkgs
+    primary = max(
+        primary_candidates,
+        key=lambda r: (
+            -_arch_rank(str(r["arch"])),
+            _ver_sort_key(str(r["version"])),
+            int(r["pgInt"]),
+            str(r["assetName"]),
+        ),
+    ) if primary_candidates else None
+
+    software_ver = str(primary["version"]) if primary and primary["version"] else ""
+    primary_dl_url = str(primary["downloadUrl"]) if primary and primary["downloadUrl"] else ""
+
+    has_part: list[dict[str, object]] = []
+    for r in normalized_pkgs:
+        pg_str = r["pgMajor"]
+        arch_val = str(r["arch"])
+        ver_val = str(r["version"])
+        dl_url = r["downloadUrl"]
+        part_name = (
+            f"{display_name} (PostgreSQL {pg_str}, Windows {arch_val})"
+            if pg_str
+            else f"{display_name} (Windows {arch_val})"
+        )
+        part: dict[str, object] = {
+            "@type": "SoftwareApplication",
+            "name": part_name,
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": f"Windows {arch_val}",
+            "softwareRequirements": (
+                f"PostgreSQL {pg_str} (Windows {arch_val})"
+                if pg_str
+                else f"Windows {arch_val} (independent of PostgreSQL major version)"
+            ),
+        }
+        if ver_val:
+            part["softwareVersion"] = ver_val
+        if dl_url:
+            part["downloadUrl"] = dl_url
+        has_part.append(part)
 
     app: dict[str, object] = {
         "@type": "SoftwareApplication",
@@ -1103,9 +1173,9 @@ def build_external_package_json_ld(
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": os_str,
         "softwareRequirements": (
-            f"PostgreSQL {pg_range} (Windows x64)"
+            f"PostgreSQL {pg_range} ({os_str})"
             if pg_range
-            else "Windows (independent of PostgreSQL major version)"
+            else f"{os_str} (independent of PostgreSQL major version)"
         ),
         "url": page_url,
         "inLanguage": lang,
@@ -1124,8 +1194,10 @@ def build_external_package_json_ld(
         app["alternateName"] = alias
     if up_url:
         app["codeRepository"] = up_url
-    if dl_urls:
-        app["downloadUrl"] = dl_urls[-1]
+    if primary_dl_url:
+        app["downloadUrl"] = primary_dl_url
+    if has_part:
+        app["hasPart"] = has_part
 
     breadcrumb = {
         "@type": "BreadcrumbList",
