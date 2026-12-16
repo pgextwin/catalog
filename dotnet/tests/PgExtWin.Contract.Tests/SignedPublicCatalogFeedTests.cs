@@ -251,7 +251,7 @@ internal static class SignedPublicCatalogFeedTests
                 ["origin"] = "legacy",
                 ["repositoryId"] = 1L,
                 ["latestReleaseTag"] = "v1",
-                ["releases"] = new JsonArray(Release("v1", 2L, Commit, pkgs))
+                ["releases"] = new JsonArray(Release("v1", 2L, Commit, pkgs, origin: "legacy", repository: "pgextwin/" + name, repositoryId: 1L))
             });
         }
         extensionNodes.Add(new JsonObject
