@@ -118,22 +118,6 @@
     "ja": "PostGIS 3.7.0のWindows公式ページはpgRouting 4.0.2を案内しています。一方、以前調査したPostgreSQL 18向けの特定のZIPでは、SQLで確認したバージョンは4.0.1でした。DLL名のlibpgrouting-4.0.dllだけでは詳細なバージョンを特定できません。このZIPのビルド元、利用条件と必要なライセンス表示、pgextwinが取得を案内するための許可は未確認です。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
-  "pgvector.notPlannedReason:f716370dfedbaabb35b082a2ca0bc674fa0b45594ca33ab432d260a4434de00d": {
-    "extension": "pgvector",
-    "field": "notPlannedReason",
-    "sourceEn": "Upstream supplies an nmake build path and conda-forge publishes win-64 packages; standard EDB installations are not necessarily ABI-compatible with conda packages.",
-    "sourceBlobSha256": "f716370dfedbaabb35b082a2ca0bc674fa0b45594ca33ab432d260a4434de00d",
-    "ja": "上流にnmakeでのビルド手順があり、conda-forgeでもWindows向けパッケージが公開されています。ただし通常のEDB版PostgreSQLとCondaのパッケージはABI互換とは限りません。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
-  },
-  "pgvector.source:120f9a541e69bbdfc8b3a7ceb461c893cd98982cb54ed579ddb5ff9dc412aacc": {
-    "extension": "pgvector",
-    "field": "windowsBinarySources.notes",
-    "sourceEn": "win-64 package published; use the matching conda PostgreSQL environment. Not a drop-in EDB/PostgreSQL installer.",
-    "sourceBlobSha256": "120f9a541e69bbdfc8b3a7ceb461c893cd98982cb54ed579ddb5ff9dc412aacc",
-    "ja": "win-64パッケージが公開されています。対応するCondaのPostgreSQL環境で使用してください。通常のEDB/PostgreSQLインストールにそのまま追加できるものではありません。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
-  },
   "plpgsql_check.roadmap.rationale:4b49e23a44df3790a316ff9f5c9158404e363576f95b53bffe485eabc4a325e3": {
     "extension": "plpgsql_check",
     "field": "roadmap.rationale",

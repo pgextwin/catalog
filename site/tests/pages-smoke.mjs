@@ -309,7 +309,7 @@ async function main() {
     const noJsCli = await evaluate(`(() => ({
       landCount: document.querySelectorAll("#landscape-grid article").length
     }))()`);
-    assert.equal(noJsCli.landCount, 69);
+    assert.equal(noJsCli.landCount, 68);
     const noJsVisible = { ...noJsHome, ...noJsCli };
     await send("Emulation.setScriptExecutionDisabled", { value: false });
 

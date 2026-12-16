@@ -677,14 +677,6 @@
     "sourceBlobSha256": "040dd371c712a647ed3a1f23ccafe0e84bca4820cdb981981984fad401cee6b9",
     "ja": "スキーマ・クエリ・トリガー向けのアサーション関数を備え、TAP（Test Anything Protocol）形式で結果を出力する単体テストフレームワークです。SQL 専用拡張機能で、事前ロードは不要です。"
   },
-  "pgvector.landscape": {
-    "extension": "pgvector",
-    "purpose": "landscape",
-    "sourceEn": "Vector similarity search",
-    "sourceBlobSha256": "fadbfd5d8ff18ac0f156c94952e1f648f67c17ca5034e43c17428a5f5f4425b2",
-    "ja": "ベクトル類似度検索。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
-  },
   "pldebugger.landscape": {
     "extension": "pldebugger",
     "purpose": "landscape",

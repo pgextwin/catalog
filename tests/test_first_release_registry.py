@@ -13,7 +13,7 @@ from scripts.verified_release_record import (
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_ONLY = {
     "oracle_fdw", "pg_sphere", "pgroonga",
-    "pgrouting", "pgvector", "postgis",
+    "pgrouting", "postgis",
 }
 
 

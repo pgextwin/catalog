@@ -372,7 +372,7 @@ class CatalogIdentitiesConsistencyTests(unittest.TestCase):
             ("postgis.json", lambda doc: doc["research"].pop("notPlannedReason"), "not-planned reason"),
             ("pgroonga.json", lambda doc: doc["research"].pop("candidateRationale"), "candidate rationale"),
             ("hypopg.json", lambda doc: doc["research"].update(status="implemented"), "status"),
-            ("pgvector.json", lambda doc: doc["research"].update(externalSourceRegistry="../bad"), "externalSourceRegistry"),
+            ("oracle_fdw.json", lambda doc: doc["research"].update(externalSourceRegistry="../bad"), "externalSourceRegistry"),
             (
                 "pgroonga.json",
                 lambda doc: doc["research"].update(windowsBinarySources="bad"),
