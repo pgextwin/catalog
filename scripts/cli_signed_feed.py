@@ -236,6 +236,7 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
             "bytes": size,
             "license": license_obj,
             "upstreamVerification": upstream_verification,
+            "isLatest": bool(row.get("latest") is True),
         }
         if zip_profile is not None:
             pkg["zipProfile"] = zip_profile
@@ -660,6 +661,7 @@ def build_feed(
                         "downloadUrl": download_url,
                         "zipProfile": "standard",
                         "upstreamVerification": dict(upstream_verification),
+                        "isLatest": current_release,
                     })
                     packages.append(pkg_entry)
             if current_release:
@@ -739,8 +741,8 @@ def build_feed(
             row["pgMajor"] == configured_optional
             for entry in extensions
             for rel in entry["releases"]
-            if rel["releaseTag"] == entry["latestReleaseTag"]
             for row in rel["packages"]
+            if row.get("isLatest", rel["releaseTag"] == entry["latestReleaseTag"])
         )
         else None
     )
@@ -852,6 +854,7 @@ def build_legacy_feed(root, commit, load, *, load_admission=None):
                     "zipProfile": "standard",
                     "license": license_info,
                     "upstreamVerification": dict(LEGACY_UPSTREAM_VERIFICATION),
+                    "isLatest": tag == latest_tag,
                 })
             signed.append({
                 "origin": "legacy",

@@ -99,7 +99,8 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
 
     def test_latest_only_selection_and_dynamic_nonempty_batch_bound(self):
         selection = PS.split('if ($row.latest -eq $true) {', 1)[1].split('\n    }', 1)[0]
-        self.assertIn("@{path=$path;v4Path=$v4Path;hybrid=$isHybrid;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}", selection)
+        self.assertIn("@{path=$path;v4Path=$v4Path;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}", selection)
+        self.assertNotIn('hybrid=$isHybrid', PS)
         self.assertIn("""$major=if ($null -eq $row.pgMajor) { 'any' } else { "pg$($row.pgMajor)" }""", PS)
         self.assertIn("$path=Join-Path 'pgextwin-external-all' $major $row.item $row.assetName", PS)
         self.assertIn('if (-not $selectedPaths.Add($path)) { throw', selection)
@@ -129,16 +130,16 @@ class PublicOriginalGetE2EGuard(unittest.TestCase):
             "$row.originalSha256 -cnotmatch '^[0-9a-f]{64}$'",
             '$row.originalBytes -lt 4 -or $row.originalBytes -gt 67108864',
             "Get-ChildItem -LiteralPath $dest -Recurse -File",
-            'if ($originals.Count -ne $activeExpected.Count) {',
+            'if ($originals.Count -ne $expected.Count) {',
             'throw "Original cohort completeness mismatch:',
-            'foreach ($pin in $activeExpected)',
+            'foreach ($pin in $expected)',
             '''$path=Join-Path 'pgextwin-external-all' "pg$($row.pgMajor)" $row.extension $row.assetName''',
             '$path=Join-Path $dest $relPath',
             'if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw',
             'Get-FileHash -LiteralPath $original.FullName -Algorithm SHA256',
             'if ($original.Length -ne $pin.bytes -or $hash -cne $pin.sha) {',
             'throw "Original provider exact byte mismatch',
-            'FILE_COUNT=$($activeExpected.Count) MIRROR=DENY',
+            'FILE_COUNT=$($expected.Count) MIRROR=DENY',
         ):
             self.assertIn(text, PS)
             self.assertLess(PS.index(text), PS.index(PASS) if not text.startswith('FILE_COUNT') else len(PS))
