@@ -2,9 +2,9 @@
 
 ## Behavior
 
-Use `pgextwin download hypopg --source pgextwin --pg 15` to get the newest approved HypoPG Windows x64 ZIP for PostgreSQL 15. Add `--version 1.4.4` to get that exact upstream version if its package is in the signed inventory. An unavailable version produces a selection error. Named downloads without `--source` use the external Catalog.
+Use `pgextwin download hypopg --source pgextwin --pg 15` to get the newest approved HypoPG Windows x64 ZIP for PostgreSQL 15. Add `--version 1.4.4` to get that exact upstream version if its package is in the signed inventory. An unavailable version produces a selection error. Named downloads without `--source` (and without `--category`) default to `--source pgextwin`; pass `--source external` for external provider packages.
 
-`pgextwin download-all --pg all` selects the latest approved ZIP for every extension and supported PostgreSQL major. Use `--pg MAJOR` for a single major. The default bulk mode is `--latest`. `--fixed` selects the historical snapshot. Internal `--version` requires a named download from the signed feed.
+`pgextwin download-all --pg all` selects the latest approved ZIP for every extension and supported PostgreSQL major. Use `--pg MAJOR` for a single major. The default bulk mode is `--latest`. Internal `--version` requires a named download from the signed feed.
 
 
 The signed feed supplies pgextwin builds for its approved PostgreSQL cohort,
