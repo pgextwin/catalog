@@ -29,6 +29,33 @@ function stripPrerenderedDataGrids(html) {
     );
 }
 
+function copyCommandTexts(html) {
+  return elements(html, 'button')
+    .map(btn => btn.attributes['data-copy-text'])
+    .filter(Boolean)
+    .map(v => v.replaceAll('&lt;', '<').replaceAll('&gt;', '>').trim().replace(/\s+/g, ' '))
+    .filter(v => v.startsWith(commandPrefix))
+    .map(v => v.slice(commandPrefix.length));
+}
+
+export function verifyCliCommandsInHtml(html, label) {
+  const cmds = [...commandLines(html), ...copyCommandTexts(html)];
+  for (const command of cmds) {
+    assert.doesNotMatch(
+      command,
+      /(?:^|\s)--fixed(?:$|\s|\]|\|)/,
+      `Removed --fixed flag appears in ${label}: ${command}`
+    );
+    if (/^download\s+/.test(command)) {
+      assert.match(
+        command,
+        /--source\s+(?:pgextwin|external|all)(?:\s|$)/,
+        `Named download command omits explicit --source in ${label}: ${command}`
+      );
+    }
+  }
+}
+
 export function verifyPublishedCli(page, home, locale, cliMeta) {
   const cliVersion = cliMeta.version;
   const cliExeSha = cliMeta.assets.exe.sha256;
@@ -67,9 +94,9 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
   for (const command of [
     'list [--category <category>] [--pg <major|all>] [--format <text|json>]',
     'search <term> [--category <category>] [--pg <major|all>] [--format <text|json>]',
-    'download <item> [--version <version>] [--pg <major|all>] [--category <category>] [--output <dir>]',
     'download <item> --source pgextwin --pg <major> [--version <version>] [--output <dir>]',
-    'download-all --pg <major|all> [--output <dir>] [--latest|--fixed]',
+    'download <item> --source external [--pg <major|all>] [--version <version>] [--category <category>] [--output <dir>]',
+    'download-all --pg <major|all> [--output <dir>] [--latest]',
     'download-all --source external [--pg <major|all>] [--category <category>] [--output <dir>]',
     'verify external --ledger <file> --input-dir <dir> --pg <major|all>',
     'verify report <item> --pg <major> --catalog-dir <dir> --policy <file> --policy-sha256 <hex> ' +
@@ -83,16 +110,22 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
   const pageCommands = commandLines(page);
   const homeCommands = commandLines(home);
   for (const command of [
-    'download oracle_fdw --pg 18',
-    'download oracle_fdw --version 2.9.0 --pg 18',
+    'download oracle_fdw --source external --pg 18',
+    'download oracle_fdw --source external --version 2.9.0 --pg 18',
+    'download postgis --source external --pg 19',
+    'download pgrouting --source external --pg 19',
+    'download psqlodbc --source external',
     'download-all --source external --pg 18 --category extensions',
     'download-all --pg 18'
   ]) {
     assert.ok(pageCommands.includes(command), 'Missing CLI example ' + command + ' (' + locale + ')');
   }
-  for (const command of ['download oracle_fdw --pg 18', 'download-all --pg 18']) {
+  for (const command of ['download oracle_fdw --source external --pg 18', 'download-all --pg 18']) {
     assert.ok(homeCommands.includes(command), 'Missing home CLI example ' + command + ' (' + locale + ')');
   }
+  assert.ok(!page.includes('--fixed'), 'Removed --fixed flag appears in CLI page (' + locale + ')');
+  verifyCliCommandsInHtml(page, `cli.html (${locale})`);
+  verifyCliCommandsInHtml(home, `index.html (${locale})`);
   assert.ok(home.includes('CLI v' + cliVersion) && home.includes('cli-home-teaser'), 'Missing CLI home content');
   for (const command of [...pageCommands, ...homeCommands]) {
     assert.doesNotMatch(command, /^download-all\b.*\s--(?:extension|version)(?:[=\s]|$)/,
