@@ -16,6 +16,7 @@ jobs:
       actions: read
     outputs:
       ready: ${{ steps.status.outputs.ready }}
+      reason: ${{ steps.status.outputs.reason }}
     steps:
       - name: Resolve the completed metadata publication job
         id: status
@@ -24,10 +25,20 @@ jobs:
           FEED_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
-          published="$(gh api --paginate "repos/pgextwin/catalog/actions/runs/$FEED_RUN_ID/jobs" \
-            --jq '.jobs[] | select(.name == "publish-metadata-only" and .conclusion == "success") | .id')"
+          jobs_json="$(gh api --paginate "repos/pgextwin/catalog/actions/runs/$FEED_RUN_ID/jobs")"
+          published="$(jq -r '.jobs[] | select(.name == "publish-metadata-only" and .conclusion == "success") | .id' <<< "$jobs_json")"
           if [[ -n "$published" ]]; then
             echo 'ready=true' >> "$GITHUB_OUTPUT"
+            echo 'reason=published' >> "$GITHUB_OUTPUT"
+          else
+            pub_conclusion="$(jq -r '[.jobs[] | select(.name == "publish-metadata-only") | .conclusion] | first // "missing"' <<< "$jobs_json")"
+            if [[ "$pub_conclusion" == "skipped" ]]; then
+              echo 'ready=false' >> "$GITHUB_OUTPUT"
+              echo 'reason=out_of_scope' >> "$GITHUB_OUTPUT"
+            else
+              echo 'ready=false' >> "$GITHUB_OUTPUT"
+              echo "reason=unverified_${pub_conclusion}" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
   anonymous:
@@ -107,3 +118,31 @@ jobs:
             Write-Output "LATEST_CATALOG_REAL_ZIPS=PASS SHA256=$hashes/$expected CATALOG_AUTH=SIGSTORE_VERIFIED_FEED SIGNATURE_VERIFIED=false PUBLISH=DENY"
           }
           finally { Pop-Location }
+
+  canary-status:
+    name: Classify canary execution status (4-way)
+    needs: [publication, anonymous, latest-real-70]
+    if: always() && github.repository == 'pgextwin/catalog'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source without write credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Classify canary outcome (EXECUTED_PASS / REUSED / OUT_OF_SCOPE / UNVERIFIED)
+        env:
+          PUB_READY: ${{ needs.publication.outputs.ready == 'true' && 'true' || 'false' }}
+          PUB_REASON: ${{ needs.publication.outputs.reason }}
+          ANON_RESULT: ${{ needs.anonymous.result }}
+          AUTH_RESULT: ${{ needs.latest-real-70.result }}
+        run: |
+          set -euo pipefail
+          python3 scripts/canary_result_status.py classify \
+            --publication-ready "$PUB_READY" \
+            --publication-reason "$PUB_REASON" \
+            --anonymous-result "$ANON_RESULT" \
+            --authenticated-result "$AUTH_RESULT" \
+            --output-json "${RUNNER_TEMP}/canary-status.json" | tee -a "$GITHUB_STEP_SUMMARY"
