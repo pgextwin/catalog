@@ -1587,7 +1587,7 @@ def _prepare_distribution_parts(
 
     # CLI quick command inside details
     cli_pg = latest_major if latest_major is not None else 18
-    cli_cmd = f".\\pgextwin.exe download {name} --source pgextwin --pg {cli_pg}"
+    cli_cmd = format_cli_download_command(name, "pgextwin", cli_pg)
     cli_cmd_html = (
         f'<section class="detail-cli-box">'
         f'<{sub_heading_tag}>{esc(u["cliCommandHeading"])}</{sub_heading_tag}>'
@@ -2038,7 +2038,7 @@ def render_extension_page(
             provider=ext_provider,
             extMajors=format_major_ranges(ext_majors),
         )
-        hybrid_cmd = f".\\pgextwin.exe download {name} --pg {ext_majors[-1]}"
+        hybrid_cmd = format_cli_download_command(name, "external", ext_majors[-1])
         hybrid_external_html = (
             f'<div class="hybrid-external-box" role="note">'
             f'<h3>{esc(u["hybridExternalHeading"])}</h3>'
@@ -2138,6 +2138,15 @@ def landscape_roadmap_text(record: dict, u: dict) -> str:
     return u["roadmapLabels"]["pending"]
 
 
+def format_cli_download_command(name: str, source: str, pg: int | None = None) -> str:
+    if source not in ("pgextwin", "external", "all"):
+        raise ValueError(f"Unsupported CLI source: {source}")
+    cmd = f".\\pgextwin.exe download {name} --source {source}"
+    if pg is not None:
+        cmd += f" --pg {pg}"
+    return cmd
+
+
 def build_landscape_cli_command(record: dict, dist_latest_major: dict[str, int] | None = None) -> str | None:
     name = record["name"]
     distributions = record.get("distributions", [])
@@ -2145,12 +2154,12 @@ def build_landscape_cli_command(record: dict, dist_latest_major: dict[str, int] 
     if "external-direct" in distributions and pkgs_by_route.get("external-direct"):
         majors = sorted({int(p["pgMajor"]) for p in pkgs_by_route["external-direct"] if p.get("pgMajor")})
         pg = majors[-1] if majors else 18
-        return f".\\pgextwin.exe download {name} --pg {pg}"
+        return format_cli_download_command(name, "external", pg)
     if "external-standalone" in distributions:
-        return f".\\pgextwin.exe download {name}"
+        return format_cli_download_command(name, "external")
     if "implemented" in distributions:
         pg = (dist_latest_major or {}).get(name, 19)
-        return f".\\pgextwin.exe download {name} --source pgextwin --pg {pg}"
+        return format_cli_download_command(name, "pgextwin", pg)
     return None
 
 
@@ -2789,7 +2798,7 @@ def render_external_package_page(
     ja_url = f"{site_base_url}ja/packages/{name}/"
     og_loc, og_alt = og_locales(lang)
     version = cli_meta["version"]
-    cli_cmd = build_landscape_cli_command(record) or f".\\pgextwin.exe download {name}"
+    cli_cmd = build_landscape_cli_command(record) or format_cli_download_command(name, "external")
 
     return render_template(
         template_text,
@@ -3027,7 +3036,7 @@ def render_pg_hub_page(
             edn = dn_loc[lang] if isinstance(dn_loc, dict) else rec["displayName"]
             all_pkgs = [p for plist in (rec.get("packages") or {}).values() for p in plist]
             prov = external_provider_display_name(rec, all_pkgs, u)
-            cmd = f".\\pgextwin.exe download {ename} --pg {major}"
+            cmd = format_cli_download_command(ename, "external", major)
             ext_cards.append(
                 f'<a class="related-ext-card" href="../../packages/{esc(ename)}/">'
                 f'<span class="related-ext-name">{esc(edn)} <span class="muted-note">({esc(prov)})</span></span>'
