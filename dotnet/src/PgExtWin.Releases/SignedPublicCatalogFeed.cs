@@ -171,6 +171,8 @@ public static class SignedPublicCatalogFeed
             var releases = info.GetProperty("releases");
             if (releases.ValueKind != JsonValueKind.Array || releases.GetArrayLength() == 0)
                 throw new InvalidDataException("Signed Catalog extension has no releases");
+            var externalReleaseCount = releases.EnumerateArray()
+                .Count(r => RequireOrigin(r, "release") is "external" or "standalone");
 
             foreach (var release in releases.EnumerateArray())
             {
@@ -269,7 +271,13 @@ public static class SignedPublicCatalogFeed
                             throw new InvalidDataException("External package cannot claim pgextwin repository");
                     }
 
-                    if (isLatest && cohort.Optional is not null && !isStandalonePkg && major == cohort.Optional)
+                    var explicitIsLatest = ParseOptionalBoolean(row, "isLatest");
+                    var rowIsLatest = explicitIsLatest ??
+                        (isLatest || (!isPgExtWinRelease && isPgExtWinEntry && admission == commit && externalReleaseCount == 1));
+                    if (rowIsLatest && admission != commit)
+                        throw new InvalidDataException("Invalid signed Catalog Release or admission");
+
+                    if (rowIsLatest && cohort.Optional is not null && !isStandalonePkg && major == cohort.Optional)
                         optionalLatest = true;
 
                     var effectiveCategory = entryCategory ?? (isPgExtWinPkg ? "extensions" : null);
@@ -286,7 +294,7 @@ public static class SignedPublicCatalogFeed
                         name.Equals(extension, StringComparison.OrdinalIgnoreCase);
                     var matchesMajor = pgSelection == "all" || isStandalonePkg || major == pgSelection;
                     var matchesVersion = version is null
-                        ? isLatest
+                        ? rowIsLatest
                         : string.Equals(version, packageVersion, StringComparison.Ordinal);
 
                     if (matchesSource && matchesCategory && matchesExtension && matchesMajor && matchesVersion)
@@ -306,7 +314,7 @@ public static class SignedPublicCatalogFeed
                             ZipProfile = zipProfile,
                             License = license,
                             UpstreamVerification = verification,
-                            IsLatest = isLatest
+                            IsLatest = rowIsLatest
                         });
                     }
                 }
@@ -316,6 +324,18 @@ public static class SignedPublicCatalogFeed
         }
         if (cohort.Optional is not null && !optionalLatest)
             throw new InvalidDataException("Signed Catalog optional major lacks a latest package");
+        if (sourceFilter is null or "all")
+        {
+            var officialMajors = new HashSet<(string Extension, string Major)>(
+                pins.Where(p => p.Origin is "external" or "standalone")
+                    .Select(p => (p.Extension, p.PgMajor)));
+            if (officialMajors.Count > 0)
+            {
+                pins.RemoveAll(p =>
+                    p.Origin is "central" or "legacy" &&
+                    officialMajors.Contains((p.Extension, p.PgMajor)));
+            }
+        }
         if (!allowEmpty && pins.Count == 0)
             throw new InvalidDataException("No signed Catalog download matches the item, PostgreSQL major and version selection");
         return pins;
@@ -329,6 +349,17 @@ public static class SignedPublicCatalogFeed
         if (!ValidOrigins.Contains(origin))
             throw new InvalidDataException($"Unsupported {level} origin in signed Catalog feed v4: {origin}");
         return origin;
+    }
+
+    private static bool? ParseOptionalBoolean(JsonElement obj, string property)
+    {
+        if (!obj.TryGetProperty(property, out var el) || el.ValueKind == JsonValueKind.Null)
+            return null;
+        if (el.ValueKind == JsonValueKind.True)
+            return true;
+        if (el.ValueKind == JsonValueKind.False)
+            return false;
+        throw new InvalidDataException($"Invalid {property} in signed Catalog feed v4");
     }
 
     private static string? ParseOptionalString(JsonElement obj, string property, int maxLength)

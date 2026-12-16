@@ -187,6 +187,141 @@ internal static class SignedPublicCatalogFeedTests
         await CheckZipDigestAsync(exactOld, check);
         CheckCentralSlashTagAndRowRepository(check);
         await CheckUnifiedOriginsAndHttpsPinVerifierAsync(check);
+        CheckHybridOfficialPriorityResolution(check);
+    }
+
+    private static void CheckHybridOfficialPriorityResolution(Action<bool, string> check)
+    {
+        var extMajors = new[] { "15", "16", "17", "18" };
+        var centralMajors = new[] { "15", "16", "17", "18", "19" };
+        var centralTag = "pg_show_plans/v2.1.8-windows.1";
+        var externalTag = "cybertec-v2.1.8-1";
+        var olderExternalTag = "cybertec-v2.1.7-1";
+
+        JsonObject ExtPkg(string major, string version, string asset, string sha, bool isLatest) => new()
+        {
+            ["origin"] = "external",
+            ["pgMajor"] = major,
+            ["version"] = version,
+            ["asset"] = asset,
+            ["downloadUrl"] = $"https://repository.cybertec.at/windows/public/{major}/extension/{asset}",
+            ["sha256"] = sha,
+            ["bytes"] = 65536,
+            ["zipProfile"] = "standard",
+            ["license"] = new JsonObject
+            {
+                ["name"] = "PostgreSQL",
+                ["evidenceUrls"] = new JsonArray("https://github.com/cybertec-postgresql/pg_show_plans/blob/master/LICENSE")
+            },
+            ["upstreamVerification"] = new JsonObject
+            {
+                ["strength"] = "https-pin-only",
+                ["method"] = "intake-byte-hash-pin"
+            },
+            ["isLatest"] = isLatest
+        };
+
+        var centralPkgs = centralMajors.Select(m =>
+        {
+            var pkg = Package("pg_show_plans", m, "2.1.8", 800 + int.Parse(m), new string('c', 64), Commit,
+                origin: "central", repository: PinnedReleaseSelector.CentralRepository, tag: centralTag);
+            pkg["isLatest"] = true;
+            return (JsonNode?)pkg;
+        }).ToArray();
+
+        var externalPkgs = extMajors.Select(m => (JsonNode?)ExtPkg(
+            m, "2.1.8", $"pg_show_plans-{m}-public-v2.1.8-1.zip", new string('e', 64), true)).ToArray();
+        var olderExternalPkgs = new JsonNode?[]
+        {
+            ExtPkg("15", "2.1.7", "pg_show_plans-15-public-v2.1.7-1.zip", new string('d', 64), false)
+        };
+
+        var extensions = new JsonArray();
+        foreach (var name in Names)
+        {
+            var pkgs = Required.Select(m =>
+            {
+                var p = Package(name, m, "1.0", 10 + int.Parse(m), new string('b', 64), Commit);
+                p["isLatest"] = true;
+                return (JsonNode?)p;
+            }).ToArray();
+            extensions.Add(new JsonObject
+            {
+                ["extension"] = name,
+                ["origin"] = "legacy",
+                ["repositoryId"] = 1L,
+                ["latestReleaseTag"] = "v1",
+                ["releases"] = new JsonArray(Release("v1", 2L, Commit, pkgs))
+            });
+        }
+        extensions.Add(new JsonObject
+        {
+            ["extension"] = "pg_show_plans",
+            ["origin"] = "central",
+            ["repositoryId"] = PinnedReleaseSelector.CentralRepositoryId,
+            ["latestReleaseTag"] = centralTag,
+            ["releases"] = new JsonArray(
+                Release(centralTag, 901L, Commit, centralPkgs,
+                    origin: "central", repository: PinnedReleaseSelector.CentralRepository,
+                    repositoryId: PinnedReleaseSelector.CentralRepositoryId),
+                new JsonObject
+                {
+                    ["origin"] = "external",
+                    ["releaseTag"] = externalTag,
+                    ["admission"] = new JsonObject { ["catalogCommit"] = Commit },
+                    ["packages"] = new JsonArray(externalPkgs)
+                },
+                new JsonObject
+                {
+                    ["origin"] = "external",
+                    ["releaseTag"] = olderExternalTag,
+                    ["admission"] = new JsonObject { ["catalogCommit"] = Commit },
+                    ["packages"] = new JsonArray(olderExternalPkgs)
+                })
+        });
+
+        var hybridFeed = new JsonObject
+        {
+            ["schemaVersion"] = SignedPublicCatalogFeed.Schema,
+            ["catalogCommit"] = Commit,
+            ["repository"] = "pgextwin/catalog",
+            ["verificationLevel"] = "CATALOG_FEED_SIGNED_CLAIM_ONLY",
+            ["extensionSignatureVerified"] = false,
+            ["publicationAuthorized"] = false,
+            ["installAuthorized"] = false,
+            ["postgresqlMajors"] = JsonSerializer.SerializeToNode(Required),
+            ["optionalPostgresqlMajor"] = "19",
+            ["extensions"] = extensions
+        };
+
+        var root = JsonSerializer.SerializeToElement(hybridFeed);
+        var cohort = PostgresqlFeedCohort.Parse(root);
+
+        var allPins = SignedPublicCatalogFeed.SelectPins(root, cohort, "all", "pg_show_plans", null, "all")
+            .OrderBy(p => int.Parse(p.PgMajor)).ToArray();
+        check(allPins.Length == 5 &&
+              allPins.Where(p => p.PgMajor != "19").All(p => p.Origin == "external" && p.Tag == externalTag) &&
+              allPins.Single(p => p.PgMajor == "19").Origin == "central",
+            "hybrid pg_show_plans --source all picks official external for PG15-18 and self-built central for PG19");
+
+        var extPins = SignedPublicCatalogFeed.SelectPins(root, cohort, "all", "pg_show_plans", null, "external")
+            .OrderBy(p => int.Parse(p.PgMajor)).ToArray();
+        check(extPins.Length == 4 &&
+              extPins.Select(p => p.PgMajor).SequenceEqual(extMajors) &&
+              extPins.All(p => p.Origin == "external" && p.Version == "2.1.8"),
+            "hybrid pg_show_plans --source external selects latest PG15-18 official packages and excludes non-latest history");
+
+        var pgextwinPins = SignedPublicCatalogFeed.SelectPins(root, cohort, "all", "pg_show_plans", null, "pgextwin")
+            .OrderBy(p => int.Parse(p.PgMajor)).ToArray();
+        check(pgextwinPins.Length == 5 &&
+              pgextwinPins.Select(p => p.PgMajor).SequenceEqual(centralMajors) &&
+              pgextwinPins.All(p => p.Origin == "central"),
+            "hybrid pg_show_plans --source pgextwin selects self-built central packages for PG15-19");
+
+        var exactOldExt = SignedPublicCatalogFeed.SelectPins(root, cohort, "15", "pg_show_plans", "2.1.7", "external")
+            .Single();
+        check(exactOldExt.Origin == "external" && exactOldExt.Tag == olderExternalTag && !exactOldExt.IsLatest,
+            "hybrid pg_show_plans exact --version still selects non-latest external history");
     }
 
     private static async Task CheckUnifiedOriginsAndHttpsPinVerifierAsync(Action<bool, string> check)

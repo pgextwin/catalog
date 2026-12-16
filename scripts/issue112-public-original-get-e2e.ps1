@@ -59,9 +59,8 @@ $expected=@(foreach ($row in $manifest.records) {
     if ($row.latest -eq $true) {
         $path=Join-Path 'pgextwin-external-all' "pg$($row.pgMajor)" $row.extension $row.assetName
         $v4Path=Join-Path 'pgextwin-pg15-19' "pg$($row.pgMajor)" $row.assetName
-        $isHybrid=Test-Path -LiteralPath (Join-Path $env:GITHUB_WORKSPACE "packages/$($row.extension).json") -PathType Leaf
         if (-not $selectedPaths.Add($path)) { throw 'Duplicate selected ZIP path' }
-        @{path=$path;v4Path=$v4Path;hybrid=$isHybrid;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}
+        @{path=$path;v4Path=$v4Path;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/direct-get.json'}
     }
 })
 $expected+=@(foreach ($row in $standalone.records) {
@@ -70,7 +69,7 @@ $expected+=@(foreach ($row in $standalone.records) {
     $path=Join-Path 'pgextwin-external-all' $major $row.item $row.assetName
     $v4Path=Join-Path 'pgextwin-pg15-19' $major $row.assetName
     if (-not $selectedPaths.Add($path)) { throw 'Duplicate selected original path' }
-    @{path=$path;v4Path=$v4Path;hybrid=$false;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/standalone-get.json'}
+    @{path=$path;v4Path=$v4Path;bytes=[long]$row.originalBytes;sha=[string]$row.originalSha256;source='external/standalone-get.json'}
 })
 if ($expected.Count -lt 1 -or $expected.Count -gt 1000) { throw 'Direct selected batch bound is 1-1000' }
 if (-not (Test-Path -LiteralPath $CliPath -PathType Leaf)) { throw 'Expected CLI EXE missing' }
@@ -106,12 +105,11 @@ try {
         throw "Actual $CliKind CLI provider GET failed (exit=$cliExit)"
     }
     $isV4Layout=Test-Path -LiteralPath (Join-Path $dest 'pgextwin-pg15-19/DOWNLOAD-INFO.json') -PathType Leaf
-    $activeExpected=if ($isV4Layout) { @($expected | Where-Object { -not $_.hybrid }) } else { $expected }
     $originals=@(Get-ChildItem -LiteralPath $dest -Recurse -File | Where-Object { -not $isV4Layout -or $_.Name -cne 'DOWNLOAD-INFO.json' })
-    if ($originals.Count -ne $activeExpected.Count) {
-        throw "Original cohort completeness mismatch: expected=$($activeExpected.Count) got=$($originals.Count)"
+    if ($originals.Count -ne $expected.Count) {
+        throw "Original cohort completeness mismatch: expected=$($expected.Count) got=$($originals.Count)"
     }
-    foreach ($pin in $activeExpected) {
+    foreach ($pin in $expected) {
         $relPath=if ($isV4Layout) { $pin.v4Path } else { $pin.path }
         $path=Join-Path $dest $relPath
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing exact original $relPath" }
@@ -135,4 +133,4 @@ try {
         Write-Warning "STAGING_CLEANUP_WARNING CLI_KIND=$CliKind ERROR=$cleanupError" -WarningAction Continue
     }
 }
-Write-Output "DIRECT_PATH_ORIGINAL_GET_E2E=PASS CLI_KIND=$CliKind FILE_COUNT=$($activeExpected.Count) MIRROR=DENY"
+Write-Output "DIRECT_PATH_ORIGINAL_GET_E2E=PASS CLI_KIND=$CliKind FILE_COUNT=$($expected.Count) MIRROR=DENY"

@@ -130,6 +130,22 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         by_name = {e["extension"]: e for e in feed["extensions"]}
         psp = by_name["pg_show_plans"]
         self.assertEqual({r["origin"] for r in psp["releases"]}, {"central", "external"})
+        psp_ext_latest = [
+            p["pgMajor"]
+            for r in psp["releases"]
+            if r["origin"] == "external"
+            for p in r["packages"]
+            if p.get("isLatest") is True
+        ]
+        psp_central_latest = [
+            p["pgMajor"]
+            for r in psp["releases"]
+            if r["origin"] == "central"
+            for p in r["packages"]
+            if p.get("isLatest") is True
+        ]
+        self.assertEqual(psp_ext_latest, ["15", "16", "17", "18"])
+        self.assertEqual(psp_central_latest, ["15", "16", "17", "18", "19"])
         pglogical = by_name["pglogical"]
         self.assertEqual(pglogical["origin"], "central")
         self.assertEqual(
@@ -279,6 +295,16 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         self.assertEqual(origins, {"central", "legacy", "external"} & origins)
         self.assertIn("central", origins)
         self.assertIn("external", origins)
+        ext_pkgs = [p for r in entry["releases"] if r["origin"] == "external" for p in r["packages"]]
+        self.assertEqual([(p["pgMajor"], p["isLatest"]) for p in ext_pkgs], [("18", True)])
+        central_latest = [
+            p["pgMajor"]
+            for r in entry["releases"]
+            if r["origin"] == "central"
+            for p in r["packages"]
+            if p.get("isLatest") is True
+        ]
+        self.assertIn("19", central_latest)
 
     def test_external_validator_passes_real_files_and_rejects_tampered_records(self):
         self.assertEqual(validate_catalog.validate_external_catalog_files(ROOT), [])
