@@ -336,7 +336,7 @@ internal static class SignedPublicCatalogFeedTests
 
         var bulkAll = SignedPublicCatalogFeed.SelectPins(root, cohort, "all", null, null, "all");
         var bulkPsp = bulkAll.Where(p => p.Extension == "pg_show_plans").OrderBy(p => int.Parse(p.PgMajor)).ToArray();
-        check(bulkAll.Count == (Names.Length - 1) * Required.Length + 5 &&
+        check(bulkAll.Count == Names.Length * Required.Length + 5 &&
               bulkPsp.Length == 5 &&
               bulkPsp.Where(p => p.PgMajor != "19").All(p => p.Origin == "external" && p.Tag == externalTag) &&
               bulkPsp.Single(p => p.PgMajor == "19").Origin == "central",
