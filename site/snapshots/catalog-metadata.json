@@ -425,13 +425,13 @@
   },
   "selfBuiltAssetSizes": {
     "anon": {
-      "releaseTag": "anon/v3.4.0-windows.1",
+      "releaseTag": "anon/v3.4.0-windows.2",
       "assets": {
-        "anon-3.4.0-pg15-windows-x64.zip": 4444397,
-        "anon-3.4.0-pg16-windows-x64.zip": 4437893,
-        "anon-3.4.0-pg17-windows-x64.zip": 4438147,
-        "anon-3.4.0-pg18-windows-x64.zip": 4424826,
-        "anon-3.4.0-pg19-windows-x64.zip": 4435974
+        "anon-3.4.0-pg15-windows-x64.zip": 4445444,
+        "anon-3.4.0-pg16-windows-x64.zip": 4438666,
+        "anon-3.4.0-pg17-windows-x64.zip": 4438962,
+        "anon-3.4.0-pg18-windows-x64.zip": 4425592,
+        "anon-3.4.0-pg19-windows-x64.zip": 4436629
       }
     },
     "credcheck": {
