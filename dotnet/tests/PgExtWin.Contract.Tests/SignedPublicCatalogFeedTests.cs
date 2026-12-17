@@ -265,7 +265,7 @@ internal static class SignedPublicCatalogFeedTests
             ["installAuthorized"] = false
         };
 
-        using var doc = StrictJson.Parse(Encoding.UTF8.GetBytes(feed.ToJsonString()));
+        using var doc = JsonDocument.Parse(feed.ToJsonString());
         var cohort = PostgresqlFeedCohort.Parse(doc.RootElement);
 
         var bulkExternal = SignedPublicCatalogFeed.SelectPins(doc.RootElement, cohort, "18",
