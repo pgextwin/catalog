@@ -246,6 +246,15 @@ def build_external_entries(records, commit, allowed_window, *, origin, first_maj
                 raise ValueError(f"{name}: invalid assetId")
             if asset_id > 0:
                 pkg["assetId"] = asset_id
+        aliases = []
+        for alias_field, alias_ext in (("pgroutingVersion", "pgrouting"), ("pgSphereVersion", "pg_sphere")):
+            if alias_field in row and row[alias_field] is not None:
+                alias_ver = row[alias_field]
+                if not isinstance(alias_ver, str) or not alias_ver.strip() or len(alias_ver) > 128:
+                    raise ValueError(f"{name}: invalid {alias_field}")
+                aliases.append({"extension": alias_ext, "version": alias_ver})
+        if aliases:
+            pkg["aliases"] = aliases
 
         if row.get("provider") == "osgeo" and row.get("latest") is True:
             release_tag = "osgeo-current"

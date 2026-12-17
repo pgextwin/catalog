@@ -191,39 +191,28 @@ static async Task<int> RunAsync(string[] args)
             }
 
             // --source external (or category-filtered download):
-            // First check the unified v4 signed feed for external/standalone pins (Phase 3+).
-            // Before Phase 3 migrates external records into the v4 feed, fall back to
-            // ExternalSignedCatalogCohort (using the generic HttpsPinVerifier).
+            // Always resolve from the Sigstore-verified unified v4 signed feed (fail closed; no unsigned fallback).
+            Console.WriteLine("PUBLISH=DENY SIGNATURE_VERIFIED=FALSE; Catalog provenance is not original extension Sigstore verification");
             log?.Invoke($"CATALOG_MODE mode={(requestedVersion is null ? "latest" : "exact")} source=external pg={pgQuery} authentication=Sigstore");
             var v4External = await SignedPublicCatalogFeed.AcquireAsync(
                 pgQuery, query, requestedVersion, progress: log,
-                sourceFilter: "external", categoryFilter: category, allowEmpty: true);
-            if (v4External.Pins.Count > 0)
+                sourceFilter: "external", categoryFilter: category, allowEmpty: false);
+            using var extBrowser = new PinnedBrowserDownloader();
+            if (query is not null && v4External.Pins.Count == 1)
             {
-                Console.WriteLine("PUBLISH=DENY SIGNATURE_VERIFIED=FALSE; Catalog provenance is not original extension Sigstore verification");
-                using var browser = new PinnedBrowserDownloader();
-                if (query is not null && v4External.Pins.Count == 1)
-                {
-                    var single = v4External.Pins[0];
-                    var original = await browser.DownloadAsync(single, outputParent, progress: log);
-                    Console.WriteLine($"CATALOG_COMMIT={v4External.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={v4External.SourceReleaseTag}");
-                    Console.WriteLine($"CATALOG_PACKAGE\t{single.Extension}\t{(single.Origin == "standalone" ? "ANY" : "PG" + single.PgMajor)}\t{single.Version}\t{single.Tag}\t{single.License!.Name}\t{string.Join(' ', single.License.EvidenceUrls)}");
-                    Console.WriteLine($"INTEGRITY_ONLY\t{original.Sha256}\t{original.Size}\t{original.FilePath}");
-                    return 0;
-                }
-                var extBatch = await BatchReleaseDownloader.StageAsync(
-                    v4External.Pins, pgQuery, outputParent,
-                    (pin, folder, token) => browser.DownloadAsync(pin, folder, token, log),
-                    approvedMajors: v4External.ApprovedMajors, progress: log);
+                var single = v4External.Pins[0];
+                var original = await extBrowser.DownloadAsync(single, outputParent, progress: log);
                 Console.WriteLine($"CATALOG_COMMIT={v4External.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={v4External.SourceReleaseTag}");
-                Console.WriteLine($"BATCH_INTEGRITY_ONLY\tZIP_COUNT={extBatch.Count}\tBYTES={extBatch.Bytes}\t{extBatch.Directory}");
+                Console.WriteLine($"CATALOG_PACKAGE\t{single.Extension}\t{(single.Origin == "standalone" ? "ANY" : "PG" + single.PgMajor)}\t{single.Version}\t{single.Tag}\t{single.License!.Name}\t{string.Join(' ', single.License.EvidenceUrls)}");
+                Console.WriteLine($"INTEGRITY_ONLY\t{original.Sha256}\t{original.Size}\t{original.FilePath}");
                 return 0;
             }
-
-            log?.Invoke("EXTERNAL_DIRECT_GET_START source=PROVIDER_RELEASE_ASSET");
-            var result = await ExternalSignedCatalogCohort.DownloadAsync(
-                pgQuery, outputParent, category, query, requestedVersion);
-            Console.WriteLine($"EXTERNAL_ORIGINAL_GET_ONLY\tFILE_COUNT={result.Count}\tBYTES={result.Bytes}\t{result.Directory}");
+            var extBatch = await BatchReleaseDownloader.StageAsync(
+                v4External.Pins, pgQuery, outputParent,
+                (pin, folder, token) => extBrowser.DownloadAsync(pin, folder, token, log),
+                approvedMajors: v4External.ApprovedMajors, progress: log);
+            Console.WriteLine($"CATALOG_COMMIT={v4External.Commit} CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE={v4External.SourceReleaseTag}");
+            Console.WriteLine($"BATCH_INTEGRITY_ONLY\tZIP_COUNT={extBatch.Count}\tBYTES={extBatch.Bytes}\t{extBatch.Directory}");
             return 0;
         }
         if (directory is null)
@@ -232,23 +221,7 @@ static async Task<int> RunAsync(string[] args)
             var pgQuery = pg ?? "all";
             var v4Selection = await SignedPublicCatalogFeed.AcquireAsync(
                 pgQuery, progress: log, sourceFilter: effectiveSource,
-                categoryFilter: category, allowEmpty: true);
-
-            if (v4Selection.Pins.Count == 0 && effectiveSource == "external")
-            {
-                // Pre-Phase-3 fallback while external records remain in direct-get/standalone-get.
-                var downloads = await ExternalSignedCatalogCohort.ListDownloadsAsync(pgQuery, category, query);
-                if (format == "json")
-                    Console.WriteLine(JsonSerializer.Serialize(downloads.ToArray(),
-                        CliJsonContext.Default.ExternalDownloadItemArray));
-                else
-                    foreach (var item in downloads)
-                    {
-                        var target = item.PgMajor is null ? "any PG" : "PG" + item.PgMajor;
-                        Console.WriteLine($"{item.Name}\t{item.Category}\t{target}\t{item.Version}\t{item.License}\t{item.AssetName}");
-                    }
-                return downloads.Count == 0 ? 3 : 0;
-            }
+                categoryFilter: category, allowEmpty: true, includeAliases: true);
 
             var filtered = v4Selection.Pins
                 .Where(pin => query is null ||

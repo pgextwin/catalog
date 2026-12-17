@@ -188,6 +188,108 @@ internal static class SignedPublicCatalogFeedTests
         CheckCentralSlashTagAndRowRepository(check);
         await CheckUnifiedOriginsAndHttpsPinVerifierAsync(check);
         CheckHybridOfficialPriorityResolution(check);
+        CheckBundleAliasResolution(check);
+    }
+
+    private static void CheckBundleAliasResolution(Action<bool, string> check)
+    {
+        var extensionNodes = new List<JsonObject>();
+        foreach (var name in Names)
+        {
+            var pkgs = Required.Select(m =>
+            {
+                var p = Package(name, m, "1.0", 10 + int.Parse(m), new string('b', 64), Commit);
+                p["isLatest"] = true;
+                return (JsonNode?)p;
+            }).ToArray();
+            extensionNodes.Add(new JsonObject
+            {
+                ["extension"] = name,
+                ["origin"] = "legacy",
+                ["repositoryId"] = 1L,
+                ["latestReleaseTag"] = "v1",
+                ["releases"] = new JsonArray(Release("v1", 2L, Commit, pkgs, origin: "legacy", repository: "pgextwin/" + name, repositoryId: 1L))
+            });
+        }
+        extensionNodes.Add(new JsonObject
+        {
+            ["extension"] = "postgis",
+            ["origin"] = "external",
+            ["latestReleaseTag"] = "osgeo-current",
+            ["releases"] = new JsonArray(new JsonObject
+            {
+                ["origin"] = "external",
+                ["releaseTag"] = "osgeo-current",
+                ["admission"] = new JsonObject { ["catalogCommit"] = Commit },
+                ["packages"] = new JsonArray(new JsonObject
+                {
+                    ["origin"] = "external",
+                    ["pgMajor"] = "18",
+                    ["version"] = "3.7.0",
+                    ["asset"] = "postgis-bundle-pg18-3.7.0x64.zip",
+                    ["downloadUrl"] = "https://download.osgeo.org/postgis/windows/pg18/postgis-bundle-pg18-3.7.0x64.zip",
+                    ["sha256"] = new string('f', 64),
+                    ["bytes"] = 123456789,
+                    ["zipProfile"] = "large-bundle",
+                    ["license"] = new JsonObject
+                    {
+                        ["name"] = "GPL-2.0-or-later",
+                        ["evidenceUrls"] = new JsonArray("https://git.osgeo.org/gitea/postgis/postgis/src/branch/master/LICENSE.TXT")
+                    },
+                    ["upstreamVerification"] = new JsonObject
+                    {
+                        ["strength"] = "https-pin-only",
+                        ["method"] = "intake-byte-hash-pin"
+                    },
+                    ["isLatest"] = true,
+                    ["aliases"] = new JsonArray(
+                        new JsonObject { ["extension"] = "pgrouting", ["version"] = "4.0.3" },
+                        new JsonObject { ["extension"] = "pg_sphere", ["version"] = "1.5.2" }
+                    )
+                })
+            })
+        });
+
+        var feed = new JsonObject
+        {
+            ["schemaVersion"] = SignedPublicCatalogFeed.Schema,
+            ["repository"] = "pgextwin/catalog",
+            ["catalogCommit"] = Commit,
+            ["postgresqlMajors"] = new JsonArray(Required.Select(m => (JsonNode?)m).ToArray()),
+            ["extensions"] = new JsonArray(
+                extensionNodes.OrderBy(n => n["extension"]!.GetValue<string>(), StringComparer.Ordinal)
+                    .Select(n => (JsonNode?)n).ToArray()),
+            ["verificationLevel"] = "CATALOG_FEED_SIGNED_CLAIM_ONLY",
+            ["extensionSignatureVerified"] = false,
+            ["publicationAuthorized"] = false,
+            ["installAuthorized"] = false
+        };
+
+        using var doc = StrictJson.Parse(Encoding.UTF8.GetBytes(feed.ToJsonString()));
+        var cohort = PostgresqlFeedCohort.Parse(doc.RootElement);
+
+        var bulkExternal = SignedPublicCatalogFeed.SelectPins(doc.RootElement, cohort, "18",
+            extension: null, version: null, sourceFilter: "external", includeAliases: false);
+        check(bulkExternal.Count == 1 && bulkExternal[0].Extension == "postgis",
+            "bulk download-all --source external does not duplicate PostGIS via aliases");
+
+        var listExternal = SignedPublicCatalogFeed.SelectPins(doc.RootElement, cohort, "18",
+            extension: null, version: null, sourceFilter: "external", includeAliases: true);
+        check(listExternal.Count == 3 &&
+              listExternal.Any(p => p.Extension == "postgis" && p.Version == "3.7.0") &&
+              listExternal.Any(p => p.Extension == "pgrouting" && p.Version == "4.0.3") &&
+              listExternal.Any(p => p.Extension == "pg_sphere" && p.Version == "1.5.2"),
+            "list/search with includeAliases=true surfaces postgis, pgrouting, and pg_sphere from v4 feed");
+
+        var pgroutingExact = SignedPublicCatalogFeed.SelectPins(doc.RootElement, cohort, "18",
+            extension: "pgrouting", version: "4.0.3", sourceFilter: "external");
+        check(pgroutingExact.Count == 1 && pgroutingExact[0].AssetName == "postgis-bundle-pg18-3.7.0x64.zip",
+            "targeted download pgrouting --version 4.0.3 resolves from v4 signed feed");
+
+        var pgSphere = SignedPublicCatalogFeed.SelectPins(doc.RootElement, cohort, "18",
+            extension: "pg_sphere", version: null, sourceFilter: "external");
+        check(pgSphere.Count == 1 && pgSphere[0].Version == "1.5.2" && pgSphere[0].AssetName == "postgis-bundle-pg18-3.7.0x64.zip",
+            "targeted download pg_sphere resolves from v4 signed feed");
     }
 
     private static void CheckHybridOfficialPriorityResolution(Action<bool, string> check)
@@ -925,7 +1027,7 @@ internal static class SignedPublicCatalogFeedTests
     private static async Task CheckCliAsync(Action<bool, string> check)
     {
         var version = await InvokeCliAsync("--version");
-        check(version.ExitCode == 0 && version.Output.Trim() == "0.8.1", "CLI reports 0.8.1");
+        check(version.ExitCode == 0 && version.Output.Trim() == "0.8.2", "CLI reports 0.8.2");
         var help = await InvokeCliAsync("download", "--help");
         check(help.ExitCode == 0 && help.Error.Contains("--source pgextwin --pg MAJOR [--version EXACT]", StringComparison.Ordinal),
             "named internal help documents exact download");

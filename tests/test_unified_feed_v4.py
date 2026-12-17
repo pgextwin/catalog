@@ -400,5 +400,21 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         )
 
 
+    def test_postgis_bundle_aliases_in_v4_feed_and_no_unsigned_fallback_in_program_cs(self):
+        feed = cli_signed_feed.build_feed(ROOT, self.head_sha, load_admission=self.admissions)
+        self.validator.validate(feed)
+        postgis = next(e for e in feed["extensions"] if e["extension"] == "postgis")
+        pkgs = [p for r in postgis["releases"] for p in r["packages"]]
+        self.assertEqual(len(pkgs), 5)
+        for pkg in pkgs:
+            aliases = {a["extension"]: a["version"] for a in pkg.get("aliases", [])}
+            self.assertIn("pgrouting", aliases)
+            self.assertIn("pg_sphere", aliases)
+            self.assertEqual(aliases["pg_sphere"], "1.5.2")
+            self.assertEqual(aliases["pgrouting"], "4.0.1" if pkg["pgMajor"] == "15" else "4.0.3")
+
+        program_cs = (ROOT / "dotnet/src/PgExtWin.Cli/Program.cs").read_text(encoding="utf-8")
+        self.assertNotIn("ExternalSignedCatalogCohort", program_cs)
+
 if __name__ == "__main__":
     unittest.main()

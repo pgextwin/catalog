@@ -21,7 +21,7 @@ and verification evidence, see [external sources and selection policy](docs/issu
 
 ## Download packages with the Windows CLI
 
-Windows CLI v0.8.1 (Native AOT self-contained binary) lists and downloads extensions, spatial bundles (PostGIS / pgRouting), tools (PgBouncer), and drivers (psqlODBC) from the unified signed Catalog feed v4 without requiring a PostgreSQL installation.
+Windows CLI v0.8.2 (Native AOT self-contained binary) lists and downloads extensions, spatial bundles (PostGIS / pgRouting), tools (PgBouncer), and drivers (psqlODBC) from the unified signed Catalog feed v4 without requiring a PostgreSQL installation.
 
 - **Bulk download (recommended)**: Run `pgextwin download-all --pg 18` to download all supported pgextwin extension ZIPs for PostgreSQL 18 at once (use `--pg all` for all supported majors), or `pgextwin download-all --source external --pg 18 --category extensions` to bulk-download external extension ZIPs.
 - **Single item / specific version**: Run `pgextwin download oracle_fdw --source external --pg 18` (add `--version 2.9.0` for a specific version) or `pgextwin download postgis --source external --pg 19` for external provider packages, or `pgextwin download vector --source pgextwin --pg 18` for a single pgextwin-built extension.
