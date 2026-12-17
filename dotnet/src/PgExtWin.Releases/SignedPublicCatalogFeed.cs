@@ -49,7 +49,8 @@ public static class SignedPublicCatalogFeed
         string? extension = null, string? version = null,
         HttpMessageHandler? handler = null, CancellationToken token = default,
         Action<string>? progress = null, string? sourceFilter = null,
-        string? categoryFilter = null, bool allowEmpty = false)
+        string? categoryFilter = null, bool allowEmpty = false,
+        bool includeAliases = false)
     {
         if (pgSelection != "all" &&
             (!int.TryParse(pgSelection, out var requested) ||
@@ -133,7 +134,7 @@ public static class SignedPublicCatalogFeed
         progress?.Invoke($"FEED_SIGSTORE_VERIFIED catalog_commit={commit} trust=CATALOG_ONLY");
         var cohort = PostgresqlFeedCohort.Parse(root);
         var pins = SelectPins(root, cohort, pgSelection, extension, version,
-            sourceFilter, categoryFilter, allowEmpty);
+            sourceFilter, categoryFilter, allowEmpty, includeAliases);
         progress?.Invoke($"CATALOG_PINS_SELECTED count={pins.Count} pg={pgSelection} extension_auth=INTEGRITY_ONLY");
         return new Selection(commit, tag, pins, cohort.Majors);
     }
@@ -142,7 +143,8 @@ public static class SignedPublicCatalogFeed
     internal static IReadOnlyList<ReleasePins> SelectPins(JsonElement root,
         PostgresqlFeedCohort cohort, string pgSelection, string? extension = null,
         string? version = null, string? sourceFilter = null,
-        string? categoryFilter = null, bool allowEmpty = false)
+        string? categoryFilter = null, bool allowEmpty = false,
+        bool includeAliases = false)
     {
         if (pgSelection != "all" && !cohort.Majors.Contains(pgSelection, StringComparer.Ordinal))
             throw new InvalidDataException("Requested PG major is not in signer-approved Catalog cohort");
@@ -290,6 +292,7 @@ public static class SignedPublicCatalogFeed
                     };
                     var matchesCategory = categoryFilter is null ||
                         string.Equals(effectiveCategory, categoryFilter, StringComparison.OrdinalIgnoreCase);
+                    var aliases = ParseAliases(row, name);
                     var matchesExtension = extension is null ||
                         name.Equals(extension, StringComparison.OrdinalIgnoreCase);
                     var matchesMajor = pgSelection == "all" || isStandalonePkg || major == pgSelection;
@@ -316,6 +319,38 @@ public static class SignedPublicCatalogFeed
                             UpstreamVerification = verification,
                             IsLatest = rowIsLatest
                         });
+                    }
+                    if (aliases.Count > 0 && matchesSource && matchesCategory && matchesMajor)
+                    {
+                        foreach (var (aliasName, aliasVersion) in aliases)
+                        {
+                            var aliasMatchesExt = extension is not null
+                                ? aliasName.Equals(extension, StringComparison.OrdinalIgnoreCase)
+                                : includeAliases;
+                            var aliasMatchesVer = version is null
+                                ? rowIsLatest
+                                : string.Equals(version, aliasVersion, StringComparison.Ordinal);
+                            if (aliasMatchesExt && aliasMatchesVer)
+                            {
+                                var assetIds = assetId > 0
+                                    ? new Dictionary<string, long> { [asset] = assetId }
+                                    : new Dictionary<string, long>();
+                                pins.Add(new ReleasePins(aliasName, major, tag, asset, sha, releaseRepoId, releaseId,
+                                    assetIds, commit)
+                                {
+                                    Repository = releaseRepo,
+                                    Origin = pkgOrigin,
+                                    Category = effectiveCategory,
+                                    Version = aliasVersion,
+                                    DownloadUrl = downloadUrl,
+                                    Bytes = byteSize,
+                                    ZipProfile = zipProfile,
+                                    License = license,
+                                    UpstreamVerification = verification,
+                                    IsLatest = rowIsLatest
+                                });
+                            }
+                        }
                     }
                 }
             }
@@ -349,6 +384,31 @@ public static class SignedPublicCatalogFeed
         if (!ValidOrigins.Contains(origin))
             throw new InvalidDataException($"Unsupported {level} origin in signed Catalog feed v4: {origin}");
         return origin;
+    }
+
+    private static IReadOnlyList<(string Extension, string Version)> ParseAliases(JsonElement row, string primaryName)
+    {
+        if (!row.TryGetProperty("aliases", out var el) || el.ValueKind == JsonValueKind.Null)
+            return Array.Empty<(string, string)>();
+        if (el.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException("Invalid aliases in signed Catalog feed v4");
+        var list = new List<(string, string)>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { primaryName };
+        foreach (var item in el.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException("Invalid alias entry in signed Catalog feed v4");
+            var aliasExt = item.TryGetProperty("extension", out var extEl) && extEl.ValueKind == JsonValueKind.String
+                ? extEl.GetString() ?? "" : "";
+            var aliasVer = item.TryGetProperty("version", out var verEl) && verEl.ValueKind == JsonValueKind.String
+                ? verEl.GetString() ?? "" : "";
+            if (string.IsNullOrWhiteSpace(aliasExt) || aliasExt.Length > 64 ||
+                string.IsNullOrWhiteSpace(aliasVer) || aliasVer.Length > 128 ||
+                !seen.Add(aliasExt))
+                throw new InvalidDataException("Invalid or duplicate alias in signed Catalog feed v4");
+            list.Add((aliasExt, aliasVer));
+        }
+        return list;
     }
 
     private static bool? ParseOptionalBoolean(JsonElement obj, string property)
