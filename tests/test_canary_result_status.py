@@ -154,5 +154,20 @@ class CanaryResultStatusTests(unittest.TestCase):
         self.assertIn("reason=out_of_scope", wf_text)
 
 
+    def test_workflow_run_chains_scoped_to_main_and_canary_deduplicated(self):
+        root = Path(__file__).resolve().parents[1]
+        for wf in (
+            ".github/workflows/cli-signed-catalog-feed.yml",
+            ".github/workflows/external-public-get-e2e.yml",
+            ".github/workflows/auto-merge-verified-release.yml",
+            ".github/workflows/cli-authenticated-latest-canary.yml",
+        ):
+            text = (root / wf).read_text(encoding="utf-8")
+            self.assertIn("branches: [main]", text, f"{wf} must scope workflow_run to main")
+        canary = (root / ".github/workflows/cli-authenticated-latest-canary.yml").read_text(encoding="utf-8")
+        self.assertIn("group: pgextwin-cli-latest-canary-${{ github.event.workflow_run.head_sha }}", canary)
+        self.assertIn("github.event.workflow_run.run_attempt == 1", canary)
+        self.assertIn("needs.publication.result != 'skipped'", canary)
+
 if __name__ == "__main__":
     unittest.main()
