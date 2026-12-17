@@ -34,7 +34,6 @@ KNOWN_RESEARCH_ONLY_IDS = frozenset({
     "pg_sphere",
     "pgroonga",
     "pgrouting",
-    "pgvector",
     "postgis",
 })
 

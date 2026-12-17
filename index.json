@@ -318,11 +318,6 @@
       "ledgerPath": "packages/pgtap.json"
     },
     {
-      "name": "pgvector",
-      "path": "identities/pgvector.json",
-      "intakeClass": "research-only"
-    },
-    {
       "name": "pldebugger",
       "path": "identities/pldebugger.json",
       "intakeClass": "distributed",
