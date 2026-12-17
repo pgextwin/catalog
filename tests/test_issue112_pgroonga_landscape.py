@@ -33,7 +33,7 @@ class PGroongaLandscapeTests(unittest.TestCase):
         self.assertEqual(self.record["roadmap"]["decision"], "research")
         self.assertEqual(self.record["windowsBinarySources"][0]["type"], "upstream-official")
         self.assertEqual(self.record["windowsBinarySources"][0]["url"],
-                         "https://github.com/pgroonga/pgroonga/releases/tag/4.1.0")
+                         "https://github.com/pgroonga/pgroonga/releases/tag/4.1.1")
         self.assertIn("NOT authorized", self.record["windowsBinarySources"][0]["notes"])
         self.assertIn("No PGroonga ZIP is available through the public pgextwin CLI.",
                       self.record["candidateRationale"])

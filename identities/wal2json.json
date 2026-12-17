@@ -36,7 +36,7 @@
       "https://github.com/eulerto/wal2json/blob/wal2json_2_6/README.md",
       "https://github.com/eulerto/wal2json/blob/wal2json_2_6/wal2json.vcxproj",
       "https://github.com/eulerto/wal2json/blob/wal2json_2_6/LICENSE",
-      "https://github.com/pgextwin/wal2json/releases/tag/v2.6-windows.1"
+      "https://github.com/pgextwin/build/releases/tag/wal2json/v2.7-windows.1"
     ],
     "windowsBinarySources": []
   }

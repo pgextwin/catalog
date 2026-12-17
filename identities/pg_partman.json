@@ -36,7 +36,7 @@
       {
         "provider": "pgextwin",
         "type": "community",
-        "url": "https://github.com/pgextwin/pg_partman/releases/tag/v5.5.0-windows.2",
+        "url": "https://github.com/pgextwin/build/releases/tag/pg_partman/v5.5.1-windows.1",
         "availability": "public",
         "postgresqlDistribution": "standard-postgresql",
         "compatibility": "standard-postgresql",

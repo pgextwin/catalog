@@ -373,7 +373,7 @@ function main() {
     assert.equal(sha256Bytes(pgSnapBytes), inputs.postgresqlLifecycle.snapshotSha256);
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
     assert.equal(distRecords.length, 52);
-    assert.equal(landscapeRegistry.length, 57);
+    assert.equal(landscapeRegistry.length, 59);
     assert.equal(directRecords.length, 18);
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
@@ -382,11 +382,11 @@ function main() {
     assert.equal(filtersData.extensions.length, 52);
     assert.equal(filtersData.landscape.length, 68);
     assert.equal(manifest.counts.distributedExtensions, 52);
-    assert.equal(manifest.counts.landscapeRegistry, 57);
+    assert.equal(manifest.counts.landscapeRegistry, 59);
     assert.equal(manifest.counts.landscapeDisplayed, 68);
     return {
       distributed: 52,
-      landscapeRegistry: 57,
+      landscapeRegistry: 59,
       landscapeDisplayed: 68,
       externalDirect: directRecords.length,
       externalStandalone: standaloneRecords.length,
@@ -651,7 +651,7 @@ function main() {
         assert.ok(enLand.get(rec.name).includes(evUrl), `Missing evidence URL on ${rec.name}`);
       }
     }
-    return { displayed: 68, registry: 57, externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
+    return { displayed: 68, registry: 59, externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
   });
 
   // 6. Filter JSON & site.js pure-logic parity (search, PG filter, landscape filters, UTC EOL boundary)

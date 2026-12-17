@@ -25,7 +25,7 @@
       "rationale": "First pilot: documented native MSVC/Meson path, PostgreSQL 14–19 upstream support, deterministic linting scenario and high developer value. Validate PL/pgSQL internal symbol linkage, ABI and DLL exports before any release."
     },
     "evidenceUrls": [
-      "https://github.com/pgextwin/plpgsql_check/releases/tag/v2.10.13-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/plpgsql_check/v2.12.1-windows.1",
       "https://github.com/okbob/plpgsql_check/releases/tag/v2.10.13",
       "https://github.com/okbob/plpgsql_check/blob/v2.10.13/README.md",
       "https://github.com/okbob/plpgsql_check/blob/v2.10.13/README.meson_msvc",

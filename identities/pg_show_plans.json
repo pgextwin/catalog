@@ -18,7 +18,7 @@
   "research": {
     "lastReviewed": "2026-11-18",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_show_plans/releases/tag/v2.1.8-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/pg_show_plans/v2.1.8-windows.1",
       "https://github.com/cybertec-postgresql/pg_show_plans"
     ],
     "windowsBinarySources": []

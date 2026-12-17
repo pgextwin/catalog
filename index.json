@@ -123,6 +123,11 @@
       "ledgerPath": "packages/pg_bigm.json"
     },
     {
+      "name": "pg_crash",
+      "path": "identities/pg_crash.json",
+      "intakeClass": "research-only"
+    },
+    {
       "name": "pg_cron",
       "path": "identities/pg_cron.json",
       "intakeClass": "distributed",
@@ -240,6 +245,11 @@
       "path": "identities/pg_track_settings.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/pg_track_settings.json"
+    },
+    {
+      "name": "pg_trickle",
+      "path": "identities/pg_trickle.json",
+      "intakeClass": "research-only"
     },
     {
       "name": "pg_variables",

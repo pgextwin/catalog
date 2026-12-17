@@ -18,7 +18,7 @@
   "research": {
     "lastReviewed": "2026-11-18",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_track_settings/releases/tag/v2.1.2-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/pg_track_settings/v2.1.2-windows.1",
       "https://github.com/rjuju/pg_track_settings"
     ],
     "windowsBinarySources": []

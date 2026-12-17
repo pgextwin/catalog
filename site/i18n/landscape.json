@@ -7,20 +7,20 @@
     "ja": "PG18/PG19向けの上流修正と再現性のあるEXPLAINテストがあります。一方、上流公式の過去のWindows配布はPG14〜16のみで、Issue添付DLLは継続保守された公式成果物ではありません。プランナーフックと内部シンボルの取扱いを技術検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
-  "hypopg.source:c9ceb02380b41619b00215b15801753153d0b66fab1ffc6fc571978f5d14b485": {
-    "extension": "hypopg",
-    "field": "windowsBinarySources.notes",
-    "sourceEn": "Official 1.4.1 Windows x64 release assets cover PG14–16; there are no official 1.4.3/PG17–18 assets. Not a current alternative for the later majors.",
-    "sourceBlobSha256": "c9ceb02380b41619b00215b15801753153d0b66fab1ffc6fc571978f5d14b485",
-    "ja": "公式1.4.1のWindows x64成果物はPG14〜16向けです。1.4.3およびPG17〜18向けの公式成果物はなく、新しいPGバージョンの代替入手先にはなりません。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
-  },
   "hypopg.source:0253f3e40147def6507b9af46d7d9c2727f44cb49c6c8d7c5c4a0181e9b236e7": {
     "extension": "hypopg",
     "field": "windowsBinarySources.notes",
     "sourceEn": "Individually attached PG17/18 DLLs; not an official, maintained release channel. Validate provenance, matching PG build, and runtime safety independently.",
     "sourceBlobSha256": "0253f3e40147def6507b9af46d7d9c2727f44cb49c6c8d7c5c4a0181e9b236e7",
     "ja": "PG17/18用のDLLが個別に添付されていますが、公式の継続保守された配布経路ではありません。出自、ビルドの一致、実行時の安全性を個別に検証してください。",
+    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "hypopg.source:c9ceb02380b41619b00215b15801753153d0b66fab1ffc6fc571978f5d14b485": {
+    "extension": "hypopg",
+    "field": "windowsBinarySources.notes",
+    "sourceEn": "Official 1.4.1 Windows x64 release assets cover PG14–16; there are no official 1.4.3/PG17–18 assets. Not a current alternative for the later majors.",
+    "sourceBlobSha256": "c9ceb02380b41619b00215b15801753153d0b66fab1ffc6fc571978f5d14b485",
+    "ja": "公式1.4.1のWindows x64成果物はPG14〜16向けです。1.4.3およびPG17〜18向けの公式成果物はなく、新しいPGバージョンの代替入手先にはなりません。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
   "oracle_fdw.notPlannedReason:b6a47e514bc065bac5126e119ca9bf46e19ff0a313d41483368e21519c957c55": {
@@ -46,6 +46,20 @@
     "sourceBlobSha256": "0861feb7e1a8157ced4dc9c2e354c92d4ec41ddaa64330b442d0bc00189158be",
     "ja": "署名付きのWindows x64版をPostgreSQL 14〜18で独立検証済み。機能範囲と事前ロードの要件はテスト契約を参照してください。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+  },
+  "pg_crash.notPlannedReason:e52760d17876dbb2409584c7ec31f30a6db24724c5bb2e295db3f8f2d12b02ce": {
+    "extension": "pg_crash",
+    "field": "notPlannedReason",
+    "sourceEn": "Cybertec publishes official public Windows x64 ZIPs for PostgreSQL 15–18 (v0.3-1), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
+    "sourceBlobSha256": "e52760d17876dbb2409584c7ec31f30a6db24724c5bb2e295db3f8f2d12b02ce",
+    "ja": "Cybertec が PostgreSQL 15〜18 向けの公式公開 Windows x64 ZIP（v0.3-1）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。"
+  },
+  "pg_crash.source:5b9ff4b771ddb0241f670ad0c749aaa2bb8a993340d70f20d4c3efdf89f097f3": {
+    "extension": "pg_crash",
+    "field": "windowsBinarySources.notes",
+    "sourceEn": "Official Cybertec public Windows x64 ZIPs (v0.3-1) for PostgreSQL 15–18 are verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external).",
+    "sourceBlobSha256": "5b9ff4b771ddb0241f670ad0c749aaa2bb8a993340d70f20d4c3efdf89f097f3",
+    "ja": "Cybertec 公式公開の PostgreSQL 15〜18 向け Windows x64 ZIP（v0.3-1）が検証・認可され、external/direct-get.json および署名済み v4 カタログフィード（--source external）に収録されています。"
   },
   "pg_hint_plan.source:dcde0330827131d201fe7c5ce0e2b0b2a0718737c6d4b5b71d2f5dee2b7d4df3": {
     "extension": "pg_hint_plan",
@@ -94,6 +108,20 @@
     "ja": "署名付きのWindows x64版をPostgreSQL 14〜18で独立検証済み。機能範囲と事前ロードの要件はテスト契約を参照してください。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
+  "pg_trickle.notPlannedReason:f5709eb4232657438d834bddbd365903e15a57e84d9fe4a724f6744eebaf1606": {
+    "extension": "pg_trickle",
+    "field": "notPlannedReason",
+    "sourceEn": "Upstream publishes official Windows x64 ZIP assets for PostgreSQL 18 (v0.108.3), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
+    "sourceBlobSha256": "f5709eb4232657438d834bddbd365903e15a57e84d9fe4a724f6744eebaf1606",
+    "ja": "上流公式 Release が PostgreSQL 18 向けの Windows x64 ZIP（v0.108.3）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。"
+  },
+  "pg_trickle.source:01468e902ed019b59c7ee1430da1141b5c52a720bd89d91bbb7e2a81688f1526": {
+    "extension": "pg_trickle",
+    "field": "windowsBinarySources.notes",
+    "sourceEn": "Official pg_trickle v0.108.3 Windows x64 ZIP for PostgreSQL 18 is verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external).",
+    "sourceBlobSha256": "01468e902ed019b59c7ee1430da1141b5c52a720bd89d91bbb7e2a81688f1526",
+    "ja": "上流公式の PostgreSQL 18 向け pg_trickle v0.108.3 Windows x64 ZIP が検証・認可され、external/direct-get.json および署名済み v4 カタログフィード（--source external）に収録されています。"
+  },
   "pgaudit.source:dcde0330827131d201fe7c5ce0e2b0b2a0718737c6d4b5b71d2f5dee2b7d4df3": {
     "extension": "pgaudit",
     "field": "windowsBinarySources.notes",
@@ -126,21 +154,19 @@
     "ja": "第1パイロットとして、文書化されたMSVC/Mesonビルド、上流のPG14〜19対応、再現性のある静的解析テスト、開発者への価値を評価しました。リリース前にPL/pgSQL内部シンボルのリンク、ABI、DLLエクスポートを検証します。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
-  "postgis.notPlannedReason:88cf835e58ef41cbefbb7f49f75dacfd5524fec9dcc6a956a3b81d1c683ef6e5": {
+  "postgis.notPlannedReason:b61433c736315be509543c3379838fa1ba5c7470c9eb868ab2a650abdfbf5a91": {
     "extension": "postgis",
     "field": "notPlannedReason",
-    "sourceEn": "Official PostGIS Windows binary/installer routes exist but release coverage differs by PostgreSQL major; duplicating the GIS toolchain for a native build is not currently planned. External original GET remains a separate gated candidate.",
-    "sourceBlobSha256": "88cf835e58ef41cbefbb7f49f75dacfd5524fec9dcc6a956a3b81d1c683ef6e5",
-    "ja": "PostGIS公式のWindowsバイナリやインストーラーは、PostgreSQLのバージョンによって提供状況が異なります。pgextwinでGISツールチェーンを構築して独自に配布する予定は現在ありません。提供元のZIPを直接取得する方法は、別途検討されています。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Official OSGeo PostGIS Windows bundles (3.6.2 for PG15 and 3.7.0 for PG16–19, including pgRouting and pg_sphere) are available directly via the signed pgextwin CLI external feed (--source external); duplicating the GIS toolchain for a pgextwin-built native package is not planned.",
+    "sourceBlobSha256": "b61433c736315be509543c3379838fa1ba5c7470c9eb868ab2a650abdfbf5a91",
+    "ja": "OSGeo 公式の PostGIS Windows バンドル（PG15 向け 3.6.2、PG16〜19 向け 3.7.0。pgRouting・pg_sphere を同梱）が pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。GIS ツールチェーンの独自再ビルドは予定していません。"
   },
-  "postgis.source:642a5feb6333de2c76d8d5a41ae10a7187de97c51069f429ff3861a9bfbddd25": {
+  "postgis.source:9b017f089e9eac7384b68fca8c842536372cd3fa7149767bf3a5ced05da2f55d": {
     "extension": "postgis",
     "field": "windowsBinarySources.notes",
-    "sourceEn": "Official PostGIS 3.7.0 page (checked 2026-11-13) lists released Windows installers for PG18-19, PG15-17 installers forthcoming, and additional binaries under Unreleased Versions. A separately audited PG18 3.7.0 original ZIP is only a pinned candidate: source-to-binary producer provenance, complete dependency/NOTICE rights and formal pgextwin download authorization remain unverified.",
-    "sourceBlobSha256": "642a5feb6333de2c76d8d5a41ae10a7187de97c51069f429ff3861a9bfbddd25",
-    "ja": "2026年11月13日確認。PostGIS 3.7.0の公式ページでは、PostgreSQL 18・19向けインストーラーを公開済み、15〜17向けを公開予定と案内しており、未リリース版の欄にもバイナリが掲載されています。別途調査したPostgreSQL 18向け3.7.0のZIPは候補です。ソースとビルド成果物の対応、依存関係の利用条件と必要なライセンス表示、pgextwinが取得を案内するための正式な許可は未確認です。",
-    "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
+    "sourceEn": "Official OSGeo PostGIS Windows x64 bundles (PG15: 3.6.2; PG16–19: 3.7.0; bundling pgRouting and pg_sphere) are verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external).",
+    "sourceBlobSha256": "9b017f089e9eac7384b68fca8c842536372cd3fa7149767bf3a5ced05da2f55d",
+    "ja": "OSGeo 公式の PostGIS Windows x64 バンドル（PG15: 3.6.2、PG16〜19: 3.7.0。pgRouting・pg_sphere を同梱）が検証・認可され、external/direct-get.json および署名済み v4 カタログフィード（--source external）に収録されています。"
   },
   "timescaledb.notPlannedReason:f0c34eae0b2f6447bb0db6228e6cd2962b6fe2be199a3b328cd9b9603440c217": {
     "extension": "timescaledb",

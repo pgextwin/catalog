@@ -19,7 +19,7 @@
     "descriptionOverride": "Incremental view maintenance",
     "lastReviewed": "2026-10-08",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_ivm/releases"
+      "https://github.com/pgextwin/build/releases/tag/pg_ivm/v1.17-windows.1"
     ],
     "windowsBinarySources": []
   }

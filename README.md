@@ -70,7 +70,7 @@ Extensions that have upstream official Windows binaries, but pgextwin does not a
 - Whether a package is published for your PostgreSQL major version.
 - Direct download links and SHA-256 checksums for published ZIPs.
 - Installation requirements, including preload settings and any separately installed executable.
-- Availability of SPDX SBOMs (software bills of materials), vulnerability reports, and signed build attestations, when included with a particular Release.
+- Availability of SPDX SBOMs (software bills of materials), signed build attestations, and (on selected legacy Releases only) vulnerability reports; current central Releases publish SPDX SBOMs and build/SBOM attestations without Grype vulnerability reports.
 
 A published binary may remain available after the associated PostgreSQL version reaches end of support. Availability does not imply continued upstream support.
 

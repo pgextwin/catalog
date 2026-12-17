@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_trickle",
+  "upstreamRepository": "trickle-labs/pg-trickle",
+  "description": "Incrementally maintained stream tables",
+  "intake": {
+    "class": "research-only",
+    "distributionAllowed": false
+  },
+  "research": {
+    "status": "not-planned",
+    "lastReviewed": "2026-12-17",
+    "reasonCode": "existing-windows-distribution",
+    "notPlannedReason": "Upstream publishes official Windows x64 ZIP assets for PostgreSQL 18 (v0.108.3), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
+    "notPlannedReasonJa": "上流公式 Release が PostgreSQL 18 向けの Windows x64 ZIP（v0.108.3）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。",
+    "evidenceUrls": [
+      "https://github.com/trickle-labs/pg-trickle/releases/tag/v0.108.3"
+    ],
+    "windowsBinarySources": [
+      {
+        "provider": "pg_trickle upstream (official GitHub Release)",
+        "type": "upstream-official",
+        "url": "https://github.com/trickle-labs/pg-trickle/releases/tag/v0.108.3",
+        "availability": "public",
+        "postgresqlDistribution": "standard-postgresql",
+        "compatibility": "standard-postgresql",
+        "notes": "Official pg_trickle v0.108.3 Windows x64 ZIP for PostgreSQL 18 is verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external)."
+      }
+    ]
+  }
+}
