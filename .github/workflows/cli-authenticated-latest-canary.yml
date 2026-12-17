@@ -8,9 +8,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pgextwin-cli-latest-canary-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
 jobs:
   publication:
-    if: github.repository == 'pgextwin/catalog' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    if: github.repository == 'pgextwin/catalog' && github.event.workflow_run.event == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -122,7 +126,7 @@ jobs:
   canary-status:
     name: Classify canary execution status (4-way)
     needs: [publication, anonymous, latest-real-70]
-    if: always() && github.repository == 'pgextwin/catalog'
+    if: always() && github.repository == 'pgextwin/catalog' && needs.publication.result != 'skipped'
     runs-on: ubuntu-latest
     permissions:
       contents: read
