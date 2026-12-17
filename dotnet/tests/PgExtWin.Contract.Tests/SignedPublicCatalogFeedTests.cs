@@ -227,7 +227,7 @@ internal static class SignedPublicCatalogFeedTests
                     ["pgMajor"] = "18",
                     ["version"] = "3.7.0",
                     ["asset"] = "postgis-bundle-pg18-3.7.0x64.zip",
-                    ["downloadUrl"] = "https://download.osgeo.org/postgis/windows/pg18/postgis-bundle-pg18-3.7.0x64.zip",
+                    ["downloadUrl"] = "https://download-cache.osgeo.org/postgis/windows/pg18/postgis-bundle-pg18-3.7.0x64.zip",
                     ["sha256"] = new string('f', 64),
                     ["bytes"] = 123456789,
                     ["zipProfile"] = "large-bundle",
