@@ -10,24 +10,24 @@
   },
   "research": {
     "status": "candidate",
-    "lastReviewed": "2026-11-10",
+    "lastReviewed": "2026-12-17",
     "license": "PGroonga: PostgreSQL; bundled third-party licenses/NOTICE not fully verified",
-    "currentStableVersion": "4.1.0",
+    "currentStableVersion": "4.1.1",
     "pg18Support": "supported",
     "pg19Readiness": "unknown",
     "windowsUpstreamSupport": "native-binary",
     "knownWindowsBinaryAvailability": "public",
     "estimatedWindowsEffort": "very-high",
     "preliminaryPriority": "high",
-    "candidateRationale": "Official original Windows ZIPs for PostgreSQL 14–18 passed exact-byte inventory, PGP/SQL and selected runtime tests. A path-exact 43-binary/20-rights-document *candidate* matrix exists. Variable Groonga source ('groonga-latest.zip'), xxHash and statically embedded libraries, precise producer component versions, license/NOTICE closure, full runtime dependency closure and independent signed pgextwin GET admission remain UNVERIFIED. No PGroonga ZIP is available through the public pgextwin CLI. / PG14～18の公式原本・一部実動作を確認済み。ただし可変Groonga原本、静的依存、権利・来歴、独立署名認可が未成立のため、公開pgextwin CLIからは取得不可。",
+    "candidateRationale": "Official PGroonga 4.1.1 Windows x64 ZIPs passed PGP signature verification (earlier 4.1.0 PostgreSQL 14–18 originals also passed exact-byte inventory and selected runtime tests with a 43-binary/20-rights-document candidate matrix). However, Variable Groonga source ('groonga-latest.zip'), bundled MRuby components (such as mruby-file-stat in LEGAL), statically embedded libraries, license/NOTICE closure, and independent signed pgextwin GET admission remain UNVERIFIED. No PGroonga ZIP is available through the public pgextwin CLI. / PGroonga 4.1.1 の公式 ZIP は PGP 署名検証済みですが、可変 Groonga 原本、同梱 MRuby コンポーネント（LEGAL 内の mruby-file-stat 等）のライセンス根拠および独立署名認可が未解決のため、公開 pgextwin CLI からは取得不可。",
     "roadmap": {
       "decision": "research",
       "decisionDate": "2026-11-10",
       "rationale": "Scope expansion under Issue #112, nonpublishing until evidence and independent authorization complete. / Issue #112で取得対象拡大を調査中。必要な審査・正式認可までは非公開。"
     },
     "evidenceUrls": [
-      "https://github.com/pgroonga/pgroonga/releases/tag/4.1.0",
-      "https://github.com/pgroonga/pgroonga/blob/4.1.0/.github/workflows/windows.yml",
+      "https://github.com/pgroonga/pgroonga/releases/tag/4.1.1",
+      "https://github.com/pgroonga/pgroonga/blob/4.1.1/.github/workflows/windows.yml",
       "https://github.com/pgextwin/catalog/blob/f5edeb939d6a41a75c180e16a66442c59bff1c74/docs/issue-112-pgroonga-rights-join.md",
       "https://github.com/pgextwin/build/issues/112#issuecomment-6782149517"
     ],
@@ -35,11 +35,11 @@
       {
         "provider": "PGroonga project (official GitHub Release) / PGroonga公式Release",
         "type": "upstream-official",
-        "url": "https://github.com/pgroonga/pgroonga/releases/tag/4.1.0",
+        "url": "https://github.com/pgroonga/pgroonga/releases/tag/4.1.1",
         "availability": "public",
         "postgresqlDistribution": "standard-postgresql",
         "compatibility": "manual-verification-required",
-        "notes": "Official PGroonga 4.1.0 has five Windows x64 ZIP assets (one each for PostgreSQL 14–18). Independently pinned ZIPs each contain 43 DLL/EXE members and 20 license/NOTICE-named documents; these are member counts, NOT 43 ZIPs or accepted legal notices. / 公式ZIPはPG14～18向けの計5件。各ZIP内のDLL/EXEは43ファイル、権利文書名のファイルは20件（権利・来歴審査完了ではありません）。Source is upstream only: pgextwin public GET for PGroonga is NOT authorized / pgextwin経由の取得は未認可。"
+        "notes": "Official PGroonga 4.1.1 publishes Windows x64 ZIP assets with verified PGP signatures (the audited 4.1.0 release had five Windows x64 ZIP assets for PostgreSQL 14–18, each containing 43 DLL/EXE members and 20 license/NOTICE-named documents; these are member counts, NOT 43 ZIPs or accepted legal notices). Bundled MRuby component licensing (including mruby-file-stat in LEGAL) remains unresolved. Source is upstream only: pgextwin public GET for PGroonga is NOT authorized. / 公式 4.1.1 の PGP 署名は検証済みですが同梱 MRuby コンポーネント（LEGAL 内の mruby-file-stat 等）のライセンス根拠が未解決のため、pgextwin 経由の取得は未認可。"
       }
     ]
   }

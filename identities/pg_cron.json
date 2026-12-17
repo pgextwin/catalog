@@ -19,7 +19,7 @@
     "descriptionOverride": "Cron scheduler",
     "lastReviewed": "2026-10-08",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_cron/releases"
+      "https://github.com/pgextwin/build/releases/tag/pg_cron/v1.6.8-windows.1"
     ],
     "windowsBinarySources": []
   }

@@ -19,7 +19,7 @@
     "descriptionOverride": "Planner hints",
     "lastReviewed": "2026-10-08",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_hint_plan/releases",
+      "https://github.com/pgextwin/build/releases/tag/pg_hint_plan/v1.9.0-windows.1",
       "https://www.sraoss.co.jp/prod_serv/support/pgsql-mainte/third-party-software-list/"
     ],
     "windowsBinarySources": [

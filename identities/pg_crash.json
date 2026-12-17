@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_crash",
+  "upstreamRepository": "cybertec-postgresql/pg_crash",
+  "description": "Crash simulation for PostgreSQL tests",
+  "intake": {
+    "class": "research-only",
+    "distributionAllowed": false
+  },
+  "research": {
+    "status": "not-planned",
+    "lastReviewed": "2026-12-17",
+    "reasonCode": "existing-windows-distribution",
+    "notPlannedReason": "Cybertec publishes official public Windows x64 ZIPs for PostgreSQL 15–18 (v0.3-1), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
+    "notPlannedReasonJa": "Cybertec が PostgreSQL 15〜18 向けの公式公開 Windows x64 ZIP（v0.3-1）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。",
+    "evidenceUrls": [
+      "https://github.com/cybertec-postgresql/pg_crash",
+      "https://repository.cybertec.at/windows/public/"
+    ],
+    "windowsBinarySources": [
+      {
+        "provider": "Cybertec (official public Windows repository)",
+        "type": "upstream-official",
+        "url": "https://repository.cybertec.at/windows/public/",
+        "availability": "public",
+        "postgresqlDistribution": "standard-postgresql",
+        "compatibility": "standard-postgresql",
+        "notes": "Official Cybertec public Windows x64 ZIPs (v0.3-1) for PostgreSQL 15–18 are verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external)."
+      }
+    ]
+  }
+}

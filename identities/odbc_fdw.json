@@ -18,7 +18,7 @@
   "research": {
     "lastReviewed": "2026-11-19",
     "evidenceUrls": [
-      "https://github.com/pgextwin/odbc_fdw/releases/tag/v0.5.2.3-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/odbc_fdw/v0.5.2.3-windows.1",
       "https://github.com/CartoDB/odbc_fdw"
     ],
     "windowsBinarySources": []

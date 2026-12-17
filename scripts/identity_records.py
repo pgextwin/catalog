@@ -31,7 +31,9 @@ def expected_distribution_repository(name: str, identity: dict | None = None) ->
 
 KNOWN_RESEARCH_ONLY_IDS = frozenset({
     "oracle_fdw",
+    "pg_crash",
     "pg_sphere",
+    "pg_trickle",
     "pgroonga",
     "pgrouting",
     "postgis",

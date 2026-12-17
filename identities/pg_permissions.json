@@ -18,7 +18,7 @@
   "research": {
     "lastReviewed": "2026-11-18",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_permissions/releases/tag/v1.4.1-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/pg_permissions/v1.6-windows.1",
       "https://github.com/cybertec-postgresql/pg_permissions"
     ],
     "windowsBinarySources": []

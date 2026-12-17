@@ -18,7 +18,7 @@
   "research": {
     "lastReviewed": "2026-10-22",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_variables/releases/tag/v1.2.1-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/pg_variables/v1.2.1-windows.1",
       "https://github.com/postgrespro/pg_variables"
     ],
     "windowsBinarySources": []

@@ -36,7 +36,7 @@
       {
         "provider": "pgextwin",
         "type": "community",
-        "url": "https://github.com/pgextwin/orafce/releases/tag/v4.16.13-windows.1",
+        "url": "https://github.com/pgextwin/build/releases/tag/orafce/v4.17.3-windows.1",
         "availability": "public",
         "postgresqlDistribution": "standard-postgresql",
         "compatibility": "standard-postgresql",

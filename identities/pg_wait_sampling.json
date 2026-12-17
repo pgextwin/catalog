@@ -18,7 +18,7 @@
   "research": {
     "lastReviewed": "2026-11-18",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_wait_sampling/releases/tag/v1.1.11-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/pg_wait_sampling/v1.1.11-windows.1",
       "https://github.com/postgrespro/pg_wait_sampling"
     ],
     "windowsBinarySources": []

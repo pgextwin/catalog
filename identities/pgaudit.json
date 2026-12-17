@@ -20,7 +20,7 @@
     "descriptionOverride": "Auditing",
     "lastReviewed": "2026-10-08",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pgaudit/releases",
+      "https://github.com/pgextwin/build/releases/tag/pgaudit/v19.0-windows.1",
       "https://www.sraoss.co.jp/prod_serv/support/pgsql-mainte/third-party-software-list/"
     ],
     "windowsBinarySources": [

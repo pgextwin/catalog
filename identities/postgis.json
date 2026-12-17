@@ -10,10 +10,10 @@
   },
   "research": {
     "status": "not-planned",
-    "lastReviewed": "2026-11-13",
+    "lastReviewed": "2026-12-17",
     "reasonCode": "existing-windows-distribution",
-    "notPlannedReason": "Official PostGIS Windows binary/installer routes exist but release coverage differs by PostgreSQL major; duplicating the GIS toolchain for a native build is not currently planned. External original GET remains a separate gated candidate.",
-    "notPlannedReasonJa": "PostGISの公式Windowsバイナリ・インストーラーは存在しますが、PostgreSQLメジャー別の公開状況は異なります。GIS関連ライブラリのネイティブ再ビルドは当面行わず、外部原本GETは別途認可が必要な候補として扱います。",
+    "notPlannedReason": "Official OSGeo PostGIS Windows bundles (3.6.2 for PG15 and 3.7.0 for PG16–19, including pgRouting and pg_sphere) are available directly via the signed pgextwin CLI external feed (--source external); duplicating the GIS toolchain for a pgextwin-built native package is not planned.",
+    "notPlannedReasonJa": "OSGeo 公式の PostGIS Windows バンドル（PG15 向け 3.6.2、PG16〜19 向け 3.7.0。pgRouting・pg_sphere を同梱）が pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。GIS ツールチェーンの独自再ビルドは予定していません。",
     "evidenceUrls": [
       "https://postgis.net/documentation/getting_started/install_windows/released_versions/"
     ],
@@ -25,7 +25,7 @@
         "availability": "public",
         "postgresqlDistribution": "standard-postgresql",
         "compatibility": "standard-postgresql",
-        "notes": "Official PostGIS 3.7.0 page (checked 2026-11-13) lists released Windows installers for PG18-19, PG15-17 installers forthcoming, and additional binaries under Unreleased Versions. A separately audited PG18 3.7.0 original ZIP is only a pinned candidate: source-to-binary producer provenance, complete dependency/NOTICE rights and formal pgextwin download authorization remain unverified."
+        "notes": "Official OSGeo PostGIS Windows x64 bundles (PG15: 3.6.2; PG16–19: 3.7.0; bundling pgRouting and pg_sphere) are verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external)."
       }
     ]
   }

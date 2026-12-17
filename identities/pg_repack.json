@@ -19,7 +19,7 @@
     "descriptionOverride": "Online relation reorganization",
     "lastReviewed": "2026-10-08",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_repack/releases",
+      "https://github.com/pgextwin/build/releases/tag/pg_repack/v1.5.3-windows.1",
       "https://www.sraoss.co.jp/prod_serv/support/pgsql-mainte/third-party-software-list/"
     ],
     "windowsBinarySources": [

@@ -19,7 +19,7 @@
     "descriptionOverride": "Controlled privilege switching",
     "lastReviewed": "2026-10-08",
     "evidenceUrls": [
-      "https://github.com/pgextwin/set_user/releases"
+      "https://github.com/pgextwin/build/releases/tag/set_user/v4.3.0-windows.1"
     ],
     "windowsBinarySources": []
   }

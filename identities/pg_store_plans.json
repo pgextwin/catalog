@@ -18,7 +18,7 @@
   "research": {
     "lastReviewed": "2026-10-22",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_store_plans/releases/tag/v1.10-windows.1",
+      "https://github.com/pgextwin/build/releases/tag/pg_store_plans/v1.10-windows.1",
       "https://github.com/ossc-db/pg_store_plans"
     ],
     "windowsBinarySources": []

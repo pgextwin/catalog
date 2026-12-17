@@ -36,7 +36,7 @@
       {
         "provider": "pgextwin",
         "type": "community",
-        "url": "https://github.com/pgextwin/pg_stat_monitor/releases/tag/v2.4.0-windows.1",
+        "url": "https://github.com/pgextwin/build/releases/tag/pg_stat_monitor/v2.4.1-windows.1",
         "availability": "public",
         "postgresqlDistribution": "standard-postgresql",
         "compatibility": "standard-postgresql",

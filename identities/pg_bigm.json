@@ -19,7 +19,7 @@
     "descriptionOverride": "2-gram full-text search",
     "lastReviewed": "2026-10-08",
     "evidenceUrls": [
-      "https://github.com/pgextwin/pg_bigm/releases"
+      "https://github.com/pgextwin/build/releases/tag/pg_bigm/v1.2-20261118-windows.1"
     ],
     "windowsBinarySources": []
   }
