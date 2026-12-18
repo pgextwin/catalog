@@ -14,7 +14,7 @@ internal static class CommandHelp
           pgextwin --version             Show the CLI version.
           pgextwin --help                Show this overview.
 
-        Run pgextwin COMMAND --help for command usage.
+        Run pgextwin COMMAND --help or pgextwin help COMMAND for command usage.
         Add --verbose for timestamped diagnostics on stderr.
         """);
 
@@ -23,6 +23,8 @@ internal static class CommandHelp
         var command = args switch
         {
             [var name, "--help" or "-h"] => name,
+            ["help", var name] => name,
+            ["help", "verify", var subcommand] => "verify " + subcommand,
             ["verify", var subcommand, "--help" or "-h"] => "verify " + subcommand,
             _ => null
         };
@@ -31,22 +33,25 @@ internal static class CommandHelp
             "list" => """
                 List available packages from the signed unified Catalog feed (v4) or a local Catalog.
 
-                  pgextwin list [--source pgextwin|external|all] [--category CATEGORY] [--pg MAJOR|all] [--format text|json]
-                  pgextwin list --catalog-dir DIR [--source pgextwin|external|all] [--pg MAJOR|all] [--format text|json]
+                  pgextwin list [--source pgextwin|external|all] [--category CATEGORY] [--pg MAJOR[.MINOR]|all] [--format text|json]
+                  pgextwin list --catalog-dir DIR [--source pgextwin|external|all] [--pg MAJOR[.MINOR]|all] [--format text|json]
 
                 --source filters origins (pgextwin=central/legacy, external=external/standalone, all=all origins).
                 Categories are extensions, spatial, tools, and drivers.
-                Omit --pg to include all recorded majors. Major-independent packages match any major.
+                Omit --pg to include all recorded majors. For list and search, 18.7 selects packages for major 18.
+                Major-independent packages match any major. Exit code 3 means no matching packages.
                 """,
             "search" => """
                 Search available packages in the signed unified Catalog feed (v4) or a local Catalog for TERM.
+                TERM must not be blank; leading and trailing whitespace is ignored.
 
-                  pgextwin search TERM [--source pgextwin|external|all] [--category CATEGORY] [--pg MAJOR|all] [--format text|json]
-                  pgextwin search TERM --catalog-dir DIR [--source pgextwin|external|all] [--pg MAJOR|all] [--format text|json]
+                  pgextwin search TERM [--source pgextwin|external|all] [--category CATEGORY] [--pg MAJOR[.MINOR]|all] [--format text|json]
+                  pgextwin search TERM --catalog-dir DIR [--source pgextwin|external|all] [--pg MAJOR[.MINOR]|all] [--format text|json]
 
                 --source filters origins (pgextwin=central/legacy, external=external/standalone, all=all origins).
                 Categories are extensions, spatial, tools, and drivers.
-                Omit --pg to include all recorded majors. Major-independent packages match any major.
+                Omit --pg to include all recorded majors. For list and search, 18.7 selects packages for major 18.
+                Major-independent packages match any major. Exit code 3 means no matching packages.
                 """,
             "download" => """
                 Download one named item for the selected PostgreSQL target from the signed unified Catalog feed (v4).
