@@ -195,6 +195,9 @@
         copied: "コピーしました",
         copiedToast: "クリップボードにコピーしました",
         copyUnavailable: "コピーできません",
+        filtersLoading: "絞り込み情報を読み込み中です。",
+        filtersUnavailable: "絞り込み情報を読み込めませんでした。現在は公開時点の一覧を絞り込まずに表示しています。詳細とダウンロードリンクは引き続き利用できます。",
+        filtersRetry: "絞り込みを再読み込み",
         directDownloadPg: (major, size) => (size ? `PG ${major} ZIP (${size})` : `PG ${major} ZIP`)
       };
     }
@@ -221,6 +224,9 @@
       copied: "Copied",
       copiedToast: "Copied to clipboard",
       copyUnavailable: "Copy unavailable",
+      filtersLoading: "Loading filters.",
+      filtersUnavailable: "Filters could not load. The published, unfiltered list is shown. Package details and download links are still available.",
+      filtersRetry: "Retry filters",
       directDownloadPg: (major, size) => (size ? `PG ${major} ZIP (${size})` : `PG ${major} ZIP`)
     };
   }
@@ -809,7 +815,7 @@
           return;
         }
         const tagPick = event.target.closest("[data-tag-pick]");
-        if (tagPick) {
+        if (tagPick && filtersData) {
           event.stopPropagation();
           const picked = tagPick.dataset.tagPick || "";
           syncTagUi(activeTag === picked ? "" : picked);
@@ -894,7 +900,7 @@
         const inInput = tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
         if (event.key === "/" && !inInput) {
           const targetSearch = searchInput || landscapeSearch;
-          if (targetSearch && (!dialog || !dialog.open)) {
+          if (targetSearch && !targetSearch.disabled && (!dialog || !dialog.open)) {
             event.preventDefault();
             targetSearch.focus();
             targetSearch.select();
@@ -1014,14 +1020,52 @@
       update();
     }
 
-    if (!filtersUrl) return;
+    // The published cards and their details do not depend on the filter index.
+    const currentUrl = new URL(window.location.href);
+    for (const [kind, cards] of [["extension", extensionCards], ["landscape", landscapeCards]]) {
+      const param = currentUrl.searchParams.get(kind);
+      const name = cards.has(param) ? param : anchoredDialogName(currentUrl, kind);
+      if (name && cards.has(name)) openDetailDialog(kind, name);
+    }
 
-    fetch(filtersUrl)
-      .then((response) => {
+    if (!filtersUrl) return;
+    const feedback = document.getElementById("filter-feedback");
+    const message = document.getElementById("filter-feedback-message");
+    const retry = document.getElementById("filter-retry");
+    const controls = [
+      searchInput, clearSearchBtn, pgFilter, sortSelect, reqFilter, resetFiltersBtn,
+      landscapeSearch, landscapeFilter, landscapeSourceFilter, landscapeResetBtn,
+      ...document.querySelectorAll("#pg-pills button, #tag-chips button, [data-tag-pick], #landscape-quick-pills button")
+    ].filter(Boolean);
+    const initialDisabled = new Map(controls.map((control) => [control, control.disabled]));
+
+    function setFiltersReady(ready) {
+      for (const [control, disabled] of initialDisabled) control.disabled = !ready || disabled;
+    }
+
+    async function loadFilters(retrying = false) {
+      const restoreFocus = retrying && document.activeElement === retry;
+      setFiltersReady(false);
+      if (feedback) feedback.hidden = false;
+      if (message) message.textContent = msgs.filtersLoading;
+      if (retry) {
+        retry.hidden = !retrying;
+        retry.disabled = true;
+      }
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(filtersUrl, {
+          signal: controller.signal,
+          ...(retrying ? { cache: "reload" } : {})
+        });
         if (!response.ok) throw new Error(`Filter index HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((payload) => {
+        const payload = await response.json();
+        if (![payload?.extensions, payload?.landscape].every(
+          (rows) => Array.isArray(rows) && rows.every((row) => typeof row?.name === "string")
+        )) {
+          throw new Error("Unexpected filter index");
+        }
         filtersData = payload;
         const effectiveDate = getUtcCalendarDate(new Date());
         if (effectiveDate) {
@@ -1029,23 +1073,31 @@
         }
         applyExtensionFilters();
         applyLandscapeFilters();
-
-        // Open deep-linked extension or landscape dialog after initial filters apply
-        const currentUrl = new URL(window.location.href);
-        const extParam = currentUrl.searchParams.get("extension");
-        const extToOpen = extensionCards.has(extParam) ? extParam : anchoredDialogName(currentUrl, "extension");
-        if (extToOpen && extensionCards.has(extToOpen)) {
-          openDetailDialog("extension", extToOpen);
+        updateDialogNavButtons();
+        setFiltersReady(true);
+        if (restoreFocus && (document.activeElement === retry || document.activeElement === document.body)) {
+          (searchInput || landscapeSearch)?.focus();
         }
-        const landParam = currentUrl.searchParams.get("landscape");
-        const landToOpen = landscapeCards.has(landParam) ? landParam : anchoredDialogName(currentUrl, "landscape");
-        if (landToOpen && landscapeCards.has(landToOpen)) {
-          openDetailDialog("landscape", landToOpen);
+        if (feedback) feedback.hidden = true;
+      } catch (error) {
+        filtersData = null;
+        if (message) message.textContent = msgs.filtersUnavailable;
+        if (retry) {
+          retry.disabled = false;
+          retry.hidden = false;
+          if (restoreFocus && document.activeElement === document.body) retry.focus();
         }
-      })
-      .catch((error) => {
         console.warn("Filter payload unavailable; static HTML remains readable:", error);
-      });
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    if (retry) {
+      retry.textContent = msgs.filtersRetry;
+      retry.addEventListener("click", () => loadFilters(true));
+    }
+    loadFilters();
   }
 
   if (typeof document !== "undefined") {

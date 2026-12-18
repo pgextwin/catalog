@@ -155,8 +155,10 @@ async function main() {
     let seq = 0;
     const pending = new Map();
     const recordedRequests = [];
+    const pausedFilters = [];
     ws.addEventListener("message", (event) => {
       const msg = JSON.parse(event.data);
+      if (msg.method === "Fetch.requestPaused") pausedFilters.push(msg.params);
       if (msg.method === "Network.requestWillBeSent") {
         recordedRequests.push({
           url: msg.params.request.url,
@@ -420,6 +422,68 @@ async function main() {
     assert.equal(cleared.hash, "#filters");
 
     const filterResults = { ...homeFilterResults, ...cliFilterResults };
+
+    // A broken filter index must not silently leave working-looking controls over an unfiltered list.
+    async function waitFor(check, label) {
+      for (let i = 0; i < 100; i++) {
+        if (await check()) return;
+        await delay(50);
+      }
+      assert.fail(label);
+    }
+
+    async function pauseIndex(relPath) {
+      await send("Fetch.enable", { patterns: [{ urlPattern: baseOrigin + "/*filters.*.json" }] });
+      await send("Page.navigate", { url: new URL(relPath, baseUrl).href });
+      await waitFor(() => pausedFilters.length === 1, "initial filter request was not made");
+      return pausedFilters.shift().requestId;
+    }
+
+    const offlineHome = "ja/?q=ossc-db%2Fpg_hint_plan&extension=pg_hint_plan";
+    let interrupted = await pauseIndex(offlineHome);
+    assert.equal(await evaluate('document.getElementById("search").disabled'), true);
+    assert.equal(await evaluate('document.getElementById("detail-dialog").open'), true);
+    await send("Fetch.failRequest", { requestId: interrupted, errorReason: "Failed" });
+    await send("Fetch.disable");
+    await waitFor(() => evaluate('document.getElementById("filter-retry")?.hidden === false'),
+      "failed home filter request did not expose retry");
+    const homeFallback = await evaluate(`(() => ({
+      shown: document.querySelectorAll("#extensions article:not([hidden])").length,
+      downloadLinks: document.querySelectorAll("a.download-link").length,
+      message: document.getElementById("filter-feedback-message").textContent,
+      q: new URL(location.href).searchParams.get("q")
+    }))()`);
+    assert.ok(homeFallback.shown > 1 && homeFallback.downloadLinks > 0);
+    assert.match(homeFallback.message, /絞り込まずに表示/);
+    assert.equal(homeFallback.q, "ossc-db/pg_hint_plan");
+    await evaluate(`(() => {
+      document.getElementById("dialog-close").click();
+      const retry = document.getElementById("filter-retry");
+      retry.focus();
+      retry.click();
+    })()`);
+    await waitFor(() => evaluate('document.getElementById("filter-feedback")?.hidden === true'),
+      "retry did not restore home filters");
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("#extensions article:not([hidden])")].map(e=>e.dataset.extension)'), ["pg_hint_plan"]);
+    assert.equal(await evaluate('document.activeElement.id'), "search");
+    assert.equal(await evaluate('document.getElementById("detail-dialog").open'), false);
+
+    interrupted = await pauseIndex("en/cli.html?source=vendor&group=downloadable");
+    await send("Fetch.fulfillRequest", {
+      requestId: interrupted, responseCode: 200,
+      responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+      body: Buffer.from(JSON.stringify({ landscape: null, extensions: [] })).toString("base64"),
+    });
+    await send("Fetch.disable");
+    await waitFor(() => evaluate('document.getElementById("filter-retry")?.hidden === false'),
+      "malformed CLI filter response did not expose retry");
+    assert.match(await evaluate('document.getElementById("filter-feedback-message").textContent'), /published, unfiltered list/);
+    assert.equal(await evaluate('document.getElementById("landscape-source-filter").disabled'), true);
+    await evaluate('document.getElementById("filter-retry").click()');
+    await waitFor(() => evaluate('document.getElementById("filter-feedback")?.hidden === true'),
+      "retry did not restore CLI filters");
+    assert.deepEqual((await evaluate(landscapeState)).visible, shared.visible);
+    assert.equal(await evaluate('document.getElementById("landscape-source-filter").disabled'), false);
 
     // JS-disabled readability check on both home and CLI pages
     await send("Emulation.setScriptExecutionDisabled", { value: true });
