@@ -127,9 +127,26 @@ export function verifySearchReadiness(siteDir, base, distributed) {
     assert.ok(ledger, "extension has a ledger: " + url);
     const app = exactlyOne(graph.filter((n) => n["@type"] === "SoftwareApplication"), "one extension app");
     assert.equal(app.url, url);
-    const expectedDownloads = new Set(Object.values(ledger.postgresql)
-      .filter((row) => row.available === true && row.downloadUrl).map((row) => row.downloadUrl));
-    assert.deepEqual(new Set(app.downloadUrl || []), expectedDownloads, "binary URLs match ledger: " + url);
+    const rows = Object.entries(ledger.postgresql).filter(([, row]) => row.available === true && row.downloadUrl);
+    const expectedDownloads = new Set(rows.map(([, row]) => row.downloadUrl));
+    if (ledger.upstream.perPostgresql) {
+      assert.equal(app.softwareVersion, undefined, "a heterogeneous bundle has no single version: " + url);
+      assert.equal(app.downloadUrl, undefined, "per-major links belong to the individual builds: " + url);
+      const parts = app.hasPart || [];
+      assert.equal(parts.length, rows.length, "one structured part per downloadable major: " + url);
+      for (const [major, row] of rows) {
+        const part = exactlyOne(parts.filter((item) => item["@id"] === url + "#software-pg-" + major),
+          "one part for PostgreSQL " + major + " on " + url);
+        assert.equal(part["@type"], "SoftwareApplication");
+        assert.equal(part.softwareRequirements, "PostgreSQL " + major + " (Windows x64)");
+        assert.equal(part.softwareVersion, ledger.upstream.perPostgresql[major]?.version,
+          "version matches the specific PostgreSQL build: " + url);
+        assert.equal(part.downloadUrl, row.downloadUrl, "exact per-major binary URL: " + url);
+      }
+    } else {
+      assert.equal(app.softwareVersion, ledger.upstream.version, "common upstream version: " + url);
+      assert.deepEqual(new Set(app.downloadUrl || []), expectedDownloads, "binary URLs match ledger: " + url);
+    }
     const hrefs = new Set(attributes(html, "a").map((a) => a.href));
     assert.ok([...expectedDownloads].every((target) => hrefs.has(target)),
       "structured binaries are also visible links: " + url);

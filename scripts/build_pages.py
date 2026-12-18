@@ -990,7 +990,7 @@ def build_extension_json_ld(
     pub_raw = record["latest"].get("publishedAt")
     pub_date = pub_raw[:10] if isinstance(pub_raw, str) and len(pub_raw) >= 10 else None
     up = record["upstream"]
-    software_ver = up.get("version") or record["latest"]["releaseTag"]
+    per_pg_versions = up.get("perPostgresql") or {}
 
     app: dict[str, object] = {
         "@type": "SoftwareApplication",
@@ -1000,7 +1000,6 @@ def build_extension_json_ld(
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Windows x64",
         "softwareRequirements": f"PostgreSQL {pg_range} (Windows x64)" if pg_range else "PostgreSQL (Windows x64)",
-        "softwareVersion": software_ver,
         "url": page_url,
         "offers": {
             "@type": "Offer",
@@ -1015,13 +1014,34 @@ def build_extension_json_ld(
     rel_url = safe_https_url(record["latest"].get("releaseUrl"))
     if rel_url:
         app["releaseNotes"] = rel_url
-    downloads = sorted({
-        url for download in record["postgresql"].values()
+    downloads = {
+        major: url for major, download in record["postgresql"].items()
         if download.get("available") is True
         and (url := safe_https_url(download.get("downloadUrl")))
-    })
-    if downloads:
-        app["downloadUrl"] = downloads
+    }
+    if per_pg_versions:
+        # The central Release is a bundle, not a single upstream version.
+        parts = []
+        for major in sorted(downloads, key=int):
+            item = {
+                "@type": "SoftwareApplication",
+                "@id": f"{page_url}#software-pg-{major}",
+                "name": f"{display_name} (PostgreSQL {major})",
+                "operatingSystem": "Windows x64",
+                "softwareRequirements": f"PostgreSQL {major} (Windows x64)",
+                "downloadUrl": downloads[major],
+            }
+            version = per_pg_versions.get(major, {}).get("version")
+            if version:
+                item["softwareVersion"] = version
+            parts.append(item)
+        if parts:
+            app["hasPart"] = parts
+    else:
+        if up.get("version"):
+            app["softwareVersion"] = up["version"]
+        if downloads:
+            app["downloadUrl"] = sorted(set(downloads.values()))
 
     breadcrumb = {
         "@type": "BreadcrumbList",

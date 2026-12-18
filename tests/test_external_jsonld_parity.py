@@ -54,12 +54,12 @@ class ExternalJsonLdParityTests(unittest.TestCase):
         record = {"name": "postgis", "upstreamRepository": "postgis/postgis"}
         forward_html = build_pages.build_external_package_json_ld(
             "en", "https://pgextwin.github.io/catalog/", record, "PostGIS",
-            "Spatial database extender", "OSGeo", "15-19", "GPL-2.0-or-later",
+            "Spatial database extender", "OSGeo", "15-19",
             pkgs, None, self.ui,
         )
         reversed_html = build_pages.build_external_package_json_ld(
             "en", "https://pgextwin.github.io/catalog/", record, "PostGIS",
-            "Spatial database extender", "OSGeo", "15-19", "GPL-2.0-or-later",
+            "Spatial database extender", "OSGeo", "15-19",
             list(reversed(pkgs)), None, self.ui,
         )
         self.assertEqual(forward_html, reversed_html)
@@ -102,12 +102,12 @@ class ExternalJsonLdParityTests(unittest.TestCase):
         record = {"name": "psqlodbc", "upstreamRepository": "postgresql-interfaces/psqlodbc"}
         html_a = build_pages.build_external_package_json_ld(
             "en", "https://pgextwin.github.io/catalog/", record, "psqlODBC",
-            "Official PostgreSQL ODBC driver", "PostgreSQL", "", "LGPL-2.0-or-later",
+            "Official PostgreSQL ODBC driver", "PostgreSQL", "",
             pkgs, None, self.ui,
         )
         html_b = build_pages.build_external_package_json_ld(
             "en", "https://pgextwin.github.io/catalog/", record, "psqlODBC",
-            "Official PostgreSQL ODBC driver", "PostgreSQL", "", "LGPL-2.0-or-later",
+            "Official PostgreSQL ODBC driver", "PostgreSQL", "",
             list(reversed(pkgs)), None, self.ui,
         )
         self.assertEqual(html_a, html_b)
