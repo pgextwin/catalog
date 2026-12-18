@@ -291,6 +291,60 @@ async function main() {
     assert.equal(cliFilterResults.cliDialogOpened, true);
     assert.equal(cliFilterResults.cliDialogTitle, "PostGIS");
 
+    // Share a combination selected in the UI, then open the copied URL in a fresh document.
+    const landscapeState = `(() => ({
+      source: document.getElementById("landscape-source-filter").value,
+      status: document.getElementById("landscape-filter").value,
+      group: document.querySelector("#landscape-quick-pills [aria-pressed=true]")?.dataset.quickStatus,
+      visible: [...document.querySelectorAll("#landscape-grid article:not([hidden])")].map(a => a.dataset.landscape),
+      url: location.href,
+    }))()`;
+    await evaluate(`(() => {
+      const url = new URL(location.href);
+      url.searchParams.set("ref", "share"); url.hash = "filters";
+      history.replaceState(null, "", url);
+      const source = document.getElementById("landscape-source-filter");
+      source.value = "vendor"; source.dispatchEvent(new Event("change"));
+      document.querySelector('[data-quick-status="downloadable"]').click();
+    })()`);
+    const shared = await evaluate(landscapeState);
+    assert.equal(new URL(shared.url).searchParams.get("source"), "vendor");
+    assert.equal(new URL(shared.url).searchParams.get("group"), "downloadable");
+    assert.equal(new URL(shared.url).searchParams.has("status"), false);
+    assert.equal(shared.group, "downloadable");
+    const totalCards = await evaluate('document.querySelectorAll("#landscape-grid article").length');
+    assert.ok(shared.visible.length > 0 && shared.visible.length < totalCards);
+
+    async function openFilteredCli(url) {
+      await send("Page.navigate", { url });
+      // The reset button becomes visible after the asynchronously fetched index is applied.
+      for (let i = 0; i < 100; i++) {
+        if (await evaluate('document.getElementById("landscape-reset")?.hidden === false')) return;
+        await delay(50);
+      }
+      assert.fail("CLI filters did not initialize");
+    }
+    await send("Page.navigate", { url: "about:blank" });
+    await openFilteredCli(shared.url);
+    assert.deepEqual(await evaluate(landscapeState), shared);
+
+    // A valid detailed status wins over a conflicting group; unknown values are ignored.
+    const mixed = new URL(shared.url);
+    mixed.searchParams.set("status", "external-direct");
+    mixed.searchParams.set("source", "unknown");
+    await openFilteredCli(mixed.href);
+    const detailed = await evaluate(landscapeState);
+    assert.equal(detailed.status, "external-direct");
+    assert.equal(detailed.source, "");
+    assert.equal(detailed.group, "");
+    assert.equal(new URL(detailed.url).searchParams.has("group"), false);
+    assert.equal(new URL(detailed.url).searchParams.has("source"), false);
+    assert.deepEqual(detailed.visible, cliFilterResults.externalDirect);
+    await evaluate('document.getElementById("landscape-reset").click()');
+    const cleared = new URL((await evaluate(landscapeState)).url);
+    assert.deepEqual([...cleared.searchParams], [["ref", "share"]]);
+    assert.equal(cleared.hash, "#filters");
+
     const filterResults = { ...homeFilterResults, ...cliFilterResults };
 
     // JS-disabled readability check on both home and CLI pages

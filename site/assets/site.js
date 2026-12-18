@@ -379,13 +379,19 @@
       dialogNextBtn.disabled = idx < 0 || idx >= order.length - 1;
     }
 
-    function syncUrlParam(key, value) {
+    function syncUrlParams(params) {
       try {
         const url = new URL(window.location.href);
-        if (value) url.searchParams.set(key, value);
-        else url.searchParams.delete(key);
-        window.history.replaceState(null, "", url);
+        for (const [key, value] of Object.entries(params)) {
+          if (value) url.searchParams.set(key, value);
+          else url.searchParams.delete(key);
+        }
+        if (url.href !== window.location.href) window.history.replaceState(null, "", url);
       } catch {}
+    }
+
+    function syncUrlParam(key, value) {
+      syncUrlParams({ [key]: value });
     }
 
     function openDetailDialog(kind, name) {
@@ -545,7 +551,9 @@
       activeQuickStatus = quick;
       if (landscapeQuickPills) {
         for (const btn of landscapeQuickPills.querySelectorAll(".pill-btn[data-quick-status]")) {
-          btn.classList.toggle("is-active", btn.dataset.quickStatus === quick);
+          const selected = btn.dataset.quickStatus === quick;
+          btn.classList.toggle("is-active", selected);
+          btn.setAttribute("aria-pressed", String(selected));
         }
       }
     }
@@ -702,8 +710,7 @@
         landscapeEmptyElement.hidden = matched.length !== 0;
       }
       if (pageType === "cli") {
-        syncUrlParam("q", query.trim());
-        syncUrlParam("status", status);
+        syncUrlParams({ q: query.trim(), status, source: sourceType, group: activeQuickStatus });
       }
     }
 
@@ -918,8 +925,17 @@
         if (sortParam && sortSelect) sortSelect.value = sortParam;
       } else if (pageType === "cli") {
         if (qParam && landscapeSearch) landscapeSearch.value = qParam;
-        const statusParam = currentUrl.searchParams.get("status");
-        if (statusParam && landscapeFilter) landscapeFilter.value = statusParam;
+        for (const [key, select] of [["status", landscapeFilter], ["source", landscapeSourceFilter]]) {
+          const value = currentUrl.searchParams.get(key);
+          if (value && select && Array.from(select.options).some((option) => option.value === value)) {
+            select.value = value;
+          }
+        }
+        // As with the controls, a detailed status and a quick group are mutually exclusive.
+        const group = currentUrl.searchParams.get("group");
+        const buttons = landscapeQuickPills?.querySelectorAll("[data-quick-status]") || [];
+        const hasGroup = group && Array.from(buttons).some((btn) => btn.dataset.quickStatus === group);
+        syncLandscapeQuickUi(!landscapeFilter?.value && hasGroup ? group : "");
       }
     }
 
