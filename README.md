@@ -6,6 +6,8 @@ The [pgextwin website](https://pgextwin.github.io/catalog/en/) is the recommende
 
 This repository contains the download information used by that website. It is **not** where ZIP files are hosted. Current pgextwin native binary packages and release notes are on the [central build Releases page](https://github.com/pgextwin/build/releases), with extension-qualified tags. Historical native releases remain in the archived extension repositories. External packages retain their own original download sources; use the catalog's version-specific links.
 
+To share a filtered view, copy its address after selecting your filters. The English/Japanese links keep those filters and the selected package; search results may vary by language because descriptions are translated.
+
 ## Extension naming convention
 
 pgextwin uses PostgreSQL extension names (`CREATE EXTENSION` / `.control` file names) rather than upstream repository names (for example, `http` for `pgsql-http`, `vector` for `pgvector`, `roaringbitmap` for `pg_roaringbitmap`, and `timeseries` for `pg_timeseries`). When the upstream repository name differs from the extension name, the website and build README show `(upstream: <name>)` alongside the extension name.

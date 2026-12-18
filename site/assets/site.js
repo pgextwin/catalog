@@ -258,6 +258,12 @@
     const lang = document.documentElement.lang === "ja" ? "ja" : "en";
     const pageType = document.documentElement.dataset.page || "home";
     const msgs = buildLifecycleMessages(lang);
+    const sharedUrlKeys = pageType === "home"
+      ? ["q", "pg", "tag", "req", "sort", "extension"]
+      : pageType === "cli" ? ["q", "status", "source", "group", "landscape"] : [];
+    const languageLinks = sharedUrlKeys.length
+      ? Array.from(document.querySelectorAll(".language-nav a[lang]"), (link) => [link, link.href])
+      : [];
 
     const searchInput = document.getElementById("search");
     const clearSearchBtn = document.getElementById("clear-search");
@@ -295,6 +301,16 @@
     const dialogPrevBtn = document.getElementById("dialog-prev");
     const dialogNextBtn = document.getElementById("dialog-next");
     const copyToast = document.getElementById("copy-toast");
+
+    const alternateLanguage = languageLinks.find(([link]) => !link.hasAttribute("aria-current"));
+    if (dialogCloseBtn && alternateLanguage) {
+      // A modal makes the header links inert; keep the locale switch reachable inside it.
+      const [link, href] = alternateLanguage;
+      const dialogLanguageLink = link.cloneNode(true);
+      dialogLanguageLink.classList.add("btn-ghost");
+      dialogCloseBtn.after(dialogLanguageLink);
+      languageLinks.push([dialogLanguageLink, href]);
+    }
 
     const extensionCards = new Map();
     if (extensionsGrid) {
@@ -353,6 +369,10 @@
       if (detailsEl && bodyEl) {
         for (const panel of bodyEl.querySelectorAll(".detail-panel")) {
           panel.hidden = false;
+          panel.removeAttribute("id");
+          panel.removeAttribute("role");
+          panel.removeAttribute("aria-labelledby");
+          panel.removeAttribute("tabindex");
         }
         detailsEl.appendChild(bodyEl);
       }
@@ -364,9 +384,14 @@
       for (const btn of dialogTabs.querySelectorAll(".dialog-tab")) {
         const active = btn.dataset.tab === tabName;
         btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.setAttribute("aria-selected", String(active));
+        btn.tabIndex = active ? 0 : -1;
       }
       for (const panel of dialogBody.querySelectorAll(".detail-panel")) {
+        panel.id = `dialog-panel-${panel.dataset.panel}`;
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", `dialog-tab-${panel.dataset.panel}`);
+        panel.tabIndex = 0;
         panel.hidden = panel.dataset.panel !== tabName;
       }
     }
@@ -379,19 +404,41 @@
       dialogNextBtn.disabled = idx < 0 || idx >= order.length - 1;
     }
 
-    function syncUrlParams(params) {
+    function syncLanguageLinks(url) {
+      for (const [link, href] of languageLinks) {
+        const localized = new URL(href);
+        for (const key of sharedUrlKeys) {
+          const value = url.searchParams.get(key);
+          if (value) localized.searchParams.set(key, value);
+        }
+        localized.hash = url.hash;
+        link.href = localized.href;
+      }
+    }
+
+    function syncUrlParams(params, dialogKind) {
       try {
         const url = new URL(window.location.href);
         for (const [key, value] of Object.entries(params)) {
           if (value) url.searchParams.set(key, value);
           else url.searchParams.delete(key);
         }
+        if (dialogKind && anchoredDialogName(url, dialogKind)) url.hash = "";
         if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+        syncLanguageLinks(url);
       } catch {}
     }
 
-    function syncUrlParam(key, value) {
-      syncUrlParams({ [key]: value });
+    function anchoredDialogName(url, kind) {
+      const prefix = `#${kind}-`;
+      if (!url.hash.startsWith(prefix)) return "";
+      const name = url.hash.slice(prefix.length);
+      const cards = kind === "extension" ? extensionCards : landscapeCards;
+      return cards.has(name) ? name : "";
+    }
+
+    function syncDialogUrl(kind, name) {
+      syncUrlParams({ [kind]: name }, kind);
     }
 
     function openDetailDialog(kind, name) {
@@ -449,7 +496,7 @@
       }
 
       updateDialogNavButtons();
-      syncUrlParam(kind, name);
+      syncDialogUrl(kind, name);
 
       if (!dialog.open) {
         if (typeof dialog.showModal === "function") {
@@ -463,7 +510,7 @@
     function closeDetailDialog() {
       if (!dialog) return;
       if (activeDialogState) {
-        syncUrlParam(activeDialogState.kind, "");
+        syncDialogUrl(activeDialogState.kind, "");
       }
       returnActiveDialogContent();
       if (dialog.open) {
@@ -476,6 +523,7 @@
       if (!activeDialogState) return;
       const order = activeDialogState.kind === "extension" ? visibleExtensionOrder : visibleLandscapeOrder;
       const idx = order.indexOf(activeDialogState.name);
+      if (idx < 0) return;
       const nextName = order[idx + delta];
       if (nextName) openDetailDialog(activeDialogState.kind, nextName);
     }
@@ -672,11 +720,13 @@
       updateExternalSuggestions(query);
 
       if (pageType === "home") {
-        syncUrlParam("q", query.trim());
-        syncUrlParam("pg", selectedMajor);
-        syncUrlParam("tag", activeTag);
-        syncUrlParam("req", reqVal !== "all" ? reqVal : "");
-        syncUrlParam("sort", sortKey !== "name-asc" ? sortKey : "");
+        syncUrlParams({
+          q: query.trim(),
+          pg: selectedMajor,
+          tag: activeTag,
+          req: reqVal !== "all" ? reqVal : "",
+          sort: sortKey !== "name-asc" ? sortKey : ""
+        });
       }
     }
 
@@ -808,13 +858,30 @@
             const tabBtn = event.target.closest(".dialog-tab[data-tab]");
             if (tabBtn) setDialogTab(tabBtn.dataset.tab);
           });
+          dialogTabs.addEventListener("keydown", (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const tabs = Array.from(dialogTabs.querySelectorAll(".dialog-tab"));
+            const index = tabs.indexOf(event.target);
+            if (index < 0) return;
+            let next;
+            switch (event.key) {
+              case "ArrowLeft": next = (index - 1 + tabs.length) % tabs.length; break;
+              case "ArrowRight": next = (index + 1) % tabs.length; break;
+              case "Home": next = 0; break;
+              case "End": next = tabs.length - 1; break;
+              default: return;
+            }
+            event.preventDefault();
+            setDialogTab(tabs[next].dataset.tab);
+            tabs[next].focus();
+          });
         }
         dialog.addEventListener("click", (event) => {
           if (event.target === dialog) closeDetailDialog();
         });
         dialog.addEventListener("close", () => {
           if (activeDialogState) {
-            syncUrlParam(activeDialogState.kind, "");
+            syncDialogUrl(activeDialogState.kind, "");
             returnActiveDialogContent();
           }
         });
@@ -822,16 +889,17 @@
 
       // Keyboard shortcuts: "/" focuses search, ArrowLeft/Right steps dialog
       document.addEventListener("keydown", (event) => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
         const tagName = (event.target && event.target.tagName) || "";
         const inInput = tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
-        if (event.key === "/" && !inInput && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        if (event.key === "/" && !inInput) {
           const targetSearch = searchInput || landscapeSearch;
           if (targetSearch && (!dialog || !dialog.open)) {
             event.preventDefault();
             targetSearch.focus();
             targetSearch.select();
           }
-        } else if (dialog && dialog.open && !inInput) {
+        } else if (dialog && dialog.open && !inInput && !event.shiftKey) {
           if (event.key === "ArrowLeft") stepDialog(-1);
           else if (event.key === "ArrowRight") stepDialog(1);
         }
@@ -940,6 +1008,11 @@
     }
 
     wireInteractions();
+    if (languageLinks.length) {
+      const update = () => syncLanguageLinks(new URL(window.location.href));
+      window.addEventListener("hashchange", update);
+      update();
+    }
 
     if (!filtersUrl) return;
 
@@ -960,14 +1033,12 @@
         // Open deep-linked extension or landscape dialog after initial filters apply
         const currentUrl = new URL(window.location.href);
         const extParam = currentUrl.searchParams.get("extension");
-        const hashMatch = /^#extension-(.+)$/.exec(currentUrl.hash || "");
-        const extToOpen = extParam || (hashMatch ? hashMatch[1] : null);
+        const extToOpen = extensionCards.has(extParam) ? extParam : anchoredDialogName(currentUrl, "extension");
         if (extToOpen && extensionCards.has(extToOpen)) {
           openDetailDialog("extension", extToOpen);
         }
         const landParam = currentUrl.searchParams.get("landscape");
-        const landHashMatch = /^#landscape-(.+)$/.exec(currentUrl.hash || "");
-        const landToOpen = landParam || (landHashMatch ? landHashMatch[1] : null);
+        const landToOpen = landscapeCards.has(landParam) ? landParam : anchoredDialogName(currentUrl, "landscape");
         if (landToOpen && landscapeCards.has(landToOpen)) {
           openDetailDialog("landscape", landToOpen);
         }
