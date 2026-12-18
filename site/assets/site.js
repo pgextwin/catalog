@@ -170,6 +170,58 @@
     });
   }
 
+  function record(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function strings(value) {
+    return Array.isArray(value) && value.every((item) => typeof item === "string");
+  }
+
+  function localizedText(value) {
+    return record(value) && typeof value.en === "string" && typeof value.ja === "string";
+  }
+
+  function httpsUrl(value) {
+    if (typeof value !== "string") return false;
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
+  function extensionFilterEntry(row) {
+    const dates = [row.publishedDate, row.upstreamCommitDate, row.upstreamReleaseDate];
+    const sizes = [row.minSizeBytes, row.maxSizeBytes];
+    return typeof row.displayName === "string" && localizedText(row.searchText)
+      && Array.isArray(row.availableMajors) && row.availableMajors.every(Number.isSafeInteger)
+      && strings(row.tags) && typeof row.preload === "string"
+      && typeof row.archived === "boolean" && typeof row.hasExternalOfficial === "boolean"
+      && dates.every((date) => date === null || typeof date === "string")
+      && sizes.every((size) => size === null || (Number.isFinite(size) && size >= 0))
+      && record(row.downloadsByMajor) && Object.values(row.downloadsByMajor).every(
+        (item) => record(item) && httpsUrl(item.url) && (item.size === null || typeof item.size === "string")
+      );
+  }
+
+  function landscapeFilterEntry(row) {
+    return localizedText(row.displayName) && localizedText(row.searchText)
+      && strings(row.distributions) && strings(row.sourceTypes);
+  }
+
+  function filterRoster(rows, entryLooksValid, elements, cards) {
+    if (!Array.isArray(rows) || (!elements && rows.length === 0)) return false;
+    if (elements && (rows.length !== elements.length || cards.size !== elements.length)) return false;
+    const seen = new Set();
+    for (const row of rows) {
+      if (!record(row) || typeof row.name !== "string" || !row.name || seen.has(row.name)
+          || (cards && !cards.has(row.name)) || !entryLooksValid(row)) return false;
+      seen.add(row.name);
+    }
+    return true;
+  }
+
   function buildLifecycleMessages(lang) {
     if (lang === "ja") {
       return {
@@ -195,6 +247,9 @@
         copied: "コピーしました",
         copiedToast: "クリップボードにコピーしました",
         copyUnavailable: "コピーできません",
+        filtersLoading: "絞り込み情報を読み込み中です。",
+        filtersUnavailable: "絞り込み情報を読み込めませんでした。現在は公開時点の一覧を絞り込まずに表示しています。詳細とダウンロードリンクは引き続き利用できます。",
+        filtersRetry: "絞り込みを再読み込み",
         directDownloadPg: (major, size) => (size ? `PG ${major} ZIP (${size})` : `PG ${major} ZIP`)
       };
     }
@@ -221,6 +276,9 @@
       copied: "Copied",
       copiedToast: "Copied to clipboard",
       copyUnavailable: "Copy unavailable",
+      filtersLoading: "Loading filters.",
+      filtersUnavailable: "Filters could not load. The published, unfiltered list is shown. Package details and download links are still available.",
+      filtersRetry: "Retry filters",
       directDownloadPg: (major, size) => (size ? `PG ${major} ZIP (${size})` : `PG ${major} ZIP`)
     };
   }
@@ -312,18 +370,10 @@
       languageLinks.push([dialogLanguageLink, href]);
     }
 
-    const extensionCards = new Map();
-    if (extensionsGrid) {
-      for (const card of extensionsGrid.querySelectorAll("article[data-extension]")) {
-        extensionCards.set(card.dataset.extension, card);
-      }
-    }
-    const landscapeCards = new Map();
-    if (landscapeGrid) {
-      for (const card of landscapeGrid.querySelectorAll("article[data-landscape]")) {
-        landscapeCards.set(card.dataset.landscape, card);
-      }
-    }
+    const extensionElements = extensionsGrid?.querySelectorAll("article[data-extension]");
+    const landscapeElements = landscapeGrid?.querySelectorAll("article[data-landscape]");
+    const extensionCards = new Map(Array.from(extensionElements || [], (card) => [card.dataset.extension, card]));
+    const landscapeCards = new Map(Array.from(landscapeElements || [], (card) => [card.dataset.landscape, card]));
 
     let filtersData = null;
     let activeTag = "";
@@ -809,7 +859,7 @@
           return;
         }
         const tagPick = event.target.closest("[data-tag-pick]");
-        if (tagPick) {
+        if (tagPick && filtersData) {
           event.stopPropagation();
           const picked = tagPick.dataset.tagPick || "";
           syncTagUi(activeTag === picked ? "" : picked);
@@ -894,7 +944,7 @@
         const inInput = tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
         if (event.key === "/" && !inInput) {
           const targetSearch = searchInput || landscapeSearch;
-          if (targetSearch && (!dialog || !dialog.open)) {
+          if (targetSearch && !targetSearch.disabled && (!dialog || !dialog.open)) {
             event.preventDefault();
             targetSearch.focus();
             targetSearch.select();
@@ -1014,14 +1064,57 @@
       update();
     }
 
-    if (!filtersUrl) return;
+    // The published cards and their details do not depend on the filter index.
+    const currentUrl = new URL(window.location.href);
+    for (const [kind, cards] of [["extension", extensionCards], ["landscape", landscapeCards]]) {
+      const param = currentUrl.searchParams.get(kind);
+      const name = cards.has(param) ? param : anchoredDialogName(currentUrl, kind);
+      if (name && cards.has(name)) openDetailDialog(kind, name);
+    }
 
-    fetch(filtersUrl)
-      .then((response) => {
+    if (!filtersUrl) return;
+    const feedback = document.getElementById("filter-feedback");
+    const message = document.getElementById("filter-feedback-message");
+    const retry = document.getElementById("filter-retry");
+    const controls = [
+      searchInput, clearSearchBtn, pgFilter, sortSelect, reqFilter, resetFiltersBtn,
+      landscapeSearch, landscapeFilter, landscapeSourceFilter, landscapeResetBtn,
+      ...document.querySelectorAll("#pg-pills button, #tag-chips button, [data-tag-pick], #landscape-quick-pills button")
+    ].filter(Boolean);
+    const initialDisabled = new Map(controls.map((control) => [control, control.disabled]));
+
+    function setFiltersReady(ready) {
+      for (const [control, disabled] of initialDisabled) control.disabled = !ready || disabled;
+    }
+
+    async function loadFilters(retrying = false) {
+      const restoreFocus = retrying && document.activeElement === retry;
+      setFiltersReady(false);
+      if (feedback) feedback.hidden = false;
+      if (message) message.textContent = msgs.filtersLoading;
+      if (retry) {
+        retry.hidden = !retrying;
+        retry.disabled = true;
+      }
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(filtersUrl, {
+          signal: controller.signal,
+          ...(retrying ? { cache: "reload" } : {})
+        });
         if (!response.ok) throw new Error(`Filter index HTTP ${response.status}`);
-        return response.json();
-      })
-      .then((payload) => {
+        const payload = await response.json();
+        // Validate the index and the static page as a pair before mutating either view.
+        if (payload?.schemaVersion !== 1
+            || !filterRoster(payload.extensions, extensionFilterEntry, extensionElements,
+              extensionElements ? extensionCards : null)
+            || !filterRoster(payload.landscape, landscapeFilterEntry, landscapeElements,
+              landscapeElements ? landscapeCards : null)
+            || !record(payload.postgresqlLifecycle)
+            || !Object.values(payload.postgresqlLifecycle).every(isValidCalendarDate)) {
+          throw new Error("Filter index does not match the published page");
+        }
         filtersData = payload;
         const effectiveDate = getUtcCalendarDate(new Date());
         if (effectiveDate) {
@@ -1029,23 +1122,31 @@
         }
         applyExtensionFilters();
         applyLandscapeFilters();
-
-        // Open deep-linked extension or landscape dialog after initial filters apply
-        const currentUrl = new URL(window.location.href);
-        const extParam = currentUrl.searchParams.get("extension");
-        const extToOpen = extensionCards.has(extParam) ? extParam : anchoredDialogName(currentUrl, "extension");
-        if (extToOpen && extensionCards.has(extToOpen)) {
-          openDetailDialog("extension", extToOpen);
+        updateDialogNavButtons();
+        setFiltersReady(true);
+        if (restoreFocus && (document.activeElement === retry || document.activeElement === document.body)) {
+          (searchInput || landscapeSearch)?.focus();
         }
-        const landParam = currentUrl.searchParams.get("landscape");
-        const landToOpen = landscapeCards.has(landParam) ? landParam : anchoredDialogName(currentUrl, "landscape");
-        if (landToOpen && landscapeCards.has(landToOpen)) {
-          openDetailDialog("landscape", landToOpen);
+        if (feedback) feedback.hidden = true;
+      } catch (error) {
+        filtersData = null;
+        if (message) message.textContent = msgs.filtersUnavailable;
+        if (retry) {
+          retry.disabled = false;
+          retry.hidden = false;
+          if (restoreFocus && document.activeElement === document.body) retry.focus();
         }
-      })
-      .catch((error) => {
         console.warn("Filter payload unavailable; static HTML remains readable:", error);
-      });
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    if (retry) {
+      retry.textContent = msgs.filtersRetry;
+      retry.addEventListener("click", () => loadFilters(true));
+    }
+    loadFilters();
   }
 
   if (typeof document !== "undefined") {

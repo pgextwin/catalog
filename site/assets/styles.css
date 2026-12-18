@@ -594,6 +594,8 @@ html:not(.js-enhanced) .pg-filter-select { display: inline-block; height: 2.5rem
 }
 .results-count { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text); }
 .status { font-size: 0.82rem; color: var(--muted); }
+.filter-feedback { margin: 0.5rem 0; }
+.filter-feedback button { margin-inline-start: 0.5rem; }
 .empty-state {
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-md);

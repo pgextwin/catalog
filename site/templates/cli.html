@@ -160,6 +160,10 @@
         <p id="landscape-count" class="results-count" role="status" aria-live="polite">{{landscapeCountText}}</p>
         <div id="landscape-status" class="status" role="status" aria-live="polite">{{landscapeStatusText}}</div>
       </div>
+      <div id="filter-feedback" class="status filter-feedback" hidden>
+        <span id="filter-feedback-message" role="status"></span>
+        <button id="filter-retry" class="btn-ghost" type="button" hidden></button>
+      </div>
       <p id="landscape-empty" class="empty-state" hidden>{{landscapeEmptyFiltered}}</p>
       <div id="landscape-grid" class="extension-grid landscape-grid">
         {{landscapeGridHtml}}

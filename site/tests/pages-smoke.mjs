@@ -155,8 +155,10 @@ async function main() {
     let seq = 0;
     const pending = new Map();
     const recordedRequests = [];
+    const pausedFilters = [];
     ws.addEventListener("message", (event) => {
       const msg = JSON.parse(event.data);
+      if (msg.method === "Fetch.requestPaused") pausedFilters.push(msg.params);
       if (msg.method === "Network.requestWillBeSent") {
         recordedRequests.push({
           url: msg.params.request.url,
@@ -420,6 +422,114 @@ async function main() {
     assert.equal(cleared.hash, "#filters");
 
     const filterResults = { ...homeFilterResults, ...cliFilterResults };
+
+    // A broken filter index must not silently leave working-looking controls over an unfiltered list.
+    async function waitFor(check, label) {
+      for (let i = 0; i < 100; i++) {
+        if (await check()) return;
+        await delay(50);
+      }
+      assert.fail(label);
+    }
+
+    async function pauseIndex(relPath) {
+      await send("Fetch.enable", { patterns: [{ urlPattern: baseOrigin + "/*filters.*.json" }] });
+      await send("Page.navigate", { url: new URL(relPath, baseUrl).href });
+      await waitFor(() => pausedFilters.length === 1, "initial filter request was not made");
+      return pausedFilters.shift().requestId;
+    }
+
+    // Use a real projected index so the negative cases differ only in the fields under test.
+    const goodIndex = await evaluate("fetch(document.documentElement.dataset.filtersUrl).then(r => r.json())");
+    async function fulfillIndex(requestId, index) {
+      await send("Fetch.fulfillRequest", {
+        requestId, responseCode: 200,
+        responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+        body: Buffer.from(JSON.stringify(index)).toString("base64"),
+      });
+      await send("Fetch.disable");
+    }
+
+    async function respondWithInvalidIndex(requestId, index) {
+      await fulfillIndex(requestId, index);
+      await waitFor(() => evaluate('document.getElementById("filter-retry")?.hidden === false'),
+        "invalid index must leave the unfiltered cards and offer retry");
+    }
+
+    const offlineHome = "ja/?q=ossc-db%2Fpg_hint_plan&extension=pg_hint_plan";
+    let interrupted = await pauseIndex(offlineHome);
+    assert.equal(await evaluate('document.getElementById("search").disabled'), true);
+    assert.equal(await evaluate('document.getElementById("detail-dialog").open'), true);
+    await send("Fetch.failRequest", { requestId: interrupted, errorReason: "Failed" });
+    await send("Fetch.disable");
+    await waitFor(() => evaluate('document.getElementById("filter-retry")?.hidden === false'),
+      "failed home filter request did not expose retry");
+    const homeFallback = await evaluate(`(() => ({
+      shown: document.querySelectorAll("#extensions article:not([hidden])").length,
+      downloadLinks: document.querySelectorAll("a.download-link").length,
+      message: document.getElementById("filter-feedback-message").textContent,
+      q: new URL(location.href).searchParams.get("q")
+    }))()`);
+    assert.ok(homeFallback.shown > 1 && homeFallback.downloadLinks > 0);
+    assert.match(homeFallback.message, /絞り込まずに表示/);
+    assert.equal(homeFallback.q, "ossc-db/pg_hint_plan");
+    await evaluate(`(() => {
+      document.getElementById("dialog-close").click();
+      const retry = document.getElementById("filter-retry");
+      retry.focus();
+      retry.click();
+    })()`);
+    await waitFor(() => evaluate('document.getElementById("filter-feedback")?.hidden === true'),
+      "retry did not restore home filters");
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("#extensions article:not([hidden])")].map(e=>e.dataset.extension)'), ["pg_hint_plan"]);
+    assert.equal(await evaluate('document.activeElement.id'), "search");
+    assert.equal(await evaluate('document.getElementById("detail-dialog").open'), false);
+
+    interrupted = await pauseIndex("en/?q=ossc-db%2Fpg_hint_plan");
+    const invalidText = {
+      ...goodIndex,
+      landscape: goodIndex.landscape.map((row) => ({ ...row, searchText: { en: 42, ja: row.searchText.ja } })),
+    };
+    await respondWithInvalidIndex(interrupted, invalidText);
+    assert.equal(await evaluate('document.querySelectorAll("#extensions article:not([hidden])").length'), goodIndex.extensions.length);
+    assert.equal(await evaluate('document.getElementById("search").disabled'), true);
+
+    const cliUrl = "en/cli.html?source=vendor&group=downloadable";
+    for (const invalid of [
+      { ...goodIndex, landscape: [] },
+      { ...goodIndex, landscape: [...goodIndex.landscape.slice(0, -1), goodIndex.landscape[0]] },
+      { ...goodIndex, landscape: [...goodIndex.landscape.slice(0, -1), { ...goodIndex.landscape.at(-1), name: "not-in-the-page" }] },
+    ]) {
+      await send("Page.navigate", { url: "about:blank" });
+      interrupted = await pauseIndex(cliUrl);
+      await respondWithInvalidIndex(interrupted, invalid);
+      assert.equal(await evaluate('document.querySelectorAll("#landscape-grid article:not([hidden])").length'), goodIndex.landscape.length);
+    }
+    assert.match(await evaluate('document.getElementById("filter-feedback-message").textContent'), /published, unfiltered list/);
+    assert.equal(await evaluate('document.getElementById("landscape-source-filter").disabled'), true);
+    await evaluate('document.getElementById("filter-retry").click()');
+    await waitFor(() => evaluate('document.getElementById("filter-feedback")?.hidden === true'),
+      "retry did not restore CLI filters");
+    assert.deepEqual((await evaluate(landscapeState)).visible, shared.visible);
+    assert.equal(await evaluate('document.getElementById("landscape-source-filter").disabled'), false);
+
+    // The generator legitimately leaves optional release metadata and byte sizes unknown.
+    const hintPlan = goodIndex.extensions.find((row) => row.name === "pg_hint_plan");
+    assert.ok(hintPlan?.downloadsByMajor["19"]?.url);
+    interrupted = await pauseIndex("en/?q=ossc-db%2Fpg_hint_plan&pg=19");
+    await fulfillIndex(interrupted, {
+      ...goodIndex,
+      extensions: goodIndex.extensions.map((row) => row !== hintPlan ? row : {
+        ...row, publishedDate: null, upstreamCommitDate: null, upstreamReleaseDate: null,
+        minSizeBytes: null, maxSizeBytes: null,
+        downloadsByMajor: { ...row.downloadsByMajor, "19": { ...row.downloadsByMajor["19"], size: null } },
+      }),
+    });
+    await waitFor(() => evaluate('document.getElementById("filter-feedback")?.hidden === true'),
+      "known package with unknown byte size should still load");
+    assert.equal(await evaluate(`document.querySelector('[data-extension="pg_hint_plan"] .quick-dl-btn').textContent`),
+      "PG 19 ZIP");
+    assert.equal(await evaluate('document.getElementById("search").disabled'), false);
 
     // JS-disabled readability check on both home and CLI pages
     await send("Emulation.setScriptExecutionDisabled", { value: true });

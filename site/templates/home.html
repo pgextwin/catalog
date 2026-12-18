@@ -150,6 +150,10 @@
         <div id="status" class="status" role="status" aria-live="polite">{{catalogStatusText}}</div>
       </div>
 
+      <div id="filter-feedback" class="status filter-feedback" hidden>
+        <span id="filter-feedback-message" role="status"></span>
+        <button id="filter-retry" class="btn-ghost" type="button" hidden></button>
+      </div>
       <div id="empty-state" class="empty-state" role="status" hidden>{{catalogEmptyFiltered}}</div>
       <div id="extensions" class="extension-grid">
         {{extensionsHtml}}
