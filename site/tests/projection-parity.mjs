@@ -16,6 +16,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { elements, hasClass, textContent } from "./html-contract.mjs";
+import { verifySearchReadiness } from "./seo-contract.mjs";
 import { verifyCliCommandsInHtml, verifyPublishedCli } from "./published-cli-contract.mjs";
 
 const require = createRequire(import.meta.url);
@@ -847,6 +848,9 @@ function main() {
       collectedAtUtc: metaDoc.collectedAtUtc,
     };
   });
+
+  runCheck("search_readiness_all_locales", () =>
+    verifySearchReadiness(siteDir, inputs.siteBaseUrl.replace(/\/?$/, "/"), distRecords.map(({ ext }) => ext)));
 
   const report = {
     schemaVersion: 1,
