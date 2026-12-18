@@ -441,13 +441,17 @@ async function main() {
 
     // Use a real projected index so the negative cases differ only in the fields under test.
     const goodIndex = await evaluate("fetch(document.documentElement.dataset.filtersUrl).then(r => r.json())");
-    async function respondWithIndex(requestId, index) {
+    async function fulfillIndex(requestId, index) {
       await send("Fetch.fulfillRequest", {
         requestId, responseCode: 200,
         responseHeaders: [{ name: "Content-Type", value: "application/json" }],
         body: Buffer.from(JSON.stringify(index)).toString("base64"),
       });
       await send("Fetch.disable");
+    }
+
+    async function respondWithInvalidIndex(requestId, index) {
+      await fulfillIndex(requestId, index);
       await waitFor(() => evaluate('document.getElementById("filter-retry")?.hidden === false'),
         "invalid index must leave the unfiltered cards and offer retry");
     }
@@ -486,7 +490,7 @@ async function main() {
       ...goodIndex,
       landscape: goodIndex.landscape.map((row) => ({ ...row, searchText: { en: 42, ja: row.searchText.ja } })),
     };
-    await respondWithIndex(interrupted, invalidText);
+    await respondWithInvalidIndex(interrupted, invalidText);
     assert.equal(await evaluate('document.querySelectorAll("#extensions article:not([hidden])").length'), goodIndex.extensions.length);
     assert.equal(await evaluate('document.getElementById("search").disabled'), true);
 
@@ -498,7 +502,7 @@ async function main() {
     ]) {
       await send("Page.navigate", { url: "about:blank" });
       interrupted = await pauseIndex(cliUrl);
-      await respondWithIndex(interrupted, invalid);
+      await respondWithInvalidIndex(interrupted, invalid);
       assert.equal(await evaluate('document.querySelectorAll("#landscape-grid article:not([hidden])").length'), goodIndex.landscape.length);
     }
     assert.match(await evaluate('document.getElementById("filter-feedback-message").textContent'), /published, unfiltered list/);
@@ -508,6 +512,24 @@ async function main() {
       "retry did not restore CLI filters");
     assert.deepEqual((await evaluate(landscapeState)).visible, shared.visible);
     assert.equal(await evaluate('document.getElementById("landscape-source-filter").disabled'), false);
+
+    // The generator legitimately leaves optional release metadata and byte sizes unknown.
+    const hintPlan = goodIndex.extensions.find((row) => row.name === "pg_hint_plan");
+    assert.ok(hintPlan?.downloadsByMajor["19"]?.url);
+    interrupted = await pauseIndex("en/?q=ossc-db%2Fpg_hint_plan&pg=19");
+    await fulfillIndex(interrupted, {
+      ...goodIndex,
+      extensions: goodIndex.extensions.map((row) => row !== hintPlan ? row : {
+        ...row, publishedDate: null, upstreamCommitDate: null, upstreamReleaseDate: null,
+        minSizeBytes: null, maxSizeBytes: null,
+        downloadsByMajor: { ...row.downloadsByMajor, "19": { ...row.downloadsByMajor["19"], size: null } },
+      }),
+    });
+    await waitFor(() => evaluate('document.getElementById("filter-feedback")?.hidden === true'),
+      "known package with unknown byte size should still load");
+    assert.equal(await evaluate(`document.querySelector('[data-extension="pg_hint_plan"] .quick-dl-btn').textContent`),
+      "PG 19 ZIP");
+    assert.equal(await evaluate('document.getElementById("search").disabled'), false);
 
     // JS-disabled readability check on both home and CLI pages
     await send("Emulation.setScriptExecutionDisabled", { value: true });

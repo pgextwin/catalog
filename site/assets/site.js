@@ -201,7 +201,7 @@
       && dates.every((date) => date === null || typeof date === "string")
       && sizes.every((size) => size === null || (Number.isFinite(size) && size >= 0))
       && record(row.downloadsByMajor) && Object.values(row.downloadsByMajor).every(
-        (item) => record(item) && httpsUrl(item.url) && typeof item.size === "string"
+        (item) => record(item) && httpsUrl(item.url) && (item.size === null || typeof item.size === "string")
       );
   }
 
