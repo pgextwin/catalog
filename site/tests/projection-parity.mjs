@@ -337,7 +337,7 @@ function main() {
     return projectLandscapeRecord(identity);
   });
 
-  // Expected Landscape displayed IDs (68)
+  // Expected landscape displayed IDs, independently joined from catalog inputs.
   const expectedLandscapeIds = new Set(distIndex.identities.map((entry) => entry.name));
   for (const [name, dec] of Object.entries(decisionsCfg.decisions)) {
     if (dec.displayName) expectedLandscapeIds.add(name);
@@ -355,6 +355,21 @@ function main() {
       if (!alias.versionField || r[alias.versionField]) expectedLandscapeIds.add(alias.bundledItem);
     }
   }
+
+  const downloadableOrImplementedIds = new Set(distributedEntryNames);
+  for (const r of [...directRecords, ...standaloneRecords]) {
+    const item = r.extension || r.item;
+    downloadableOrImplementedIds.add(item);
+    for (const alias of bundleAliasesBySource.get(item) || []) {
+      if (!alias.versionField || r[alias.versionField]) downloadableOrImplementedIds.add(alias.bundledItem);
+    }
+  }
+  const registryStatus = new Map(landscapeRegistry.map((rec) => [rec.name, rec.status]));
+  const expectedCandidateIds = [...expectedLandscapeIds].filter((name) => {
+    const decision = decisionsCfg.decisions[name];
+    return (decision?.type ?? registryStatus.get(name)) === "candidate" &&
+      (decision?.clearPackagesAndEvidence || !downloadableOrImplementedIds.has(name));
+  }).sort();
 
   const rootHtml = readFileSync(join(siteDir, "index.html"), "utf8");
   const enHtml = readFileSync(join(siteDir, "en/index.html"), "utf8");
@@ -374,21 +389,19 @@ function main() {
     assert.equal(sha256Bytes(pgSnapBytes), inputs.postgresqlLifecycle.snapshotSha256);
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
     assert.equal(distRecords.length, 52);
-    assert.equal(landscapeRegistry.length, 59);
     assert.equal(directRecords.length, 18);
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
-    assert.equal(expectedLandscapeIds.size, 68);
     assert.equal(filtersData.extensions.length, 52);
-    assert.equal(filtersData.landscape.length, 68);
+    assert.equal(filtersData.landscape.length, expectedLandscapeIds.size);
     assert.equal(manifest.counts.distributedExtensions, 52);
-    assert.equal(manifest.counts.landscapeRegistry, 59);
-    assert.equal(manifest.counts.landscapeDisplayed, 68);
+    assert.equal(manifest.counts.landscapeRegistry, landscapeRegistry.length);
+    assert.equal(manifest.counts.landscapeDisplayed, expectedLandscapeIds.size);
     return {
       distributed: 52,
-      landscapeRegistry: 59,
-      landscapeDisplayed: 68,
+      landscapeRegistry: landscapeRegistry.length,
+      landscapeDisplayed: expectedLandscapeIds.size,
       externalDirect: directRecords.length,
       externalStandalone: standaloneRecords.length,
     };
@@ -605,12 +618,10 @@ function main() {
     };
   });
 
-  // 5. Landscape (68 displayed on CLI page, 56 registry, external 22+3, bundle & license exclusions)
-  runCheck("landscape_68_and_external_routes_parity", () => {
+  // 5. Landscape cards, non-downloadable candidates, and external & bundle routes
+  runCheck("landscape_and_external_routes_parity", () => {
     const enLand = splitSectionsById(enCliHtml, "landscape-", "landscape-collapse");
     const jaLand = splitSectionsById(jaCliHtml, "landscape-", "landscape-collapse");
-    assert.equal(enLand.size, 68);
-    assert.equal(jaLand.size, 68);
     assert.deepEqual([...enLand.keys()].sort(), [...expectedLandscapeIds].sort());
     assert.deepEqual([...jaLand.keys()].sort(), [...expectedLandscapeIds].sort());
     assert.deepEqual([...enLand.keys()], [...jaLand.keys()], "EN and JA landscape orders differ");
@@ -652,7 +663,16 @@ function main() {
         assert.ok(enLand.get(rec.name).includes(evUrl), `Missing evidence URL on ${rec.name}`);
       }
     }
-    return { displayed: 68, registry: 59, externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
+    for (const name of expectedCandidateIds) {
+      assert.ok(!filtersData.extensions.some((ext) => ext.name === name), `Candidate entered distribution: ${name}`);
+      for (const [lang, cards] of [["en", enLand], ["ja", jaLand]]) {
+        const card = cards.get(name);
+        assert.ok(card.includes(ui[lang].distributionLabels.candidate), `Missing candidate label: ${name} (${lang})`);
+        assert.ok(!card.includes("data-copy-text="), `Unexpected download command: ${name} (${lang})`);
+      }
+    }
+    return { displayed: enLand.size, registry: landscapeRegistry.length, candidates: expectedCandidateIds.length,
+      externalDirect: directRecords.length, externalStandalone: standaloneRecords.length };
   });
 
   // 6. Filter JSON & site.js pure-logic parity (search, PG filter, landscape filters, UTC EOL boundary)
@@ -686,6 +706,12 @@ function main() {
     assert.deepEqual(actualPg14, expectedPg14);
 
     // Landscape filters
+    for (const lang of ["en", "ja"]) {
+      const candidates = siteJs.filterLandscape(filtersData.landscape, { lang, status: "candidate" });
+      assert.deepEqual(candidates.map((x) => x.name).sort(), expectedCandidateIds);
+      const downloadable = siteJs.filterLandscape(filtersData.landscape, { lang, quickGroup: "downloadable" });
+      assert.ok(!downloadable.some((x) => expectedCandidateIds.includes(x.name)), `Downloadable filter contains candidates (${lang})`);
+    }
     const countByStatus = {};
     for (const status of ["implemented", "external-direct", "external-standalone", "candidate", "license-excluded", "not-planned"]) {
       countByStatus[status] = siteJs.filterLandscape(filtersData.landscape, { lang: "en", status }).length;
@@ -700,7 +726,7 @@ function main() {
       implemented: 52,
       "external-direct": 7,
       "external-standalone": standaloneItemNames.size,
-      candidate: 3,
+      candidate: expectedCandidateIds.length,
       "license-excluded": 3,
       "not-planned": 2,
     });

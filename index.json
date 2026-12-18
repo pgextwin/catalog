@@ -82,6 +82,11 @@
       "ledgerPath": "packages/h3.json"
     },
     {
+      "name": "hll",
+      "path": "identities/hll.json",
+      "intakeClass": "research-only"
+    },
+    {
       "name": "http",
       "path": "identities/http.json",
       "intakeClass": "distributed",
@@ -98,6 +103,11 @@
       "path": "identities/index_advisor.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/index_advisor.json"
+    },
+    {
+      "name": "ip4r",
+      "path": "identities/ip4r.json",
+      "intakeClass": "research-only"
     },
     {
       "name": "odbc_fdw",
@@ -252,6 +262,11 @@
       "intakeClass": "research-only"
     },
     {
+      "name": "pg_uuidv7",
+      "path": "identities/pg_uuidv7.json",
+      "intakeClass": "research-only"
+    },
+    {
       "name": "pg_variables",
       "path": "identities/pg_variables.json",
       "intakeClass": "distributed",
@@ -363,6 +378,11 @@
       "ledgerPath": "packages/rum.json"
     },
     {
+      "name": "semver",
+      "path": "identities/semver.json",
+      "intakeClass": "research-only"
+    },
+    {
       "name": "set_user",
       "path": "identities/set_user.json",
       "intakeClass": "distributed",
@@ -379,6 +399,11 @@
       "path": "identities/system_stats.json",
       "intakeClass": "distributed",
       "ledgerPath": "packages/system_stats.json"
+    },
+    {
+      "name": "tdigest",
+      "path": "identities/tdigest.json",
+      "intakeClass": "research-only"
     },
     {
       "name": "timescaledb",

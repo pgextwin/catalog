@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "hll",
+  "upstreamRepository": "citusdata/postgresql-hll",
+  "description": "Mergeable HyperLogLog sketches for approximate distinct counts. / マージ可能なHyperLogLogを使って、重複を除いた件数を近似します。",
+  "intake": {
+    "class": "research-only",
+    "distributionAllowed": false
+  },
+  "research": {
+    "status": "candidate",
+    "lastReviewed": "2026-12-18",
+    "license": "Apache-2.0 (bundled MurmurHash3: public-domain notice)",
+    "currentStableVersion": "2.21",
+    "pg18Support": "supported",
+    "pg19Readiness": "documented",
+    "windowsUpstreamSupport": "unknown",
+    "knownWindowsBinaryAvailability": "none-identified",
+    "estimatedWindowsEffort": "high",
+    "preliminaryPriority": "low",
+    "candidateRationale": "Upstream release notes document PG18 and PG19 changes, not a full pass on PG15–19 for v2.21. The bundled C++ hash code and generated SQL need MSVC x64 parity tests, and the source notices need packaging review. / 上流の変更履歴はPG18・19対応を記録していますが、v2.21のPG15〜19全件合格を確認したものではありません。同梱C++ハッシュ・生成SQLのMSVC x64での互換性と、通知文書の梱包方法を検証します。",
+    "evidenceUrls": [
+      "https://github.com/citusdata/postgresql-hll/releases/tag/v2.21",
+      "https://github.com/citusdata/postgresql-hll/blob/2ea763a879b129101eccd7a48639f8da7fbe2354/LICENSE",
+      "https://github.com/citusdata/postgresql-hll/blob/2ea763a879b129101eccd7a48639f8da7fbe2354/CHANGELOG.md",
+      "https://github.com/citusdata/postgresql-hll/blob/2ea763a879b129101eccd7a48639f8da7fbe2354/Makefile",
+      "https://github.com/citusdata/postgresql-hll/blob/2ea763a879b129101eccd7a48639f8da7fbe2354/src/MurmurHash3.cpp"
+    ],
+    "windowsBinarySources": []
+  }
+}

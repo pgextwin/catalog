@@ -100,6 +100,13 @@
       "lastCommitDate": "2026-12-13",
       "archived": false
     },
+    "RhodiumToad/ip4r": {
+      "latestReleaseTag": "2.4.3",
+      "latestReleaseDate": "2026-06-03",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-06-03",
+      "archived": false
+    },
     "alitrack/duckdb_fdw": {
       "latestReleaseTag": "v2.0.2",
       "latestReleaseDate": "2026-10-23",
@@ -119,6 +126,13 @@
       "latestReleaseDate": "2026-09-08",
       "latestReleaseKind": "release",
       "lastCommitDate": "2026-09-08",
+      "archived": false
+    },
+    "citusdata/postgresql-hll": {
+      "latestReleaseTag": "v2.21",
+      "latestReleaseDate": "2026-08-03",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-10-29",
       "archived": false
     },
     "cybertec-postgresql/pg_crash": {
@@ -161,6 +175,13 @@
       "latestReleaseDate": "2026-10-09",
       "latestReleaseKind": "release",
       "lastCommitDate": "2026-10-09",
+      "archived": false
+    },
+    "fboulnois/pg_uuidv7": {
+      "latestReleaseTag": "v1.8.0",
+      "latestReleaseDate": "2026-11-24",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-24",
       "archived": false
     },
     "laurenz/oracle_fdw": {
@@ -373,6 +394,13 @@
       "lastCommitDate": "2026-10-28",
       "archived": false
     },
+    "theory/pg-semver": {
+      "latestReleaseTag": "v0.43.0",
+      "latestReleaseDate": "2026-11-09",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-11-09",
+      "archived": false
+    },
     "theory/pgtap": {
       "latestReleaseTag": "v1.3.4",
       "latestReleaseDate": "2025-10-04",
@@ -399,6 +427,13 @@
       "latestReleaseDate": "2026-10-06",
       "latestReleaseKind": "release",
       "lastCommitDate": "2026-12-13",
+      "archived": false
+    },
+    "tvondra/tdigest": {
+      "latestReleaseTag": "v1.4.7",
+      "latestReleaseDate": "2026-09-25",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-01",
       "archived": false
     },
     "vyruss/pg_statviz": {
