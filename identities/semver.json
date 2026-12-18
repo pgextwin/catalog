@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "semver",
+  "upstreamRepository": "theory/pg-semver",
+  "description": "Semantic-version data type with comparison and indexing. / セマンティックバージョンを比較し、インデックス化するデータ型です。",
+  "intake": {
+    "class": "research-only",
+    "distributionAllowed": false
+  },
+  "research": {
+    "status": "candidate",
+    "lastReviewed": "2026-12-18",
+    "license": "PostgreSQL",
+    "currentStableVersion": "0.43.0",
+    "pg18Support": "supported",
+    "pg19Readiness": "upstream-ci-probe",
+    "windowsUpstreamSupport": "unknown",
+    "knownWindowsBinaryAvailability": "none-identified",
+    "estimatedWindowsEffort": "medium",
+    "preliminaryPriority": "high",
+    "candidateRationale": "Linux upstream CI for v0.43.0 passed PG15–19. Its CI excludes Windows; the generated version header and install SQL need an MSVC packaging and regression pilot. / 上流v0.43.0のLinux CIはPG15〜19で合格しています。上流CIはWindowsを除外しており、生成ヘッダー・導入用SQLの梱包とMSVC回帰試験が必要です。",
+    "evidenceUrls": [
+      "https://github.com/theory/pg-semver/releases/tag/v0.43.0",
+      "https://github.com/theory/pg-semver/blob/4f3f390f6062c252b7e3b74cc3fe3167bda0d68d/LICENSE",
+      "https://github.com/theory/pg-semver/blob/4f3f390f6062c252b7e3b74cc3fe3167bda0d68d/Makefile",
+      "https://github.com/theory/pg-semver/blob/4f3f390f6062c252b7e3b74cc3fe3167bda0d68d/.github/workflows/ci.yml",
+      "https://github.com/theory/pg-semver/actions/runs/42660084097"
+    ],
+    "windowsBinarySources": []
+  }
+}

@@ -421,7 +421,29 @@ async function main() {
     assert.deepEqual([...cleared.searchParams], [["ref", "share"]]);
     assert.equal(cleared.hash, "#filters");
 
-    const filterResults = { ...homeFilterResults, ...cliFilterResults };
+    // Research candidates can be found in Japanese without advertising a CLI download.
+    await openFilteredCli(new URL("ja/cli.html?status=candidate&q=semver", baseUrl).href);
+    const candidateResearch = await evaluate(`(() => {
+      const visible = [...document.querySelectorAll("#landscape-grid article:not([hidden])")];
+      const card = visible.find(el => el.dataset.landscape === "semver");
+      card?.querySelector("[data-open-landscape]")?.click();
+      const dialog = document.getElementById("detail-dialog");
+      return {
+        names: visible.map(el => el.dataset.landscape),
+        title: document.getElementById("detail-dialog-title").textContent,
+        opened: dialog.open,
+        japaneseLabel: card?.textContent.includes("候補・CLI未対応"),
+        downloadCommand: Boolean(card?.querySelector("[data-copy-text]") || dialog.querySelector("[data-copy-text]")),
+        upstreamLicense: Boolean(dialog.querySelector('a[href^="https://github.com/theory/pg-semver/blob/"][href$="/LICENSE"]')),
+      };
+    })()`);
+    assert.deepEqual(candidateResearch, {
+      names: ["semver"], title: "semver", opened: true, japaneseLabel: true,
+      downloadCommand: false, upstreamLicense: true,
+    });
+    await evaluate('document.getElementById("dialog-close").click()');
+
+    const filterResults = { ...homeFilterResults, ...cliFilterResults, candidateResearch };
 
     // A broken filter index must not silently leave working-looking controls over an unfiltered list.
     async function waitFor(check, label) {
@@ -545,9 +567,11 @@ async function main() {
     await send("Page.navigate", { url: new URL("en/cli.html", baseUrl).href });
     await delay(500);
     const noJsCli = await evaluate(`(() => ({
-      landCount: document.querySelectorAll("#landscape-grid article").length
+      landCount: document.querySelectorAll("#landscape-grid article").length,
+      candidateVisible: Boolean(document.querySelector('[data-landscape="semver"]:not([hidden])'))
     }))()`);
-    assert.equal(noJsCli.landCount, 68);
+    assert.equal(noJsCli.landCount, goodIndex.landscape.length);
+    assert.equal(noJsCli.candidateVisible, true);
     const noJsVisible = { ...noJsHome, ...noJsCli };
     await send("Emulation.setScriptExecutionDisabled", { value: false });
 

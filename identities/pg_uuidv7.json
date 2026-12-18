@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "name": "pg_uuidv7",
+  "upstreamRepository": "fboulnois/pg_uuidv7",
+  "description": "UUIDv7 generation and timestamp conversion for PostgreSQL. / PostgreSQLのUUIDv7生成とタイムスタンプ変換を提供します。",
+  "intake": {
+    "class": "research-only",
+    "distributionAllowed": false
+  },
+  "research": {
+    "status": "candidate",
+    "lastReviewed": "2026-12-18",
+    "license": "MPL-2.0",
+    "currentStableVersion": "1.8.0",
+    "pg18Support": "supported",
+    "pg19Readiness": "upstream-ci-probe",
+    "windowsUpstreamSupport": "unknown",
+    "knownWindowsBinaryAvailability": "none-identified",
+    "estimatedWindowsEffort": "low",
+    "preliminaryPriority": "medium",
+    "candidateRationale": "The tagged Linux release CI passed PG15–19. The main reason to evaluate it is PG15–17 or timestamp-to-UUID range bounds; PostgreSQL 18 and later can already generate UUIDv7. Windows x64 is unverified. / 上流の対象タグはLinuxでPG15〜19のCIに合格しました。主な検討理由はPG15〜17での利用と時刻からUUIDの範囲境界を作る機能です。PG18以降にはUUIDv7生成が標準であり、Windows x64は未検証です。",
+    "evidenceUrls": [
+      "https://github.com/fboulnois/pg_uuidv7/releases/tag/v1.8.0",
+      "https://github.com/fboulnois/pg_uuidv7/blob/a1632a27e8de149c5bad4a40e11d0c4a8db41804/LICENSE",
+      "https://github.com/fboulnois/pg_uuidv7/blob/a1632a27e8de149c5bad4a40e11d0c4a8db41804/Makefile",
+      "https://github.com/fboulnois/pg_uuidv7/blob/a1632a27e8de149c5bad4a40e11d0c4a8db41804/README.md",
+      "https://github.com/fboulnois/pg_uuidv7/actions/runs/45295977958",
+      "https://www.postgresql.org/docs/18/functions-uuid.html"
+    ],
+    "windowsBinarySources": []
+  }
+}

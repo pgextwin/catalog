@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "ip4r",
+  "upstreamRepository": "RhodiumToad/ip4r",
+  "description": "IPv4 and IPv6 address and range types with GiST indexes. / GiSTインデックスを使えるIPv4・IPv6のアドレス型と範囲型です。",
+  "intake": {
+    "class": "research-only",
+    "distributionAllowed": false
+  },
+  "research": {
+    "status": "candidate",
+    "lastReviewed": "2026-12-18",
+    "license": "PostgreSQL",
+    "currentStableVersion": "2.4.3",
+    "pg18Support": "supported",
+    "pg19Readiness": "upstream-ci-probe",
+    "windowsUpstreamSupport": "unknown",
+    "knownWindowsBinaryAvailability": "none-identified",
+    "estimatedWindowsEffort": "medium",
+    "preliminaryPriority": "medium",
+    "candidateRationale": "Upstream Linux CI passed PG15–18 and a PG19 development snapshot at the 2.4.3 commit; the released PG19 server and Windows x64 remain unverified. An MSVC pilot must cover input/output, range operations and GiST behavior. / 2.4.3のコミットで上流Linux CIはPG15〜18とPG19開発スナップショットに合格しました。正式版PG19とWindows x64は未検証で、入出力・範囲演算・GiSTの実動作確認が必要です。",
+    "evidenceUrls": [
+      "https://github.com/RhodiumToad/ip4r/releases/tag/2.4.3",
+      "https://github.com/RhodiumToad/ip4r/blob/261341b1a4119226d22c2758f38bf63ac9e3a446/LICENSE",
+      "https://github.com/RhodiumToad/ip4r/blob/261341b1a4119226d22c2758f38bf63ac9e3a446/Makefile",
+      "https://github.com/RhodiumToad/ip4r/blob/261341b1a4119226d22c2758f38bf63ac9e3a446/README.ip4r",
+      "https://github.com/RhodiumToad/ip4r/actions/runs/26880087798"
+    ],
+    "windowsBinarySources": []
+  }
+}
