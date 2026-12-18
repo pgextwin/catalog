@@ -18,7 +18,7 @@
     "knownWindowsBinaryAvailability": "none-identified",
     "estimatedWindowsEffort": "medium",
     "preliminaryPriority": "high",
-    "candidateRationale": "Linux upstream CI for v0.43.0 passed PG15–19. Its CI excludes Windows; the generated version header and install SQL need an MSVC packaging and regression pilot. / 上流v0.43.0のLinux CIはPG15〜19で合格しています。上流CIはWindowsを除外しており、生成ヘッダー・導入用SQLの梱包とMSVC回帰試験が必要です。",
+    "candidateRationale": "Linux upstream CI for v0.43.0 passed PG15–19. Windows packaging and regression tests remain open. Upstream v0.43.0 breaks compatibility with some previously accepted prerelease and build metadata; check and repair affected values before upgrading. / 上流v0.43.0のLinux CIはPG15〜19で合格しています。Windowsの梱包・回帰は未検証です。v0.43.0では従来許容されていた一部のプレリリース・ビルドメタデータが非互換になるため、更新前に該当値の点検と修正が必要です。",
     "evidenceUrls": [
       "https://github.com/theory/pg-semver/releases/tag/v0.43.0",
       "https://github.com/theory/pg-semver/blob/4f3f390f6062c252b7e3b74cc3fe3167bda0d68d/LICENSE",
