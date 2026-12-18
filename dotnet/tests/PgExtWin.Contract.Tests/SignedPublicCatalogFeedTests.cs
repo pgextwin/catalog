@@ -1061,6 +1061,13 @@ internal static class SignedPublicCatalogFeedTests
         check(missing.ExitCode == 2 && missing.Output.Length == 0 &&
             missing.Error.Contains("Missing value for --catalog-dir", StringComparison.Ordinal),
             "a flag cannot become the value of the preceding flag");
+        foreach (var shortFlag in new[] { "-h", "-V" })
+        {
+            var shortValue = await InvokeCliAsync("list", "--catalog-dir", shortFlag);
+            check(shortValue.ExitCode == 2 && shortValue.Output.Length == 0 &&
+                shortValue.Error.Contains("Missing value for --catalog-dir", StringComparison.Ordinal),
+                "a recognized short flag cannot become a catalog path");
+        }
         var blank = await InvokeCliAsync("search", "  ", "--catalog-dir", "not-read");
         check(blank.ExitCode == 2 && blank.Output.Length == 0 &&
             blank.Error.Contains("search requires a search term", StringComparison.Ordinal),
@@ -1113,11 +1120,25 @@ internal static class SignedPublicCatalogFeedTests
             using var empty = JsonDocument.Parse(noMatch.Output);
             check(noMatch.ExitCode == 3 && empty.RootElement.GetProperty("records").GetArrayLength() == 0,
                 "an empty result is still machine-readable and exits with code 3");
+
+            var dashDir = catalog.CreateSubdirectory("-metadata");
+            var dashRecords = dashDir.CreateSubdirectory("extensions");
+            File.Copy(Path.Combine(catalog.FullName, "index.json"), Path.Combine(dashDir.FullName, "index.json"));
+            foreach (var record in Directory.EnumerateFiles(Path.Combine(catalog.FullName, "extensions")))
+                File.Copy(record, Path.Combine(dashRecords.FullName, Path.GetFileName(record)));
+            var dashValue = await InvokeCliAtAsync(catalog.FullName, "list", "--catalog-dir", dashDir.Name,
+                "--pg", "19", "--format", "json");
+            check(dashValue.ExitCode == 0 && dashValue.Output == listing.Output,
+                "a legitimate path with a leading dash is not confused with a known flag");
         }
         finally { catalog.Delete(recursive: true); }
     }
 
-    private static async Task<(int ExitCode, string Output, string Error)> InvokeCliAsync(params string[] args)
+    private static Task<(int ExitCode, string Output, string Error)> InvokeCliAsync(params string[] args) =>
+        InvokeCliAtAsync(null, args);
+
+    private static async Task<(int ExitCode, string Output, string Error)> InvokeCliAtAsync(
+        string? workingDirectory, params string[] args)
     {
         var info = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet")
         {
@@ -1125,6 +1146,7 @@ internal static class SignedPublicCatalogFeedTests
             RedirectStandardError = true,
             UseShellExecute = false
         };
+        if (workingDirectory is not null) info.WorkingDirectory = workingDirectory;
         info.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "pgextwin.dll"));
         foreach (var arg in args) info.ArgumentList.Add(arg);
         using var process = Process.Start(info)!;

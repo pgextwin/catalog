@@ -74,7 +74,7 @@ static async Task<int> RunAsync(string[] args)
         string ReadValue(string option)
         {
             if (i >= args.Length || string.IsNullOrWhiteSpace(args[i]) ||
-                args[i].StartsWith("--", StringComparison.Ordinal))
+                args[i] is "-h" or "-V" || args[i].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException("Missing value for " + option);
             return args[i++];
         }
