@@ -271,6 +271,50 @@ async function main() {
     assert.equal(homeFilterResults.metadataVisible, true);
     assert.equal(homeFilterResults.dialogClosed, true);
 
+    // A legacy detail fragment becomes a single canonical link, including on language switch.
+    await send("Page.navigate", { url: new URL("en/?q=vector&pg=19&tag=search-ai#extension-vector", baseUrl).href });
+    await delay(800);
+    const linkedExtension = await evaluate(`(() => ({
+      open: document.getElementById("detail-dialog").open,
+      url: location.href,
+      ja: document.querySelector(".language-nav a[lang=ja]").href,
+    }))()`);
+    assert.equal(linkedExtension.open, true);
+    assert.equal(new URL(linkedExtension.url).hash, "");
+    const jaExtension = new URL(linkedExtension.ja);
+    assert.equal(jaExtension.href, new URL("ja/?q=vector&pg=19&tag=search-ai&extension=vector", baseUrl).href);
+    await send("Page.navigate", { url: jaExtension.href });
+    await delay(800);
+    assert.equal(await evaluate('document.getElementById("search").value'), "vector");
+    assert.equal(await evaluate('document.getElementById("pg-filter").value'), "19");
+
+    // Tabs own the arrow keys when focused, instead of changing the extension.
+    await evaluate('document.getElementById("dialog-tab-downloads").focus()');
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight" });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight" });
+    const selectedTab = await evaluate(`(() => ({
+      focus: document.activeElement.id,
+      selected: document.getElementById("dialog-tab-metadata").getAttribute("aria-selected"),
+      panel: document.getElementById("dialog-panel-metadata").getAttribute("aria-labelledby"),
+      role: document.getElementById("dialog-panel-metadata").getAttribute("role"),
+      visible: !document.getElementById("dialog-panel-metadata").hidden,
+      extension: new URL(location.href).searchParams.get("extension"),
+    }))()`);
+    assert.deepEqual(selectedTab, {
+      focus: "dialog-tab-metadata", selected: "true", panel: "dialog-tab-metadata",
+      role: "tabpanel", visible: true, extension: "vector",
+    });
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await delay(100);
+    const afterEscape = await evaluate('location.href');
+    assert.equal(new URL(afterEscape).searchParams.has("extension"), false);
+    assert.equal(new URL(afterEscape).hash, "");
+    assert.equal(await evaluate('document.querySelector("#dialog-panel-metadata") === null'), true);
+    await send("Page.reload");
+    await delay(800);
+    assert.equal(await evaluate('document.getElementById("detail-dialog").open'), false);
+
     // Interactive CLI landscape filter & dialog verification on en/cli.html
     await send("Page.navigate", { url: new URL("en/cli.html", baseUrl).href });
     await delay(800);
@@ -328,6 +372,25 @@ async function main() {
     await openFilteredCli(shared.url);
     assert.deepEqual(await evaluate(landscapeState), shared);
 
+    // The static language link carries shareable filters, but not unrelated query params.
+    const jaCli = new URL(await evaluate('document.querySelector(".language-nav a[lang=ja]").href'));
+    assert.equal(jaCli.href, new URL("ja/cli.html?source=vendor&group=downloadable#filters", baseUrl).href);
+    await openFilteredCli(jaCli.href);
+    assert.deepEqual((await evaluate(landscapeState)).visible, shared.visible);
+
+    // A linked package outside the selected results must not step into unrelated items.
+    const hiddenPackage = new URL("en/cli.html?source=vendor#landscape-postgis", baseUrl);
+    await send("Page.navigate", { url: hiddenPackage.href });
+    await delay(800);
+    assert.equal(await evaluate('document.getElementById("detail-dialog").open'), true);
+    assert.equal(await evaluate('document.getElementById("dialog-next").disabled'), true);
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight" });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowRight", code: "ArrowRight" });
+    assert.equal(await evaluate('new URL(location.href).searchParams.get("landscape")'), "postgis");
+    await evaluate('document.getElementById("dialog-close").click()');
+    assert.equal(await evaluate('location.hash'), "");
+    assert.equal(await evaluate('new URL(location.href).searchParams.has("landscape")'), false);
+
     // A valid detailed status wins over a conflicting group; unknown values are ignored.
     const mixed = new URL(shared.url);
     mixed.searchParams.set("status", "external-direct");
@@ -380,6 +443,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("pages-smoke FAILED:", err.message);
+  console.error("pages-smoke FAILED:", err.stack);
   process.exit(1);
 });

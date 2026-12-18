@@ -224,9 +224,9 @@
         </div>
       </header>
       <div id="detail-dialog-tabs" class="dialog-tabs" role="tablist" hidden>
-        <button type="button" role="tab" class="dialog-tab is-active" data-tab="downloads" aria-selected="true">{{tabDownloads}}</button>
-        <button type="button" role="tab" class="dialog-tab" data-tab="metadata" aria-selected="false">{{tabMetadata}}</button>
-        <button type="button" role="tab" class="dialog-tab" data-tab="ci" aria-selected="false">{{tabCi}}</button>
+        <button type="button" role="tab" class="dialog-tab is-active" id="dialog-tab-downloads" data-tab="downloads" aria-controls="dialog-panel-downloads" aria-selected="true">{{tabDownloads}}</button>
+        <button type="button" role="tab" class="dialog-tab" id="dialog-tab-metadata" data-tab="metadata" aria-controls="dialog-panel-metadata" aria-selected="false" tabindex="-1">{{tabMetadata}}</button>
+        <button type="button" role="tab" class="dialog-tab" id="dialog-tab-ci" data-tab="ci" aria-controls="dialog-panel-ci" aria-selected="false" tabindex="-1">{{tabCi}}</button>
       </div>
       <div id="detail-dialog-body" class="dialog-body"></div>
     </div>
