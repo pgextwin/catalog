@@ -302,6 +302,16 @@
     const dialogNextBtn = document.getElementById("dialog-next");
     const copyToast = document.getElementById("copy-toast");
 
+    const alternateLanguage = languageLinks.find(([link]) => !link.hasAttribute("aria-current"));
+    if (dialogCloseBtn && alternateLanguage) {
+      // A modal makes the header links inert; keep the locale switch reachable inside it.
+      const [link, href] = alternateLanguage;
+      const dialogLanguageLink = link.cloneNode(true);
+      dialogLanguageLink.classList.add("btn-ghost");
+      dialogCloseBtn.after(dialogLanguageLink);
+      languageLinks.push([dialogLanguageLink, href]);
+    }
+
     const extensionCards = new Map();
     if (extensionsGrid) {
       for (const card of extensionsGrid.querySelectorAll("article[data-extension]")) {
@@ -394,6 +404,18 @@
       dialogNextBtn.disabled = idx < 0 || idx >= order.length - 1;
     }
 
+    function syncLanguageLinks(url) {
+      for (const [link, href] of languageLinks) {
+        const localized = new URL(href);
+        for (const key of sharedUrlKeys) {
+          const value = url.searchParams.get(key);
+          if (value) localized.searchParams.set(key, value);
+        }
+        localized.hash = url.hash;
+        link.href = localized.href;
+      }
+    }
+
     function syncUrlParams(params, dialogKind) {
       try {
         const url = new URL(window.location.href);
@@ -403,15 +425,7 @@
         }
         if (dialogKind && anchoredDialogName(url, dialogKind)) url.hash = "";
         if (url.href !== window.location.href) window.history.replaceState(null, "", url);
-        for (const [link, href] of languageLinks) {
-          const localized = new URL(href);
-          for (const key of sharedUrlKeys) {
-            const value = url.searchParams.get(key);
-            if (value) localized.searchParams.set(key, value);
-          }
-          localized.hash = url.hash;
-          link.href = localized.href;
-        }
+        syncLanguageLinks(url);
       } catch {}
     }
 
@@ -875,7 +889,7 @@
 
       // Keyboard shortcuts: "/" focuses search, ArrowLeft/Right steps dialog
       document.addEventListener("keydown", (event) => {
-        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
         const tagName = (event.target && event.target.tagName) || "";
         const inInput = tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
         if (event.key === "/" && !inInput) {
@@ -885,7 +899,7 @@
             targetSearch.focus();
             targetSearch.select();
           }
-        } else if (dialog && dialog.open && !inInput) {
+        } else if (dialog && dialog.open && !inInput && !event.shiftKey) {
           if (event.key === "ArrowLeft") stepDialog(-1);
           else if (event.key === "ArrowRight") stepDialog(1);
         }
@@ -994,6 +1008,11 @@
     }
 
     wireInteractions();
+    if (languageLinks.length) {
+      const update = () => syncLanguageLinks(new URL(window.location.href));
+      window.addEventListener("hashchange", update);
+      update();
+    }
 
     if (!filtersUrl) return;
 

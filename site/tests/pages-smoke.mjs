@@ -278,12 +278,14 @@ async function main() {
       open: document.getElementById("detail-dialog").open,
       url: location.href,
       ja: document.querySelector(".language-nav a[lang=ja]").href,
+      dialogJa: document.querySelector("#detail-dialog a[lang=ja]")?.href,
     }))()`);
     assert.equal(linkedExtension.open, true);
     assert.equal(new URL(linkedExtension.url).hash, "");
     const jaExtension = new URL(linkedExtension.ja);
     assert.equal(jaExtension.href, new URL("ja/?q=vector&pg=19&tag=search-ai&extension=vector", baseUrl).href);
-    await send("Page.navigate", { url: jaExtension.href });
+    assert.equal(linkedExtension.dialogJa, jaExtension.href);
+    await evaluate('document.querySelector("#detail-dialog a[lang=ja]").click()');
     await delay(800);
     assert.equal(await evaluate('document.getElementById("search").value'), "vector");
     assert.equal(await evaluate('document.getElementById("pg-filter").value'), "19");
@@ -377,6 +379,15 @@ async function main() {
     assert.equal(jaCli.href, new URL("ja/cli.html?source=vendor&group=downloadable#filters", baseUrl).href);
     await openFilteredCli(jaCli.href);
     assert.deepEqual((await evaluate(landscapeState)).visible, shared.visible);
+
+    // Following an in-page link updates the locale target immediately, without touching filters.
+    await evaluate(`document.querySelector('[href="#commands-heading"]').click()`);
+    await delay(100);
+    const anchorLink = new URL(await evaluate('document.querySelector(".language-nav a[lang=en]").href'));
+    assert.equal(anchorLink.href, new URL("en/cli.html?source=vendor&group=downloadable#commands-heading", baseUrl).href);
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "/", code: "Digit7", modifiers: 8 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "/", code: "Digit7", modifiers: 8 });
+    assert.equal(await evaluate('document.activeElement.id'), "landscape-search");
 
     // A linked package outside the selected results must not step into unrelated items.
     const hiddenPackage = new URL("en/cli.html?source=vendor#landscape-postgis", baseUrl);
