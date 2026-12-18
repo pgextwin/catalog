@@ -170,6 +170,58 @@
     });
   }
 
+  function record(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function strings(value) {
+    return Array.isArray(value) && value.every((item) => typeof item === "string");
+  }
+
+  function localizedText(value) {
+    return record(value) && typeof value.en === "string" && typeof value.ja === "string";
+  }
+
+  function httpsUrl(value) {
+    if (typeof value !== "string") return false;
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
+  function extensionFilterEntry(row) {
+    const dates = [row.publishedDate, row.upstreamCommitDate, row.upstreamReleaseDate];
+    const sizes = [row.minSizeBytes, row.maxSizeBytes];
+    return typeof row.displayName === "string" && localizedText(row.searchText)
+      && Array.isArray(row.availableMajors) && row.availableMajors.every(Number.isSafeInteger)
+      && strings(row.tags) && typeof row.preload === "string"
+      && typeof row.archived === "boolean" && typeof row.hasExternalOfficial === "boolean"
+      && dates.every((date) => date === null || typeof date === "string")
+      && sizes.every((size) => size === null || (Number.isFinite(size) && size >= 0))
+      && record(row.downloadsByMajor) && Object.values(row.downloadsByMajor).every(
+        (item) => record(item) && httpsUrl(item.url) && typeof item.size === "string"
+      );
+  }
+
+  function landscapeFilterEntry(row) {
+    return localizedText(row.displayName) && localizedText(row.searchText)
+      && strings(row.distributions) && strings(row.sourceTypes);
+  }
+
+  function filterRoster(rows, entryLooksValid, elements, cards) {
+    if (!Array.isArray(rows) || (!elements && rows.length === 0)) return false;
+    if (elements && (rows.length !== elements.length || cards.size !== elements.length)) return false;
+    const seen = new Set();
+    for (const row of rows) {
+      if (!record(row) || typeof row.name !== "string" || !row.name || seen.has(row.name)
+          || (cards && !cards.has(row.name)) || !entryLooksValid(row)) return false;
+      seen.add(row.name);
+    }
+    return true;
+  }
+
   function buildLifecycleMessages(lang) {
     if (lang === "ja") {
       return {
@@ -318,18 +370,10 @@
       languageLinks.push([dialogLanguageLink, href]);
     }
 
-    const extensionCards = new Map();
-    if (extensionsGrid) {
-      for (const card of extensionsGrid.querySelectorAll("article[data-extension]")) {
-        extensionCards.set(card.dataset.extension, card);
-      }
-    }
-    const landscapeCards = new Map();
-    if (landscapeGrid) {
-      for (const card of landscapeGrid.querySelectorAll("article[data-landscape]")) {
-        landscapeCards.set(card.dataset.landscape, card);
-      }
-    }
+    const extensionElements = extensionsGrid?.querySelectorAll("article[data-extension]");
+    const landscapeElements = landscapeGrid?.querySelectorAll("article[data-landscape]");
+    const extensionCards = new Map(Array.from(extensionElements || [], (card) => [card.dataset.extension, card]));
+    const landscapeCards = new Map(Array.from(landscapeElements || [], (card) => [card.dataset.landscape, card]));
 
     let filtersData = null;
     let activeTag = "";
@@ -1061,10 +1105,15 @@
         });
         if (!response.ok) throw new Error(`Filter index HTTP ${response.status}`);
         const payload = await response.json();
-        if (![payload?.extensions, payload?.landscape].every(
-          (rows) => Array.isArray(rows) && rows.every((row) => typeof row?.name === "string")
-        )) {
-          throw new Error("Unexpected filter index");
+        // Validate the index and the static page as a pair before mutating either view.
+        if (payload?.schemaVersion !== 1
+            || !filterRoster(payload.extensions, extensionFilterEntry, extensionElements,
+              extensionElements ? extensionCards : null)
+            || !filterRoster(payload.landscape, landscapeFilterEntry, landscapeElements,
+              landscapeElements ? landscapeCards : null)
+            || !record(payload.postgresqlLifecycle)
+            || !Object.values(payload.postgresqlLifecycle).every(isValidCalendarDate)) {
+          throw new Error("Filter index does not match the published page");
         }
         filtersData = payload;
         const effectiveDate = getUtcCalendarDate(new Date());

@@ -439,6 +439,19 @@ async function main() {
       return pausedFilters.shift().requestId;
     }
 
+    // Use a real projected index so the negative cases differ only in the fields under test.
+    const goodIndex = await evaluate("fetch(document.documentElement.dataset.filtersUrl).then(r => r.json())");
+    async function respondWithIndex(requestId, index) {
+      await send("Fetch.fulfillRequest", {
+        requestId, responseCode: 200,
+        responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+        body: Buffer.from(JSON.stringify(index)).toString("base64"),
+      });
+      await send("Fetch.disable");
+      await waitFor(() => evaluate('document.getElementById("filter-retry")?.hidden === false'),
+        "invalid index must leave the unfiltered cards and offer retry");
+    }
+
     const offlineHome = "ja/?q=ossc-db%2Fpg_hint_plan&extension=pg_hint_plan";
     let interrupted = await pauseIndex(offlineHome);
     assert.equal(await evaluate('document.getElementById("search").disabled'), true);
@@ -468,15 +481,26 @@ async function main() {
     assert.equal(await evaluate('document.activeElement.id'), "search");
     assert.equal(await evaluate('document.getElementById("detail-dialog").open'), false);
 
-    interrupted = await pauseIndex("en/cli.html?source=vendor&group=downloadable");
-    await send("Fetch.fulfillRequest", {
-      requestId: interrupted, responseCode: 200,
-      responseHeaders: [{ name: "Content-Type", value: "application/json" }],
-      body: Buffer.from(JSON.stringify({ landscape: null, extensions: [] })).toString("base64"),
-    });
-    await send("Fetch.disable");
-    await waitFor(() => evaluate('document.getElementById("filter-retry")?.hidden === false'),
-      "malformed CLI filter response did not expose retry");
+    interrupted = await pauseIndex("en/?q=ossc-db%2Fpg_hint_plan");
+    const invalidText = {
+      ...goodIndex,
+      landscape: goodIndex.landscape.map((row) => ({ ...row, searchText: { en: 42, ja: row.searchText.ja } })),
+    };
+    await respondWithIndex(interrupted, invalidText);
+    assert.equal(await evaluate('document.querySelectorAll("#extensions article:not([hidden])").length'), goodIndex.extensions.length);
+    assert.equal(await evaluate('document.getElementById("search").disabled'), true);
+
+    const cliUrl = "en/cli.html?source=vendor&group=downloadable";
+    for (const invalid of [
+      { ...goodIndex, landscape: [] },
+      { ...goodIndex, landscape: [...goodIndex.landscape.slice(0, -1), goodIndex.landscape[0]] },
+      { ...goodIndex, landscape: [...goodIndex.landscape.slice(0, -1), { ...goodIndex.landscape.at(-1), name: "not-in-the-page" }] },
+    ]) {
+      await send("Page.navigate", { url: "about:blank" });
+      interrupted = await pauseIndex(cliUrl);
+      await respondWithIndex(interrupted, invalid);
+      assert.equal(await evaluate('document.querySelectorAll("#landscape-grid article:not([hidden])").length'), goodIndex.landscape.length);
+    }
     assert.match(await evaluate('document.getElementById("filter-feedback-message").textContent'), /published, unfiltered list/);
     assert.equal(await evaluate('document.getElementById("landscape-source-filter").disabled'), true);
     await evaluate('document.getElementById("filter-retry").click()');
