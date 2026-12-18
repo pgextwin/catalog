@@ -762,14 +762,14 @@
     "purpose": "distribution",
     "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW, IVFFlat) over vector, halfvec, sparsevec, and bit types. No preload required.",
     "sourceBlobSha256": "3587c97162c4c945c50818bee075b5a567f8e3ab12bbbd1a5cd4c88d81e4a51e",
-    "ja": "単精度・半精度・疎・バイナリベクトル（vector・halfvec・sparsevec・bit）に対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供するベクトル類似検索拡張機能です。事前ロードは不要です。"
+    "ja": "PostgreSQLでベクトル類似検索を行う拡張機能です。単精度・半精度・疎・バイナリベクトル（vector・halfvec・sparsevec・bit）に対応し、厳密な最近傍検索とHNSW・IVFFlatによる近似検索を提供します。事前ロードは不要です。"
   },
   "vector.landscape": {
     "extension": "vector",
     "purpose": "landscape",
     "sourceEn": "Open-source vector similarity search for PostgreSQL supporting exact and approximate nearest-neighbor search (HNSW, IVFFlat) over vector, halfvec, sparsevec, and bit types. No preload required.",
     "sourceBlobSha256": "3587c97162c4c945c50818bee075b5a567f8e3ab12bbbd1a5cd4c88d81e4a51e",
-    "ja": "単精度・半精度・疎・バイナリベクトル（vector・halfvec・sparsevec・bit）に対する厳密および近似最近傍探索（HNSW・IVFFlat）を提供するベクトル類似検索拡張機能です。事前ロードは不要です。"
+    "ja": "PostgreSQLでベクトル類似検索を行う拡張機能です。単精度・半精度・疎・バイナリベクトル（vector・halfvec・sparsevec・bit）に対応し、厳密な最近傍検索とHNSW・IVFFlatによる近似検索を提供します。事前ロードは不要です。"
   },
   "wal2json.distribution": {
     "extension": "wal2json",

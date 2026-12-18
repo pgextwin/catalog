@@ -904,8 +904,7 @@ def build_home_json_ld(
             "@id": f"{site_base_url}#website",
             "name": "pgextwin",
             "url": site_base_url,
-            "inLanguage": lang,
-            "description": u["homeMetaDescription"],
+            "inLanguage": ["en", "ja"],
         },
         {
             "@type": "CollectionPage",
@@ -955,7 +954,6 @@ def build_cli_json_ld(
             "datePublished": cli_meta["publishedDateUtc"],
             "url": page_url,
             "downloadUrl": cli_meta["assets"]["exe"]["downloadUrl"],
-            "inLanguage": lang,
             "description": format_template(c["metaDescription"], version=version),
             "offers": {
                 "@type": "Offer",
@@ -989,7 +987,6 @@ def build_extension_json_ld(
     alias = upstream_short_alias(name, upstream_repo)
     page_url = f"{site_base_url}{lang}/extensions/{name}/"
     home_url = f"{site_base_url}{lang}/"
-    up_url = upstream_repo_url(upstream_repo)
     pub_raw = record["latest"].get("publishedAt")
     pub_date = pub_raw[:10] if isinstance(pub_raw, str) and len(pub_raw) >= 10 else None
     up = record["upstream"]
@@ -1005,8 +1002,6 @@ def build_extension_json_ld(
         "softwareRequirements": f"PostgreSQL {pg_range} (Windows x64)" if pg_range else "PostgreSQL (Windows x64)",
         "softwareVersion": software_ver,
         "url": page_url,
-        "inLanguage": lang,
-        "license": record["license"],
         "offers": {
             "@type": "Offer",
             "price": "0",
@@ -1017,11 +1012,16 @@ def build_extension_json_ld(
         app["alternateName"] = alias
     if pub_date:
         app["datePublished"] = pub_date
-    if up_url:
-        app["codeRepository"] = up_url
     rel_url = safe_https_url(record["latest"].get("releaseUrl"))
     if rel_url:
-        app["downloadUrl"] = rel_url
+        app["releaseNotes"] = rel_url
+    downloads = sorted({
+        url for download in record["postgresql"].values()
+        if download.get("available") is True
+        and (url := safe_https_url(download.get("downloadUrl")))
+    })
+    if downloads:
+        app["downloadUrl"] = downloads
 
     breadcrumb = {
         "@type": "BreadcrumbList",
@@ -1068,7 +1068,6 @@ def build_external_package_json_ld(
     desc_plain: str,
     provider_name: str,
     pg_range: str,
-    license_label: str,
     all_ext_pkgs: list[dict],
     bundle_alias: dict | None,
     u: dict,
@@ -1079,7 +1078,6 @@ def build_external_package_json_ld(
     cli_url = f"{site_base_url}{lang}/cli.html"
     upstream_repo = record.get("upstreamRepository")
     alias = upstream_short_alias(name, upstream_repo)
-    up_url = upstream_repo_url(upstream_repo)
 
     def _ver_sort_key(ver: str) -> tuple[tuple[int, int | str], ...]:
         parts = re.split(r"([0-9]+)", ver or "")
@@ -1178,7 +1176,6 @@ def build_external_package_json_ld(
             else f"{os_str} (independent of PostgreSQL major version)"
         ),
         "url": page_url,
-        "inLanguage": lang,
         "publisher": {"@type": "Organization", "name": provider_name},
         "offers": {
             "@type": "Offer",
@@ -1188,12 +1185,8 @@ def build_external_package_json_ld(
     }
     if software_ver:
         app["softwareVersion"] = software_ver
-    if license_label:
-        app["license"] = license_label
     if alias:
         app["alternateName"] = alias
-    if up_url:
-        app["codeRepository"] = up_url
     if primary_dl_url:
         app["downloadUrl"] = primary_dl_url
     if has_part:
@@ -1306,20 +1299,18 @@ def build_guide_json_ld(
 def render_sitemap_xml(
     site_base_url: str,
     dist_records: list[dict],
-    effective_date: str,
-    cli_published_date: str,
     *,
     external_package_records: list[dict] | None = None,
     available_majors: list[int] | None = None,
     active_tag_ids: list[str] | None = None,
     has_guide: bool = False,
 ) -> bytes:
-    def url_block(en_loc: str, ja_loc: str, loc: str, lastmod: str | None) -> str:
-        lm = f"    <lastmod>{esc(lastmod)}</lastmod>\n" if lastmod and is_valid_calendar_date(lastmod) else ""
+    # A deployment or a binary's release date does not establish when the
+    # document last changed. Omit lastmod until we have per-page evidence.
+    def url_block(en_loc: str, ja_loc: str, loc: str) -> str:
         return (
             "  <url>\n"
             f"    <loc>{esc(loc)}</loc>\n"
-            f"{lm}"
             f'    <xhtml:link rel="alternate" hreflang="en" href="{esc(en_loc)}"/>\n'
             f'    <xhtml:link rel="alternate" hreflang="ja" href="{esc(ja_loc)}"/>\n'
             f'    <xhtml:link rel="alternate" hreflang="x-default" href="{esc(en_loc)}"/>\n'
@@ -1329,55 +1320,45 @@ def render_sitemap_xml(
     blocks: list[str] = []
     en_home = f"{site_base_url}en/"
     ja_home = f"{site_base_url}ja/"
-    blocks.append(url_block(en_home, ja_home, en_home, effective_date))
-    blocks.append(url_block(en_home, ja_home, ja_home, effective_date))
+    blocks.append(url_block(en_home, ja_home, en_home))
+    blocks.append(url_block(en_home, ja_home, ja_home))
 
     en_cli = f"{site_base_url}en/cli.html"
     ja_cli = f"{site_base_url}ja/cli.html"
-    blocks.append(url_block(en_cli, ja_cli, en_cli, cli_published_date))
-    blocks.append(url_block(en_cli, ja_cli, ja_cli, cli_published_date))
+    blocks.append(url_block(en_cli, ja_cli, en_cli))
+    blocks.append(url_block(en_cli, ja_cli, ja_cli))
 
     if has_guide:
         en_guide = f"{site_base_url}en/guide.html"
         ja_guide = f"{site_base_url}ja/guide.html"
-        blocks.append(url_block(en_guide, ja_guide, en_guide, effective_date))
-        blocks.append(url_block(en_guide, ja_guide, ja_guide, effective_date))
+        blocks.append(url_block(en_guide, ja_guide, en_guide))
+        blocks.append(url_block(en_guide, ja_guide, ja_guide))
 
     for rec in dist_records:
         name = rec["name"]
-        pub_raw = rec["latest"].get("publishedAt")
-        pub_date = pub_raw[:10] if isinstance(pub_raw, str) and len(pub_raw) >= 10 else effective_date
         en_ext = f"{site_base_url}en/extensions/{name}/"
         ja_ext = f"{site_base_url}ja/extensions/{name}/"
-        blocks.append(url_block(en_ext, ja_ext, en_ext, pub_date))
-        blocks.append(url_block(en_ext, ja_ext, ja_ext, pub_date))
+        blocks.append(url_block(en_ext, ja_ext, en_ext))
+        blocks.append(url_block(en_ext, ja_ext, ja_ext))
 
     for rec in external_package_records or []:
         name = rec["name"]
-        pkgs = [p for plist in (rec.get("packages") or {}).values() for p in plist]
-        uv_dates = sorted({
-            str((p.get("upstreamVerification") or {}).get("verifiedAt"))[:10]
-            for p in pkgs
-            if isinstance((p.get("upstreamVerification") or {}).get("verifiedAt"), str)
-            and len(str((p.get("upstreamVerification") or {}).get("verifiedAt"))) >= 10
-        })
-        lastmod = uv_dates[-1] if uv_dates else effective_date
         en_pkg = f"{site_base_url}en/packages/{name}/"
         ja_pkg = f"{site_base_url}ja/packages/{name}/"
-        blocks.append(url_block(en_pkg, ja_pkg, en_pkg, lastmod))
-        blocks.append(url_block(en_pkg, ja_pkg, ja_pkg, lastmod))
+        blocks.append(url_block(en_pkg, ja_pkg, en_pkg))
+        blocks.append(url_block(en_pkg, ja_pkg, ja_pkg))
 
     for major in sorted(available_majors or [], reverse=True):
         en_pg = f"{site_base_url}en/pg/{major}/"
         ja_pg = f"{site_base_url}ja/pg/{major}/"
-        blocks.append(url_block(en_pg, ja_pg, en_pg, effective_date))
-        blocks.append(url_block(en_pg, ja_pg, ja_pg, effective_date))
+        blocks.append(url_block(en_pg, ja_pg, en_pg))
+        blocks.append(url_block(en_pg, ja_pg, ja_pg))
 
     for tid in active_tag_ids or []:
         en_tag = f"{site_base_url}en/tags/{tid}/"
         ja_tag = f"{site_base_url}ja/tags/{tid}/"
-        blocks.append(url_block(en_tag, ja_tag, en_tag, effective_date))
-        blocks.append(url_block(en_tag, ja_tag, ja_tag, effective_date))
+        blocks.append(url_block(en_tag, ja_tag, en_tag))
+        blocks.append(url_block(en_tag, ja_tag, ja_tag))
 
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -1946,14 +1927,16 @@ def render_extension_page(
         nameWithUpstream=name_with_upstream,
         pgRange=pg_range,
     )
+    meta_template = u["extensionPageMetaTemplate"]
+    max_len = 155 if lang == "en" else 130
+    meta_fields = {"nameWithUpstream": name_with_upstream, "pgRange": pg_range}
+    fixed = format_template(meta_template, description="", **meta_fields)
+    # Prefer the first complete sentence; reserve room for compatibility facts.
+    description = re.sub(r"\s+", " ", p["desc_plain"]).strip()
+    first_sentence = re.split(r"(?<=[。！？])|(?<=[.!?])\s+", description, maxsplit=1)[0]
+    purpose = truncate_meta_description(first_sentence, max(2, max_len - len(fixed)))
     meta_desc = truncate_meta_description(
-        format_template(
-            u["extensionPageMetaTemplate"],
-            nameWithUpstream=name_with_upstream,
-            pgRange=pg_range,
-            description=p["desc_plain"],
-        ),
-        max_len=155 if lang == "en" else 130,
+        format_template(meta_template, description=purpose, **meta_fields), max_len,
     )
     canonical_url = f"{site_base_url}{lang}/extensions/{name}/"
     en_url = f"{site_base_url}en/extensions/{name}/"
@@ -2822,7 +2805,6 @@ def render_external_package_page(
                 desc_plain,
                 provider_name,
                 pg_range_raw,
-                license_label,
                 all_ext_pkgs,
                 bundle_alias,
                 u,
@@ -4512,8 +4494,6 @@ def build_site(
             render_sitemap_xml(
                 site_base_url,
                 dist_records,
-                eff_date,
-                cli_meta["publishedDateUtc"],
                 external_package_records=external_package_records,
                 available_majors=available_majors,
                 active_tag_ids=active_tag_ids,
