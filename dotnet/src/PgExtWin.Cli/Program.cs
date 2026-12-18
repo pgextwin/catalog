@@ -54,11 +54,12 @@ static async Task<int> RunAsync(string[] args)
         string? query = null;
         if (command is "search" or "download")
         {
-            if (i >= args.Length || args[i].StartsWith('-'))
+            if (i >= args.Length || string.IsNullOrWhiteSpace(args[i]) || args[i].TrimStart().StartsWith('-'))
                 throw new ArgumentException(command == "download"
                     ? "download requires an item name"
                     : "search requires a search term");
-            query = args[i++];
+            query = command == "search" ? args[i].Trim() : args[i];
+            i++;
         }
         string? directory = null;
         string? pg = null;
@@ -70,6 +71,14 @@ static async Task<int> RunAsync(string[] args)
         string? reviewLedger = null;
         string? inputDir = null;
         var latest = false;
+        string ReadValue(string option)
+        {
+            if (i >= args.Length || string.IsNullOrWhiteSpace(args[i]) ||
+                args[i] is "-h" or "-V" || args[i].StartsWith("--", StringComparison.Ordinal))
+                throw new ArgumentException("Missing value for " + option);
+            return args[i++];
+        }
+
         while (i < args.Length)
         {
             if (args[i] == "--latest")
@@ -80,49 +89,63 @@ static async Task<int> RunAsync(string[] args)
                 i++;
                 continue;
             }
-            if (i + 1 >= args.Length) throw new ArgumentException("Missing option value");
-            var option = args[i++]; var value = args[i++];
+            var option = args[i++];
             switch (option)
             {
                 case "--catalog-dir":
                     if (directory is not null || command is not ("list" or "search"))
                         throw new ArgumentException("Unexpected/duplicate --catalog-dir");
-                    directory = value; break;
+                    directory = ReadValue(option); break;
                 case "--pg":
+                {
+                    var value = ReadValue(option);
                     if (pg is not null || (value != "all" && !System.Text.RegularExpressions.Regex.IsMatch(value, command is "list" or "search" ? @"\A[1-9][0-9]*(?:\.[0-9]+)?\z" : @"\A[1-9][0-9]*\z")))
                         throw new ArgumentException("Invalid/duplicate --pg");
-                    pg = value; break;
+                    // Listing works at major granularity even if the server's full version was supplied.
+                    var minorSeparator = value.IndexOf('.');
+                    pg = minorSeparator < 0 ? value : value[..minorSeparator];
+                    break;
+                }
                 case "--ledger":
                     if (reviewLedger is not null || command != "verify-external-all")
                         throw new ArgumentException("Unexpected/duplicate --ledger");
-                    reviewLedger = value; break;
+                    reviewLedger = ReadValue(option); break;
                 case "--input-dir":
                     if (inputDir is not null || command != "verify-external-all")
                         throw new ArgumentException("Unexpected/duplicate --input-dir");
-                    inputDir = value; break;
+                    inputDir = ReadValue(option); break;
                 case "--version":
                     if (command is not ("download" or "download-all"))
                         throw new ArgumentException("Use download ITEM --version EXACT to select a recorded version");
                     if (requestedVersion is not null)
                         throw new ArgumentException("Duplicate --version");
-                    requestedVersion = value; break;
+                    requestedVersion = ReadValue(option); break;
                 case "--source":
+                {
+                    var value = ReadValue(option);
                     if (sourceGroup is not null || value is not ("external" or "pgextwin" or "all"))
                         throw new ArgumentException("Invalid/duplicate --source");
                     sourceGroup = value; break;
+                }
                 case "--category":
+                {
+                    var value = ReadValue(option);
                     if (category is not null || value is not ("extensions" or "spatial" or "tools" or "drivers") ||
                         command == "verify-external-all")
                         throw new ArgumentException("Invalid/duplicate --category");
                     category = value; break;
+                }
                 case "--format":
+                {
+                    var value = ReadValue(option);
                     if (format is not null || command is "download" or "download-all" || value is not ("text" or "json"))
                         throw new ArgumentException("Invalid/duplicate --format");
                     format = value; break;
+                }
                 case "--output":
                     if (output is not null || command is not ("download" or "download-all"))
                         throw new ArgumentException("Unexpected/duplicate --output");
-                    output = value; break;
+                    output = ReadValue(option); break;
                 default: throw new ArgumentException("Unknown option: " + option);
             }
         }
