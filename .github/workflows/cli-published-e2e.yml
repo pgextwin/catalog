@@ -3,6 +3,11 @@ name: CLI published binary anonymous Windows acceptance
 on:
   # Run after the owner-approved Release is public.
   workflow_dispatch:
+    inputs:
+      collect_v082_receipts:
+        description: Preserve the official v0.8.2 pg_statviz and tdigest GET evidence (no T3 admission)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,12 +28,22 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          COLLECT_V082_RECEIPTS: ${{ inputs.collect_v082_receipts }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
         run: |
           $ErrorActionPreference='Stop'
           $branch=gh api repos/pgextwin/catalog/branches/main | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or !$branch.protected -or $branch.commit.sha -cne $env:GITHUB_SHA) { throw 'Protected main changed' }
-          $project=[xml](Get-Content dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -Raw)
-          $version=[string]$project.Project.PropertyGroup.Version
+          if ($env:COLLECT_V082_RECEIPTS -ceq 'true') {
+            if ($env:GITHUB_ACTOR_ID -cne '27071164' -or $env:GITHUB_ACTOR -cne 'ShutenOishi' -or
+                $env:TRIGGERING_ACTOR -cne 'ShutenOishi' -or $env:GITHUB_RUN_ATTEMPT -cne '1') {
+              throw 'Official v0.8.2 receipt capture requires an original owner dispatch'
+            }
+            $version='0.8.2'
+          } else {
+            $project=[xml](Get-Content dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -Raw)
+            $version=[string]$project.Project.PropertyGroup.Version
+          }
           if ($version -cnotmatch '^\d+\.\d+\.\d+$') { throw 'Invalid CLI version' }
           $tag="cli-v$version"
           $release=gh api "repos/pgextwin/catalog/releases/tags/$tag" | ConvertFrom-Json
@@ -45,6 +60,12 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $native.Count -ne 1) { throw 'Original native required CI missing' }
           $asset=@($release.assets | Where-Object { $_.name -ceq 'pgextwin.exe' })
           if ($asset.Count -ne 1 -or $asset[0].state -cne 'uploaded' -or $asset[0].size -le 0 -or $asset[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'Published EXE metadata invalid' }
+          if ($env:COLLECT_V082_RECEIPTS -ceq 'true' -and
+              ($source -cne '5d909a6b0d92fc67667cc33db0d59a67b9266200' -or $release.id -ne 488710635 -or
+               $asset[0].size -ne 10241536 -or
+               $asset[0].digest -cne 'sha256:540e53863567bddcd24cf5a64ce5f385b53bfa6f94c3d2ff21406e56d27caa56')) {
+            throw 'Published v0.8.2 identity differs from the receipt-capture pin'
+          }
           $url="https://github.com/pgextwin/catalog/releases/download/$tag/pgextwin.exe"
           if ($asset[0].browser_download_url -cne $url) { throw 'Unexpected public EXE URL' }
           "version=$version" >> $env:GITHUB_OUTPUT
@@ -84,7 +105,10 @@ jobs:
           Write-Output "PUBLIC_EXE_SIGSTORE=PASS SOURCE=$env:SOURCE"
 
       - name: Run the public EXE without tokens and rehash the complete current roster
+        id: public-get
         shell: pwsh
+        env:
+          COLLECT_V082_RECEIPTS: ${{ inputs.collect_v082_receipts }}
         run: |
           $ErrorActionPreference='Stop'
           Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
@@ -117,6 +141,11 @@ jobs:
             $match=[regex]::Match($result, 'CATALOG_COMMIT=([0-9a-f]{40})')
             if (!$match.Success) { throw 'Missing signed feed source commit' }
             $source=$match.Groups[1].Value
+            if ($env:COLLECT_V082_RECEIPTS -ceq 'true') {
+              $out=Join-Path $env:RUNNER_TEMP 'published-v082-get-receipt'
+              & (Join-Path $env:GITHUB_WORKSPACE 'scripts/retain-published-v082-receipt.ps1') -Folder $folder -CatalogCommit $source -OutputDirectory $out
+              'receipts_ready=true' >> $env:GITHUB_OUTPUT
+            }
             & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $receipt -FetchCentralManifest
             $index=Invoke-RestMethod 'https://raw.githubusercontent.com/pgextwin/catalog/main/index.json'
             $expected=[string[]]@($index.extensions)
@@ -139,6 +168,15 @@ jobs:
                 $events -match 'Authorization:|Bearer |GH_TOKEN=') { throw 'Verbose coverage or redaction failed' }
             Write-Output "PUBLIC_CLI_REAL_ZIPS=PASS SHA256=$count/$count EXTENSIONS=$($actual.Count) CATALOG_AUTH=SIGSTORE_VERIFIED_FEED NO_TOKEN=true"
           } finally { Pop-Location }
+
+      - name: Keep official v0.8.2 GET evidence for owner review (not T3 admission)
+        if: always() && !cancelled() && inputs.collect_v082_receipts && steps.public-get.outputs.receipts_ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: published-v082-get-receipt-unverified-t3
+          path: ${{ runner.temp }}/published-v082-get-receipt/
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Rehash license-reviewed original provider ZIPs fetched anonymously by the public CLI
         shell: pwsh
