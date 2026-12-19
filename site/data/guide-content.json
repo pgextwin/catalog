@@ -67,8 +67,9 @@
           "On Windows, restart the PostgreSQL service via Services (services.msc), PowerShell Restart-Service (after checking the exact service name with Get-Service *postgres*), or pg_ctl restart -D <data-dir> for a standalone cluster. After restarting, confirm with SHOW shared_preload_libraries; and run CREATE EXTENSION <name>; in your target database if required by that extension."
         ],
         "bullets": [
-          "<strong>No preload required</strong> (for example <code>vector</code>, <code>pg_bigm</code>, <code>pg_repack</code>): copy the files and run <code>CREATE EXTENSION &lt;name&gt;;</code> directly without editing <code>postgresql.conf</code>.",
+          "<strong>No preload required</strong> (for example <code>vector</code>, <code>pg_repack</code>): copy the files and run <code>CREATE EXTENSION &lt;name&gt;;</code> directly without editing <code>postgresql.conf</code>.",
           "<strong><code>shared_preload_libraries</code> required</strong> (for example <code>pg_cron</code>, <code>pgaudit</code>, <code>timescaledb</code>, <code>pg_stat_monitor</code>): add the module name, restart the PostgreSQL service, then run <code>CREATE EXTENSION &lt;name&gt;;</code> if required.",
+          "<strong>Server or session preload</strong> (for example <code>pg_bigm</code>): follow the extension's instructions to configure <code>shared_preload_libraries</code> or <code>session_preload_libraries</code>. If using session preload, open a new connection after the setting takes effect.",
           "<strong>No <code>CREATE EXTENSION</code> required</strong> (for example logical decoding plugins such as <code>wal2json</code>): follow the extension's Runtime note and upstream documentation."
         ],
         "commands": [
@@ -194,8 +195,9 @@
           "Windows では「サービス」（services.msc）、管理者 PowerShell の Restart-Service（先に Get-Service *postgres* で正確なサービス名を確認）、または単独クラスタの pg_ctl restart -D <データディレクトリ> で再起動できます。再起動後に SHOW shared_preload_libraries; で反映を確認し、必要な拡張機能では対象データベースで CREATE EXTENSION <拡張機能名>; を実行します。"
         ],
         "bullets": [
-          "<strong>事前読み込み不要</strong>（例: <code>vector</code>、<code>pg_bigm</code>、<code>pg_repack</code>）：ファイル配置後、<code>postgresql.conf</code> を変更せず <code>CREATE EXTENSION &lt;名前&gt;;</code> を実行できます。",
+          "<strong>事前読み込み不要</strong>（例: <code>vector</code>、<code>pg_repack</code>）：ファイル配置後、<code>postgresql.conf</code> を変更せず <code>CREATE EXTENSION &lt;名前&gt;;</code> を実行できます。",
           "<strong><code>shared_preload_libraries</code> 必須</strong>（例: <code>pg_cron</code>、<code>pgaudit</code>、<code>timescaledb</code>、<code>pg_stat_monitor</code>）：設定追記とサービス再起動を行い、必要な場合は <code>CREATE EXTENSION &lt;名前&gt;;</code> を実行します。",
+          "<strong>サーバーまたはセッションで事前読み込み</strong>（例: <code>pg_bigm</code>）：拡張機能の説明に従い、<code>shared_preload_libraries</code> または <code>session_preload_libraries</code> を設定します。セッション単位の場合は、設定が反映されてから接続し直してください。",
           "<strong><code>CREATE EXTENSION</code> 不要</strong>（例: <code>wal2json</code> などの論理デコーディング出力プラグイン）：各拡張機能の実行要件および上流ドキュメントに従ってください。"
         ],
         "commands": [
