@@ -78,6 +78,6 @@ A published binary may remain available after the associated PostgreSQL version 
 
 ## Install safely
 
-Select the ZIP for your PostgreSQL major version, verify its checksum, and follow the extension's own installation instructions. Consult the upstream project for functionality and limitations. The pgextwin project is independent of PostgreSQL, EDB and the upstream extension authors.
+Select the ZIP for your PostgreSQL major version, [verify its SHA-256 checksum in PowerShell](https://pgextwin.github.io/catalog/en/guide.html#before-you-start), and follow the extension's own installation instructions. Consult the upstream project for functionality and limitations. The pgextwin project is independent of PostgreSQL, EDB and the upstream extension authors.
 
 [English catalog](https://pgextwin.github.io/catalog/en/) · [Windows CLI (EN)](https://pgextwin.github.io/catalog/en/cli.html) · [日本語カタログ](https://pgextwin.github.io/catalog/ja/) · [Build & Releases](https://github.com/pgextwin/build)
