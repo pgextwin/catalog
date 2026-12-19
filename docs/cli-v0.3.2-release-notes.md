@@ -27,7 +27,7 @@
 - [Protected-main signed build and independent Sigstore check](https://github.com/pgextwin/catalog/actions/runs/39341486152) — SUCCESS
 - [PR #134, validated Windows builds and real ZIP downloads](https://github.com/pgextwin/catalog/pull/134) — MERGED
 
-The **EXE and signed Catalog feed have their own verified provenance**. Original extension ZIPs are checked for byte integrity only, not individually Sigstore-authenticated: `INTEGRITY_ONLY` remains unchanged. This GitHub CLI prerelease is not an Authenticode-signed installer and does not grant install/publish authority for extensions. Issue #75 GO B/G4/G5 remain gated.
+The **EXE and signed Catalog feed have their own verified provenance**. Original extension ZIPs are checked for byte integrity only, not individually Sigstore-authenticated: `INTEGRITY_ONLY` remains unchanged. CLI v0.3.2 is not an Authenticode-signed installer and does not grant install/publish authority for extensions. Issue #75 GO B/G4/G5 remain gated.
 
 ---
 
