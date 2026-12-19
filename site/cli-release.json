@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "repository": "pgextwin/catalog",
-  "tag": "cli-v0.8.1",
-  "expectedReleaseId": 482756409,
-  "expectedTagCommit": "2c94f07cee992c208c25ffc1c936fd655a09ce35",
-  "snapshotPath": "site/snapshots/cli-v0.8.1-release.json",
-  "snapshotSha256": "d2dbb1068ad33334ca00c52d8bdc390ba51e5a28ed88a9d76d0fc0a92a00abaa",
+  "tag": "cli-v0.8.2",
+  "expectedReleaseId": 488710635,
+  "expectedTagCommit": "5d909a6b0d92fc67667cc33db0d59a67b9266200",
+  "snapshotPath": "site/snapshots/cli-v0.8.2-release.json",
+  "snapshotSha256": "a89978296dfb6226846840c52f87ca6498a22b1cfb4b9a6a396e54524b2cc637",
   "releaseNotesSummary": {
-    "en": "v{version} ({publishedDate}) is compiled with .NET 11 Native AOT, reducing the self-contained Windows x64 <code>pgextwin.exe</code> to {exeBytesFormatted} bytes ({exeSizeMb}) with faster startup while preserving full compatibility with the unified signed Catalog feed v4. It covers pgextwin builds (including partial cohorts such as <code>pg_textsearch</code> and <code>timescaledb</code>), external provider packages (PostGIS/pgRouting bundles, <code>oracle_fdw</code>, <code>pg_crash</code>, <code>pg_trickle</code>, and CYBERTEC official <code>pg_show_plans</code> for PostgreSQL 15-18), and standalone tools/drivers (<code>pgbouncer</code>, <code>psqlodbc</code>). Use <code>download-all --pg 18</code> for bulk downloads, filter by source with <code>--source pgextwin</code>, <code>--source external</code>, or <code>--source all</code>, or pin exact versions with <code>--version</code>. Older CLI releases (v0.7.0 and earlier) cannot read the v4 feed.",
-    "ja": "v{version}（{publishedDate}）は .NET 11 Native AOT ビルドに対応し、統一署名付きカタログフィードv4との互換性を維持したまま、単一バイナリ <code>pgextwin.exe</code> を {exeBytesFormatted} バイト（{exeSizeMb}）へ小型化・起動高速化しました。pgextwin配布の拡張機能（<code>pg_textsearch</code>や<code>timescaledb</code>などの部分コホートを含む）、外部提供元のパッケージ（PostGIS／pgRoutingバンドル、<code>oracle_fdw</code>、<code>pg_crash</code>、<code>pg_trickle</code>、PostgreSQL 15〜18向けのCYBERTEC公式<code>pg_show_plans</code>）、スタンドアロンのツール・ドライバー（<code>pgbouncer</code>、<code>psqlodbc</code>）をまとめて扱えます。<code>download-all --pg 18</code> で一括取得でき、<code>--source pgextwin</code>／<code>external</code>／<code>all</code>での絞り込みや <code>--version</code> によるバージョン指定にも対応しています。旧版CLI（v0.7.0以前）はv4フィードを読み取れません。"
+    "en": "v{version} ({publishedDate}) is a self-contained Windows x64 CLI ({exeBytesFormatted} bytes, {exeSizeMb}). The signed Catalog feed v4 now lists the <code>pgrouting</code> and <code>pg_sphere</code> aliases. Both work with <code>list</code>, <code>search</code>, and targeted <code>download</code>; <code>download-all</code> still downloads the PostGIS bundle only once per PostgreSQL version. For <code>pg_show_plans</code>, the CLI prefers CYBERTEC’s official package on PostgreSQL 15–18 and uses pgextwin’s build on PostgreSQL 19. If verification of the signed feed fails, the CLI reports an error instead of falling back to unsigned data. Use <code>download-all --pg 18</code> for bulk downloads, <code>--source</code> to filter providers, and <code>--version</code> to pin an exact version. CLI v0.7.0 and earlier cannot read the v4 feed.",
+    "ja": "v{version}（{publishedDate}）は Windows x64 向けの単一実行ファイルです（{exeBytesFormatted} バイト、{exeSizeMb}）。署名付きカタログフィードv4では、PostGISバンドルに含まれる <code>pgrouting</code> と <code>pg_sphere</code> を <code>list</code>／<code>search</code> で探し、<code>download</code> で個別に指定できます。<code>download-all</code> では、PostgreSQLのメジャーバージョンごとに同じPostGISバンドルを重複取得しません。<code>pg_show_plans</code> は PostgreSQL 15〜18 でCYBERTEC公式配布を優先し、19 ではpgextwinビルドを使います。署名付きフィードを検証できない場合は、未署名データを使わずエラーを表示します。一括取得は <code>download-all --pg 18</code>、取得元の絞り込みは <code>--source</code>、バージョン指定は <code>--version</code> を使用してください。CLI v0.7.0以前はv4フィードを読み取れません。"
   }
 }
