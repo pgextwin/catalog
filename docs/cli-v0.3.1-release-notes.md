@@ -26,7 +26,7 @@ Other commands include read-only local Catalog `list` and `search`. Local Catalo
 
 ### Security and verification
 
-**The CLI executable and the Catalog selection feed are Sigstore-verified. Individual extension ZIPs are not individually Sigstore-authenticated**: their SHA256 is rechecked, but their status remains **`INTEGRITY_ONLY`**. No extension signature/provenance verification, installation, service modification, offline bundle, or distribution/publication authorization is implied. CLI v0.3.1 is a GitHub prerelease, **not** a Windows Authenticode-signed installer.
+**The CLI executable and the Catalog selection feed are Sigstore-verified. Individual extension ZIPs are not individually Sigstore-authenticated**: their SHA256 is rechecked, but their status remains **`INTEGRITY_ONLY`**. No extension signature/provenance verification, installation, service modification, offline bundle, or distribution/publication authorization is implied. CLI v0.3.1 is **not** a Windows Authenticode-signed installer.
 
 - Published EXE SHA256: `baee38b3aafdd1bbb7f61857747358dbd40ab056d989aa0f753c93b2025a7580`
 - Original signed build source: `a7a1d93d38d7338d80404c402eb5faaaa96b272e`
@@ -69,7 +69,7 @@ Windows x64向けの自己完結型・単一ファイル `pgextwin.exe` のサ�
 
 ### 安全性と検証証跡
 
-**Sigstore検証済みなのはCLI本体とCatalog選択フィードです。** 個別の拡張ZIPについて真正署名は検証しておらず、SHA256によるバイト整合性のみを確認します。検証状態は `INTEGRITY_ONLY` です。個別ZIPの署名・来歴の検証、導入、サービス変更、オフライン統合ZIP、配布・公開の認可は成立していません。CLI v0.3.1は公開済みのプレリリースであり、Windows Authenticode署名付きインストーラーではありません。
+**Sigstore検証済みなのはCLI本体とCatalog選択フィードです。** 個別の拡張ZIPについて真正署名は検証しておらず、SHA256によるバイト整合性のみを確認します。検証状態は `INTEGRITY_ONLY` です。個別ZIPの署名・来歴の検証、導入、サービス変更、オフライン統合ZIP、配布・公開の認可は成立していません。CLI v0.3.1はWindows Authenticode署名付きインストーラーではありません。
 
 - 公開EXEのSHA256：`baee38b3aafdd1bbb7f61857747358dbd40ab056d989aa0f753c93b2025a7580`
 - 署名済み元ビルドのソースコミット：`a7a1d93d38d7338d80404c402eb5faaaa96b272e`
