@@ -78,6 +78,6 @@ PostgreSQLのサポートが終了しても、過去のバイナリが残る場�
 
 ## 導入するときは
 
-利用中のPostgreSQLメジャーバージョンと一致するZIPを選び、SHA-256を照合してください。インストール手順は各拡張機能のREADMEを、機能や制限事項は上流プロジェクトの説明を参照してください。pgextwinはPostgreSQL、EDB、各拡張機能の開発元とは独立しています。
+利用中のPostgreSQLメジャーバージョンと一致するZIPを選び、[PowerShellでSHA-256を照合してください](https://pgextwin.github.io/catalog/ja/guide.html#before-you-start)。インストール手順は各拡張機能のREADMEを、機能や制限事項は上流プロジェクトの説明を参照してください。pgextwinはPostgreSQL、EDB、各拡張機能の開発元とは独立しています。
 
 [日本語カタログ](https://pgextwin.github.io/catalog/ja/) · [Windows CLI（日本語）](https://pgextwin.github.io/catalog/ja/cli.html) · [English catalog](https://pgextwin.github.io/catalog/en/) · [ビルド・リリース](https://github.com/pgextwin/build)
