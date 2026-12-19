@@ -699,13 +699,13 @@
       }
     },
     "pg_statviz": {
-      "releaseTag": "pg_statviz/v1.2.1-windows.1",
+      "releaseTag": "pg_statviz/v1.3-windows.1",
       "assets": {
-        "pg_statviz-v1.2.1-pg15-windows-x64.zip": 46761,
-        "pg_statviz-v1.2.1-pg16-windows-x64.zip": 46760,
-        "pg_statviz-v1.2.1-pg17-windows-x64.zip": 46761,
-        "pg_statviz-v1.2.1-pg18-windows-x64.zip": 46761,
-        "pg_statviz-v1.2.1-pg19-windows-x64.zip": 46760
+        "pg_statviz-v1.3-pg15-windows-x64.zip": 55187,
+        "pg_statviz-v1.3-pg16-windows-x64.zip": 55186,
+        "pg_statviz-v1.3-pg17-windows-x64.zip": 55187,
+        "pg_statviz-v1.3-pg18-windows-x64.zip": 55187,
+        "pg_statviz-v1.3-pg19-windows-x64.zip": 55186
       }
     },
     "pg_store_plans": {
