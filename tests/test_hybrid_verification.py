@@ -393,7 +393,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
             )
             errors, count = validate_catalog.validate_catalog(verify_remote=False, root=tmp_root)
             self.assertEqual(errors, [])
-            self.assertEqual(count, 52)
+            self.assertEqual(count, 53)
             self.assertEqual(
                 package_ledger.classify_release_route(hybrid, central_row), "H-02"
             )
@@ -557,7 +557,7 @@ class HybridVerificationPositiveTests(unittest.TestCase):
         from scripts import identity_records
 
         ledger_paths = sorted((ROOT / "packages").glob("*.json"))
-        self.assertEqual(len(ledger_paths), 52)
+        self.assertEqual(len(ledger_paths), 53)
         total_rows = 0
         central_count = 0
         for path in ledger_paths:
@@ -582,8 +582,8 @@ class HybridVerificationPositiveTests(unittest.TestCase):
                 else:
                     self.assertEqual(route, "H-01", msg=f"{path.name} {rel['releaseTag']}")
                 total_rows += 1
-        self.assertEqual(central_count, 54)
-        self.assertEqual(total_rows, 65)
+        self.assertEqual(central_count, 55)
+        self.assertEqual(total_rows, 66)
 
     def test_tc2_06_ps1_central_binding_extension_preserves_legacy_contract(self):
         ps1_path = ROOT / "scripts" / "check-cli-signed-feed-receipt.ps1"

@@ -218,6 +218,9 @@
     "system_stats": [
       "monitoring"
     ],
+    "tdigest": [
+      "monitoring"
+    ],
     "timescaledb": [
       "timeseries-spatial"
     ],

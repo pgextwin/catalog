@@ -729,6 +729,20 @@
     "sourceBlobSha256": "119b11f5e13301e3698dfa12a28d7eddd70a4133ead076e292857587b902a09e",
     "ja": "OS レベルの CPU・メモリ・ディスク I/O・ネットワーク・プロセス統計を SQL 関数経由で取得できるホスト監視向け拡張機能です。事前ロード不要で、非スーパーユーザーには monitor_system_stats ロールを付与して利用します。"
   },
+  "tdigest.distribution": {
+    "extension": "tdigest",
+    "purpose": "distribution",
+    "sourceEn": "Provides mergeable approximate percentiles and trimmed statistics using t-digest sketches. No preload required.",
+    "sourceBlobSha256": "9f5f2a7117d626c1194914b93319103e024640f4c901e8c4055d2b38c97db3c6",
+    "ja": "t-digestの要約をマージして、パーセンタイルやトリム統計を近似する拡張機能です。事前読み込みは不要です。"
+  },
+  "tdigest.landscape": {
+    "extension": "tdigest",
+    "purpose": "landscape",
+    "sourceEn": "Provides mergeable approximate percentiles and trimmed statistics using t-digest sketches. No preload required.",
+    "sourceBlobSha256": "9f5f2a7117d626c1194914b93319103e024640f4c901e8c4055d2b38c97db3c6",
+    "ja": "t-digestの要約をマージして、パーセンタイルやトリム統計を近似する拡張機能です。事前読み込みは不要です。"
+  },
   "timescaledb.distribution": {
     "extension": "timescaledb",
     "purpose": "distribution",
