@@ -2,6 +2,7 @@
 import json
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from pathlib import Path
 
@@ -549,6 +550,52 @@ class SignedFeedTransitionSmokeContract(unittest.TestCase):
         self.assertIn("PUBLIC_CLI_REAL_ZIPS=PASS", s)
         self.assertNotIn("contents: write", s)
 
+
+    def test_official_receipt_capture_is_opt_in_and_leaves_t3_gate_in_place(self):
+        workflow = self.sources[".github/workflows/cli-published-e2e.yml"]
+        verify_exe = workflow.index("gh attestation verify $exe")
+        get = workflow.index("$result=& $exe download-all")
+        capture = workflow.index("scripts/retain-published-v082-receipt.ps1")
+        hosted_gate = workflow.index("-FetchCentralManifest", capture)
+        artifact = workflow.index("published-v082-get-receipt-unverified-t3")
+        self.assertTrue(verify_exe < get < capture < hosted_gate < artifact)
+        for required in (
+            "collect_v082_receipts:", "default: false", "GITHUB_ACTOR_ID -cne '27071164'",
+            "GITHUB_RUN_ATTEMPT -cne '1'", "540e53863567bddcd24cf5a64ce5f385b53bfa6f94c3d2ff21406e56d27caa56",
+            "always() && !cancelled()", "steps.public-get.outputs.receipts_ready == 'true'",
+        ):
+            self.assertIn(required, workflow)
+        self.assertNotIn("continue-on-error", workflow)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell is unavailable")
+    def test_official_receipt_capture_rejects_untrusted_flags_and_incomplete_roster(self):
+        script = ROOT / "scripts/retain-published-v082-receipt.ps1"
+        base_doc = {
+            "schemaVersion": "pgextwin-cli-batch-download/v1",
+            "source": "SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS",
+            "verificationLevel": "INTEGRITY_ONLY",
+            "zipCount": 1,
+            "packages": [{"extension": "pg_statviz", "pgMajor": "15"}],
+            **dict.fromkeys(("releaseMetadataVerified", "signatureVerified", "provenanceVerified",
+                             "publicationAuthorized", "distributionAuthorized", "installAuthorized"), False),
+        }
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "pgextwin-pg15-19"
+            folder.mkdir()
+            output = Path(tmp) / "output"
+            for doc, error in (
+                ({**base_doc, "publicationAuthorized": True}, "Unexpected trust/authorization flag"),
+                (base_doc, "exactly ten distinct target rows"),
+            ):
+                (folder / "DOWNLOAD-INFO.json").write_text(json.dumps(doc), encoding="utf-8")
+                result = subprocess.run(
+                    ["pwsh", "-NoLogo", "-NoProfile", "-File", str(script),
+                     "-Folder", str(folder), "-CatalogCommit", "a" * 40, "-OutputDirectory", str(output)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(error, result.stderr + result.stdout)
+                self.assertFalse(output.exists())
 
 if __name__ == "__main__":
     unittest.main()
