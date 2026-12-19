@@ -3777,7 +3777,7 @@ def render_home_page(
 
     # Compact CLI teaser
     teaser = cli_content["homeTeaser"][lang]
-    release_badge = u["prereleaseBadge"] if cli_meta["prerelease"] else u["stableBadge"]
+    release_badge_segment = "" if cli_meta["prerelease"] else f' · {u["stableBadge"]}'
     version = cli_meta["version"]
     exe_size_mb = cli_meta["assets"]["exe"]["sizeDisplayMb"]
     exe_url = cli_meta["assets"]["exe"]["downloadUrl"]
@@ -3789,7 +3789,7 @@ def render_home_page(
     )
     cli_home_teaser_html = (
         f'<div class="cli-teaser-head">'
-        f'<div><p class="eyebrow">{esc(format_template(teaser["eyebrow"], version=version, releaseBadge=release_badge))}</p>'
+        f'<div><p class="eyebrow">{esc(format_template(teaser["eyebrow"], version=version, releaseBadgeSegment=release_badge_segment))}</p>'
         f'<h2 id="cli-home-heading">{esc(teaser["heading"])}</h2>'
         f'<p class="cli-teaser-lead">{esc(u["cliTeaserCompactLead"])}</p></div>'
         f'<div class="cli-teaser-actions">'
@@ -3944,7 +3944,7 @@ def render_cli_page(
         f'<a href="../{other_lang}/cli.html" lang="{other_lang}">{esc(u["otherLanguageName"])}</a>'
     )
     version = cli_meta["version"]
-    release_badge = u["prereleaseBadge"] if cli_meta["prerelease"] else u["stableBadge"]
+    release_badge_segment = "" if cli_meta["prerelease"] else f' · {u["stableBadge"]}'
     pub_formatted = format_calendar_date(cli_meta["publishedDateUtc"], lang)
     exe = cli_meta["assets"]["exe"]
     exe_bytes_fmt = f'{exe["sizeBytes"]:,}'
@@ -4040,7 +4040,7 @@ def render_cli_page(
             "navCommands": esc(c["nav"]["commands"]),
             "navChecksum": esc(c["nav"]["checksum"]),
             "navCatalog": esc(c["nav"]["catalog"]),
-            "downloadEyebrow": esc(format_template(c["downloadEyebrow"], releaseBadge=release_badge, publishedDate=pub_formatted)),
+            "downloadEyebrow": esc(format_template(c["downloadEyebrow"], releaseBadgeSegment=release_badge_segment, publishedDate=pub_formatted)),
             "downloadHeading": esc(c["downloadHeading"]),
             "exeUrl": esc(exe["downloadUrl"]),
             "downloadExeLabel": esc(format_template(c["downloadExeLabel"], exeSizeMb=exe_size_mb)),

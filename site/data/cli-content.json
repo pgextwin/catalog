@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "homeTeaser": {
     "en": {
-      "eyebrow": "Windows CLI · v{version} · {releaseBadge}",
+      "eyebrow": "Windows CLI · v{version}{releaseBadgeSegment}",
       "heading": "Download packages with the Windows CLI",
       "commands": [
         {
@@ -19,7 +19,7 @@
       "guideLabel": "Commands and SHA-256 verification"
     },
     "ja": {
-      "eyebrow": "Windows CLI · v{version} · {releaseBadge}",
+      "eyebrow": "Windows CLI · v{version}{releaseBadgeSegment}",
       "heading": "Windows CLIでパッケージを取得",
       "commands": [
         {
@@ -52,7 +52,7 @@
         "checksum": "Verify SHA-256",
         "catalog": "Extension catalog"
       },
-      "downloadEyebrow": "Windows x64 · {releaseBadge} · Released {publishedDate}",
+      "downloadEyebrow": "Windows x64{releaseBadgeSegment} · Released {publishedDate}",
       "downloadHeading": "Get the CLI",
       "downloadExeLabel": "Download pgextwin.exe ({exeSizeMb})",
       "releaseLinkLabel": "GitHub Release v{version}",
@@ -195,7 +195,7 @@
         "checksum": "SHA-256を確認",
         "catalog": "拡張機能一覧"
       },
-      "downloadEyebrow": "Windows x64 · {releaseBadge} · {publishedDate}公開",
+      "downloadEyebrow": "Windows x64{releaseBadgeSegment} · {publishedDate}公開",
       "downloadHeading": "CLIを入手",
       "downloadExeLabel": "pgextwin.exe をダウンロード（{exeSizeMb}）",
       "releaseLinkLabel": "GitHubでリリース情報を見る",

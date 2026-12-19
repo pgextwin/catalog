@@ -78,6 +78,26 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
     assert.ok(elements(html, 'a').some(x => x.attributes.href === href), 'Missing ' + label + ' link (' + locale + ')');
   }
 
+  const cliEyebrow = elements(page, 'section')
+    .find(section => hasClass(section, 'cli-download'));
+  const homeTeaser = elements(home, 'section')
+    .find(section => hasClass(section, 'cli-home-teaser'));
+  const downloadHeading = textContent(elements(cliEyebrow?.content || '', 'p')
+    .find(p => hasClass(p, 'eyebrow')) || {content: ''});
+  const teaserHeading = textContent(elements(homeTeaser?.content || '', 'p')
+    .find(p => hasClass(p, 'eyebrow')) || {content: ''});
+  const stableBadge = locale === 'ja' ? 'リリース' : 'Release';
+  const badgeSuffix = cliMeta.prerelease ? '' : ' · ' + stableBadge;
+  assert.ok(downloadHeading.startsWith('Windows x64' + badgeSuffix + ' · '),
+    'Incorrect CLI download heading (' + locale + ')');
+  assert.equal(teaserHeading, 'Windows CLI · v' + cliVersion + badgeSuffix,
+    'Incorrect CLI home teaser heading (' + locale + ')');
+  if (cliMeta.prerelease) {
+    const publicationText = locale === 'ja' ? /^Windows x64 · \d{4}年\d+月\d+日公開$/ :
+      /^Windows x64 · Released [A-Za-z]+ \d{1,2}, \d{4}$/;
+    assert.match(downloadHeading, publicationText, 'CLI heading should contain platform and date only (' + locale + ')');
+  }
+
   for (const [label, value] of [
     ['CLI version', 'CLI v' + cliVersion],
     ['CLI executable SHA-256', cliExeSha],
