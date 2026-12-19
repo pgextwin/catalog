@@ -932,6 +932,16 @@
         "system_stats-v4.1-pg19-windows-x64.zip": 30091
       }
     },
+    "tdigest": {
+      "releaseTag": "tdigest/v1.4.7-windows.1",
+      "assets": {
+        "tdigest-v1.4.7-pg15-windows-x64.zip": 31757,
+        "tdigest-v1.4.7-pg16-windows-x64.zip": 31744,
+        "tdigest-v1.4.7-pg17-windows-x64.zip": 31744,
+        "tdigest-v1.4.7-pg18-windows-x64.zip": 31745,
+        "tdigest-v1.4.7-pg19-windows-x64.zip": 31769
+      }
+    },
     "timescaledb": {
       "releaseTag": "timescaledb/v2.32.2-windows.1",
       "assets": {

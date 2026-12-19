@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "name": "tdigest",
   "upstreamRepository": "tvondra/tdigest",
-  "description": "Mergeable estimates of percentiles and trimmed statistics. / マージ可能な要約を使ってパーセンタイルやトリム統計を近似します。",
+  "description": "Provides mergeable approximate percentiles and trimmed statistics using t-digest sketches. No preload required.",
   "intake": {
-    "class": "research-only",
-    "distributionAllowed": false
+    "class": "distributed",
+    "distributionAllowed": true,
+    "registrationSource": "first-release-registry",
+    "expectedUpstreamRepository": "tvondra/tdigest",
+    "sealedUpstream": true
+  },
+  "distribution": {
+    "repository": "pgextwin/build",
+    "centralOnly": true,
+    "license": "PostgreSQL",
+    "ledgerPath": "packages/tdigest.json"
   },
   "research": {
-    "status": "candidate",
-    "lastReviewed": "2026-12-18",
-    "license": "PostgreSQL",
-    "currentStableVersion": "1.4.7",
-    "pg18Support": "supported",
-    "pg19Readiness": "under-review",
-    "windowsUpstreamSupport": "unknown",
-    "knownWindowsBinaryAvailability": "none-identified",
-    "estimatedWindowsEffort": "medium",
-    "preliminaryPriority": "high",
-    "candidateRationale": "The tagged Linux matrix lists PG15–18 and the changelog records earlier PG19 branch work; neither proves the exact tag on current PG19 or Windows. An MSVC pilot must compare native floating-point results and SQL upgrades. / 対象タグのLinux CI定義はPG15〜18を含み、変更履歴には過去のPG19ブランチ対応があります。現行PG19とWindowsで対象タグは未検証です。MSVCで浮動小数点の結果とSQL更新手順を検証します。",
+    "lastReviewed": "2026-12-19",
     "evidenceUrls": [
+      "https://github.com/pgextwin/build/releases/tag/tdigest/v1.4.7-windows.1",
       "https://github.com/tvondra/tdigest/releases/tag/v1.4.7",
       "https://github.com/tvondra/tdigest/blob/c0af713163e78fe7d7717559fd4862adcb8162d7/LICENSE",
       "https://github.com/tvondra/tdigest/blob/c0af713163e78fe7d7717559fd4862adcb8162d7/Makefile",

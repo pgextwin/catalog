@@ -120,9 +120,10 @@ class UnifiedFeedV4Tests(unittest.TestCase):
         self.validator.validate(feed)
         self.assertEqual(feed["schemaVersion"], "pgextwin-signed-catalog-feed/v4")
         names = {e["extension"] for e in feed["extensions"]}
-        self.assertEqual(len(names), 58)
+        self.assertEqual(len(names), 59)
         self.assertIn("pg_textsearch", names)
         self.assertIn("timescaledb", names)
+        self.assertIn("tdigest", names)
         for ext_name in ("oracle_fdw", "pg_crash", "pg_trickle", "pglogical", "postgis", "pgbouncer", "psqlodbc"):
             self.assertIn(ext_name, names)
         self.assertNotIn("pgvector", names)
@@ -167,7 +168,7 @@ class UnifiedFeedV4Tests(unittest.TestCase):
             if p.get("isLatest") is True
             and not (p["origin"] in ("central", "legacy") and (entry["extension"], p["pgMajor"]) in official_majors)
         ]
-        self.assertEqual(len(all_source_resolved), 267)
+        self.assertEqual(len(all_source_resolved), 272)
         psp_resolved = {row[1]: row[2] for row in all_source_resolved if row[0] == "pg_show_plans"}
         self.assertEqual(
             psp_resolved,

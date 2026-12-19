@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "name": "tdigest",
+  "displayName": "tdigest",
+  "description": "Provides mergeable approximate percentiles and trimmed statistics using t-digest sketches. No preload required.",
+  "repository": "pgextwin/build",
+  "license": "PostgreSQL",
+  "architecture": "x64",
+  "runtime": {
+    "sharedPreloadLibraries": [],
+    "requirements": {
+      "extensionCreation": "required",
+      "preload": "none",
+      "backgroundWorker": false,
+      "clientExecutable": {
+        "required": false,
+        "packagePaths": []
+      }
+    }
+  },
+  "capabilities": {
+    "testContractVersion": 2,
+    "coverage": {
+      "createExtension": "covered",
+      "backgroundWorker": "not-applicable",
+      "clientExecutable": "not-applicable",
+      "serverLogAssertions": "not-applicable",
+      "upgrade": "covered"
+    },
+    "functionalScenarios": [
+      {
+        "id": "tdigest-functional",
+        "description": "Create current extension; verify single and merged percentile estimates against bounded expected values; upgrade a separate schema from 1.0.0 and verify resulting version and estimates.",
+        "evidence": [
+          "sql-result"
+        ],
+        "postgresqlMajors": [
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ]
+  },
+  "capabilitiesSource": {
+    "repository": "pgextwin/build",
+    "path": "extensions/tdigest/tests/test-contract.json",
+    "commit": "a7281b5476b0a2d3a7c2a61cb8403a44a31bd20d"
+  },
+  "upstream": {
+    "repository": "tvondra/tdigest"
+  },
+  "repositoryId": 1405931353,
+  "latestReleaseId": 488795455,
+  "unavailableMajors": [],
+  "releases": [
+    {
+      "releaseTag": "tdigest/v1.4.7-windows.1",
+      "releaseId": 488795455,
+      "repository": "pgextwin/build",
+      "repositoryId": 1405931353,
+      "publishedAt": "2026-12-19T05:07:45Z",
+      "checksumsAsset": "SHA256SUMS.txt",
+      "packages": [
+        {
+          "pgMajor": "15",
+          "version": "1.4.7",
+          "asset": "tdigest-v1.4.7-pg15-windows-x64.zip",
+          "assetId": 904502861,
+          "sha256": "8abd3ec83770b5e730504b6742494f7cff8e54c2a3076449cc2bcf83e8594d33",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a7281b5476b0a2d3a7c2a61cb8403a44a31bd20d/extensions/tdigest/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "tdigest-v1.4.7-pg15-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/tdigest/v1.4.7-windows.1/tdigest-v1.4.7-pg15-windows-x64.spdx.json",
+              "sha256": "f87cb5dacaddff51ff801367c39bb5e0c03418e1c42a0aa2430add89432d5d81"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "16",
+          "version": "1.4.7",
+          "asset": "tdigest-v1.4.7-pg16-windows-x64.zip",
+          "assetId": 904502906,
+          "sha256": "d9653e8dd0e8a985c4c81223e3940c4e95d082219b3972dfcbb8f99386cff7d7",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a7281b5476b0a2d3a7c2a61cb8403a44a31bd20d/extensions/tdigest/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "tdigest-v1.4.7-pg16-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/tdigest/v1.4.7-windows.1/tdigest-v1.4.7-pg16-windows-x64.spdx.json",
+              "sha256": "79c4da1c30dfee31c5302b4fd0e3a1902d747288a9651db0ed0b8517ad8d21a8"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "17",
+          "version": "1.4.7",
+          "asset": "tdigest-v1.4.7-pg17-windows-x64.zip",
+          "assetId": 904502940,
+          "sha256": "74c29d56ea2fb72097173cd7e8945a40790e30abc2c171888dd6fbd85bb1fcc4",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a7281b5476b0a2d3a7c2a61cb8403a44a31bd20d/extensions/tdigest/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "tdigest-v1.4.7-pg17-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/tdigest/v1.4.7-windows.1/tdigest-v1.4.7-pg17-windows-x64.spdx.json",
+              "sha256": "d5c7b25c82e64eb159636afa09e6634e206404dc3091917d2889b23c259aeffa"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "18",
+          "version": "1.4.7",
+          "asset": "tdigest-v1.4.7-pg18-windows-x64.zip",
+          "assetId": 904502981,
+          "sha256": "24d4f61d77d4212ba5a4abc73b61bd487b369b8488bddccaa15002e0b55ef435",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a7281b5476b0a2d3a7c2a61cb8403a44a31bd20d/extensions/tdigest/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "tdigest-v1.4.7-pg18-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/tdigest/v1.4.7-windows.1/tdigest-v1.4.7-pg18-windows-x64.spdx.json",
+              "sha256": "a59132b1c69621d4ab412a2f07633732cd01a8c16569b8a5e6f674d2974e5c78"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        },
+        {
+          "pgMajor": "19",
+          "version": "1.4.7",
+          "asset": "tdigest-v1.4.7-pg19-windows-x64.zip",
+          "assetId": 904503013,
+          "sha256": "d9f813a05c1a370124fe411dd1824d8cfcf8a3b669af9967c063067170cfd00c",
+          "license": {
+            "name": "PostgreSQL",
+            "evidenceUrls": [
+              "https://github.com/pgextwin/build/blob/a7281b5476b0a2d3a7c2a61cb8403a44a31bd20d/extensions/tdigest/licenses/LICENSE"
+            ]
+          },
+          "evidence": {
+            "buildProvenanceAttestation": {
+              "available": true
+            },
+            "sbom": {
+              "available": true,
+              "asset": "tdigest-v1.4.7-pg19-windows-x64.spdx.json",
+              "downloadUrl": "https://github.com/pgextwin/build/releases/download/tdigest/v1.4.7-windows.1/tdigest-v1.4.7-pg19-windows-x64.spdx.json",
+              "sha256": "689ee0aa30bee1d9baee9ac42e0eeffc333c37cf2162cd0458aa23a7b19e22de"
+            },
+            "sbomAttestation": {
+              "available": true
+            },
+            "vulnerabilityReport": {
+              "available": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

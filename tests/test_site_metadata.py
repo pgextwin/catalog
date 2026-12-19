@@ -28,7 +28,7 @@ class SiteMetadataSnapshotTests(TestCase):
         )
         self.assertEqual(errors, [])
         self.assertGreaterEqual(len(self.snapshot["upstreamRepositories"]), 55)
-        self.assertEqual(len(self.snapshot["selfBuiltAssetSizes"]), 52)
+        self.assertEqual(len(self.snapshot["selfBuiltAssetSizes"]), 53)
 
     def test_archived_and_null_release_repos_are_faithfully_recorded(self) -> None:
         h3 = self.snapshot["upstreamRepositories"]["zachasme/h3-pg"]
@@ -122,7 +122,7 @@ class WebsiteUnifiedMetadataRenderingTests(TestCase):
             manifest = build_pages.build_site(ROOT / "site" / "inputs.json", out_dir)
             self.assertIn("catalogMetadata", manifest)
             self.assertEqual(manifest["catalogMetadata"]["path"], "site/snapshots/catalog-metadata.json")
-            self.assertEqual(manifest["catalogMetadata"]["selfBuiltExtensionCount"], 52)
+            self.assertEqual(manifest["catalogMetadata"]["selfBuiltExtensionCount"], 53)
 
             en_html = (out_dir / "en" / "index.html").read_text(encoding="utf-8")
             ja_html = (out_dir / "ja" / "index.html").read_text(encoding="utf-8")
@@ -136,7 +136,7 @@ class WebsiteUnifiedMetadataRenderingTests(TestCase):
 
             # Purpose tags & compact modal architecture rendered on home
             self.assertIn("extensionTags", manifest)
-            self.assertEqual(manifest["extensionTags"]["taggedExtensionCount"], 52)
+            self.assertEqual(manifest["extensionTags"]["taggedExtensionCount"], 53)
             self.assertIn('id="tag-chips"', en_html)
             self.assertIn('id="sort-select"', en_html)
             self.assertIn('id="detail-dialog"', en_html)

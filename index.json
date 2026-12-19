@@ -51,6 +51,7 @@
     "set_user",
     "sslutils",
     "system_stats",
+    "tdigest",
     "timescaledb",
     "timeseries",
     "vector",
@@ -403,7 +404,8 @@
     {
       "name": "tdigest",
       "path": "identities/tdigest.json",
-      "intakeClass": "research-only"
+      "intakeClass": "distributed",
+      "ledgerPath": "packages/tdigest.json"
     },
     {
       "name": "timescaledb",

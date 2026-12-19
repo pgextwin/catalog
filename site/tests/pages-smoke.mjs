@@ -561,7 +561,7 @@ async function main() {
       extCount: document.querySelectorAll("#extensions article").length,
       zipLinks: document.querySelectorAll("#extensions a.download-link").length
     }))()`);
-    assert.equal(noJsHome.extCount, 52);
+    assert.equal(noJsHome.extCount, 53);
     assert.ok(noJsHome.zipLinks > 0);
 
     await send("Page.navigate", { url: new URL("en/cli.html", baseUrl).href });

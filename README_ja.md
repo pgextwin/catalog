@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-PostgreSQL 15〜19 対応の **52 拡張機能の非公式 Windows x64 バイナリ**を探す場合は、[pgextwin の日本語カタログ](https://pgextwin.github.io/catalog/ja/)をご利用ください。[pgextwin Windows CLI](https://pgextwin.github.io/catalog/ja/cli.html) を使えば、pgextwin 独自ビルドに加えて外部提供元のパッケージ（PostGIS／pgRouting バンドル、`oracle_fdw`、`pg_trickle`、PgBouncer、psqlODBC など）も CLI 一つでまとめて取得できます。
+PostgreSQL 15〜19 対応の **53 拡張機能の非公式 Windows x64 バイナリ**を探す場合は、[pgextwin の日本語カタログ](https://pgextwin.github.io/catalog/ja/)をご利用ください。[pgextwin Windows CLI](https://pgextwin.github.io/catalog/ja/cli.html) を使えば、pgextwin 独自ビルドに加えて外部提供元のパッケージ（PostGIS／pgRouting バンドル、`oracle_fdw`、`pg_trickle`、PgBouncer、psqlODBC など）も CLI 一つでまとめて取得できます。
 
 このリポジトリは、サイトに掲載するダウンロード情報を管理しています。**ZIPファイルの配布先ではありません。** pgextwin独自ビルドの最新バイナリとリリースノートは、拡張機能名付きタグで[中央buildリポジトリのReleases](https://github.com/pgextwin/build/releases)に公開されます。過去の独自ビルドはアーカイブ済みの個別リポジトリに残っています。外部成果物は元の配布先を維持しているため、カタログのバージョン別リンクをご利用ください。
 
