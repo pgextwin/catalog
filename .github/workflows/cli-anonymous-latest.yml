@@ -28,7 +28,10 @@ jobs:
           dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj -c Release -r win-x64 --self-contained true -p:PublishAot=true -p:RuntimeFrameworkVersion=11.0.0 -p:StripSymbols=true -p:OptimizationPreference=Size -p:InvariantGlobalization=true -p:DebugType=none -p:DebugSymbols=false -o $dir --nologo
           if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
       - name: Exact anonymous signed latest PG cohort full-batch smoke
+        id: anonymous-get
         shell: pwsh
+        env:
+          EXPECTED_CATALOG_SOURCE: ${{ inputs.source }}
         run: |
           $ErrorActionPreference='Stop'
           Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
@@ -45,25 +48,59 @@ jobs:
             $folders=@(Get-ChildItem -LiteralPath $p -Directory | Where-Object { $_.Name -cmatch '^pgextwin-pg[1-9][0-9]*-[1-9][0-9]*$' })
             if ($folders.Count -ne 1) { throw 'Expected exactly one signed PG cohort directory' }
             $folder=$folders[0].FullName
-            $manifest=Get-Content -LiteralPath (Join-Path $folder 'DOWNLOAD-INFO.json') -Raw | ConvertFrom-Json
+            $rawReceipt=Join-Path $folder 'DOWNLOAD-INFO.json'
+            $manifest=Get-Content -LiteralPath $rawReceipt -Raw | ConvertFrom-Json
             $zipCount=[int]$manifest.zipCount
             if ($zipCount -lt 1 -or
                 $log -notmatch "ZIP_COUNT=$zipCount\b") { throw 'ANONYMOUS_DEFAULT_LATEST=NO_GO; incomplete signed fleet batch' }
-            if ($manifest.source -cne 'SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS' -or $manifest.releaseMetadataVerified -ne $false -or $manifest.signatureVerified -ne $false -or
+            if ($manifest.schemaVersion -cne 'pgextwin-cli-batch-download/v1' -or
+                $manifest.source -cne 'SIGSTORE_SIGNED_CATALOG_FEED_ORIGINAL_ZIPS' -or $manifest.releaseMetadataVerified -ne $false -or $manifest.signatureVerified -ne $false -or
+                $manifest.provenanceVerified -ne $false -or $manifest.publicationAuthorized -ne $false -or $manifest.distributionAuthorized -ne $false -or
                 $manifest.installAuthorized -ne $false -or $manifest.verificationLevel -cne 'INTEGRITY_ONLY') {
               throw 'Untrusted output was incorrectly authorized'
             }
             $match=[regex]::Match($log, 'CATALOG_COMMIT=([0-9a-f]{40})')
             if (!$match.Success) { throw 'Missing signed feed source commit' }
             $source=$match.Groups[1].Value
-            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $manifest -FetchCentralManifest
             $count=0
+            $paths=@{}
             foreach ($row in $manifest.packages) {
-              $path=Join-Path $folder $row.relativePath
-              if (!(Test-Path -LiteralPath $path)) { throw 'Anonymous ZIP absent' }
+              $major=[string]$row.pgMajor
+              $relativePath=[string]$row.relativePath
+              if ($major -cnotmatch '^[1-9][0-9]*$' -or
+                  $relativePath -cnotmatch "^pg${major}/[A-Za-z0-9_-][A-Za-z0-9._-]*\.zip$" -or
+                  $paths.ContainsKey($relativePath) -or $row.catalogCommit -cne $source -or
+                  $row.sha256 -cnotmatch '^[0-9a-f]{64}$') {
+                throw 'Unsafe, duplicate, or unpinned anonymous receipt row'
+              }
+              $paths[$relativePath]=$true
+              $path=Join-Path $folder $relativePath
+              $zip=Get-Item -LiteralPath $path
+              if ($zip.PSIsContainer -or ($zip.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                  $zip.Length -le 0 -or $zip.Length -ne [long]$row.bytes) {
+                throw 'Anonymous ZIP size or file identity mismatch'
+              }
               if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -cne $row.sha256) { throw 'Anonymous byte mismatch' }
               $count++
             }
             if ($count -ne $zipCount) { throw 'Anonymous wrong count' }
+
+            # Preserve original GET evidence for owner review, even if the hosted manifest is stale.
+            # This artifact is not T3 verification, installation, or publication authorization.
+            if ($source -ceq $env:EXPECTED_CATALOG_SOURCE) {
+              $evidence=Join-Path $env:RUNNER_TEMP 'anonymous-cli-get-receipt'
+              New-Item -ItemType Directory $evidence | Out-Null
+              Copy-Item -LiteralPath $rawReceipt -Destination (Join-Path $evidence 'DOWNLOAD-INFO.json')
+              'receipt_ready=true' >> $env:GITHUB_OUTPUT
+            }
+            & (Join-Path $env:GITHUB_WORKSPACE 'scripts/check-cli-signed-feed-receipt.ps1') -Source $source -Folder $folder -Receipt $manifest -FetchCentralManifest
             Write-Output "ANONYMOUS_DEFAULT_LATEST=PASS SHA256=$count/$zipCount NO_TOKEN=true"
           } finally { Pop-Location }
+      - name: Keep anonymous GET receipt for owner review (not T3 verification)
+        if: always() && !cancelled() && steps.anonymous-get.outputs.receipt_ready == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: anonymous-cli-get-receipt-unverified-t3
+          path: ${{ runner.temp }}/anonymous-cli-get-receipt/DOWNLOAD-INFO.json
+          retention-days: 7
+          if-no-files-found: error
