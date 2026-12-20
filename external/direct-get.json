@@ -630,6 +630,326 @@
       "repositoryId": 0,
       "releaseId": 0,
       "assetId": 0
+    },
+    {
+      "assetId": 910301343,
+      "assetName": "pg_jis-v1.0.0-pg15-windows-x64.zip",
+      "extension": "pg_jis",
+      "originalBytes": 224306,
+      "originalProviderUrl": "https://github.com/ShutenOishi/pg_jis/releases/download/v1.0.0/pg_jis-v1.0.0-pg15-windows-x64.zip",
+      "originalSha256": "4c26b8ce220bd38e93ec06e3d6780fe8b65e49eaa6c778803ab46aae7a75f6af",
+      "pgMajor": "15",
+      "releaseId": 489948038,
+      "releaseTag": "v1.0.0",
+      "repositoryId": 1504187507,
+      "sourceRepo": "ShutenOishi/pg_jis",
+      "upstreamVersion": "1.0.0",
+      "license": "PostgreSQL",
+      "latest": true,
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSE",
+          "sha256": "d0ac107ffd00f955d0fad80246f58ecaa9fea4fd07c9ee7f355f0879c2dce1b6",
+          "file": "LICENSE"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/DATA-SOURCES.md",
+          "sha256": "f1276f300a0b55bdaa8a3b21edb993b41f0faa873ff7a535f23a278611acc0e6",
+          "file": "DATA-SOURCES.md"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/CPython.txt",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "file": "LICENSES/CPython.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/ICU-Data.txt",
+          "sha256": "f72db45707e93c90c4bf400edfa5d38ce44fe692789e385548e627459c1bf6c9",
+          "file": "LICENSES/ICU-Data.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0208.txt",
+          "sha256": "cfacf8d0559620b7257949134102b9bfa3ffaeb46049f3fb79b9e4da2194800e",
+          "file": "LICENSES/JIS0208.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0213-2004.txt",
+          "sha256": "6c56dbddd7df16911ba4fda37674735abf384f06148b84c69738ad28419bab0f",
+          "file": "LICENSES/JIS0213-2004.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "file": "LICENSES/Unicode-3.0.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Windows-932-2000-NOTICE.txt",
+          "sha256": "066e79749e2e407b20b1095ca86669ae1876048eac44f9744881157a54f94bcc",
+          "file": "LICENSES/Windows-932-2000-NOTICE.txt"
+        }
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "sigstore-attested",
+        "method": "upstream-sigstore",
+        "notes": "Original GitHub Release digest and size match production run 50615273085 attempt 1. SLSA provenance and SPDX attestations verified on the exact ZIP subjects; matching PostgreSQL x64 ZIP installation checked in production."
+      }
+    },
+    {
+      "assetId": 910301543,
+      "assetName": "pg_jis-v1.0.0-pg16-windows-x64.zip",
+      "extension": "pg_jis",
+      "originalBytes": 224306,
+      "originalProviderUrl": "https://github.com/ShutenOishi/pg_jis/releases/download/v1.0.0/pg_jis-v1.0.0-pg16-windows-x64.zip",
+      "originalSha256": "98cbe8d0224aad85f007901fb173b326422555a2ea266745ec778aa6a89479fc",
+      "pgMajor": "16",
+      "releaseId": 489948038,
+      "releaseTag": "v1.0.0",
+      "repositoryId": 1504187507,
+      "sourceRepo": "ShutenOishi/pg_jis",
+      "upstreamVersion": "1.0.0",
+      "license": "PostgreSQL",
+      "latest": true,
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSE",
+          "sha256": "d0ac107ffd00f955d0fad80246f58ecaa9fea4fd07c9ee7f355f0879c2dce1b6",
+          "file": "LICENSE"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/DATA-SOURCES.md",
+          "sha256": "f1276f300a0b55bdaa8a3b21edb993b41f0faa873ff7a535f23a278611acc0e6",
+          "file": "DATA-SOURCES.md"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/CPython.txt",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "file": "LICENSES/CPython.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/ICU-Data.txt",
+          "sha256": "f72db45707e93c90c4bf400edfa5d38ce44fe692789e385548e627459c1bf6c9",
+          "file": "LICENSES/ICU-Data.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0208.txt",
+          "sha256": "cfacf8d0559620b7257949134102b9bfa3ffaeb46049f3fb79b9e4da2194800e",
+          "file": "LICENSES/JIS0208.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0213-2004.txt",
+          "sha256": "6c56dbddd7df16911ba4fda37674735abf384f06148b84c69738ad28419bab0f",
+          "file": "LICENSES/JIS0213-2004.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "file": "LICENSES/Unicode-3.0.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Windows-932-2000-NOTICE.txt",
+          "sha256": "066e79749e2e407b20b1095ca86669ae1876048eac44f9744881157a54f94bcc",
+          "file": "LICENSES/Windows-932-2000-NOTICE.txt"
+        }
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "sigstore-attested",
+        "method": "upstream-sigstore",
+        "notes": "Original GitHub Release digest and size match production run 50615273085 attempt 1. SLSA provenance and SPDX attestations verified on the exact ZIP subjects; matching PostgreSQL x64 ZIP installation checked in production."
+      }
+    },
+    {
+      "assetId": 910301796,
+      "assetName": "pg_jis-v1.0.0-pg17-windows-x64.zip",
+      "extension": "pg_jis",
+      "originalBytes": 224306,
+      "originalProviderUrl": "https://github.com/ShutenOishi/pg_jis/releases/download/v1.0.0/pg_jis-v1.0.0-pg17-windows-x64.zip",
+      "originalSha256": "982f2ac60b54c24d3c1ce6e549ff0154a01d6ffb45f428cd6e03587b601bba5e",
+      "pgMajor": "17",
+      "releaseId": 489948038,
+      "releaseTag": "v1.0.0",
+      "repositoryId": 1504187507,
+      "sourceRepo": "ShutenOishi/pg_jis",
+      "upstreamVersion": "1.0.0",
+      "license": "PostgreSQL",
+      "latest": true,
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSE",
+          "sha256": "d0ac107ffd00f955d0fad80246f58ecaa9fea4fd07c9ee7f355f0879c2dce1b6",
+          "file": "LICENSE"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/DATA-SOURCES.md",
+          "sha256": "f1276f300a0b55bdaa8a3b21edb993b41f0faa873ff7a535f23a278611acc0e6",
+          "file": "DATA-SOURCES.md"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/CPython.txt",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "file": "LICENSES/CPython.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/ICU-Data.txt",
+          "sha256": "f72db45707e93c90c4bf400edfa5d38ce44fe692789e385548e627459c1bf6c9",
+          "file": "LICENSES/ICU-Data.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0208.txt",
+          "sha256": "cfacf8d0559620b7257949134102b9bfa3ffaeb46049f3fb79b9e4da2194800e",
+          "file": "LICENSES/JIS0208.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0213-2004.txt",
+          "sha256": "6c56dbddd7df16911ba4fda37674735abf384f06148b84c69738ad28419bab0f",
+          "file": "LICENSES/JIS0213-2004.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "file": "LICENSES/Unicode-3.0.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Windows-932-2000-NOTICE.txt",
+          "sha256": "066e79749e2e407b20b1095ca86669ae1876048eac44f9744881157a54f94bcc",
+          "file": "LICENSES/Windows-932-2000-NOTICE.txt"
+        }
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "sigstore-attested",
+        "method": "upstream-sigstore",
+        "notes": "Original GitHub Release digest and size match production run 50615273085 attempt 1. SLSA provenance and SPDX attestations verified on the exact ZIP subjects; matching PostgreSQL x64 ZIP installation checked in production."
+      }
+    },
+    {
+      "assetId": 910302036,
+      "assetName": "pg_jis-v1.0.0-pg18-windows-x64.zip",
+      "extension": "pg_jis",
+      "originalBytes": 224305,
+      "originalProviderUrl": "https://github.com/ShutenOishi/pg_jis/releases/download/v1.0.0/pg_jis-v1.0.0-pg18-windows-x64.zip",
+      "originalSha256": "1272ebfe7daad52ea87f551f364e1cf2045f3fbec63ea2fd6827a41939157559",
+      "pgMajor": "18",
+      "releaseId": 489948038,
+      "releaseTag": "v1.0.0",
+      "repositoryId": 1504187507,
+      "sourceRepo": "ShutenOishi/pg_jis",
+      "upstreamVersion": "1.0.0",
+      "license": "PostgreSQL",
+      "latest": true,
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSE",
+          "sha256": "d0ac107ffd00f955d0fad80246f58ecaa9fea4fd07c9ee7f355f0879c2dce1b6",
+          "file": "LICENSE"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/DATA-SOURCES.md",
+          "sha256": "f1276f300a0b55bdaa8a3b21edb993b41f0faa873ff7a535f23a278611acc0e6",
+          "file": "DATA-SOURCES.md"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/CPython.txt",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "file": "LICENSES/CPython.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/ICU-Data.txt",
+          "sha256": "f72db45707e93c90c4bf400edfa5d38ce44fe692789e385548e627459c1bf6c9",
+          "file": "LICENSES/ICU-Data.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0208.txt",
+          "sha256": "cfacf8d0559620b7257949134102b9bfa3ffaeb46049f3fb79b9e4da2194800e",
+          "file": "LICENSES/JIS0208.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0213-2004.txt",
+          "sha256": "6c56dbddd7df16911ba4fda37674735abf384f06148b84c69738ad28419bab0f",
+          "file": "LICENSES/JIS0213-2004.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "file": "LICENSES/Unicode-3.0.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Windows-932-2000-NOTICE.txt",
+          "sha256": "066e79749e2e407b20b1095ca86669ae1876048eac44f9744881157a54f94bcc",
+          "file": "LICENSES/Windows-932-2000-NOTICE.txt"
+        }
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "sigstore-attested",
+        "method": "upstream-sigstore",
+        "notes": "Original GitHub Release digest and size match production run 50615273085 attempt 1. SLSA provenance and SPDX attestations verified on the exact ZIP subjects; matching PostgreSQL x64 ZIP installation checked in production."
+      }
+    },
+    {
+      "assetId": 910302321,
+      "assetName": "pg_jis-v1.0.0-pg19-windows-x64.zip",
+      "extension": "pg_jis",
+      "originalBytes": 224305,
+      "originalProviderUrl": "https://github.com/ShutenOishi/pg_jis/releases/download/v1.0.0/pg_jis-v1.0.0-pg19-windows-x64.zip",
+      "originalSha256": "03e3cf04626371e8f80292732a76bb438f9bd2c2c5cbe2abb2248c0514a5a991",
+      "pgMajor": "19",
+      "releaseId": 489948038,
+      "releaseTag": "v1.0.0",
+      "repositoryId": 1504187507,
+      "sourceRepo": "ShutenOishi/pg_jis",
+      "upstreamVersion": "1.0.0",
+      "license": "PostgreSQL",
+      "latest": true,
+      "licenseEvidence": [
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSE",
+          "sha256": "d0ac107ffd00f955d0fad80246f58ecaa9fea4fd07c9ee7f355f0879c2dce1b6",
+          "file": "LICENSE"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/DATA-SOURCES.md",
+          "sha256": "f1276f300a0b55bdaa8a3b21edb993b41f0faa873ff7a535f23a278611acc0e6",
+          "file": "DATA-SOURCES.md"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/CPython.txt",
+          "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+          "file": "LICENSES/CPython.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/ICU-Data.txt",
+          "sha256": "f72db45707e93c90c4bf400edfa5d38ce44fe692789e385548e627459c1bf6c9",
+          "file": "LICENSES/ICU-Data.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0208.txt",
+          "sha256": "cfacf8d0559620b7257949134102b9bfa3ffaeb46049f3fb79b9e4da2194800e",
+          "file": "LICENSES/JIS0208.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/JIS0213-2004.txt",
+          "sha256": "6c56dbddd7df16911ba4fda37674735abf384f06148b84c69738ad28419bab0f",
+          "file": "LICENSES/JIS0213-2004.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "file": "LICENSES/Unicode-3.0.txt"
+        },
+        {
+          "url": "https://github.com/ShutenOishi/pg_jis/blob/9a24fe689799439148e0bae029a6fdaf7736d692/LICENSES/Windows-932-2000-NOTICE.txt",
+          "sha256": "066e79749e2e407b20b1095ca86669ae1876048eac44f9744881157a54f94bcc",
+          "file": "LICENSES/Windows-932-2000-NOTICE.txt"
+        }
+      ],
+      "zipProfile": "standard",
+      "upstreamVerification": {
+        "strength": "sigstore-attested",
+        "method": "upstream-sigstore",
+        "notes": "Original GitHub Release digest and size match production run 50615273085 attempt 1. SLSA provenance and SPDX attestations verified on the exact ZIP subjects; matching PostgreSQL x64 ZIP installation checked in production."
+      }
     }
   ]
 }
