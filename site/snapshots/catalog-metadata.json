@@ -107,6 +107,13 @@
       "lastCommitDate": "2026-06-03",
       "archived": false
     },
+    "ShutenOishi/pg_jis": {
+      "latestReleaseTag": "v1.0.0",
+      "latestReleaseDate": "2026-12-20",
+      "latestReleaseKind": "release",
+      "lastCommitDate": "2026-12-20",
+      "archived": false
+    },
     "alitrack/duckdb_fdw": {
       "latestReleaseTag": "v2.0.2",
       "latestReleaseDate": "2026-10-23",

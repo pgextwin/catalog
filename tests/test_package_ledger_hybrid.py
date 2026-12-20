@@ -1280,7 +1280,7 @@ class PackageLedgerHybridTests(unittest.TestCase):
         feed = cli_signed_feed.build_feed(ROOT, head_sha, excluded_partial_cohort=excluded)
         # Unified v4 feed combines self-built packages with additional external and standalone identities.
         self.assertEqual(excluded, [])
-        self.assertEqual(len(feed["extensions"]), 59)
+        self.assertEqual(len(feed["extensions"]), 60)
         self.assertEqual(sum(1 for e in feed["extensions"] if e["origin"] in ("central", "legacy")), 53)
         feed_names = {e["extension"] for e in feed["extensions"]}
         self.assertIn("pg_textsearch", feed_names)
