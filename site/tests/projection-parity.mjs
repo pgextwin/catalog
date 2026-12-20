@@ -726,9 +726,15 @@ function main() {
     // from external/standalone-get.json instead of hardcoding it.
     const standaloneItemNames = new Set(standaloneRecords.map((r) => r.extension || r.item));
     if (standaloneItemNames.has("postgis")) standaloneItemNames.add("pgrouting");
+    const directItemNames = new Set(directRecords.flatMap((r) => [
+      r.extension,
+      ...(bundleAliasesBySource.get(r.extension) || [])
+        .filter((alias) => !alias.versionField || r[alias.versionField])
+        .map((alias) => alias.bundledItem),
+    ]));
     assert.deepEqual(countByStatus, {
       implemented: 53,
-      "external-direct": 7,
+      "external-direct": directItemNames.size,
       "external-standalone": standaloneItemNames.size,
       candidate: expectedCandidateIds.length,
       "license-excluded": 3,
