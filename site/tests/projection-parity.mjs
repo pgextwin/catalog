@@ -389,7 +389,11 @@ function main() {
     assert.equal(sha256Bytes(pgSnapBytes), inputs.postgresqlLifecycle.snapshotSha256);
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
     assert.equal(distRecords.length, 53);
-    assert.equal(directRecords.length, 18);
+    assert.equal(directRecords.length, 23);
+    assert.deepEqual(
+      directRecords.filter((row) => row.extension === "pg_jis").map((row) => row.pgMajor),
+      ["15", "16", "17", "18", "19"],
+    );
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
@@ -722,9 +726,15 @@ function main() {
     // from external/standalone-get.json instead of hardcoding it.
     const standaloneItemNames = new Set(standaloneRecords.map((r) => r.extension || r.item));
     if (standaloneItemNames.has("postgis")) standaloneItemNames.add("pgrouting");
+    const directItemNames = new Set(directRecords.flatMap((r) => [
+      r.extension,
+      ...(bundleAliasesBySource.get(r.extension) || [])
+        .filter((alias) => !alias.versionField || r[alias.versionField])
+        .map((alias) => alias.bundledItem),
+    ]));
     assert.deepEqual(countByStatus, {
       implemented: 53,
-      "external-direct": 7,
+      "external-direct": directItemNames.size,
       "external-standalone": standaloneItemNames.size,
       candidate: expectedCandidateIds.length,
       "license-excluded": 3,
@@ -857,7 +867,7 @@ function main() {
       }
     }
 
-    for (const extName of ["oracle_fdw", "pg_trickle", "pg_crash", "postgis", "pgbouncer", "psqlodbc"]) {
+    for (const extName of ["oracle_fdw", "pg_trickle", "pg_crash", "pg_jis", "postgis", "pgbouncer", "psqlodbc"]) {
       for (const [lang, cards] of [["en", enLand], ["ja", jaLand]]) {
         const card = decodeHtml(cards.get(extName));
         assert.ok(card.includes(ui[lang].originLabel), `Missing origin on landscape ${extName} (${lang})`);

@@ -1,6 +1,15 @@
 {
   "schemaVersion": 1,
   "packageDetails": {
+    "pg_jis": {
+      "displayName": "pg_jis",
+      "upstreamRepository": "ShutenOishi/pg_jis",
+      "providerKind": "official",
+      "description": {
+        "en": "Validate JIS X 0208 and JIS X 0213:2004 repertoires in PostgreSQL. Convert CP932 (a Windows Shift_JIS variant), check fixed-width records, and audit character maps in SQL.",
+        "ja": "PostgreSQLでJIS X 0208・JIS X 0213:2004の文字集合を検証し、CP932（WindowsのShift_JIS系）の変換や固定長レコードの検査をSQLで行います。"
+      }
+    },
     "pg_trickle": {
       "displayName": "pg_trickle",
       "upstreamRepository": "trickle-labs/pg-trickle",
