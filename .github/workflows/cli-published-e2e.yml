@@ -8,6 +8,10 @@ on:
         description: Preserve the official v0.8.2 pg_statviz and tdigest GET evidence (no T3 admission)
         type: boolean
         default: false
+      collect_pg_jis_v082_receipt:
+        description: Preserve only the official v0.8.2 pg_jis 1.0.0 PG15–19 GET receipt (no T3 admission)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,12 +33,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COLLECT_V082_RECEIPTS: ${{ inputs.collect_v082_receipts }}
+          COLLECT_PG_JIS_V082_RECEIPT: ${{ inputs.collect_pg_jis_v082_receipt }}
           TRIGGERING_ACTOR: ${{ github.triggering_actor }}
         run: |
           $ErrorActionPreference='Stop'
           $branch=gh api repos/pgextwin/catalog/branches/main | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or !$branch.protected -or $branch.commit.sha -cne $env:GITHUB_SHA) { throw 'Protected main changed' }
-          if ($env:COLLECT_V082_RECEIPTS -ceq 'true') {
+          $capturePinnedV082 = ($env:COLLECT_V082_RECEIPTS -ceq 'true' -or $env:COLLECT_PG_JIS_V082_RECEIPT -ceq 'true')
+          if ($capturePinnedV082) {
             if ($env:GITHUB_ACTOR_ID -cne '27071164' -or $env:GITHUB_ACTOR -cne 'ShutenOishi' -or
                 $env:TRIGGERING_ACTOR -cne 'ShutenOishi' -or $env:GITHUB_RUN_ATTEMPT -cne '1') {
               throw 'Official v0.8.2 receipt capture requires an original owner dispatch'
@@ -60,7 +66,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $native.Count -ne 1) { throw 'Original native required CI missing' }
           $asset=@($release.assets | Where-Object { $_.name -ceq 'pgextwin.exe' })
           if ($asset.Count -ne 1 -or $asset[0].state -cne 'uploaded' -or $asset[0].size -le 0 -or $asset[0].digest -cnotmatch '^sha256:[0-9a-f]{64}$') { throw 'Published EXE metadata invalid' }
-          if ($env:COLLECT_V082_RECEIPTS -ceq 'true' -and
+          if ($capturePinnedV082 -and
               ($source -cne '5d909a6b0d92fc67667cc33db0d59a67b9266200' -or $release.id -ne 488710635 -or
                $asset[0].size -ne 10241536 -or
                $asset[0].digest -cne 'sha256:540e53863567bddcd24cf5a64ce5f385b53bfa6f94c3d2ff21406e56d27caa56')) {
@@ -167,6 +173,7 @@ jobs:
                 $events -notmatch "BATCH_COMPLETE zip_count=$count\b" -or
                 $events -match 'Authorization:|Bearer |GH_TOKEN=') { throw 'Verbose coverage or redaction failed' }
             Write-Output "PUBLIC_CLI_REAL_ZIPS=PASS SHA256=$count/$count EXTENSIONS=$($actual.Count) CATALOG_AUTH=SIGSTORE_VERIFIED_FEED NO_TOKEN=true"
+            "catalog_commit=$source" >> $env:GITHUB_OUTPUT
           } finally { Pop-Location }
 
       - name: Keep official v0.8.2 GET evidence for owner review (not T3 admission)
@@ -183,3 +190,39 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           & ./scripts/issue112-public-original-get-e2e.ps1 -CliKind public -CliPath (Join-Path $env:RUNNER_TEMP 'published-pgextwin.exe')
+
+      - name: Collect and verify only the original pg_jis v1.0.0 receipt
+        if: inputs.collect_pg_jis_v082_receipt
+        shell: pwsh
+        env:
+          EXPECTED_CATALOG_COMMIT: ${{ steps.public-get.outputs.catalog_commit }}
+        run: |
+          $ErrorActionPreference='Stop'
+          Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+          Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+          $exe=Join-Path $env:RUNNER_TEMP 'published-pgextwin.exe'
+          $parent=Join-Path $env:RUNNER_TEMP 'anonymous-published-cli-pg-jis'
+          New-Item -ItemType Directory -Path $parent | Out-Null
+          $result=& $exe download pg_jis --source external --version 1.0.0 --pg all --output $parent | Out-String
+          $exitCode=$LASTEXITCODE
+          $verifiedTraceMatches=@([regex]::Matches($result,'(?m)^CATALOG_COMMIT=([0-9a-f]{40}) CATALOG_AUTH=SIGSTORE_VERIFIED_FEED RELEASE=[^\s]+\r?$'))
+          if ($exitCode -ne 0 -or $verifiedTraceMatches.Count -ne 1 -or
+              $verifiedTraceMatches[0].Groups[1].Value -cne $env:EXPECTED_CATALOG_COMMIT -or
+              $result -cnotmatch '\bZIP_COUNT=5\b') {
+            throw "Scoped anonymous CLI GET failed or used a different signed feed (exit=$exitCode)"
+          }
+          $out=Join-Path $env:RUNNER_TEMP 'published-v082-pg-jis-get-receipt'
+          & ./scripts/retain-published-v082-pg-jis-receipt.ps1 `
+            -Folder (Join-Path $parent 'pgextwin-pg15-19') `
+            -CatalogCommit $env:EXPECTED_CATALOG_COMMIT `
+            -DirectManifest (Join-Path $env:GITHUB_WORKSPACE 'external/direct-get.json') `
+            -OutputDirectory $out
+
+      - name: Keep the unmodified pg_jis receipt after all GET checks pass (not T3 admission)
+        if: inputs.collect_pg_jis_v082_receipt
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: published-v082-pg-jis-get-receipt-unverified-t3
+          path: ${{ runner.temp }}/published-v082-pg-jis-get-receipt/DOWNLOAD-INFO.json
+          retention-days: 7
+          if-no-files-found: error
