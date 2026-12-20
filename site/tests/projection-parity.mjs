@@ -389,7 +389,11 @@ function main() {
     assert.equal(sha256Bytes(pgSnapBytes), inputs.postgresqlLifecycle.snapshotSha256);
     assert.equal(sha256Bytes(cliSnapBytes), cliCfg.snapshotSha256);
     assert.equal(distRecords.length, 53);
-    assert.equal(directRecords.length, 18);
+    assert.equal(directRecords.length, 23);
+    assert.deepEqual(
+      directRecords.filter((row) => row.extension === "pg_jis").map((row) => row.pgMajor),
+      ["15", "16", "17", "18", "19"],
+    );
     // Standalone record count tracks external/standalone-get.json: pgbouncer
     // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
@@ -857,7 +861,7 @@ function main() {
       }
     }
 
-    for (const extName of ["oracle_fdw", "pg_trickle", "pg_crash", "postgis", "pgbouncer", "psqlodbc"]) {
+    for (const extName of ["oracle_fdw", "pg_trickle", "pg_crash", "pg_jis", "postgis", "pgbouncer", "psqlodbc"]) {
       for (const [lang, cards] of [["en", enLand], ["ja", jaLand]]) {
         const card = decodeHtml(cards.get(extName));
         assert.ok(card.includes(ui[lang].originLabel), `Missing origin on landscape ${extName} (${lang})`);
