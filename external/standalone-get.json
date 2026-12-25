@@ -36,21 +36,21 @@
       "item": "psqlodbc",
       "category": "drivers",
       "pgMajor": null,
-      "upstreamVersion": "18.00.0006",
+      "upstreamVersion": "18.00.0010",
       "assetName": "psqlodbc_x64.msi",
-      "originalBytes": 4587520,
-      "originalSha256": "8962543113df83410b74f113db1ef80717b65a1dc7869e18c24bd852dd65535f",
-      "originalProviderUrl": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x64.msi",
+      "originalBytes": 4718592,
+      "originalSha256": "b6a666cc0df092054d0078e7b5f4b5d2faf89724a53b5f990a03d84ca1ddf80e",
+      "originalProviderUrl": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0010/psqlodbc_x64.msi",
       "license": "LGPL-2.0-or-later",
       "latest": true,
       "licenseEvidence": [
         {
-          "url": "https://raw.githubusercontent.com/postgresql-interfaces/psqlodbc/96fa03dbc968c40920c907bf18d3b4cbd8efeebc/license.txt",
+          "url": "https://raw.githubusercontent.com/postgresql-interfaces/psqlodbc/200118da20fb62e7143ead56b74302079dd017c7/license.txt",
           "file": "license.txt",
           "sha256": "3892f5f0585c553b72d0d4942d5a75935d0e8b0dcd0f5caa000a6853d648c67b"
         },
         {
-          "url": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x64.msi",
+          "url": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0010/psqlodbc_x64.msi",
           "file": "installer/lgpl.rtf (MSI LicenseAgreementDlg LicenseText)",
           "sha256": "46877f59ecaf27ce07f67f5645b5bec7d9f9628f2e1c047fbd99a3be980870cd"
         }
@@ -58,29 +58,29 @@
       "upstreamVerification": {
         "strength": "https-pin-only",
         "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
-        "notes": "Upstream GitHub Release MSI bytes and size verified at intake and pinned by SHA-256."
+        "verifiedAt": "2026-12-25T00:35:00Z",
+        "notes": "Upstream GitHub Release MSI bytes and size verified at intake (cross-checked byte-identical with ftp.postgresql.org) and pinned by SHA-256."
       }
     },
     {
       "item": "psqlodbc",
       "category": "drivers",
       "pgMajor": null,
-      "upstreamVersion": "18.00.0006",
+      "upstreamVersion": "18.00.0010",
       "assetName": "psqlodbc_x86.msi",
-      "originalBytes": 4087808,
-      "originalSha256": "b5e3d749a148d56b184984b23305794c3d602317b30215945a5ca7c5233dc24a",
-      "originalProviderUrl": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x86.msi",
+      "originalBytes": 4177920,
+      "originalSha256": "5d35af0a28ae229360da4597ea12b2f5832a9d5bc0178eaa5423429b308abeec",
+      "originalProviderUrl": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0010/psqlodbc_x86.msi",
       "license": "LGPL-2.0-or-later",
       "latest": true,
       "licenseEvidence": [
         {
-          "url": "https://raw.githubusercontent.com/postgresql-interfaces/psqlodbc/96fa03dbc968c40920c907bf18d3b4cbd8efeebc/license.txt",
+          "url": "https://raw.githubusercontent.com/postgresql-interfaces/psqlodbc/200118da20fb62e7143ead56b74302079dd017c7/license.txt",
           "file": "license.txt",
           "sha256": "3892f5f0585c553b72d0d4942d5a75935d0e8b0dcd0f5caa000a6853d648c67b"
         },
         {
-          "url": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0006/psqlodbc_x86.msi",
+          "url": "https://github.com/postgresql-interfaces/psqlodbc/releases/download/REL-18_00_0010/psqlodbc_x86.msi",
           "file": "installer/lgpl.rtf (MSI LicenseAgreementDlg LicenseText)",
           "sha256": "46877f59ecaf27ce07f67f5645b5bec7d9f9628f2e1c047fbd99a3be980870cd"
         }
@@ -88,8 +88,8 @@
       "upstreamVerification": {
         "strength": "https-pin-only",
         "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
-        "notes": "Upstream GitHub Release MSI bytes and size verified at intake and pinned by SHA-256."
+        "verifiedAt": "2026-12-25T00:35:00Z",
+        "notes": "Upstream GitHub Release MSI bytes and size verified at intake (cross-checked byte-identical with ftp.postgresql.org) and pinned by SHA-256."
       }
     }
   ]
