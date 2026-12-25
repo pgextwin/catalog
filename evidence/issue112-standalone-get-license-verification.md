@@ -679,3 +679,28 @@ PostGIS 行は残件として F フェーズへ引き継がない。
 （x64 / x86 の2レコード）へ切り替えて成立とし（§4）、対応表は
 26行中 **成立26・未決0** となった。未決の残件は消滅し、F フェーズへ
 引き継ぐ未決残件はない。
+
+## 5. 2026-12-25 外部バイナリ最新版追従（PgBouncer 1.26.2 / psqlODBC 18.00.0010）
+
+### 5.1 pgbouncer 1.26.2
+
+- 配布物: `pgbouncer-1.26.2-windows-x86_64.zip`（2,649,549 B、SHA-256 `f0f15f372a748788efb50651639223d537ddfa74b52d30e80405e11e68275b5c`）。GitHub Release `pgbouncer_1_26_2`（Release ID `483195375`、Asset ID `885028044`、解決コミット `b346c7d623d50fd0e681ef4b9fded0da249a2d78`）の実バイトおよび API digest と完全一致。
+- ZIP 内全 6 ファイルのうち `COPYRIGHT`（848 B, `d7388fd77986…`）・`pgbouncer.ini`・`userlist.txt`・`README.md` は 1.26.1 とバイト同一。`pgbouncer.exe`（6,652,416 B）と `pgbevent.dll`（11,264 B）のみ更新、`zipProfile: standard` 適合。
+- 静的リンク部品（`pgbouncer.exe` の PE インポート検査および埋め込み文字列・ビルド定義 `.github/workflows/pgbouncer-ci.yml` で確定）:
+  - **PgBouncer 本体（1.26.2）**: ISC。原本 `pgbouncer/pgbouncer` @`b346c7d623d50fd0e681ef4b9fded0da249a2d78` `COPYRIGHT`（831 B, `af68760b7e2115d97b35680d5f84c0096857d581e8c19c5f7642cfe98eda9f4c`）は 1.26.1 とバイト同一。
+  - **OpenSSL（3.6.5 → 4.1.1、静的リンク）**: 埋め込みバナー `OpenSSL 4.1.1 1 Dec 2026` / パス `openssl-4.1.1`。原本 `openssl/openssl` @`e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39`（タグ `openssl-4.1.1`）`LICENSE.txt`（10,175 B, `7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a`、Apache-2.0）は 3.6.5 とバイト同一、リポジトリルートに `NOTICE` なし。
+  - **libevent（2.1.13-stable、変化なし、静的リンク）**: BSD-3-Clause。原本 `libevent/libevent` @`79ddfb460847999b807cba76d04e73891f29c6ee` `LICENSE`（4,528 B, `ff02effc9b331edcdac387d198691bfa3e575e7d244ad10cb826aa51ef085670`）。
+- 結論: ライセンス変更なし・新規第三者依存追加なし。K4 解釈 B により**成立**。
+
+### 5.2 psqlodbc 18.00.0010（x64 / x86）
+
+- 配布物:
+  - `psqlodbc_x64.msi`: 4,718,592 B、SHA-256 `b6a666cc0df092054d0078e7b5f4b5d2faf89724a53b5f990a03d84ca1ddf80e`（GitHub Release `REL-18_00_0010` / Asset ID `933958662`、および `https://ftp.postgresql.org/pub/odbc/releases/REL-18_00_0010/psqlodbc_x64.msi` とバイト一致）。
+  - `psqlodbc_x86.msi`: 4,177,920 B、SHA-256 `5d35af0a28ae229360da4597ea12b2f5832a9d5bc0178eaa5423429b308abeec`（GitHub Release `REL-18_00_0010` / Asset ID `933958406`、および `https://ftp.postgresql.org/pub/odbc/releases/REL-18_00_0010/psqlodbc_x86.msi` とバイト一致）。
+- 両 MSI とも File テーブル全 22 行（PE 10 件 + PDB 4 件 + 文書 8 件）、CustomAction テーブルなし、Binary テーブルは WixUI 標準 6 ストリームのみ、mimalloc 痕跡なし。
+- 部品変化とライセンス原本固定（詳細は `evidence/issue112-standalone-get-component-pins.json`）:
+  - **psqlODBC 本体（18.00.0006 → 18.00.0010）**: LGPL-2.0-or-later。解決コミット `200118da20fb62e7143ead56b74302079dd017c7` の `license.txt`（25,746 B, `3892f5f0585c…`）および MSI 埋め込み `LicenseAgreementDlg/LicenseText`（48,209 B, `46877f59ecaf…`、x64/x86 同一）はいずれも 18.00.0006 とバイト同一。
+  - **libpq（18.6 → 18.7）**: PostgreSQL License。`REL_18_7` 解決コミット `f5c41f6681c910b3f69951bf6fb97c6d74605d25` の `COPYRIGHT`（1,198 B, `3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd`）は `REL_18_STABLE` および 18.6 とバイト同一。
+  - **OpenSSL（3.5.9 → 3.5.10）**: Apache-2.0（slproweb Win64/Win32 OpenSSL 3.5.10）。`openssl-3.5.10` 解決コミット `938b2b47eb2a7c2d12fd0f23aa14b560249883ca` の `LICENSE.txt`（10,175 B, `7d5450cb2d14…`）は 3.5.9 とバイト同一、`NOTICE` なし。
+  - **Microsoft Visual C++ ランタイム（14.51.36247.0 → 14.52.37029.0）**: 版固定 `VC_redist.x64.exe`（18,863,624 B, `9c02c9ed120f…`）および `VC_redist.x86.exe`（6,919,464 B, `7b0117e6e20e…`）から抽出した `vcruntime140.dll` / `msvcp140.dll` が MSI 同梱 DLL と完全バイト一致。両 exe とも `{\rtf` 不含（同一 VS 2026 v14 HyperlinkLicense 世代）であり、決定 A・F-1 追補の固定条文および再頒布リスト連鎖がそのまま成立。
+- 結論: ライセンス変更なし・新規第三者依存追加なし。両アーキテクチャとも unaccountedPeCount=0 / unpinnedOriginalCount=0 / redistributionUnconfirmedCount=0 で**成立**。
