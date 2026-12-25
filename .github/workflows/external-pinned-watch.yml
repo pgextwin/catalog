@@ -1,0 +1,145 @@
+name: Scheduled external pinned record watch (read-only)
+
+# Read-only scheduled watcher for pinned external/standalone records
+# (external/direct-get.json & external/standalone-get.json).
+# - Daily tier (03:15 UTC): high-frequency upstreams (pg_trickle, psqlodbc) + SHA drift
+# - Weekly tier (Mon 02:30 UTC): all pinned external/standalone records + full non-GitHub SHA drift
+# Never opens PRs, never edits catalog, never signs, and never authorizes downloads/publication.
+on:
+  schedule:
+    # Daily high-frequency external watch (pg_trickle, psqlodbc)
+    - cron: "15 3 * * *"
+    # Weekly full external watch (all 26 direct-get & standalone-get records + OSGeo/CYBERTEC SHA drift)
+    - cron: "30 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "Cadence tier to scan (daily=pg_trickle/psqlodbc, weekly=standard, all=both)"
+        required: false
+        type: choice
+        options:
+          - daily
+          - weekly
+          - all
+        default: all
+      hash_non_github:
+        description: "Stream-hash non-GitHub pinned URLs (OSGeo/CYBERTEC) for full SHA-256 drift verification"
+        required: false
+        type: boolean
+        default: true
+      create_issue:
+        description: "Create a deduplicated GitHub Issue on actionable findings (schedule always reports)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: external-pinned-watch-${{ github.event.schedule || inputs.tier || 'manual' }}
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Detect external stable updates and same-version SHA drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out catalog (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Resolve cadence tier and drift options
+        id: tier
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "15 3 * * *" ]; then
+              echo "tier=daily" >> "$GITHUB_OUTPUT"
+              echo "hash_flag=" >> "$GITHUB_OUTPUT"
+            else
+              echo "tier=all" >> "$GITHUB_OUTPUT"
+              echo "hash_flag=--hash-non-github" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "tier=${{ inputs.tier || 'all' }}" >> "$GITHUB_OUTPUT"
+            if [ "${{ inputs.hash_non_github }}" = "true" ]; then
+              echo "hash_flag=--hash-non-github" >> "$GITHUB_OUTPUT"
+            else
+              echo "hash_flag=" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Run read-only external pinned record scan
+        id: scan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/watch_external_pinned_records.py \
+            --tier "${{ steps.tier.outputs.tier }}" \
+            ${{ steps.tier.outputs.hash_flag }} \
+            --output-json "$RUNNER_TEMP/external-pinned-watch.json" \
+            --output-md "$RUNNER_TEMP/external-pinned-watch.md"
+          cat "$RUNNER_TEMP/external-pinned-watch.md" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path(os.environ["RUNNER_TEMP"], "external-pinned-watch.json").read_text(encoding="utf-8"))
+          print(f"has_changes={'true' if report['hasActionableChanges'] else 'false'}")
+          print(f"actionable_count={report['actionableCount']}")
+          print(f"drift_count={report['driftCount']}")
+          print(f"new_count={report['newReleaseCount']}")
+          print(f"fingerprint={report['fingerprint']}")
+          PY
+
+      - name: Upload auditable read-only watch report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: external-pinned-watch-${{ steps.tier.outputs.tier }}
+          path: |
+            ${{ runner.temp }}/external-pinned-watch.json
+            ${{ runner.temp }}/external-pinned-watch.md
+          if-no-files-found: warn
+
+      - name: Open deduplicated issue on actionable updates or SHA drift
+        if: >-
+          steps.scan.outputs.has_changes == 'true' &&
+          (github.event_name == 'schedule' || inputs.create_issue == true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIER: ${{ steps.tier.outputs.tier }}
+          FINGERPRINT: ${{ steps.scan.outputs.fingerprint }}
+          ACTIONABLE_COUNT: ${{ steps.scan.outputs.actionable_count }}
+          DRIFT_COUNT: ${{ steps.scan.outputs.drift_count }}
+          NEW_COUNT: ${{ steps.scan.outputs.new_count }}
+        run: |
+          EXISTING=$(gh issue list \
+            --repo "${{ github.repository }}" \
+            --state open \
+            --search "Fingerprint: \`$FINGERPRINT\` in:body" \
+            --json number \
+            --jq 'length')
+          if [ "$EXISTING" != "0" ]; then
+            echo "Open issue already exists for fingerprint $FINGERPRINT; skipping duplicate issue."
+            exit 0
+          fi
+          if [ "$DRIFT_COUNT" != "0" ]; then
+            TITLE="[external-watch][DRIFT][$TIER] $DRIFT_COUNT SHA drift(s), $NEW_COUNT new release(s) ($FINGERPRINT)"
+          else
+            TITLE="[external-watch][$TIER] $NEW_COUNT external release update(s) detected ($FINGERPRINT)"
+          fi
+          gh issue create \
+            --repo "${{ github.repository }}" \
+            --title "$TITLE" \
+            --body-file "$RUNNER_TEMP/external-pinned-watch.md"

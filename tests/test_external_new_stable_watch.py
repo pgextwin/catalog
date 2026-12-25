@@ -31,8 +31,10 @@ class DailyWatchTests(unittest.TestCase):
     def test_release_tag_comparison_is_not_extension_version(self):
         self.assertEqual((2, 9, 0, 0), watch.tag_key("ORACLE_FDW_2_9_0"))
         self.assertEqual((0, 108, 3, 0), watch.tag_key("v0.108.3"))
+        self.assertEqual((1, 26, 2, 0), watch.tag_key("pgbouncer_1_26_2"))
+        self.assertEqual((18, 0, 10, 0), watch.tag_key("REL-18_00_0010"))
         self.assertEqual((20260107, 0, 0, 0), watch.tag_key("v20260107"))
-        for bad in ("v1.2.3-rc1", "1.0-beta", "../evil", "v1.2.3+local"):
+        for bad in ("v1.2.3-rc1", "1.0-beta", "../evil", "v1.2.3+local", "REL-18_00_0010-mimalloc"):
             self.assertIsNone(watch.tag_key(bad))
 
     def test_tracked_stable_release_does_not_create_false_new_version(self):

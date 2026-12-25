@@ -19,25 +19,29 @@ LEDGERS = (
 )
 SEMVER = re.compile(r"v?([0-9]+(?:[.][0-9]+){1,3})\Z")
 ORACLE = re.compile(r"ORACLE_FDW_([0-9]+_[0-9]+_[0-9]+)\Z")
+PGBOUNCER = re.compile(r"pgbouncer_([0-9]+(?:_[0-9]+){1,3})\Z")
+PSQLODBC = re.compile(r"REL-([0-9]+(?:_[0-9]+){1,3})\Z")
 DATE = re.compile(r"v?(20[0-9]{6})\Z")
 
 
 def tag_key(tag):
-    """Only stable numeric RELEASE tags; never treat rc/beta as a new stable."""
+    """Only stable numeric RELEASE tags; never treat rc/beta/variant tags as a new stable."""
     if not isinstance(tag, str):
         return None
-    oracle = ORACLE.fullmatch(tag)
-    if oracle:
-        values = oracle.group(1).split("_")
+    for underscore_re in (ORACLE, PGBOUNCER, PSQLODBC):
+        matched = underscore_re.fullmatch(tag)
+        if matched:
+            values = matched.group(1).split("_")
+            numbers = tuple(map(int, values))
+            return numbers + (0,) * (4 - len(numbers))
+    match = SEMVER.fullmatch(tag)
+    if match:
+        values = match.group(1).split(".")
     else:
-        match = SEMVER.fullmatch(tag)
-        if match:
-            values = match.group(1).split(".")
-        else:
-            match = DATE.fullmatch(tag)
-            if not match:
-                return None
-            values = [match.group(1)]
+        match = DATE.fullmatch(tag)
+        if not match:
+            return None
+        values = [match.group(1)]
     numbers = tuple(map(int, values))
     return numbers + (0,) * (4 - len(numbers))
 
@@ -297,7 +301,7 @@ def main():
         f.write("## Daily external stable Release delta (metadata only)\n\n")
         f.write("| Provider | Latest stable release tag | Delta |\n|---|---|---|\n")
         for row in report["providers"]:
-            f.write(f"| \`{row['repo']}\` | \`{row['latestTag'] or '-'}\` | {row['status']} |\n")
+            f.write(f"| `{row['repo']}` | `{row['latestTag'] or '-'}` | {row['status']} |\n")
         f.write("\nUntrusted metadata; no downloads, admission or publication. "
                 "See retained workflow artifact for exact asset-name deltas.\n")
 
