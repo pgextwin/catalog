@@ -5,22 +5,22 @@
       "item": "pgbouncer",
       "category": "tools",
       "pgMajor": null,
-      "upstreamVersion": "1.26.1",
-      "assetName": "pgbouncer-1.26.1-windows-x86_64.zip",
-      "originalBytes": 2540874,
-      "originalSha256": "5d3fa0bc9bd40f8845655f50a9bafd315db9e9ac51ee1a511393e9f60828b57b",
-      "originalProviderUrl": "https://github.com/pgbouncer/pgbouncer/releases/download/pgbouncer_1_26_1/pgbouncer-1.26.1-windows-x86_64.zip",
+      "upstreamVersion": "1.26.2",
+      "assetName": "pgbouncer-1.26.2-windows-x86_64.zip",
+      "originalBytes": 2649549,
+      "originalSha256": "f0f15f372a748788efb50651639223d537ddfa74b52d30e80405e11e68275b5c",
+      "originalProviderUrl": "https://github.com/pgbouncer/pgbouncer/releases/download/pgbouncer_1_26_2/pgbouncer-1.26.2-windows-x86_64.zip",
       "license": "ISC",
       "latest": true,
       "licenseEvidence": [
         {
-          "url": "https://raw.githubusercontent.com/pgbouncer/pgbouncer/f03e9bf263d7ccd5d1d152a61811bf3258dd6b87/COPYRIGHT",
+          "url": "https://raw.githubusercontent.com/pgbouncer/pgbouncer/b346c7d623d50fd0e681ef4b9fded0da249a2d78/COPYRIGHT",
           "file": "COPYRIGHT",
           "sha256": "af68760b7e2115d97b35680d5f84c0096857d581e8c19c5f7642cfe98eda9f4c"
         },
         {
-          "url": "https://github.com/pgbouncer/pgbouncer/releases/download/pgbouncer_1_26_1/pgbouncer-1.26.1-windows-x86_64.zip",
-          "file": "pgbouncer-1.26.1-windows-x86_64/COPYRIGHT",
+          "url": "https://github.com/pgbouncer/pgbouncer/releases/download/pgbouncer_1_26_2/pgbouncer-1.26.2-windows-x86_64.zip",
+          "file": "pgbouncer-1.26.2-windows-x86_64/COPYRIGHT",
           "sha256": "d7388fd779866b8eef57ce88801169027a4ca1e936c7d1ab4e6537eee95c6477"
         }
       ],
@@ -28,7 +28,7 @@
       "upstreamVerification": {
         "strength": "https-pin-only",
         "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
+        "verifiedAt": "2026-12-25T00:35:00Z",
         "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
       }
     },
