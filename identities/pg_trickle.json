@@ -9,22 +9,22 @@
   },
   "research": {
     "status": "not-planned",
-    "lastReviewed": "2026-12-17",
+    "lastReviewed": "2026-12-25",
     "reasonCode": "existing-windows-distribution",
-    "notPlannedReason": "Upstream publishes official Windows x64 ZIP assets for PostgreSQL 18 (v0.108.3), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
-    "notPlannedReasonJa": "上流公式 Release が PostgreSQL 18 向けの Windows x64 ZIP（v0.108.3）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。",
+    "notPlannedReason": "Upstream publishes official Windows x64 ZIP assets for PostgreSQL 18 (v0.110.0), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
+    "notPlannedReasonJa": "上流公式 Release が PostgreSQL 18 向けの Windows x64 ZIP（v0.110.0）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。",
     "evidenceUrls": [
-      "https://github.com/trickle-labs/pg-trickle/releases/tag/v0.108.3"
+      "https://github.com/trickle-labs/pg-trickle/releases/tag/v0.110.0"
     ],
     "windowsBinarySources": [
       {
         "provider": "pg_trickle upstream (official GitHub Release)",
         "type": "upstream-official",
-        "url": "https://github.com/trickle-labs/pg-trickle/releases/tag/v0.108.3",
+        "url": "https://github.com/trickle-labs/pg-trickle/releases/tag/v0.110.0",
         "availability": "public",
         "postgresqlDistribution": "standard-postgresql",
         "compatibility": "standard-postgresql",
-        "notes": "Official pg_trickle v0.108.3 Windows x64 ZIP for PostgreSQL 18 is verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external)."
+        "notes": "Official pg_trickle v0.110.0 Windows x64 ZIP for PostgreSQL 18 is verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external)."
       }
     ]
   }
