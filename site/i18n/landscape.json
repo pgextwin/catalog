@@ -108,19 +108,19 @@
     "ja": "署名付きのWindows x64版をPostgreSQL 14〜18で独立検証済み。機能範囲と事前ロードの要件はテスト契約を参照してください。",
     "migratedFrom": "pgextwin/website@aced2a326b7038ca8c55a6d763493152a571c92c:locale.js"
   },
-  "pg_trickle.notPlannedReason:f5709eb4232657438d834bddbd365903e15a57e84d9fe4a724f6744eebaf1606": {
+  "pg_trickle.notPlannedReason:9e9e7798a4f6e16784192bed24de487702a9e1b800e9cc7d488c6bf4614378ad": {
     "extension": "pg_trickle",
     "field": "notPlannedReason",
-    "sourceEn": "Upstream publishes official Windows x64 ZIP assets for PostgreSQL 18 (v0.108.3), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
-    "sourceBlobSha256": "f5709eb4232657438d834bddbd365903e15a57e84d9fe4a724f6744eebaf1606",
-    "ja": "上流公式 Release が PostgreSQL 18 向けの Windows x64 ZIP（v0.108.3）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。"
+    "sourceEn": "Upstream publishes official Windows x64 ZIP assets for PostgreSQL 18 (v0.110.0), available via the signed pgextwin CLI external feed (--source external); no separate pgextwin native build is planned.",
+    "sourceBlobSha256": "9e9e7798a4f6e16784192bed24de487702a9e1b800e9cc7d488c6bf4614378ad",
+    "ja": "上流公式 Release が PostgreSQL 18 向けの Windows x64 ZIP（v0.110.0）を提供しており、pgextwin CLI の署名済み外部フィード（--source external）から取得可能です。pgextwin 独自ビルドは予定していません。"
   },
-  "pg_trickle.source:01468e902ed019b59c7ee1430da1141b5c52a720bd89d91bbb7e2a81688f1526": {
+  "pg_trickle.source:3aef10fbb556162dfa86ed7c52119ee9e2b9559bfdbdca3b9972e2e1ddc8db2b": {
     "extension": "pg_trickle",
     "field": "windowsBinarySources.notes",
-    "sourceEn": "Official pg_trickle v0.108.3 Windows x64 ZIP for PostgreSQL 18 is verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external).",
-    "sourceBlobSha256": "01468e902ed019b59c7ee1430da1141b5c52a720bd89d91bbb7e2a81688f1526",
-    "ja": "上流公式の PostgreSQL 18 向け pg_trickle v0.108.3 Windows x64 ZIP が検証・認可され、external/direct-get.json および署名済み v4 カタログフィード（--source external）に収録されています。"
+    "sourceEn": "Official pg_trickle v0.110.0 Windows x64 ZIP for PostgreSQL 18 is verified and admitted in external/direct-get.json and the signed v4 catalog feed (--source external).",
+    "sourceBlobSha256": "3aef10fbb556162dfa86ed7c52119ee9e2b9559bfdbdca3b9972e2e1ddc8db2b",
+    "ja": "上流公式の PostgreSQL 18 向け pg_trickle v0.110.0 Windows x64 ZIP が検証・認可され、external/direct-get.json および署名済み v4 カタログフィード（--source external）に収録されています。"
   },
   "pgaudit.source:dcde0330827131d201fe7c5ce0e2b0b2a0718737c6d4b5b71d2f5dee2b7d4df3": {
     "extension": "pgaudit",

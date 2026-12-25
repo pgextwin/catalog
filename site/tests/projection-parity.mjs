@@ -395,7 +395,7 @@ function main() {
       ["15", "16", "17", "18", "19"],
     );
     // Standalone record count tracks external/standalone-get.json: pgbouncer
-    // plus the two psqlODBC 18.00.0006 architecture records (x64 + x86 MSI).
+    // plus the two psqlODBC 18.00.0010 architecture records (x64 + x86 MSI).
     assert.equal(standaloneRecords.length, 3);
     assert.equal(filtersData.extensions.length, 53);
     assert.equal(filtersData.landscape.length, expectedLandscapeIds.size);

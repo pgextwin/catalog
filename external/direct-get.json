@@ -122,33 +122,33 @@
       }
     },
     {
-      "assetId": 616203967,
-      "assetName": "pg_trickle-0.108.3-pg18-windows-amd64.zip",
+      "assetId": 918343389,
+      "assetName": "pg_trickle-0.110.0-pg18-windows-amd64.zip",
       "extension": "pg_trickle",
-      "originalBytes": 7029107,
-      "originalProviderUrl": "https://github.com/trickle-labs/pg-trickle/releases/download/v0.108.3/pg_trickle-0.108.3-pg18-windows-amd64.zip",
-      "originalSha256": "c2841dacee6fa1a09400c7e9a0f74159f2b7f36847a60ef10291d1beb06bd96b",
+      "originalBytes": 5722808,
+      "originalProviderUrl": "https://github.com/trickle-labs/pg-trickle/releases/download/v0.110.0/pg_trickle-0.110.0-pg18-windows-amd64.zip",
+      "originalSha256": "8f9d62467a52fa881f41a19a7296838757add99863e618a179158dfc4f934cf8",
       "pgMajor": "18",
-      "releaseId": 404988260,
-      "releaseTag": "v0.108.3",
+      "releaseId": 491982525,
+      "releaseTag": "v0.110.0",
       "repositoryId": 1164857056,
       "sourceRepo": "trickle-labs/pg-trickle",
-      "upstreamVersion": "0.108.3",
+      "upstreamVersion": "0.110.0",
       "license": "Apache-2.0",
       "latest": true,
       "licenseEvidence": [
         {
-          "url": "https://github.com/trickle-labs/pg-trickle/blob/v0.108.3/LICENSE",
+          "url": "https://github.com/trickle-labs/pg-trickle/blob/9262c298980e30fe3abf99a56c7276223cf11062/LICENSE",
           "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
           "file": "LICENSE"
         }
       ],
       "zipProfile": "standard",
       "upstreamVerification": {
-        "strength": "https-pin-only",
-        "method": "intake-byte-hash-pin",
-        "verifiedAt": "2026-12-12T16:00:00Z",
-        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake and pinned by SHA-256."
+        "strength": "checksum-verified",
+        "method": "upstream-sha256",
+        "verifiedAt": "2026-12-25T00:36:00Z",
+        "notes": "Upstream GitHub Release ZIP bytes, size, and structure verified at intake against upstream SHA256SUMS.txt and GitHub API digest, and pinned by SHA-256."
       }
     },
     {

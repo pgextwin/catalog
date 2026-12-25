@@ -153,7 +153,7 @@ export function verifyPublishedCli(page, home, locale, cliMeta) {
       'Bulk syntax selects a single extension or version (' + locale + ')');
   }
   assert.ok(page.includes('oracle_fdw 2.9.0') && page.includes('pg_show_plans 2.1.8') &&
-    page.includes('pg_trickle 0.108.3'), 'External ZIP coverage omitted');
+    page.includes('pg_trickle 0.110.0'), 'External ZIP coverage omitted');
 
   assert.ok(!prohibited.test(stripPrerenderedDataGrids(page)), 'CLI chrome exposes internal terminology (' + locale + ')');
   assert.ok(!prohibited.test(stripPrerenderedDataGrids(home)), 'home chrome exposes internal terminology (' + locale + ')');
