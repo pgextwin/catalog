@@ -10,27 +10,27 @@
 - ASP Bluefin (asp_bluefin) — 審査した1.7.0-1同梱のEnterpriseDB Limited Use License 2.10は利用を内部の非商用評価に限り、配布を禁止します。他の版や配布形態には一般化しません。 <https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/>
 - PostgreSQL 本体・マイナー更新用インストーラー (postgresql_minor_updates) — PostgreSQLサーバー本体とその更新は拡張機能カタログの対象外です。 <https://www.postgresql.org/support/versioning/>
 - EDB 商用ツール (edb_commercial_tools) — 審査対象としたPEMやMigration Toolkitは、利用者登録等を前提とする商用品のため扱いません。 <https://www.enterprisedb.com/docs/pem/latest/>
-- semver (semver) — Windows/MSVCでの宣言と整数境界の上流修正待ちです。 <https://github.com/theory/pg-semver>
-- pg_uuidv7 (pg_uuidv7) — 審査したリリースにはソース配布がありますが、対象PGメジャーのWindows配布物は検証できていません。PG18以降の組み込み関数は拡張機能全体の代替とは限りません。 <https://github.com/fboulnois/pg_uuidv7>
-- postgresql-hll (hll) — 審査したソース版は対象にできますが、Windowsでのビルド・集計動作とMurmurHash等の同梱通知を照合していません。 <https://github.com/citusdata/postgresql-hll>
-- pg_jsonschema (pg_jsonschema) — 審査した版のpgrx構成にPG19機能がなく、公式成果物のWindows対象範囲も確認できません。 <https://github.com/supabase/pg_jsonschema>
-- periods (periods) — 上流のソースタグv1.2.3にはPG18向けLinux検証の記載がありますが、Windowsでの動作とbtree_gist依存、PG19対応は未確認です。 <https://github.com/xocolatl/periods>
-- sqlite_fdw (sqlite_fdw) — 審査版でPG18/19の上流対応が確定せず、WindowsビルドとSQLite依存の来歴も未検証です。 <https://github.com/pgspider/sqlite_fdw>
-- icu_ext (icu_ext) — 上流v1.11.0にはPG19対応が明記されています。Windowsで使用するICUのライブラリ・データ・通知と互換性は未確認です。 <https://github.com/dverite/icu_ext>
-- pg_hashids (pg_hashids) — 審査した未タグの1.3ソースと上流タグv1.2.1は区別しています。組み込みHashids Cには別のMIT通知があり、対象PGメジャーのWindowsビルドは未確認です。 <https://github.com/iCyberon/pg_hashids>
-- sslutils (sslutils) — ルートのライセンスとCソースの表記が一致しないため、この版のWindowsバイナリは次の構成に収録しません。再配布条件は権利者に確認中です。 <https://github.com/EnterpriseDB/sslutils>
-- file_textarray_fdw (file_textarray_fdw) — PG15～19向けソースのMETA.jsonにはPostgreSQL Licenseとありますが、対象版のライセンス本文が確認できず、上流の回答を待っています。Windows配布物も未検証です。 <https://github.com/adunstan/file_text_array_fdw>
-- PL/.NET (pldotnet) — 公開RCの上流配布はLinux向けで、Windowsパッケージは未提供と明記されています。 <https://github.com/Brick-Abode/pldotnet>
-- TimescaleDB Toolkit (timescaledb_toolkit) — ToolkitのTimescale Licenseは未改変の単体配布と派生物を区別します。想定する独自Windowsビルド・変更・梱包に適用できる条件は確認できていません。 <https://github.com/timescale/timescaledb-toolkit>
-- plpgsql_sec (plpgsql_sec) — CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイトの適用条件とCommunity PostgreSQL互換性を確認できていません。 <https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/>
-- pg_statsinfo（NTT） (pg_statsinfo) — 上流18.0の要件はPG18とRHEL/Rocky Linuxです。Windows向け常駐プロセスとOS統計取得は未検証です。 <https://github.com/ossc-db/pg_statsinfo>
-- DocumentDB (documentdb) — ベンダー現行パッケージはLinux PG17/18向けで、Windowsでの評価手段はDockerです。標準Windows PostgreSQLに追加する独立DLLの依存とABIは未実証です。 <https://github.com/documentdb/documentdb>
-- Citus（Microsoft） (citus) — 公式のCitus 15配布手順はPG19のLinuxパッケージまたはDockerであり、標準Windowsの分散構成は実証できていません。 <https://github.com/citusdata/citus>
-- pg_similarity (pg_similarity) — 公開タグ1.0はPG19ヘッダーでコンパイルできず、未タグの上流HEADでも公式回帰5件中1件が失敗しました。 <https://github.com/eulerto/pg_similarity>
-- pg_mooncake (pg_mooncake) — 公式v0.3はPG18のLinuxコンテナ経路です。Moonlink、pg_duckdbおよびDuckDB用拡張が標準Windows上で連携する原本・ABIを確認できません。 <https://github.com/Mooncake-Labs/pg_mooncake>
-- pgsodium (pgsodium) — v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。 <https://github.com/michelp/pgsodium/blob/v3.1.11/LICENSE>
-- pgvecto.rs（vectors） (vectors) — v0.4.0はLinux・macOS・FreeBSD以外でコンパイルを明示的に拒否し、プロセス間通信もUnixソケットに依存するため、ネイティブWindows非対応です。上流は後継のVectorChordを案内しています。 <https://github.com/tensorchord/pgvecto.rs>
-- pg_net (pg_net) — v0.20.5はLinux、macOS、一部BSD向けのイベント処理のみを実装し、ネイティブWindowsではコンパイルが停止します。 <https://github.com/supabase/pg_net>
+- semver (semver) — Windows/MSVCでの宣言と整数境界の上流修正待ちです。（最終確認日: 2026-12-21） <https://github.com/theory/pg-semver>
+- pg_uuidv7 (pg_uuidv7) — 審査したリリースにはソース配布がありますが、対象PGメジャーのWindows配布物は検証できていません。PG18以降の組み込み関数は拡張機能全体の代替とは限りません。（最終確認日: 2026-12-21） <https://github.com/fboulnois/pg_uuidv7>
+- postgresql-hll (hll) — 審査したソース版は対象にできますが、Windowsでのビルド・集計動作とMurmurHash等の同梱通知を照合していません。（最終確認日: 2026-12-21） <https://github.com/citusdata/postgresql-hll>
+- pg_jsonschema (pg_jsonschema) — 審査した版のpgrx構成にPG19機能がなく、公式成果物のWindows対象範囲も確認できません。（最終確認日: 2026-12-21） <https://github.com/supabase/pg_jsonschema>
+- periods (periods) — 上流のソースタグv1.2.3にはPG18向けLinux検証の記載がありますが、Windowsでの動作とbtree_gist依存、PG19対応は未確認です。（最終確認日: 2026-12-21） <https://github.com/xocolatl/periods>
+- sqlite_fdw (sqlite_fdw) — 審査版でPG18/19の上流対応が確定せず、WindowsビルドとSQLite依存の来歴も未検証です。（最終確認日: 2026-12-21） <https://github.com/pgspider/sqlite_fdw>
+- icu_ext (icu_ext) — 上流v1.11.0にはPG19対応が明記されています。Windowsで使用するICUのライブラリ・データ・通知と互換性は未確認です。（最終確認日: 2026-12-21） <https://github.com/dverite/icu_ext>
+- pg_hashids (pg_hashids) — 審査した未タグの1.3ソースと上流タグv1.2.1は区別しています。組み込みHashids Cには別のMIT通知があり、対象PGメジャーのWindowsビルドは未確認です。（最終確認日: 2026-12-21） <https://github.com/iCyberon/pg_hashids>
+- sslutils (sslutils) — ルートのライセンスとCソースの表記が一致しないため、この版のWindowsバイナリは次の構成に収録しません。再配布条件は権利者に確認中です。（最終確認日: 2026-12-21） <https://github.com/EnterpriseDB/sslutils>
+- file_textarray_fdw (file_textarray_fdw) — PG15～19向けソースのMETA.jsonにはPostgreSQL Licenseとありますが、対象版のライセンス本文が確認できず、上流の回答を待っています。Windows配布物も未検証です。（最終確認日: 2026-12-21） <https://github.com/adunstan/file_text_array_fdw>
+- PL/.NET (pldotnet) — 公開RCの上流配布はLinux向けで、Windowsパッケージは未提供と明記されています。（最終確認日: 2026-12-21） <https://github.com/Brick-Abode/pldotnet>
+- TimescaleDB Toolkit (timescaledb_toolkit) — ToolkitのTimescale Licenseは未改変の単体配布と派生物を区別します。想定する独自Windowsビルド・変更・梱包に適用できる条件は確認できていません。（最終確認日: 2026-12-21） <https://github.com/timescale/timescaledb-toolkit>
+- plpgsql_sec (plpgsql_sec) — CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイトの適用条件とCommunity PostgreSQL互換性を確認できていません。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/>
+- pg_statsinfo（NTT） (pg_statsinfo) — 上流18.0の要件はPG18とRHEL/Rocky Linuxです。Windows向け常駐プロセスとOS統計取得は未検証です。（最終確認日: 2026-12-21） <https://github.com/ossc-db/pg_statsinfo>
+- DocumentDB (documentdb) — ベンダー現行パッケージはLinux PG17/18向けで、Windowsでの評価手段はDockerです。標準Windows PostgreSQLに追加する独立DLLの依存とABIは未実証です。（最終確認日: 2026-12-21） <https://github.com/documentdb/documentdb>
+- Citus（Microsoft） (citus) — 公式のCitus 15配布手順はPG19のLinuxパッケージまたはDockerであり、標準Windowsの分散構成は実証できていません。（最終確認日: 2026-12-21） <https://github.com/citusdata/citus>
+- pg_similarity (pg_similarity) — 公開タグ1.0はPG19ヘッダーでコンパイルできず、未タグの上流HEADでも公式回帰5件中1件が失敗しました。（最終確認日: 2026-12-21） <https://github.com/eulerto/pg_similarity>
+- pg_mooncake (pg_mooncake) — 公式v0.3はPG18のLinuxコンテナ経路です。Moonlink、pg_duckdbおよびDuckDB用拡張が標準Windows上で連携する原本・ABIを確認できません。（最終確認日: 2026-12-21） <https://github.com/Mooncake-Labs/pg_mooncake>
+- pgsodium (pgsodium) — v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。（最終確認日: 2026-12-21） <https://github.com/michelp/pgsodium/blob/v3.1.11/LICENSE>
+- pgvecto.rs（vectors） (vectors) — v0.4.0はLinux・macOS・FreeBSD以外でコンパイルを明示的に拒否し、プロセス間通信もUnixソケットに依存するため、ネイティブWindows非対応です。上流は後継のVectorChordを案内しています。（最終確認日: 2026-12-21） <https://github.com/tensorchord/pgvecto.rs>
+- pg_net (pg_net) — v0.20.5はLinux、macOS、一部BSD向けのイベント処理のみを実装し、ネイティブWindowsではコンパイルが停止します。（最終確認日: 2026-12-21） <https://github.com/supabase/pg_net>
 
 ## 公式配布物の確認対象
 
