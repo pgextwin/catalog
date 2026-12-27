@@ -9,7 +9,7 @@ from pathlib import Path
 
 from compile_feed import canonical, InvalidRegistry
 from materialize_current_registry import (prepare_pending, materialize_current, build_reviewed_candidate,
-                                          PENDING_SCHEMA, PENDING_PATH)
+                                          PENDING_SCHEMA, PENDING_PATH, PRODUCTION_DATA, production_observations)
 from test_inventory_consistency import DATA, PINS, strict_json, verify_baseline, InventoryError
 from test_build_registry_candidate import (sample_central_inventory, DEFAULT_BUILD_REPO_ID,
                                             DEFAULT_CATALOG_REPO_ID, COMMIT)
@@ -23,12 +23,13 @@ class MaterializationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.baseline=strict_json(ROOT/DATA)
         cls.inventory=verify_baseline(cls.baseline)
+        cls.production=strict_json(ROOT/PRODUCTION_DATA)
         cls.review={"build_repository_id":DEFAULT_BUILD_REPO_ID,"catalog_repository_id":DEFAULT_CATALOG_REPO_ID,
             "catalog_commit":COMMIT,"reviewed_by":"fixture-only-reviewer","reviewed_at":"2026-12-21"}
 
     def test_actual_pending_bytes_exact_deterministic(self):
-        one=canonical(prepare_pending(self.baseline))
-        two=canonical(prepare_pending(self.baseline))
+        one=canonical(prepare_pending(self.baseline,self.production))
+        two=canonical(prepare_pending(self.baseline,self.production))
         self.assertEqual(one,two)
         self.assertEqual(one,(ROOT/PENDING_PATH).read_bytes())
         pending=strict_json(ROOT/PENDING_PATH)
@@ -38,7 +39,7 @@ class MaterializationTests(unittest.TestCase):
         self.assertEqual(pending["scope"],{"extensions":63,"slots":296,"noticeSlots":83,"nonIncluded":29})
 
     def test_actual_slots_and_no_invented_asset_metadata(self):
-        p=prepare_pending(self.baseline)
+        p=prepare_pending(self.baseline,self.production)
         rows=[r for pkg in p["packages"] for r in pkg["slots"]]
         self.assertEqual(len(rows),296)
         self.assertEqual({r["slot"] for r in rows},self.inventory[1])
@@ -91,9 +92,34 @@ class MaterializationTests(unittest.TestCase):
         with self.assertRaises(InventoryError):
             build_reviewed_candidate(sample_central_inventory(),None,**(self.review|{"reviewed_by":""}))
 
+    def test_actual_production_observation_distinct_from_release_assets(self):
+        p=prepare_pending(self.baseline,self.production)
+        rows=[r for pkg in p["packages"] for r in pkg["slots"]]
+        observed=[r for r in rows if "productionObservation" in r]
+        self.assertEqual(len(observed),46)
+        self.assertEqual({r["slot"] for r in observed},set(self.production["expectedSlots"]))
+        self.assertEqual(sum(r["productionObservation"]["packageReceipt"] is not None for r in observed),5)
+        self.assertEqual(p["productionObservationSummary"]["releaseAssetsSatisfied"],0)
+        self.assertTrue(all(r["releaseAsset"] is None for r in rows))
+        self.assertFalse(p["registryV1Ready"])
+
+    def test_production_observation_does_not_admit_release_identity(self):
+        for mutate in ("duplicate","missing","bad_sha","wrong_slot","release_field","receipt_head"):
+            bad=copy.deepcopy(self.production)
+            with self.subTest(mutate=mutate):
+                if mutate=="duplicate": bad["records"].append(bad["records"][0])
+                if mutate=="missing": bad["records"].pop()
+                if mutate=="bad_sha": bad["records"][0]["artifact"]["sha256"]="not-sha"
+                if mutate=="wrong_slot": bad["records"][0]["artifact"]["name"]="wrong-pg15-windows-x64"
+                if mutate=="release_field": bad["records"][0]["releaseId"]=123
+                if mutate=="receipt_head":
+                    next(r for r in bad["records"] if r["packageReceipt"])["packageReceipt"]["buildHead"]="0"*40
+                with self.assertRaises(InventoryError):
+                    production_observations(bad,self.inventory[1])
+
     def test_source_pins(self):
         pins=strict_json(ROOT/PINS)["registryMaterializationFiles"]
-        self.assertEqual(set(pins),{GEN,TEST,PENDING_PATH})
+        self.assertEqual(set(pins),{GEN,TEST,PENDING_PATH,PRODUCTION_DATA})
         for p,digest in pins.items():
             self.assertEqual(hashlib.sha256((ROOT/p).read_bytes()).hexdigest(),digest)
 

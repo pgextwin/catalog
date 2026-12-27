@@ -1,0 +1,762 @@
+{
+  "schema": "pgextwin.production-artifact-observation/v1",
+  "source": {
+    "reconciliationPr": 1604,
+    "reconciliationHead": "37b3c07be69aa98bf125da335e79d976af171d07",
+    "repository": "pgextwin/build-clean-candidate"
+  },
+  "expectedSlots": [
+    "ip4r|15",
+    "ip4r|16",
+    "ip4r|17",
+    "ip4r|18",
+    "ip4r|19",
+    "pg_background|15",
+    "pg_background|16",
+    "pg_background|17",
+    "pg_background|18",
+    "pg_background|19",
+    "pg_bulkload|18",
+    "pg_jobmon|15",
+    "pg_jobmon|16",
+    "pg_jobmon|17",
+    "pg_jobmon|18",
+    "pg_jobmon|19",
+    "pgsentinel|15",
+    "pgsentinel|16",
+    "pgsentinel|17",
+    "pgsentinel|18",
+    "pgsentinel|19",
+    "pgtt|15",
+    "pgtt|16",
+    "pgtt|17",
+    "pgtt|18",
+    "pgtt|19",
+    "pguint|15",
+    "pguint|16",
+    "pguint|17",
+    "pguint|18",
+    "pguint|19",
+    "plan_filter|15",
+    "plan_filter|16",
+    "plan_filter|17",
+    "plan_filter|18",
+    "pllua|16",
+    "q3c|15",
+    "q3c|16",
+    "q3c|17",
+    "q3c|18",
+    "q3c|19",
+    "safeupdate|15",
+    "safeupdate|16",
+    "safeupdate|17",
+    "safeupdate|18",
+    "safeupdate|19"
+  ],
+  "records": [
+    {
+      "slot": "ip4r|15",
+      "runId": 52045168621,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17949813787,
+        "name": "ip4r-pg15-windows-x64",
+        "bytes": 71123,
+        "sha256": "4b8697567fe8b26926380576f93d64dac7e0d581917fbaa78e500d3ab80d584b"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "ip4r|16",
+      "runId": 52045168621,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950322589,
+        "name": "ip4r-pg16-windows-x64",
+        "bytes": 69888,
+        "sha256": "a6e950817acff712149084c4507ba8ef074b503aa3d1e23969999fdde988ec00"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "ip4r|17",
+      "runId": 52045168621,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950670662,
+        "name": "ip4r-pg17-windows-x64",
+        "bytes": 69879,
+        "sha256": "d4b87bf38bd12c3f32b984a8dc105ea77b5fe0075515cfe4b7fa12cb6eef1281"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "ip4r|18",
+      "runId": 52045168621,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950012958,
+        "name": "ip4r-pg18-windows-x64",
+        "bytes": 69889,
+        "sha256": "a3ce4950db7e532c405f8eb2603eec03316d13e620bf9d64e839fe987bef873e"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "ip4r|19",
+      "runId": 52045168621,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950556727,
+        "name": "ip4r-pg19-windows-x64",
+        "bytes": 70030,
+        "sha256": "8cc1e2653833a60bab0bc030f1b1792b1bd85f8b50a97308aa6a0fa4d5a9434d"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_background|15",
+      "runId": 52045179358,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17949663913,
+        "name": "pg_background-pg15-windows-x64",
+        "bytes": 62526,
+        "sha256": "cc36c8e1ec504f2926fc7f80a355336bb7001566aeea5346b562ddc5a985acc2"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_background|16",
+      "runId": 52045179358,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950626388,
+        "name": "pg_background-pg16-windows-x64",
+        "bytes": 62540,
+        "sha256": "00e7511bf9042ddb9473836ff5676697dacfb9eb0f88d2d9393812d40fd8b668"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_background|17",
+      "runId": 52045179358,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950436011,
+        "name": "pg_background-pg17-windows-x64",
+        "bytes": 62516,
+        "sha256": "33ab26c34691e60a7e56dc4cd2f597930aecddbab094887b8703ff6ff594fc43"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_background|18",
+      "runId": 52045179358,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950112052,
+        "name": "pg_background-pg18-windows-x64",
+        "bytes": 62539,
+        "sha256": "d853ddcacd659cef38921f38088787cb294051da1794d683acf4713a061e61cb"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_background|19",
+      "runId": 52045179358,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950292690,
+        "name": "pg_background-pg19-windows-x64",
+        "bytes": 62588,
+        "sha256": "93147f1e65057e1d044084ec4cef23550bc36978a3986cf334a1524c8184b97e"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_bulkload|18",
+      "runId": 52045189173,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950855000,
+        "name": "pg_bulkload-pg18-windows-x64",
+        "bytes": 98762,
+        "sha256": "881d67e786440d4f4a8c1315626039c0489d3b63fb9e7989ef3aafcd25bce6fa"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_jobmon|15",
+      "runId": 52044264975,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17948569932,
+        "name": "pg_jobmon-pg15-windows-x64",
+        "bytes": 52141,
+        "sha256": "54d375ebfc83884ed772880354f3a98011af59590ff123e18d001b4ff221a059"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_jobmon|16",
+      "runId": 52044264975,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950035723,
+        "name": "pg_jobmon-pg16-windows-x64",
+        "bytes": 52143,
+        "sha256": "d86f255333a283c275aab51040ef27a1787aee2706df09514399d60c266796b5"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_jobmon|17",
+      "runId": 52044264975,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17949633532,
+        "name": "pg_jobmon-pg17-windows-x64",
+        "bytes": 52143,
+        "sha256": "9298c6383f2dee9da55243690f6c04ffe9b5a74c23f07cfc0d3c3131cf367c6e"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_jobmon|18",
+      "runId": 52044264975,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17949399660,
+        "name": "pg_jobmon-pg18-windows-x64",
+        "bytes": 52147,
+        "sha256": "d9eca611be317601a7aa81806fdf0f377b4ba98304ced017fe591afcd41534e5"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pg_jobmon|19",
+      "runId": 52044264975,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17949950922,
+        "name": "pg_jobmon-pg19-windows-x64",
+        "bytes": 52153,
+        "sha256": "5f9174822ed009cdb5525e421bd89a32f96308db1463908de6251cc7fa729301"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgsentinel|15",
+      "runId": 52046550120,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950602925,
+        "name": "pgsentinel-pg15-windows-x64",
+        "bytes": 25138,
+        "sha256": "ed7fc5a7c61dbfa5b400ce84c9255ae1292a5b1b4556afaeff6c0e3d8634f6c7"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgsentinel|16",
+      "runId": 52046550120,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950797465,
+        "name": "pgsentinel-pg16-windows-x64",
+        "bytes": 25146,
+        "sha256": "3e35b838db23ae2f8ba1de1dea4b4f2bd3f74fe5831bfdfd0614dab20b36f5cc"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgsentinel|17",
+      "runId": 52046550120,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950669722,
+        "name": "pgsentinel-pg17-windows-x64",
+        "bytes": 25118,
+        "sha256": "91fb43d426c67ba862d0a33b1c37d854259b1b67a557acf38b7f88cc5046ee60"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgsentinel|18",
+      "runId": 52046550120,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950838412,
+        "name": "pgsentinel-pg18-windows-x64",
+        "bytes": 25135,
+        "sha256": "6923a7240a58742d378dd746cf11d62980c853347915c562c71b9c997e72e3d4"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgsentinel|19",
+      "runId": 52046550120,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17951460629,
+        "name": "pgsentinel-pg19-windows-x64",
+        "bytes": 25243,
+        "sha256": "b6b5cdb6fa7464e6fc64929698af29a150a1549f9f41cb399094fbda0bd74bd7"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgtt|15",
+      "runId": 52046567057,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950702807,
+        "name": "pgtt-pg15-windows-x64",
+        "bytes": 36007,
+        "sha256": "698ea2340e20ef8b63d1cee9c1ffd164288ab3d9df2bee86d597cf12c3887278"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgtt|16",
+      "runId": 52046567057,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950579825,
+        "name": "pgtt-pg16-windows-x64",
+        "bytes": 36048,
+        "sha256": "4bc546a8242bcf10c8eb23e39ef6ac88adac25012bca81e785b733dc95159451"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgtt|17",
+      "runId": 52046567057,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17951405693,
+        "name": "pgtt-pg17-windows-x64",
+        "bytes": 35901,
+        "sha256": "33bfd290f0a4c0a20377d6157cf9f22e2f2f914576fb8af65671f193e38dbf33"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgtt|18",
+      "runId": 52046567057,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950981407,
+        "name": "pgtt-pg18-windows-x64",
+        "bytes": 35921,
+        "sha256": "1a18e5da8c1e2f8525faf85aafe4d376ac3447fe004cea633d8153db8069e447"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pgtt|19",
+      "runId": 52046567057,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950842421,
+        "name": "pgtt-pg19-windows-x64",
+        "bytes": 36076,
+        "sha256": "b96cbbb528da5fcd446bf090bfb699d7b67da04e9abd0b4b443776bd1d1ac609"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pguint|15",
+      "runId": 52046575384,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950648516,
+        "name": "pguint-pg15-windows-x64",
+        "bytes": 61548,
+        "sha256": "873aa1263de409abb245a49f0368289d631f26fe1d79a30b4af764328d93793c"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pguint|16",
+      "runId": 52046575384,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17951242036,
+        "name": "pguint-pg16-windows-x64",
+        "bytes": 61596,
+        "sha256": "83412004b03044e34f17910052dba7960428e4807ca1d5c3d3c5fedba918edfa"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pguint|17",
+      "runId": 52046575384,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950044702,
+        "name": "pguint-pg17-windows-x64",
+        "bytes": 61627,
+        "sha256": "49d2cdaebcf345d9667965052662e36fae67a6ce4039d08a21c97cfd858e3ee5"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pguint|18",
+      "runId": 52046575384,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950359697,
+        "name": "pguint-pg18-windows-x64",
+        "bytes": 61577,
+        "sha256": "8d4c02b9d425201fb3780ea2c972630209f5ad0af9cfae69d738d92453abb2bf"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pguint|19",
+      "runId": 52046575384,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950648614,
+        "name": "pguint-pg19-windows-x64",
+        "bytes": 61712,
+        "sha256": "6ab80043a562b4f3227862ff2759e27472cd48ccb9339a6ee2ee525d14eb20ff"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "plan_filter|15",
+      "runId": 52046583769,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950508373,
+        "name": "plan_filter-pg15-windows-x64",
+        "bytes": 12322,
+        "sha256": "f85ac667248cd152d9f990892c38c1cffa62727e7935dfe0147a396076e7e8cd"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "plan_filter|16",
+      "runId": 52046583769,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17951550675,
+        "name": "plan_filter-pg16-windows-x64",
+        "bytes": 12322,
+        "sha256": "41659848c69e000ee01a569e2e569f4b6fd5c053f80bb05860ce70a700c1d7a1"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "plan_filter|17",
+      "runId": 52046583769,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17951241746,
+        "name": "plan_filter-pg17-windows-x64",
+        "bytes": 12331,
+        "sha256": "ca7bc68241720deb7f8ef4bb5ddd275bf761b80a152c271a58e2067376c1f57e"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "plan_filter|18",
+      "runId": 52046583769,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950548009,
+        "name": "plan_filter-pg18-windows-x64",
+        "bytes": 12345,
+        "sha256": "ec836c8dd97b84c89084aaa6a68b18c7571114a077d9ec86be0d81545fc316c7"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "pllua|16",
+      "runId": 52046612529,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17951570018,
+        "name": "pllua-pg16-windows-x64",
+        "bytes": 240587,
+        "sha256": "3bae90a360e6c1872c01466fd288d9e9c70663eedbd1e10050cedfe8003c4072"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "q3c|15",
+      "runId": 52078998366,
+      "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17963687954,
+        "name": "q3c-pg15-windows-x64",
+        "bytes": 1529614,
+        "sha256": "b127e8bed761ab44f74a90c1a6664a8613ab6706ac56ab2dbbbc52d4485fc94f"
+      },
+      "packageReceipt": {
+        "kind": "q3c_same_build_join_receipt",
+        "artifactId": 17963962179,
+        "artifactBytes": 844,
+        "artifactSha256": "e9b53404a340931425243a4b6204946071609243b3975c74422fd08155870590",
+        "memberSha256": "e0e8f7e7ed01d5dc1c8120ad1a865d712a00b499bb0fab90248193ba1d966682",
+        "slot": "q3c|15",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "status": "Q3C_SOURCE_AND_DLL_BYTE_JOIN_ONLY_NOT_FORMAL",
+        "finalPackageBytes": 1692916,
+        "finalPackageSha256": "7909c9824d1dc81a4c6e3d811902751418975cbb519b229cfe0ef27d2654eb7b",
+        "formalBindingCount": 0
+      }
+    },
+    {
+      "slot": "q3c|16",
+      "runId": 52079437664,
+      "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17963519307,
+        "name": "q3c-pg16-windows-x64",
+        "bytes": 1529733,
+        "sha256": "adf15dfb1d6b8f5203e404a8fdf671224bd078f1c4c7d770a5f2c98671108938"
+      },
+      "packageReceipt": {
+        "kind": "q3c_same_build_join_receipt",
+        "artifactId": 17963977529,
+        "artifactBytes": 847,
+        "artifactSha256": "8f3b93938f976fdb6e58dbcc6c3b49901fba78a891d1f68b4db33dbc2bc2a4fd",
+        "memberSha256": "7891b9b371c29e15a9f0a457d5b45cee6fe8ef416ad77f5e7977ad206b86bd67",
+        "slot": "q3c|16",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "status": "Q3C_SOURCE_AND_DLL_BYTE_JOIN_ONLY_NOT_FORMAL",
+        "finalPackageBytes": 1693035,
+        "finalPackageSha256": "c632933f9f82164ed0749bab177b1796d69ae02f9286eef05c087d21b20f091a",
+        "formalBindingCount": 0
+      }
+    },
+    {
+      "slot": "q3c|17",
+      "runId": 52079884033,
+      "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17964018837,
+        "name": "q3c-pg17-windows-x64",
+        "bytes": 1529544,
+        "sha256": "42babd6371f51bbe927e71b51d320fc6a19d6392dcbb4acc5e397bc87d4b5709"
+      },
+      "packageReceipt": {
+        "kind": "q3c_same_build_join_receipt",
+        "artifactId": 17964277003,
+        "artifactBytes": 843,
+        "artifactSha256": "06a4f08352993a5f445366d55e8a805c05db4bd4b9daf90b804ca145fe137d9c",
+        "memberSha256": "94f34f0da5b5a9421ec502e32b882672e33b8d1878991cd61f2772864bf76696",
+        "slot": "q3c|17",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "status": "Q3C_SOURCE_AND_DLL_BYTE_JOIN_ONLY_NOT_FORMAL",
+        "finalPackageBytes": 1693040,
+        "finalPackageSha256": "52ad1a8e8b33107fb7b959ee56d73fdd46a50e08b9a443d869b5dfac2982e962",
+        "formalBindingCount": 0
+      }
+    },
+    {
+      "slot": "q3c|18",
+      "runId": 52080420927,
+      "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17964277631,
+        "name": "q3c-pg18-windows-x64",
+        "bytes": 1529906,
+        "sha256": "b39f28bace6a21e98fb95c2681a776722d1b206f5288ef554306e797b037d556"
+      },
+      "packageReceipt": {
+        "kind": "q3c_same_build_join_receipt",
+        "artifactId": 17964970123,
+        "artifactBytes": 845,
+        "artifactSha256": "a6ec8742315310bdfda0ce0eeff801e9daaff5e0ca7913a7939932fabd41a225",
+        "memberSha256": "cd80b1840a7b40d69546f891e503c8e40f5ac1e4eaaf6c682202c7b3a3d1d4c3",
+        "slot": "q3c|18",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "status": "Q3C_SOURCE_AND_DLL_BYTE_JOIN_ONLY_NOT_FORMAL",
+        "finalPackageBytes": 1693063,
+        "finalPackageSha256": "a5ccfae8c473b4a0ef0f70428806ce458b777b9d75ed40f2d775d79623115bd3",
+        "formalBindingCount": 0
+      }
+    },
+    {
+      "slot": "q3c|19",
+      "runId": 52080810054,
+      "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17964995879,
+        "name": "q3c-pg19-windows-x64",
+        "bytes": 1529802,
+        "sha256": "4019f2b194f1bc5b3b71fe5cfe1dec7a5ac87e27ee64316e5107ec5d38397dd4"
+      },
+      "packageReceipt": {
+        "kind": "q3c_same_build_join_receipt",
+        "artifactId": 17964702080,
+        "artifactBytes": 845,
+        "artifactSha256": "415bf2556dd900e510b5d71f7507773aa4c37b2745c18357e489252e47ac3cf4",
+        "memberSha256": "dec5c8a84b1d1e666a1318f1e06e08c8ebdad346971d07c79e1a6b449829d806",
+        "slot": "q3c|19",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "status": "Q3C_SOURCE_AND_DLL_BYTE_JOIN_ONLY_NOT_FORMAL",
+        "finalPackageBytes": 1693405,
+        "finalPackageSha256": "20356f94c94f71177eb3987ae9cb8103595f3dcd863e6b8ec961b919852e02d6",
+        "formalBindingCount": 0
+      }
+    },
+    {
+      "slot": "safeupdate|15",
+      "runId": 52046591845,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950772825,
+        "name": "safeupdate-pg15-windows-x64",
+        "bytes": 8863,
+        "sha256": "5e0c4ddb1f9589b61ce48b64578cd8c3e3c31713c29368c203e681e547f05bcb"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "safeupdate|16",
+      "runId": 52046591845,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950709418,
+        "name": "safeupdate-pg16-windows-x64",
+        "bytes": 8861,
+        "sha256": "fb3ad66071f1e7ae69d3ff908eb667361f78442161fd8422dff274d71133ea16"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "safeupdate|17",
+      "runId": 52046591845,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950887713,
+        "name": "safeupdate-pg17-windows-x64",
+        "bytes": 8855,
+        "sha256": "7df5d9d630859e3ed92c8ac75623a13ff373b8dab297fe5c9a1dc0d129b1cc29"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "safeupdate|18",
+      "runId": 52046591845,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17951146541,
+        "name": "safeupdate-pg18-windows-x64",
+        "bytes": 8856,
+        "sha256": "582399cb8703413bc6f91c5dcd0a7429f442a3aa1d1af31ec152a19c083b1e09"
+      },
+      "packageReceipt": null
+    },
+    {
+      "slot": "safeupdate|19",
+      "runId": 52046591845,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "workflowId": 469331827,
+      "runConclusion": "success",
+      "artifact": {
+        "id": 17950454043,
+        "name": "safeupdate-pg19-windows-x64",
+        "bytes": 8862,
+        "sha256": "219e41d54df945e306067b715cd0019b182bc3cdddb5d3c7cc438a8ff37d9a7b"
+      },
+      "packageReceipt": null
+    }
+  ]
+}

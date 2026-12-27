@@ -102,9 +102,10 @@
     "tools/registry-v1/inventory-review-baseline.json": "bb8fffca4efb7241e96181f8701e6348aadea23fd59e7799e28bb2c509e6714b"
   },
   "registryMaterializationFiles": {
-    "tools/registry-v1/materialize_current_registry.py": "e70eb441c81759e70c6bc4259f743607761f133c4cd735a59108d3b043b41ad2",
-    "tools/registry-v1/test_materialize_current_registry.py": "b0041125aba64670631ff5d4fbcbda5f068965e0f054c9ba16ce86bdedacebd2",
-    "registry/current.pending.json": "95252966cbc4f6ffb0d9acbf44d1ac365ae1a57a9f4a6a3c6727965510a84705"
+    "tools/registry-v1/materialize_current_registry.py": "9dac7c78f7e7589dc98c4741692e49ac275ec0a7dc757d9940d5d2cd35a2c11d",
+    "tools/registry-v1/test_materialize_current_registry.py": "d4948385b5b9d46359e576aac13f05e881fdba8c8c28903a0ef5d6f7b7fd3ffb",
+    "tools/registry-v1/production-evidence-46.json": "246a94be98587c8b17ae19f8eae64b677d40023d765b188a8c6f44186e8757e5",
+    "registry/current.pending.json": "bfdb02aafa9cb2c705cbe9898b909f343be6c0040a1e90d9e39746ac15903375"
   },
   "signedFeedConnectionFixtureFiles": {
     "tools/cli-fixture/signed-feed-connection/feed_signature_verifier.py": "f2752e7b5aa0a9fde8c6337e0b2ea8c0e80d6f647588f373f970cf0073bed761",
