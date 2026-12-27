@@ -96,5 +96,9 @@
     "head": "753c676fa201deba6952af174edd97f1ada66f86",
     "sha256": "9e7a13f984bcfa2c4b8d3c5edaa4d8184acc5f43aab418b9cc85f06cb26ef574",
     "bytes": 114283
+  },
+  "inventoryVerificationFiles": {
+    "tools/registry-v1/test_inventory_consistency.py": "f766749bf9b636f426b4417284fe4ec30d39057aa61efbb9a69ee69d2e36968a",
+    "tools/registry-v1/inventory-review-baseline.json": "bb8fffca4efb7241e96181f8701e6348aadea23fd59e7799e28bb2c509e6714b"
   }
 }
