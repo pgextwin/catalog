@@ -11,6 +11,7 @@ $receipt = [ordered]@{
     architecture = $env:RUNNER_ARCH; sdkVersion = $null
     sourceCheck = $null; dependencySource = 'https://api.nuget.org/v3/index.json'
     transitiveVersionsPreLocked = $false; modes = @(); scratchCleanup = $false
+    scratchCleanupDiagnostic = $null
     realPgApply = $false; realProductionFeedVerified = $false
     realProductionRegistryOrAssetFetched = $false
     realSignature = $false; formalBindingCount = 0
@@ -109,6 +110,94 @@ function Test-FixtureSource([string] $Source, $Manifest) {
     }
 }
 
+
+# Fail-closed cleanup observation: only fixed labels and bounded numeric codes.
+# Never serialize an ErrorRecord, exception message, filesystem path or PID.
+function Get-ScratchBucket([string] $Relative) {
+    if ($Relative -eq '.') { return 'ROOT' }
+    if ([IO.Path]::IsPathRooted($Relative)) { return 'UNBOUND' }
+    $parts = @($Relative -split '[\\/]')
+    if ($parts.Count -eq 0 -or $parts[0] -in @('', '..')) { return 'UNBOUND' }
+    $scope = switch ($parts[0]) {
+        'source.zip' { 'SOURCE_ARCHIVE' }
+        'source-0' { 'SOURCE_0' }
+        'source-1' { 'SOURCE_1' }
+        'home-0' { 'HOME_0' }
+        'home-1' { 'HOME_1' }
+        default { 'OTHER' }
+    }
+    if ($scope -in @('SOURCE_0','SOURCE_1')) {
+        if ($parts -contains 'bin') { return ($scope + '_BIN') }
+        if ($parts -contains 'obj') { return ($scope + '_OBJ') }
+    }
+    if ($scope -in @('HOME_0','HOME_1') -and $parts.Count -gt 1) {
+        switch -Regex ($parts[1]) {
+            '^packages$' { return ($scope + '_NUGET_PACKAGES') }
+            '^nuget-http$' { return ($scope + '_NUGET_HTTP') }
+            '^nuget-plugins$' { return ($scope + '_NUGET_PLUGINS') }
+            '^\.dotnet$' { return ($scope + '_DOTNET') }
+            '^pgextwin-' { return ($scope + '_FIXTURE_TEMP') }
+        }
+    }
+    return $scope
+}
+
+function Get-ScratchCleanupDiagnostic([string] $Root, [System.Management.Automation.ErrorRecord] $Failure) {
+    $result = [ordered]@{errorKind='OTHER'; win32Code=$null
+        targetBucket='UNKNOWN'; targetKind='UNKNOWN'; targetExtension='OTHER'
+        remainingTopLevel=@(); remainingScan='UNKNOWN'}
+    $e = $Failure.Exception
+    for ($depth = 0; $e -and $depth -lt 4; $depth++) {
+        if ($e -is [ComponentModel.Win32Exception]) {
+            $result.errorKind = 'WIN32'
+            if ($e.NativeErrorCode -ge 0 -and $e.NativeErrorCode -le 65535) {
+                $result.win32Code = [int]$e.NativeErrorCode
+            }
+            break
+        }
+        if ($e -is [UnauthorizedAccessException]) { $result.errorKind = 'ACCESS' }
+        elseif ($e -is [IO.IOException] -and $result.errorKind -eq 'OTHER') { $result.errorKind = 'IO' }
+        if (($e.HResult -band 0x1fff0000) -eq 0x00070000) {
+            $result.win32Code = [int]($e.HResult -band 0xffff)
+            break
+        }
+        $e = $e.InnerException
+    }
+    try {
+        $target = $Failure.TargetObject
+        $path = if ($target -is [IO.FileSystemInfo]) { $target.FullName }
+                elseif ($target -is [string]) { $target }
+                else { '' }
+        if ($path -and [IO.Path]::IsPathFullyQualified($path)) {
+            $relative = [IO.Path]::GetRelativePath([IO.Path]::GetFullPath($Root), [IO.Path]::GetFullPath($path))
+            $result.targetBucket = Get-ScratchBucket $relative
+            if ($result.targetBucket -ne 'UNBOUND') {
+                $result.targetKind = if ($target -is [IO.DirectoryInfo]) { 'DIRECTORY' }
+                                     elseif ($target -is [IO.FileInfo]) { 'FILE' }
+                                     else { 'PATH' }
+                $ext = [IO.Path]::GetExtension($path).ToLowerInvariant()
+                if ($ext -in @('.dll','.exe','.pdb','.json','.zip','.cache','.lock','.tmp')) {
+                    $result.targetExtension = $ext.Substring(1).ToUpperInvariant()
+                }
+            }
+        }
+    } catch { $result.targetBucket = 'UNKNOWN'; $result.targetKind = 'UNKNOWN'; $result.targetExtension = 'OTHER' }
+    try {
+        if (Test-Path -LiteralPath $Root) {
+            $rootItem = Get-Item -LiteralPath $Root -Force -ErrorAction Stop
+            if (($rootItem.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {
+                $result.remainingScan = 'REPARSE'
+            } else {
+                # Inspect only immediate names beneath the created scratch, never recurse.
+                $result.remainingTopLevel = @(Get-ChildItem -LiteralPath $Root -Force -ErrorAction Stop |
+                    ForEach-Object { Get-ScratchBucket $_.Name } | Sort-Object -Unique)
+                $result.remainingScan = 'OK'
+            }
+        } else { $result.remainingScan = 'ABSENT' }
+    } catch { $result.remainingScan = 'UNREADABLE'; $result.remainingTopLevel = @() }
+    return $result
+}
+
 function Invoke-ContractMode([string] $Mode, [string] $Source, [string] $HomeDir, [string] $Dotnet) {
     $row = [ordered]@{
         installPlan=($Mode -eq 'true'); status='not_started'; phase='restore'
@@ -125,7 +214,9 @@ function Invoke-ContractMode([string] $Mode, [string] $Source, [string] $HomeDir
         $properties = @("-p:EnablePgExtWinInstallPlan=$Mode",'-p:InstallApprovalWorkflow=',
             '-p:InstallBuildWorkflow=','-p:InstallSequenceFloor=',
             '-p:OfflineTrustRootPath=','-p:OfflineTrustRootSha256=','-p:UseAppHost=true')
-        $restore = Invoke-Isolated $Dotnet (@('restore',$project,'--configfile',$config,
+        # The isolated fixture has no reason to keep compiler/MSBuild servers
+        # alive beyond either command. Do not stop unrelated runner processes.
+        $restore = Invoke-Isolated $Dotnet (@('restore',$project,'--disable-build-servers','--configfile',$config,
             '--source','https://api.nuget.org/v3/index.json','--packages',(Join-Path $HomeDir 'packages')) + $properties) $Source $HomeDir 300
         $row.restoreExitCode = $restore.exit; $row.timedOut = $restore.timedOut
         $row.diagnosticCodes = @(Diagnostic-Codes $restore)
@@ -133,7 +224,7 @@ function Invoke-ContractMode([string] $Mode, [string] $Source, [string] $HomeDir
         $row.phase = 'dependency_graph'
         $row.dependencyGraph = @(Get-ResolvedPackages $Source)
         $row.phase = 'build'
-        $build = Invoke-Isolated $Dotnet (@('build',$project,'--configuration','Release','--no-restore') + $properties) $Source $HomeDir 240
+        $build = Invoke-Isolated $Dotnet (@('build',$project,'--disable-build-servers','--configuration','Release','--no-restore') + $properties) $Source $HomeDir 240
         $row.buildExitCode = $build.exit; $row.timedOut = $build.timedOut
         $row.diagnosticCodes = @(Diagnostic-Codes $build)
         if ($build.exit -ne 0) { throw 'Build failed.' }
@@ -252,9 +343,18 @@ try {
         try {
             Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction Stop
             $receipt.scratchCleanup = -not (Test-Path -LiteralPath $scratch)
-        } catch { $receipt.scratchCleanup = $false }
+        } catch {
+            $receipt.scratchCleanup = $false
+            try { $receipt.scratchCleanupDiagnostic = Get-ScratchCleanupDiagnostic $scratch $_ }
+            catch { $receipt.scratchCleanupDiagnostic = [ordered]@{errorKind='UNKNOWN'; win32Code=$null
+                targetBucket='UNKNOWN'; targetKind='UNKNOWN'; targetExtension='OTHER'
+                remainingTopLevel=@(); remainingScan='UNKNOWN'} }
+        }
     }
-    if (-not $receipt.scratchCleanup) { $ok = $false }
+    if (-not $receipt.scratchCleanup) {
+        $ok = $false
+        if ($receipt.phase -eq 'complete') { $receipt.phase = 'scratch_cleanup' }
+    }
     $receipt.status = if ($ok) { 'pass' } else { 'fail' }
     $receipt | ConvertTo-Json -Depth 16 | Set-Content -LiteralPath $receiptPath -Encoding utf8NoBOM
 }
