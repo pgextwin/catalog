@@ -45,7 +45,8 @@ internal static partial class V1Program
                 throw new V1Error(5,"install_asset_too_large","Asset exceeds the first install manifest profile.");
             var bytes=await InstallCandidate.ReadFileBounded(assetPath,checked((int)item.Bytes),token);
             var grant=await InstallTrust.VerifyAsync(request.ProofDirectory,catalog,item,bytes,DateTimeOffset.UtcNow,token);
-            var plan=InstallCandidate.BuildPlan(bytes,item,grant);
+            var verified=VerifiedWindowsApplyInput.Prepare(target,item,grant,bytes);
+            var plan=verified.Files;
             if(request.Json)
                 Print(InstallPlanResult.Encode(target.Major, target.Architecture, item.Name, item.Version,
                     item.PackagingRevision, item.Sha256, catalog.Sha256,
@@ -61,5 +62,25 @@ internal static partial class V1Program
                 Directory.Delete(temporary,recursive:true);
             }
         }
+    }
+}
+
+// The existing signed-plan path hands one typed, verified input to a future protected
+// Windows backend. No scratch writer is linked into the executable, and --apply
+// remains unavailable until the already-defined NTFS adapter/Windows acceptance.
+internal sealed class VerifiedWindowsApplyInput
+{
+    internal TargetIdentity Target { get; }
+    internal InstallGrant Grant { get; }
+    internal InstallFile[] Files { get; }
+    private VerifiedWindowsApplyInput(TargetIdentity target, InstallGrant grant, InstallFile[] files)
+        => (Target, Grant, Files) = (target, grant, files);
+
+    // Called only after InstallTrust.VerifyAsync in the CLI. This method writes nothing.
+    internal static VerifiedWindowsApplyInput Prepare(TargetIdentity target, V1Item item, InstallGrant grant, byte[] original)
+    {
+        if (item.PgMajor != target.Major || item.Architecture != target.Architecture)
+            throw new InvalidDataException("Verified install plan does not match the identified PostgreSQL target.");
+        return new(target, grant, InstallCandidate.BuildPlan(original, item, grant));
     }
 }

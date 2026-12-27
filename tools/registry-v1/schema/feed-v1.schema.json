@@ -278,6 +278,39 @@
                 }
               }
             }
+          },
+          "parity": {
+            "enum": [
+              "upstream",
+              "noted",
+              "custom-port",
+              "limited"
+            ]
+          },
+          "sourcePatch": {
+            "enum": [
+              "none",
+              "build_compat",
+              "runtime_patch",
+              "custom_port"
+            ]
+          },
+          "parityReasons": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 8,
+            "items": {
+              "enum": [
+                "os_behavior",
+                "edition_scope",
+                "build_option",
+                "package_scope",
+                "external_dependency",
+                "runtime_patch_unverified",
+                "custom_port",
+                "feature_limited"
+              ]
+            }
           }
         },
         "required": [
@@ -353,6 +386,55 @@
                 },
                 "zipProfile": {
                   "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "anyOf": [
+                {
+                  "required": [
+                    "parity"
+                  ]
+                },
+                {
+                  "required": [
+                    "sourcePatch"
+                  ]
+                },
+                {
+                  "required": [
+                    "parityReasons"
+                  ]
+                }
+              ]
+            },
+            "then": {
+              "required": [
+                "parity",
+                "sourcePatch",
+                "parityReasons"
+              ],
+              "if": {
+                "properties": {
+                  "parity": {
+                    "const": "upstream"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "parityReasons": {
+                    "maxItems": 0
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "parityReasons": {
+                    "minItems": 1
+                  }
                 }
               }
             }

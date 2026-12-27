@@ -211,7 +211,19 @@ def compile_feed(registry, *, catalog_commit, catalog_repository_id, build_repos
                    f"{name}: one asset per PG/architecture slot required")
             seen_slots = set()
             for a in assets:
-                strict(a, "pgMajor architecture assetKind aliases releaseTag assetName downloadUrl sha256 bytes zipProfile repositoryId releaseId assetId")
+                axes = {"parity", "sourcePatch", "parityReasons"}
+                has_axes = isinstance(a, dict) and bool(axes & set(a))
+                strict(a, "pgMajor architecture assetKind aliases releaseTag assetName downloadUrl sha256 bytes zipProfile repositoryId releaseId assetId" +
+                       (" parity sourcePatch parityReasons" if has_axes else ""))
+                if has_axes:
+                    demand(a["parity"] in ("upstream", "noted", "custom-port", "limited") and
+                           a["sourcePatch"] in ("none", "build_compat", "runtime_patch", "custom_port") and
+                           isinstance(a["parityReasons"], list) and len(a["parityReasons"]) <= 8 and
+                           all(isinstance(x, str) and x in ("os_behavior", "edition_scope", "build_option", "package_scope",
+                               "external_dependency", "runtime_patch_unverified", "custom_port", "feature_limited") for x in a["parityReasons"]) and
+                           len(set(a["parityReasons"])) == len(a["parityReasons"]) and
+                           (a["parity"] == "upstream") == (len(a["parityReasons"]) == 0),
+                           f"{name}: invalid explicit signed compatibility axes")
                 pg, arch, kind = a["pgMajor"], a["architecture"], a["assetKind"]
                 demand((pg is None or major(pg)) and pg in majors and arch in ARCHITECTURES and
                        (pg, arch) not in seen_slots and (origin == "standalone" or (arch == "x64" and kind == "zip")),

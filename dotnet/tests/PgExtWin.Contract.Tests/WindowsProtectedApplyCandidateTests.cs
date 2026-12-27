@@ -1,0 +1,93 @@
+#if PGEXTWIN_INSTALL_PLAN
+using System.Text;
+using PgExtWin.Cli;
+using PgExtWin.Core;
+
+internal static class WindowsProtectedApplyCandidateTests
+{
+    internal static void Run(Action<bool,string> check)
+    {
+        var next = new string('b',64); var old = new string('a',64);
+        check(ProtectedApplyDecision.Decide("vector",next,null,null,null,false)==ProtectedApplyDecision.Change.Create,
+            "protected candidate new file");
+        check(ProtectedApplyDecision.Decide("vector",old,old,"vector",old,false)==ProtectedApplyDecision.Change.NoOp,
+            "protected candidate same exact bytes no-op");
+        check(ProtectedApplyDecision.Decide("vector",next,old,"vector",old,true)==ProtectedApplyDecision.Change.Replace,
+            "protected candidate explicit owned replacement");
+        Reject(()=>ProtectedApplyDecision.Decide("vector",next,old,null,null,true),check,"unowned replacement denied");
+        Reject(()=>ProtectedApplyDecision.Decide("vector",next,old,"other",old,true),check,"other owner's file denied");
+        Reject(()=>ProtectedApplyDecision.Decide("vector",next,old,"vector",next,true),check,"changed owned file denied");
+        Reject(()=>ProtectedApplyDecision.Decide("vector",next,old,"vector",old,false),check,"implicit replacement denied");
+        if (!OperatingSystem.IsWindows())
+        {
+            Console.WriteLine("SKIP: native Windows handle/ACL/rollback fixture (not Windows).");
+            return;
+        }
+        RunWindows(check);
+    }
+    private static void Reject(Action f,Action<bool,string> check,string name)
+    {
+        try { f(); } catch (InvalidDataException) { check(true,name); return; }
+        check(false,name);
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RunWindows(Action<bool,string> check)
+    {
+        var header=WindowsProtectedApplyCandidate.RenameBuffer(new IntPtr(1),"fixture.sql");
+        check(BitConverter.ToUInt32(header,0)==0,"native rename never uses replace flag");
+        Reject(()=>WindowsProtectedApplyCandidate.RenameBuffer(new IntPtr(1),"../bad.sql"),check,"relative path refused");
+        Reject(()=>WindowsProtectedApplyCandidate.RenameBuffer(new IntPtr(1),"x.sql:ads"),check,"alternate stream name refused");
+        var root=Directory.CreateTempSubdirectory("pgextwin-win32-apply-fixture-").FullName;
+        var oldPath=Path.Combine(root,"old.sql"); var newPath=Path.Combine(root,"new.sql");
+        var old=Encoding.UTF8.GetBytes("old fixture"); var next=Encoding.UTF8.GetBytes("new fixture");
+        File.WriteAllBytes(oldPath,old);
+        var oh=StrictJson.Sha256(old); var nh=StrictJson.Sha256(next);
+        try
+        {
+            using(var native=new WindowsProtectedApplyCandidate())
+            {
+                var parent=native.PinDirectory(root);
+                var before=native.PinFile(oldPath)!; var staged=native.CreateFixtureStaged(parent,"new.sql",next,nh);
+                var first=before.Id; var second=staged.Id; var acl=before.OwnerDacl;
+                check(WindowsProtectedApplyCandidate.Hash(before)==oh && WindowsProtectedApplyCandidate.Hash(staged)==nh,
+                    "native held handles exact initial hashes");
+                bool interrupted=false;
+                try { native.SwapFixtureOnly(before,staged,parent,"backup.sql",oh,nh,()=>throw new IOException("fixture interruption")); }
+                catch(IOException e) when(e.Message=="fixture interruption") { interrupted=true; }
+                check(interrupted && before.Path==oldPath && staged.Path==newPath && before.Id==first && staged.Id==second &&
+                    WindowsProtectedApplyCandidate.Hash(before)==oh && WindowsProtectedApplyCandidate.Hash(staged)==nh &&
+                    before.OwnerDacl==acl && staged.OwnerDacl==acl,"native rollback restores original names, bytes, held IDs and ACL");
+                native.SwapFixtureOnly(before,staged,parent,"backup.sql",oh,nh);
+                check(staged.Path==oldPath && before.Path==Path.Combine(root,"backup.sql") &&
+                    staged.Id==second && before.Id==first && staged.OwnerDacl==acl &&
+                    WindowsProtectedApplyCandidate.Hash(staged)==nh && WindowsProtectedApplyCandidate.Hash(before)==oh,
+                    "native handle rename readback and original backup retained");
+                // Explicit fixture rollback uses the original held IDs, no delete or overwrite.
+                native.RenameHeld(staged,parent,"new.sql"); native.RenameHeld(before,parent,"old.sql");
+                check(WindowsProtectedApplyCandidate.Hash(before)==oh && WindowsProtectedApplyCandidate.Hash(staged)==nh,
+                    "native manual rollback exact file bytes");
+            }
+            check(File.ReadAllBytes(oldPath).SequenceEqual(old) && File.ReadAllBytes(newPath).SequenceEqual(next),
+                "independent fixture readback after handles close");
+            var link=Path.Combine(root,"alias.sql");
+            if (!CreateHardLinkW(link,oldPath,IntPtr.Zero))
+                throw new System.ComponentModel.Win32Exception(System.Runtime.InteropServices.Marshal.GetLastWin32Error());
+            using(var native=new WindowsProtectedApplyCandidate())
+                Reject(()=>native.PinFile(oldPath),check,"hardlink native handle denied");
+            // A private synthetic fixture only. The stream name is never a valid install path.
+            try { File.WriteAllText(newPath+":fixture","stream"); }
+            catch(Exception e) when(e is IOException or NotSupportedException or ArgumentException)
+            { Console.WriteLine("SKIP: fixture stream creation unavailable."); return; }
+            using(var native=new WindowsProtectedApplyCandidate())
+                Reject(()=>native.PinFile(newPath),check,"additional NTFS data stream denied");
+        }
+        finally { Directory.Delete(root,recursive:true); }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode,
+        ExactSpelling=true, SetLastError=true)]
+    [return:System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool CreateHardLinkW(string newName,string existing,IntPtr reserved);
+}
+#endif

@@ -1,0 +1,207 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using PgExtWin.Cli;
+using PgExtWin.Releases;
+
+// TEST ONLY post-authenticated component fixture. The separate Python #1446
+// bridge tests actual synthetic cryptography. This manually constructed typed
+// Catalog is NOT authenticated and must never enter the production fetch or
+// verification route; the actual V1Feed explicitly rejects its fixture marker.
+// Every HTTP request here is answered by a closed in-memory handler, not a server.
+internal static class FixtureListDownloadVerifyCandidateTests
+{
+    private const long FixtureCatalogId = 101;
+    private const long FixtureBuildId = 102;
+    private static string Digest(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+    private static byte[] Zip(string asset)
+    {
+        using var memory = new MemoryStream();
+        using (var archive = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = archive.CreateEntry("FIXTURE-ONLY.txt", CompressionLevel.NoCompression);
+            using var f = entry.Open();
+            f.Write(Encoding.UTF8.GetBytes("TEST ONLY " + asset));
+        }
+        return memory.ToArray();
+    }
+
+    private sealed class FixtureTransport(IReadOnlyDictionary<string, byte[]> payloads) : HttpMessageHandler
+    {
+        internal List<string> Requests { get; } = [];
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var uri = request.RequestUri?.AbsoluteUri ?? throw new InvalidDataException("Fixture URI missing");
+            Requests.Add(uri);
+            if (request.Method != HttpMethod.Get || !payloads.TryGetValue(uri, out var bytes))
+                throw new InvalidDataException("Unexpected fixture request; no live transport");
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
+            return Task.FromResult(response);
+        }
+    }
+
+    private static (V1Catalog Catalog, Dictionary<string, byte[]> Assets) CreateFixture()
+    {
+        var assets = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var rows = new List<V1Item>();
+        void Add(string name, string origin, int? pg, string version, long? repoId, long? releaseId, long? assetId, string? repo, string host)
+        {
+            var suffix = pg is int major
+                ? "-pg" + major.ToString(CultureInfo.InvariantCulture) + "-windows-x64.zip"
+                : "-windows.zip";
+            var asset = name + "-v" + version + suffix;
+            var tag = origin == "central" ? name + "/v" + version + "-windows.1" : "v" + version;
+            var url = repo is null
+                ? "https://" + host + "/windows/" + version + "/" + asset
+                : "https://github.com/" + repo + "/releases/download/" + tag + "/" + asset;
+            var bytes = Zip(asset);
+            assets.Add(url, bytes);
+            rows.Add(new V1Item(name, "TEST ONLY " + name, "Synthetic fixture", origin == "standalone" ? "tools" : "extensions",
+                origin, pg, "x64", "zip", "fixture-provider", [], version, 1, tag, asset, bytes.LongLength,
+                Digest(bytes), url, "PostgreSQL", "standard", repo, repoId, releaseId, assetId));
+        }
+        foreach (var maj in new[] { 15, 16, 17, 18 })
+            Add("route_example", "external", maj, "2.2", null, null, null, null, "repository.cybertec.at");
+        Add("route_example", "central", 19, "2.3", FixtureBuildId, 13, 69, "pgextwin/build", "github.com");
+        Add("tool_example", "standalone", null, "1.0", 103, 14, 50, "example/tools", "github.com");
+        var commit = new string('a', 40);
+        // Deliberately invalid on the production V1Feed; never save as a real
+        // Catalog envelope or use as success evidence for actual pgextwin verify.
+        var marker = Encoding.UTF8.GetBytes("""{"fixtureOnly":"NOT AN AUTHENTICATED CATALOG"}""");
+        var catalog = new V1Catalog(commit, "catalog-feed-" + commit, Digest(marker), [15,16,17,18,19],
+            rows.ToArray(), marker);
+        return (catalog, assets);
+    }
+
+    private static async Task<string> StageFixtureAsync(string parent, string name, V1Catalog catalog,
+        V1Item[] rows, FixtureTransport handler, string? requested, Action<bool,string> check)
+    {
+        using var transaction = new AtomicOriginalBatchDirectory(parent, name);
+        using var downloader = new PinnedBrowserDownloader(FixtureBuildId, handler);
+        var stage = transaction.StageDirectory;
+        foreach (var row in rows)
+        {
+            var folder = Path.Combine(stage, row.Slot, row.Architecture, row.Name);
+            AtomicStageGuard.CreateOwnerOnlySubdirectory(stage, folder);
+            var got = await downloader.DownloadAsync(row.Pin(catalog.Commit), folder, CancellationToken.None);
+            check(got.Sha256 == row.Sha256 && got.Size == row.Bytes &&
+                  got.RepositoryId == (row.RepositoryId ?? 0) && got.ReleaseId == (row.ReleaseId ?? 0) &&
+                  got.AssetId == (row.AssetId ?? 0) && got.VerificationLevel == "INTEGRITY_ONLY",
+                  "fixture actual downloader receipt matches exact typed pin");
+            check(Path.GetFullPath(got.FilePath) == Path.GetFullPath(Path.Combine(folder, row.AssetName)),
+                  "fixture actual downloader canonical output");
+            HttpsPinVerifier.VerifyBytes(File.ReadAllBytes(got.FilePath), row.Bytes, row.Sha256, row.AssetName, row.ZipProfile);
+        }
+        File.WriteAllBytes(Path.Combine(stage,V1Feed.EnvelopeFile),catalog.Envelope);
+        File.WriteAllBytes(Path.Combine(stage,"DOWNLOAD-INFO.json"),V1Program.WriteReceipt(catalog, rows, requested));
+        return transaction.Commit();
+    }
+
+    private static V1Item[] CheckSavedFixtureComponents(string dir,V1Catalog catalog,Action<bool,string> check)
+    {
+        check(File.ReadAllBytes(Path.Combine(dir,V1Feed.EnvelopeFile)).SequenceEqual(catalog.Envelope),
+              "fixture marker raw bytes preserved; not authenticated");
+        using var receipt = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,"DOWNLOAD-INFO.json")));
+        var root = receipt.RootElement;
+        check(root.GetProperty("schemaVersion").GetString() == "pgextwin.download.receipt/v1" &&
+              root.GetProperty("catalogCommit").GetString() == catalog.Commit &&
+              root.GetProperty("catalogSha256").GetString() == catalog.Sha256 &&
+              root.GetProperty("verificationLevel").GetString() == "INTEGRITY_ONLY" &&
+              !root.GetProperty("artifactSignatureVerified").GetBoolean() &&
+              !root.GetProperty("executionAuthorized").GetBoolean() &&
+              !root.GetProperty("publicationAuthorized").GetBoolean() &&
+              !root.GetProperty("installAuthorized").GetBoolean(),
+              "actual receipt serialization retains integrity-only authorities off in the fixture");
+        var expected = catalog.Items.ToDictionary(x => x.RelativePath, StringComparer.Ordinal);
+        var manifest = new HashSet<string>(StringComparer.Ordinal) { "DOWNLOAD-INFO.json", V1Feed.EnvelopeFile };
+        var rows = new List<V1Item>();
+        foreach (var raw in root.GetProperty("packages").EnumerateArray())
+        {
+            var relative = raw.GetProperty("relativePath").GetString()!;
+            var pinned = V1Program.FindReceiptAsset(relative,expected,manifest);
+            V1Program.VerifyReceiptRow(raw,pinned);
+            var path = Path.Combine(dir,pinned.Slot,pinned.Architecture,pinned.Name,pinned.AssetName);
+            check((File.GetAttributes(path) & FileAttributes.ReparsePoint) == 0,"fixture actual saved ZIP is not a link");
+            HttpsPinVerifier.VerifyBytes(File.ReadAllBytes(path),pinned.Bytes,pinned.Sha256,pinned.AssetName,pinned.ZipProfile);
+            rows.Add(pinned);
+        }
+        check(root.GetProperty("assetCount").GetInt32()==rows.Count,
+              "fixture actual receipt item count");
+        var files = Directory.EnumerateFiles(dir,"*",SearchOption.AllDirectories)
+             .Select(path=>Path.GetRelativePath(dir,path).Replace(Path.DirectorySeparatorChar,'/')).ToHashSet(StringComparer.Ordinal);
+        check(files.SetEquals(manifest),"fixture actual saved batch contains exactly receipt, marker and original files");
+        return rows.ToArray();
+    }
+
+    private static void Denies(Action body, string name, Action<bool,string> check)
+    {
+        try { body(); }
+        catch (InvalidDataException) { check(true,name);return; }
+        catch (IOException) { check(true,name);return; }
+        check(false,name);
+    }
+
+    public static async Task RunAsync(Action<bool,string> check)
+    {
+        var (catalog,assets)=CreateFixture();
+        V1Feed.CheckCanonicalMappings(catalog.Items);
+        var selected=V1Program.Choose(V1Program.Parse(["download","route_example","--pg","19"]),catalog);
+        check(selected.Length==1 && selected[0].Origin=="central","actual parser/selector fixture single PG19");
+        var filtered=V1Program.Choose(V1Program.Parse(["list","--pg","18","--origin","external"]),catalog);
+        check(filtered.Length==1 && filtered[0].Origin=="external","actual parser/selector fixture list PG18 external");
+        var all=V1Program.Choose(V1Program.Parse(["download","--all","--pg","all","--arch","all","--origin","all"]),catalog);
+        check(all.Length==6,"actual parser/selector fixture explicit bulk");
+        var deniedMarker=false;
+        try { _ = await V1Feed.VerifyEnvelopeAsync(catalog.Envelope,(FixtureCatalogId, FixtureBuildId),CancellationToken.None,offline:true); }
+        catch (InvalidDataException) { deniedMarker=true; }
+        catch (V1Error e) when (e.Exit==5) { deniedMarker=true; }
+        check(deniedMarker,"production verifier must refuse the fixture-only marker; no bypass");
+        var parent=Directory.CreateTempSubdirectory("pgextwin-ldv-contract-fixture-").FullName;
+        try
+        {
+            var singleHandler=new FixtureTransport(assets);
+            var dir=await StageFixtureAsync(parent,"single",catalog,selected,singleHandler,"route_example",check);
+            check(singleHandler.Requests.SequenceEqual([selected[0].DownloadUrl]),"actual downloader fixture single exact URL only");
+            var verified=CheckSavedFixtureComponents(dir,catalog,check);
+            check(verified.SequenceEqual(selected),"actual receipt/byte components agree with fixture selection");
+            // Actual public verify would still deny the synthetic marker, so
+            // the test never labels this as authenticated production CLI output.
+            var allHandler=new FixtureTransport(assets);
+            var batch=await StageFixtureAsync(parent,"bulk",catalog,all,allHandler,null,check);
+            check(allHandler.Requests.SequenceEqual(all.Select(r=>r.DownloadUrl)),"actual downloader fixture all selected URLs only");
+            check(CheckSavedFixtureComponents(batch,catalog,check).SequenceEqual(all),"actual receipt/byte component bulk fixture six");
+            using var receipt=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,"DOWNLOAD-INFO.json")));
+            var changed=JsonNode.Parse(receipt.RootElement.GetProperty("packages")[0].GetRawText())!;
+            changed["assetId"]=999;
+            using var altered=JsonDocument.Parse(changed.ToJsonString());
+            Denies(()=>V1Program.VerifyReceiptRow(altered.RootElement,selected[0]),"actual receipt row rejects altered asset ID",check);
+            var expected=all.ToDictionary(x=>x.RelativePath,StringComparer.Ordinal);
+            var seen=new HashSet<string>(StringComparer.Ordinal);
+            _=V1Program.FindReceiptAsset(selected[0].RelativePath,expected,seen);
+            Denies(()=>V1Program.FindReceiptAsset(selected[0].RelativePath,expected,seen),"actual receipt rejects duplicate fixture relative path",check);
+            Denies(()=>V1Program.FindReceiptAsset("../outside.zip",expected,new HashSet<string>(StringComparer.Ordinal)),"actual receipt rejects path outside signed fixture",check);
+            var original=File.ReadAllBytes(Path.Combine(dir,selected[0].Slot,selected[0].Architecture,selected[0].Name,selected[0].AssetName));
+            Denies(()=>HttpsPinVerifier.VerifyBytes(original.Concat(new byte[]{1}).ToArray(),selected[0].Bytes,selected[0].Sha256,selected[0].AssetName,selected[0].ZipProfile),
+                   "actual original ZIP verifier rejects altered local byte count",check);
+            Denies(()=>{ using var transaction=new AtomicOriginalBatchDirectory(parent,"single"); },"actual atomic fixture refuses overwrite",check);
+            var badAssets=new Dictionary<string,byte[]>(assets,StringComparer.Ordinal);
+            var bad=badAssets[all[1].DownloadUrl].ToArray();bad[^1]^=1;badAssets[all[1].DownloadUrl]=bad;
+            var deniedBadBatch=false;var badHandler=new FixtureTransport(badAssets);
+            try { _=await StageFixtureAsync(parent,"failed-bulk",catalog,all,badHandler,null,check); }
+            catch (InvalidDataException) { deniedBadBatch=true; }
+            check(deniedBadBatch && !Directory.Exists(Path.Combine(parent,"failed-bulk")) &&
+                  !Directory.EnumerateFileSystemEntries(parent).Any(x=>Path.GetFileName(x).StartsWith(".pgextwin-batch-",StringComparison.Ordinal)),
+                  "actual downloader corrupted fixture byte rejects with no partial promoted batch");
+            check(CheckSavedFixtureComponents(dir,catalog,check).SequenceEqual(selected),
+                 "successful fixture still unchanged after failed batch");
+        }
+        finally { Directory.Delete(parent,recursive:true); }
+    }
+}

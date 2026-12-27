@@ -211,6 +211,39 @@
               "providerId": {
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "parity": {
+                "enum": [
+                  "upstream",
+                  "noted",
+                  "custom-port",
+                  "limited"
+                ]
+              },
+              "sourcePatch": {
+                "enum": [
+                  "none",
+                  "build_compat",
+                  "runtime_patch",
+                  "custom_port"
+                ]
+              },
+              "parityReasons": {
+                "type": "array",
+                "uniqueItems": true,
+                "maxItems": 8,
+                "items": {
+                  "enum": [
+                    "os_behavior",
+                    "edition_scope",
+                    "build_option",
+                    "package_scope",
+                    "external_dependency",
+                    "runtime_patch_unverified",
+                    "custom_port",
+                    "feature_limited"
+                  ]
+                }
               }
             },
             "required": [
@@ -272,6 +305,55 @@
                       "type": "integer",
                       "minimum": 1536,
                       "maximum": 67108864
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "parity"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "sourcePatch"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parityReasons"
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "parity",
+                    "sourcePatch",
+                    "parityReasons"
+                  ],
+                  "if": {
+                    "properties": {
+                      "parity": {
+                        "const": "upstream"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "parityReasons": {
+                        "maxItems": 0
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "parityReasons": {
+                        "minItems": 1
+                      }
                     }
                   }
                 }
@@ -518,6 +600,39 @@
               "providerId": {
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "parity": {
+                "enum": [
+                  "upstream",
+                  "noted",
+                  "custom-port",
+                  "limited"
+                ]
+              },
+              "sourcePatch": {
+                "enum": [
+                  "none",
+                  "build_compat",
+                  "runtime_patch",
+                  "custom_port"
+                ]
+              },
+              "parityReasons": {
+                "type": "array",
+                "uniqueItems": true,
+                "maxItems": 8,
+                "items": {
+                  "enum": [
+                    "os_behavior",
+                    "edition_scope",
+                    "build_option",
+                    "package_scope",
+                    "external_dependency",
+                    "runtime_patch_unverified",
+                    "custom_port",
+                    "feature_limited"
+                  ]
+                }
               }
             },
             "required": [
@@ -580,6 +695,55 @@
                       "type": "integer",
                       "minimum": 1536,
                       "maximum": 67108864
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "parity"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "sourcePatch"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parityReasons"
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "parity",
+                    "sourcePatch",
+                    "parityReasons"
+                  ],
+                  "if": {
+                    "properties": {
+                      "parity": {
+                        "const": "upstream"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "parityReasons": {
+                        "maxItems": 0
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "parityReasons": {
+                        "minItems": 1
+                      }
                     }
                   }
                 }
