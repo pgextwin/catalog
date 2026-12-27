@@ -1,0 +1,53 @@
+name: CLI v1 contract fixtures (private Windows only)
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Full SHA of the reviewed integrated private Catalog fixture candidate
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cli-v1-contract-fixtures-private
+  cancel-in-progress: false
+jobs:
+  fixture:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.private && github.repository == 'pgextwin/catalog-clean-candidate' && github.repository_id == '1512723737' && github.run_attempt == 1 && github.sha == inputs.expected_commit }}
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - name: Initialize result-only receipt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:EXPECTED_COMMIT -cnotmatch '^[0-9a-f]{40}$' -or $env:GITHUB_SHA -cne $env:EXPECTED_COMMIT) { throw 'Reviewed full commit required.' }
+          [ordered]@{schema='pgextwin.cli-contract-fixture-receipt/v1'; status='not_started'; fixtureOnly=$true; commit=$env:GITHUB_SHA; runId=$env:GITHUB_RUN_ID; runAttempt=$env:GITHUB_RUN_ATTEMPT; realPgApply=$false; realSignature=$false; formalBindingCount=0} | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'pgextwin-cli-fixture-receipt.json') -Encoding utf8NoBOM
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '11.0.100'
+          cache: false
+      - name: Restore existing public build dependencies and run both isolated fixtures
+        shell: pwsh
+        run: ./tools/cli-fixture/run-cli-contract-fixtures.ps1
+      - name: Upload only the sanitized test result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cli-contract-fixture-${{ github.run_id }}-a${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pgextwin-cli-fixture-receipt.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
+          include-hidden-files: false
