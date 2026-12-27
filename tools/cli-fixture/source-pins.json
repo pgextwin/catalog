@@ -57,7 +57,7 @@
     "dotnet/src/PgExtWin.Releases/PinnedBrowserDownloader.cs": "d11269fd8ed285490d7ee44e36da7a48fd615204e1b777bd73a4df72863a5b64",
     "dotnet/src/PgExtWin.Releases/ReleasePins.cs": "af1fb9a5d38ce190095669335080a66c3849fefa07190f78ec2660d5ee1aeec7",
     "dotnet/tests/PgExtWin.Contract.Tests/CliV1ContractTests.cs": "4408e65378bd2184d9f259b59dde79d06090a90cd30663e1aef8df4c699b4185",
-    "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "fd24558ed74950b5804b7cadf6babea5e75d8625085ae286ed6cf28fcea4dae3",
+    "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "e90f8491d513051012238540a45bfda76fdee99f16921786cddf539be3c27792",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "0af312229d2f441d42d09db130fe27b289ebf2c8cf263925e6b2427c7d641778",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallTransactionCandidate.cs": "1641958cc044b67f2dd7cb87a649e69bde33d0e4d68076ce31b7da77634c9b02",
     "dotnet/tests/PgExtWin.Contract.Tests/MsiAndArchitectureTests.cs": "73f191ec46b74782494bd00fbcdae4b69bb29d08ebbb5a66d631b3f0f36694d4",
@@ -73,7 +73,7 @@
     "dotnet/src/PgExtWin.Cli/Program.cs": "5ef555e8d58e27347464854ba200fe7cee0aaa49cd04577215f2f70a43c78132",
     "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "8285427dbf6e2cd9abf645235dad86f0b9778362519c31c88a15dfa36bb10694",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "47e12c4083132a08e44dfe96c3da96a156ddb67eff57aec1db86866bd16cf1c2",
-    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "4f44d7a6549e5a68f21563ebec7f1d328e9472e5e23bb9bc7f61950dc73fcc5e"
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "b49c0e5fa30fe3838521d7b1b86a114e4d7cc94b03714424b86e8af2b2c66826"
   },
   "sdkVersion": "11.0.100",
   "source": "https://api.nuget.org/v3/index.json",

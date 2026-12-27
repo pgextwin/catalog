@@ -129,9 +129,9 @@ internal static class WindowsProtectedApplyCandidateTests
         finally { Directory.Delete(root,recursive:true); }
     }
 
-    // This test consumes only an in-memory ZIP and synthetic grant through the
-    // existing VerifiedWindowsApplyInput/BuildPlan entry point, not a signed CLI
-    // invocation. No test path is passed to the production command line.
+    // The synthetic inventory, closed download transport, saved receipt and SHA
+    // verification now precede the same native execution of each downloaded ZIP.
+    // This uses only test-supplied grants, never a signed CLI invocation.
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static void RunNativeExecute(Action<bool,string> check)
     {
@@ -181,8 +181,9 @@ internal static class WindowsProtectedApplyCandidateTests
                 var item=new V1Item("vector","Vector","Synthetic","extensions","central",15,"x64","zip","build",
                     [],"1.2.3",revision,tag,assetName,original.LongLength,asset,
                     "https://github.com/pgextwin/build/releases/download/"+tag+"/"+assetName,"PostgreSQL",
-                    "standard","pgextwin/build",4242424242,50,60);
-                return VerifiedWindowsApplyInput.Prepare(target,item,grant,original);
+                    "standard","pgextwin/build",102,50,60);
+                return FixtureListDownloadVerifyCandidateTests.DownloadForNativeFixtureAsync(target,item,grant,original,check)
+                    .GetAwaiter().GetResult();
             }
             bool Matches(VerifiedWindowsApplyInput input) => input.Files.All(f=>
                 File.Exists(PathFor(f.RelativePath))&&StrictJson.Sha256(File.ReadAllBytes(PathFor(f.RelativePath)))==f.Sha256);

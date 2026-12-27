@@ -277,6 +277,60 @@ internal static class FixtureListDownloadVerifyCandidateTests
         check(false,name);
     }
 
+
+#if PGEXTWIN_INSTALL_PLAN
+    // TEST ONLY: the existing closed post-authentication fixture path now supplies
+    // the exact bytes consumed by the separately guarded Windows native executor.
+    // This is not the signed production CLI path; no trust policy is replaced.
+    internal static async Task<VerifiedWindowsApplyInput> DownloadForNativeFixtureAsync(
+        TargetIdentity target, V1Item item, InstallGrant syntheticGrant, byte[] fixtureZip,
+        Action<bool,string> check)
+    {
+        var marker = Encoding.UTF8.GetBytes("""{"fixtureOnly":"NOT AN AUTHENTICATED CATALOG"}""");
+        var commit = new string('b',40);
+        var catalog = new V1Catalog(commit,"catalog-feed-"+commit,Digest(marker),[15,16,17,18,19],[item],marker);
+        V1Feed.CheckCanonicalMappings(catalog.Items);
+        var listed=V1Program.Choose(V1Program.Parse(["list","--pg","15","--origin","central"]),catalog);
+        var selected=V1Program.Choose(V1Program.Parse(["download",item.Name,"--pg","15"]),catalog);
+        check(listed.SequenceEqual([item]) && selected.SequenceEqual(listed),
+            "connected native fixture synthetic inventory list and download select identical release asset");
+        bool markerDenied=false;
+        try { _=await V1Feed.VerifyEnvelopeAsync(marker,(FixtureCatalogId,FixtureBuildId),CancellationToken.None,offline:true); }
+        catch(InvalidDataException) { markerDenied=true; }
+        catch(V1Error e) when(e.Exit==5) { markerDenied=true; }
+        check(markerDenied,"connected native fixture still rejected by production envelope authentication");
+        var parent=Directory.CreateTempSubdirectory("pgextwin-native-download-fixture-").FullName;
+        try
+        {
+            var transport=new FixtureTransport(new Dictionary<string,byte[]>(StringComparer.Ordinal)
+                { [item.DownloadUrl]=fixtureZip });
+            var bundle=await StageFixtureAsync(parent,"original",catalog,selected,transport,item.Name,check);
+            check(transport.Requests.SequenceEqual([item.DownloadUrl]),
+                "connected native fixture uses exactly one local closed download transport response");
+            var verified=CheckSavedFixtureComponents(bundle,catalog,check);
+            string[] installArgs=["install",item.Name,"--version",item.Version,
+                "--revision",item.PackagingRevision.ToString(CultureInfo.InvariantCulture),
+                "--pg-config",Path.Combine(target.Root,"bin","pg_config.exe"),"--bundle",bundle,
+                "--offline","--apply","--json"];
+            if(item.PackagingRevision>1) installArgs=[..installArgs,"--replace"];
+            var args=InstallCandidate.Parse(installArgs);
+            var installItem=InstallCandidate.Choose(args,target,verified);
+            check(args.Apply && args.Offline && args.Replace==(item.PackagingRevision>1) && installItem==item,
+                "connected native fixture install parser binds the exact verified download row");
+            var originalPath=Path.Combine(bundle,installItem.Slot,installItem.Architecture,installItem.Name,installItem.AssetName);
+            var original=await InstallCandidate.ReadFileBounded(originalPath,checked((int)item.Bytes),CancellationToken.None);
+            HttpsPinVerifier.VerifyBytes(original,item.Bytes,item.Sha256,item.AssetName,item.ZipProfile);
+            check(original.SequenceEqual(fixtureZip),"connected native fixture actual final local ZIP bytes match inventory SHA and size");
+            return VerifiedWindowsApplyInput.Prepare(target,installItem,syntheticGrant,original);
+        }
+        finally
+        {
+            AtomicStageGuard.RestoreWritablePermissions(parent,writableFiles:true);
+            Directory.Delete(parent,recursive:true);
+        }
+    }
+#endif
+
     public static async Task RunAsync(Action<bool,string> check)
     {
         var (catalog,assets)=CreateFixture();
