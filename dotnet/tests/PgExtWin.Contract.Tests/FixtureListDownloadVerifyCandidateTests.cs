@@ -47,6 +47,66 @@ internal static class FixtureListDownloadVerifyCandidateTests
         }
     }
 
+
+    // Test-only closed transport: observe the existing central 503 retry and
+    // numeric asset-ID fallback without a live endpoint, token or key.
+    private sealed class FixtureCentralFallbackTransport(string browserUrl, string apiUrl, byte[] bytes)
+        : HttpMessageHandler
+    {
+        internal int BrowserRequests { get; private set; }
+        internal int ApiRequests { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var uri = request.RequestUri?.AbsoluteUri;
+            if (request.Method != HttpMethod.Get || request.Headers.Authorization is not null || request.Content is not null)
+                throw new InvalidDataException("Unexpected fallback fixture request; no live transport");
+            if (uri == browserUrl && BrowserRequests < 3 && ApiRequests == 0 && request.Headers.Accept.Count == 0)
+            {
+                BrowserRequests++;
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            }
+            if (uri == apiUrl && BrowserRequests == 3 && ApiRequests == 0 &&
+                request.Headers.Accept.Count == 1 && request.Headers.Accept.Single().MediaType == "application/octet-stream")
+            {
+                ApiRequests++;
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
+                response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                return Task.FromResult(response);
+            }
+            throw new InvalidDataException("Unexpected fallback fixture sequence; no live transport");
+        }
+    }
+
+    private static async Task ObserveCentralFallbackAsync(string parent, V1Catalog catalog,
+        V1Item pinned, byte[] bytes, Action<bool,string> check)
+    {
+        var directory = Path.Combine(parent, "central-fallback");
+        Directory.CreateDirectory(directory);
+        // Fixture IDs and asset path from CreateFixture, not production IDs.
+        var api = "https://api.github.com/repos/" + pinned.Repository + "/releases/assets/" +
+            pinned.AssetId!.Value.ToString(CultureInfo.InvariantCulture);
+        var transport = new FixtureCentralFallbackTransport(pinned.DownloadUrl, api, bytes);
+        using var downloader = new PinnedBrowserDownloader(FixtureBuildId, transport);
+        var receipt = await downloader.DownloadAsync(pinned.Pin(catalog.Commit), directory, CancellationToken.None);
+
+        check(transport.BrowserRequests == 3 && transport.ApiRequests == 1,
+              "actual central fixture: three 503 responses then one exact pinned numeric API asset request");
+        check(receipt.RepositoryId == pinned.RepositoryId && receipt.ReleaseId == pinned.ReleaseId &&
+              receipt.AssetId == pinned.AssetId && receipt.Size == pinned.Bytes &&
+              receipt.Sha256 == pinned.Sha256 && receipt.VerificationLevel == "INTEGRITY_ONLY",
+              "actual fallback fixture receipt retains original pin identities and integrity-only level");
+        var original = Path.Combine(directory, pinned.AssetName);
+        check(Path.GetFullPath(receipt.FilePath) == Path.GetFullPath(original) &&
+              File.ReadAllBytes(original).SequenceEqual(bytes),
+              "actual fallback fixture preserves the original bytes at the canonical filename");
+        check(Directory.EnumerateFileSystemEntries(directory).SequenceEqual([original]),
+              "actual fallback fixture leaves only the original file, not a partial transfer");
+        HttpsPinVerifier.VerifyBytes(File.ReadAllBytes(original), pinned.Bytes, pinned.Sha256,
+            pinned.AssetName, pinned.ZipProfile);
+    }
+
     private static (V1Catalog Catalog, Dictionary<string, byte[]> Assets) CreateFixture()
     {
         var assets = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -166,6 +226,7 @@ internal static class FixtureListDownloadVerifyCandidateTests
         var parent=Directory.CreateTempSubdirectory("pgextwin-ldv-contract-fixture-").FullName;
         try
         {
+            await ObserveCentralFallbackAsync(parent, catalog, selected[0], assets[selected[0].DownloadUrl], check);
             var singleHandler=new FixtureTransport(assets);
             var dir=await StageFixtureAsync(parent,"single",catalog,selected,singleHandler,"route_example",check);
             check(singleHandler.Requests.SequenceEqual([selected[0].DownloadUrl]),"actual downloader fixture single exact URL only");
