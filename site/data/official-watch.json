@@ -1,0 +1,84 @@
+{
+  "items": [
+    {
+      "id": "timescaledb",
+      "displayName": {
+        "en": "TimescaleDB",
+        "ja": "TimescaleDB"
+      },
+      "officialUrl": "https://github.com/timescale/timescaledb/releases",
+      "officialLabel": {
+        "en": "TimescaleDB GitHub Releases (TSL-bundled)",
+        "ja": "TimescaleDB 公式 GitHub Releases（TSL 同梱）"
+      },
+      "reason": {
+        "en": "pgextwin provides Apache-2.0-only self-built binaries (-DAPACHE_ONLY=1). Official Windows releases are not adopted because they bundle TSL binaries (timescaledb-tsl-*.dll) under a non-OSI license and omit LICENSE/NOTICE files in the ZIP, among other unresolved provenance/notice issues. If you need TSL features, obtain the TSL-bundled official release from TimescaleDB GitHub Releases.",
+        "ja": "pgextwin では Apache-2.0 のみの自前ビルド（-DAPACHE_ONLY=1）を提供しています。上流公式の Windows リリースは、非 OSI ライセンスの TSL バイナリ（timescaledb-tsl-*.dll）を同梱し、ZIP 内に LICENSE/NOTICE が含まれない等の理由から不採用としています。TSL 機能が必要な場合は、TSL 同梱の公式リリース URL から直接取得してください。"
+      }
+    },
+    {
+      "id": "hypopg",
+      "displayName": {
+        "en": "HypoPG",
+        "ja": "HypoPG"
+      },
+      "officialUrl": "https://github.com/HypoPG/hypopg/releases",
+      "officialLabel": {
+        "en": "HypoPG GitHub Releases",
+        "ja": "HypoPG 公式 GitHub Releases"
+      },
+      "reason": {
+        "en": "Official Windows binaries stop at 1.4.1 (PG 10–16); pgextwin provides newer self-built binaries (PG 15–19) to avoid downgrading.",
+        "ja": "上流公式 Windows バイナリは 1.4.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。"
+      }
+    },
+    {
+      "id": "pg_qualstats",
+      "displayName": {
+        "en": "pg_qualstats",
+        "ja": "pg_qualstats"
+      },
+      "officialUrl": "https://github.com/powa-team/pg_qualstats/releases",
+      "officialLabel": {
+        "en": "pg_qualstats GitHub Releases",
+        "ja": "pg_qualstats 公式 GitHub Releases"
+      },
+      "reason": {
+        "en": "Official Windows binaries stop at 2.1.1 (PG 10–16); pgextwin provides newer self-built binaries (PG 15–19) to avoid downgrading.",
+        "ja": "上流公式 Windows バイナリは 2.1.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。"
+      }
+    },
+    {
+      "id": "pg_permissions",
+      "displayName": {
+        "en": "pg_permissions",
+        "ja": "pg_permissions"
+      },
+      "officialUrl": "https://repository.cybertec.at/windows/public/",
+      "officialLabel": {
+        "en": "CYBERTEC Windows Repository",
+        "ja": "CYBERTEC 公式 Windows リポジトリ"
+      },
+      "reason": {
+        "en": "CYBERTEC official Windows binaries are older (1.4.1, PG 15–18) than pgextwin's self-built release (PG 15–19); kept on self-built binaries until official builds catch up.",
+        "ja": "CYBERTEC 公式 Windows バイナリ（1.4.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。"
+      }
+    },
+    {
+      "id": "pg_squeeze",
+      "displayName": {
+        "en": "pg_squeeze",
+        "ja": "pg_squeeze"
+      },
+      "officialUrl": "https://repository.cybertec.at/windows/public/",
+      "officialLabel": {
+        "en": "CYBERTEC Windows Repository",
+        "ja": "CYBERTEC 公式 Windows リポジトリ"
+      },
+      "reason": {
+        "en": "CYBERTEC official Windows binaries are older (1.9.1, PG 15–18) than pgextwin's self-built release (PG 15–19); kept on self-built binaries until official builds catch up.",
+        "ja": "CYBERTEC 公式 Windows バイナリ（1.9.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。"
+      }
+    }
+  ]
+}

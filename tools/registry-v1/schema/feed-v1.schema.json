@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pgextwin feed-v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pgextwin.catalog.feed/v1"
+    },
+    "catalogCommit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "repository": {
+      "const": "pgextwin/catalog"
+    },
+    "catalogRepositoryId": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854776000
+    },
+    "buildRepositoryId": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9223372036854776000
+    },
+    "releaseTag": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 257,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,127})?$"
+    },
+    "supportedPgMajors": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 15,
+        "maximum": 32
+      },
+      "maxItems": 12,
+      "minItems": 1
+    },
+    "verificationLevel": {
+      "const": "CATALOG_FEED_SIGNED_CLAIM_ONLY"
+    },
+    "extensionSignatureVerified": {
+      "const": false
+    },
+    "publicationAuthorized": {
+      "const": false
+    },
+    "installAuthorized": {
+      "const": false
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "category": {
+            "enum": [
+              "extensions",
+              "spatial",
+              "tools",
+              "drivers"
+            ]
+          },
+          "pgMajor": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 32
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "releaseTag": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 257,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,127})?$"
+          },
+          "assetName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 159,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,154}\\.(zip|msi)$"
+          },
+          "downloadUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^https://[A-Za-z0-9.-]+/"
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 134217728
+          },
+          "zipProfile": {
+            "enum": [
+              "standard",
+              "large-bundle",
+              null
+            ]
+          },
+          "repositoryId": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854776000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "releaseId": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854776000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assetId": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9223372036854776000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin": {
+            "enum": [
+              "central",
+              "external",
+              "standalone"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "packagingRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "providerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "githubRepository": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "license",
+                    "upstream",
+                    "original-get",
+                    "provenance",
+                    "sbom"
+                  ]
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048,
+                  "pattern": "^https://[A-Za-z0-9.-]+/"
+                },
+                "sha256": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "kind",
+                "url",
+                "sha256"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 128,
+            "minItems": 1
+          },
+          "architecture": {
+            "enum": [
+              "x64",
+              "x86"
+            ]
+          },
+          "assetKind": {
+            "enum": [
+              "zip",
+              "msi"
+            ]
+          },
+          "aliases": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "version"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "name",
+          "displayName",
+          "summary",
+          "category",
+          "pgMajor",
+          "releaseTag",
+          "assetName",
+          "downloadUrl",
+          "sha256",
+          "bytes",
+          "zipProfile",
+          "repositoryId",
+          "releaseId",
+          "assetId",
+          "origin",
+          "version",
+          "packagingRevision",
+          "license",
+          "providerId",
+          "githubRepository",
+          "evidenceRefs",
+          "architecture",
+          "assetKind",
+          "aliases"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "assetKind": {
+                  "const": "zip"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "assetName": {
+                  "pattern": "\\.zip$"
+                },
+                "zipProfile": {
+                  "enum": [
+                    "standard",
+                    "large-bundle"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "assetKind": {
+                  "const": "msi"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "assetName": {
+                  "pattern": "\\.msi$"
+                },
+                "pgMajor": {
+                  "type": "null"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1536,
+                  "maximum": 67108864
+                },
+                "zipProfile": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "maxItems": 4096,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "catalogCommit",
+    "repository",
+    "catalogRepositoryId",
+    "buildRepositoryId",
+    "releaseTag",
+    "supportedPgMajors",
+    "verificationLevel",
+    "extensionSignatureVerified",
+    "publicationAuthorized",
+    "installAuthorized",
+    "items"
+  ],
+  "additionalProperties": false
+}

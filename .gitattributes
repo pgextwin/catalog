@@ -1,0 +1,7 @@
+* text=auto eol=lf
+site/feed/** -text
+*.png -text
+*.zip -text
+
+# Preserve the exact verified bytes of third-party notices.
+third_party/** -text

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="pgextwin" />
+    <InternalsVisibleTo Include="PgExtWin.Contract.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PgExtWin.Core/PgExtWin.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pgextwin envelope-v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "pgextwin.catalog.envelope/v1"
+    },
+    "feedBytesBase64": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3145728
+    },
+    "bundle": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "feedBytesBase64",
+    "bundle"
+  ],
+  "additionalProperties": false
+}

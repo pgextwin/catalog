@@ -1,0 +1,812 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pgextwin cli-result-v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "pgextwin.cli.result/v1"
+        },
+        "command": {
+          "const": "list"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "no_match"
+          ]
+        },
+        "catalog": {
+          "type": "object",
+          "properties": {
+            "commit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "releaseTag": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 257,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,127})?$"
+            },
+            "feedSha256": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "authenticated": {
+              "const": true
+            }
+          },
+          "required": [
+            "commit",
+            "releaseTag",
+            "feedSha256",
+            "authenticated"
+          ],
+          "additionalProperties": false
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "origin": {
+                "enum": [
+                  "central",
+                  "external",
+                  "standalone"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "extensions",
+                  "spatial",
+                  "tools",
+                  "drivers"
+                ]
+              },
+              "pgMajor": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 32
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "packagingRevision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "releaseTag": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 257,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,127})?$"
+              },
+              "assetName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 159,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,154}\\.(zip|msi)$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 134217728
+              },
+              "sha256": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "downloadUrl": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048,
+                "pattern": "^https://[A-Za-z0-9.-]+/"
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "repositoryId": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854776000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "releaseId": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854776000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "assetId": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854776000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "architecture": {
+                "enum": [
+                  "x64",
+                  "x86"
+                ]
+              },
+              "assetKind": {
+                "enum": [
+                  "zip",
+                  "msi"
+                ]
+              },
+              "aliases": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "version"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                }
+              },
+              "providerId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              }
+            },
+            "required": [
+              "name",
+              "origin",
+              "category",
+              "pgMajor",
+              "version",
+              "packagingRevision",
+              "releaseTag",
+              "assetName",
+              "bytes",
+              "sha256",
+              "downloadUrl",
+              "license",
+              "repositoryId",
+              "releaseId",
+              "assetId",
+              "architecture",
+              "assetKind",
+              "aliases",
+              "providerId"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "assetKind": {
+                      "const": "zip"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetName": {
+                      "pattern": "\\.zip$"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assetKind": {
+                      "const": "msi"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetName": {
+                      "pattern": "\\.msi$"
+                    },
+                    "pgMajor": {
+                      "type": "null"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 1536,
+                      "maximum": 67108864
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 4096,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "command",
+        "status",
+        "catalog",
+        "count",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "pgextwin.cli.result/v1"
+        },
+        "command": {
+          "enum": [
+            "download",
+            "verify"
+          ]
+        },
+        "status": {
+          "const": "ok"
+        },
+        "catalog": {
+          "type": "object",
+          "properties": {
+            "commit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "releaseTag": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 257,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,127})?$"
+            },
+            "feedSha256": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "authenticated": {
+              "const": true
+            }
+          },
+          "required": [
+            "commit",
+            "releaseTag",
+            "feedSha256",
+            "authenticated"
+          ],
+          "additionalProperties": false
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32767
+        },
+        "verificationLevel": {
+          "const": "INTEGRITY_ONLY"
+        },
+        "artifactSignatureVerified": {
+          "const": false
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "origin": {
+                "enum": [
+                  "central",
+                  "external",
+                  "standalone"
+                ]
+              },
+              "category": {
+                "enum": [
+                  "extensions",
+                  "spatial",
+                  "tools",
+                  "drivers"
+                ]
+              },
+              "pgMajor": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 32
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "packagingRevision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "releaseTag": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 257,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9][A-Za-z0-9._-]{0,127})?$"
+              },
+              "assetName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 159,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,154}\\.(zip|msi)$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 134217728
+              },
+              "sha256": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "downloadUrl": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048,
+                "pattern": "^https://[A-Za-z0-9.-]+/"
+              },
+              "license": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "repositoryId": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854776000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "releaseId": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854776000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "assetId": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854776000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "relativePath": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^(pg[0-9]+|standalone)/(x64|x86)/[a-z][a-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9._-]*\\.(zip|msi)$"
+              },
+              "architecture": {
+                "enum": [
+                  "x64",
+                  "x86"
+                ]
+              },
+              "assetKind": {
+                "enum": [
+                  "zip",
+                  "msi"
+                ]
+              },
+              "aliases": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "version"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                }
+              },
+              "providerId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              }
+            },
+            "required": [
+              "name",
+              "origin",
+              "category",
+              "pgMajor",
+              "version",
+              "packagingRevision",
+              "releaseTag",
+              "assetName",
+              "bytes",
+              "sha256",
+              "downloadUrl",
+              "license",
+              "repositoryId",
+              "releaseId",
+              "assetId",
+              "relativePath",
+              "architecture",
+              "assetKind",
+              "aliases",
+              "providerId"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "assetKind": {
+                      "const": "zip"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetName": {
+                      "pattern": "\\.zip$"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "assetKind": {
+                      "const": "msi"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "assetName": {
+                      "pattern": "\\.msi$"
+                    },
+                    "pgMajor": {
+                      "type": "null"
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "minimum": 1536,
+                      "maximum": 67108864
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 4096,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "command",
+        "status",
+        "catalog",
+        "count",
+        "directory",
+        "verificationLevel",
+        "artifactSignatureVerified",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "pgextwin.cli.result/v1"
+        },
+        "command": {
+          "enum": [
+            null,
+            "list",
+            "download",
+            "verify"
+          ]
+        },
+        "status": {
+          "const": "error"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z_]+$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "command",
+        "status",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "pgextwin.cli.result/v1"
+        },
+        "command": {
+          "const": "install"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "phase": {
+          "const": "plan"
+        },
+        "dryRun": {
+          "const": true
+        },
+        "authorizedSubjectVerified": {
+          "const": true
+        },
+        "artifactSignatureVerified": {
+          "const": true
+        },
+        "applied": {
+          "const": false
+        },
+        "pgMajor": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 32
+        },
+        "architecture": {
+          "enum": [
+            "x64",
+            "x86"
+          ]
+        },
+        "package": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,79}$"
+        },
+        "packagingRevision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "assetSha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "catalogSha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 768,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 220,
+                "pattern": "^(?:lib/[A-Za-z0-9][A-Za-z0-9_.+-]{0,119}\\.dll|share/extension/[A-Za-z0-9][A-Za-z0-9_.+-]{0,119}\\.(?:sql|control))$"
+              },
+              "sha256": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "command",
+        "status",
+        "phase",
+        "dryRun",
+        "authorizedSubjectVerified",
+        "artifactSignatureVerified",
+        "applied",
+        "pgMajor",
+        "architecture",
+        "package",
+        "version",
+        "packagingRevision",
+        "assetSha256",
+        "catalogSha256",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": "pgextwin.cli.result/v1"
+        },
+        "command": {
+          "const": "install"
+        },
+        "status": {
+          "const": "error"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z_]+$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "command",
+        "status",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
