@@ -58,5 +58,19 @@ catch (Exception ex)
         _ => "OTHER"
     };
     Console.Error.WriteLine($"PGEXTWIN_FIXTURE_FAILURE:{suite}:{kind}:{cases}");
+    if (suite == "PROTECTED" && ex is System.ComponentModel.Win32Exception native)
+    {
+        // Compare exact fixed implementation labels only. Never emit the message.
+        var operation = native.Message switch
+        {
+            "Handle-bound no-replace rename failed." => "SET_RENAME",
+            "Protected native open failed." => "OPEN",
+            "CREATE_NEW failed." => "CREATE",
+            "Could not verify NTFS data stream." => "STREAM",
+            "Owner/DACL handle read failed." => "ACL",
+            _ => "UNCLASSIFIED"
+        };
+        Console.Error.WriteLine($"PGEXTWIN_FIXTURE_NATIVE:{operation}:{unchecked((uint)native.NativeErrorCode)}");
+    }
     Environment.ExitCode = 1;
 }

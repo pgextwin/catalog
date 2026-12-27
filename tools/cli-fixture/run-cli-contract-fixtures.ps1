@@ -176,7 +176,10 @@ function Invoke-ContractMode([string] $Mode, [string] $Source, [string] $HomeDir
         $fixtureFailureCodes = @([regex]::Matches($test.stderr,
             '(?m)^PGEXTWIN_FIXTURE_FAILURE:(?:CLI|MSI|INSTALL|PROTECTED|JOURNAL):(?:INVALID_DATA|ACCESS|CANCELLED|TIMEOUT|IO|WIN32|EXTERNAL|PLATFORM|INVALID_OPERATION|ARGUMENT|OTHER):(?:0|[1-9][0-9]{0,5})\r?$') |
             ForEach-Object { $_.Value.TrimEnd("`r") } | Sort-Object -Unique)
-        $row.diagnosticCodes = @((@(Diagnostic-Codes $test) + $fixtureFailureCodes) | Sort-Object -Unique)
+        $nativeFailureCodes = @([regex]::Matches($test.stderr,
+            '(?m)^PGEXTWIN_FIXTURE_NATIVE:(?:SET_RENAME|OPEN|CREATE|STREAM|ACL|UNCLASSIFIED):(?:0|[1-9][0-9]{0,9})\r?$') |
+            ForEach-Object { $_.Value.TrimEnd("`r") } | Sort-Object -Unique)
+        $row.diagnosticCodes = @((@(Diagnostic-Codes $test) + $fixtureFailureCodes + $nativeFailureCodes) | Sort-Object -Unique)
         $passLines = @([regex]::Matches($test.stdout,'(?m)^PASS: ([1-9][0-9]*) CLI v1 contract checks\.\r?$'))
         if ($test.exit -ne 0 -or $passLines.Count -ne 1) { throw 'Test did not report success.' }
         $row.fixtureChecks = [int]$passLines[0].Groups[1].Value
