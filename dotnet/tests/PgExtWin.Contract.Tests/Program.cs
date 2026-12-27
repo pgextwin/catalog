@@ -24,11 +24,39 @@ void Check(bool ok, string name)
     if (!ok) throw new InvalidDataException(name);
     cases++;
 }
-await CliV1ContractTests.RunAsync(Check);
-MsiAndArchitectureTests.Run(Check);
+var suite = "CLI";
+try
+{
+    await CliV1ContractTests.RunAsync(Check);
+    suite = "MSI";
+    MsiAndArchitectureTests.Run(Check);
 #if PGEXTWIN_INSTALL_PLAN
-await InstallCandidateTests.RunAsync(Check);
-WindowsProtectedApplyCandidateTests.Run(Check);
-WindowsApplyJournalFixture.Run(Check);
+    suite = "INSTALL";
+    await InstallCandidateTests.RunAsync(Check);
+    suite = "PROTECTED";
+    WindowsProtectedApplyCandidateTests.Run(Check);
+    suite = "JOURNAL";
+    WindowsApplyJournalFixture.Run(Check);
 #endif
-Console.WriteLine($"PASS: {cases} CLI v1 contract checks.");
+    Console.WriteLine($"PASS: {cases} CLI v1 contract checks.");
+}
+catch (Exception ex)
+{
+    // Result-only classification. Never emit exception messages, stack, paths, or fixture data.
+    var kind = ex switch
+    {
+        InvalidDataException => "INVALID_DATA",
+        UnauthorizedAccessException => "ACCESS",
+        OperationCanceledException => "CANCELLED",
+        TimeoutException => "TIMEOUT",
+        IOException => "IO",
+        System.ComponentModel.Win32Exception => "WIN32",
+        System.Runtime.InteropServices.ExternalException => "EXTERNAL",
+        PlatformNotSupportedException => "PLATFORM",
+        InvalidOperationException => "INVALID_OPERATION",
+        ArgumentException => "ARGUMENT",
+        _ => "OTHER"
+    };
+    Console.Error.WriteLine($"PGEXTWIN_FIXTURE_FAILURE:{suite}:{kind}:{cases}");
+    Environment.ExitCode = 1;
+}
