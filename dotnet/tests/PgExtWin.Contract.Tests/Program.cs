@@ -1,3 +1,23 @@
+if (args is ["--feed-bounded-read-fixture"])
+{
+    int boundedChecks = 0;
+    try
+    {
+        await CliV1ContractTests.RunBoundedReadFixtureAsync((ok, _) =>
+        {
+            if (!ok) throw new InvalidDataException("Bounded feed fixture check failed.");
+            boundedChecks++;
+        });
+        Console.WriteLine($"PGEXTWIN_FEED_BOUNDED_READ_PASS:{boundedChecks}");
+    }
+    catch (Exception)
+    {
+        Console.Error.WriteLine("PGEXTWIN_FEED_BOUNDED_READ_FAIL");
+        Environment.ExitCode = 1;
+    }
+    return;
+}
+
 if (args is ["--original-msi", var original, var size, var digest])
 {
     MsiAndArchitectureTests.VerifyPinnedUpstream(original, size, digest);
@@ -5,6 +25,26 @@ if (args is ["--original-msi", var original, var size, var digest])
 }
 
 #if PGEXTWIN_INSTALL_PLAN
+if (args is ["--journal-readonly-preflight-fixture"])
+{
+    int preflightChecks = 0;
+    try
+    {
+        WindowsApplyJournalFixture.RunReadOnlyPreflight((ok, _) =>
+        {
+            if (!ok) throw new InvalidDataException("Journal preflight check failed.");
+            preflightChecks++;
+        });
+        Console.WriteLine($"PGEXTWIN_JOURNAL_PREFLIGHT_PASS:{preflightChecks}");
+    }
+    catch (Exception)
+    {
+        // Isolated fixture observation only; never print exception paths or raw data.
+        Console.Error.WriteLine("PGEXTWIN_JOURNAL_PREFLIGHT_FAIL");
+        Environment.ExitCode = 1;
+    }
+    return;
+}
 if (args is ["--native-apply-journal-fixture-child", var fixtureRoot, var fixtureToken, var fixtureSha, var point])
 {
     WindowsApplyJournalFixture.Child(fixtureRoot, fixtureToken, fixtureSha, point);

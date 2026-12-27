@@ -25,6 +25,34 @@ internal static class WindowsApplyJournalFixture
         RunWindows(check);
     }
 
+    // Separate synthetic fixture: journal readback without any rename or recovery write.
+    // Unlike the full suite, this can run before the protected rename issue is resolved.
+    internal static void RunReadOnlyPreflight(Action<bool,string> check)
+    {
+        if (!OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("Windows fixture only.");
+        RunReadOnlyPreflightWindows(check);
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void RunReadOnlyPreflightWindows(Action<bool,string> check)
+    {
+        Fixture fixture=Setup();
+        try
+        {
+            check(Verify(fixture).SequenceEqual(new[]{0,0,0}),
+                "journal read-only preflight: three initial pinned entries");
+            string wrong=(fixture.JournalSha[0]=='0' ? "1" : "0")+fixture.JournalSha[1..];
+            bool rejected=false;
+            try { _=Verify(fixture with {JournalSha=wrong}); }
+            catch(InvalidDataException) { rejected=true; }
+            check(rejected,"journal read-only preflight: incorrect independent digest refused");
+            check(Verify(fixture).SequenceEqual(new[]{0,0,0}),
+                "journal read-only preflight: all original/staged identities unchanged");
+        }
+        finally { Directory.Delete(fixture.Root,recursive:true); }
+    }
+
     internal static void Child(string root, string token, string journalSha, string stop)
     {
         if (!OperatingSystem.IsWindows() || !int.TryParse(stop, out int point) || point is <1 or >5)

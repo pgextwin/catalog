@@ -259,6 +259,29 @@ function Invoke-ContractMode([string] $Mode, [string] $Source, [string] $HomeDir
         }
         $row.temporaryFirewallBlocked = $true
         $row.phase = 'fixture_test'
+        # Independent synthetic bounded-read observation, not a full feed or signature pass.
+        if (-not $row.installPlan) {
+            $bounded = Invoke-Isolated -Program $exe -Argv @('--feed-bounded-read-fixture') -Work (Split-Path -Parent $exe) -LocalHome $HomeDir -TimeoutSeconds 30
+            $boundedPassLines = @([regex]::Matches($bounded.stdout,'(?m)^PGEXTWIN_FEED_BOUNDED_READ_PASS:([1-9][0-9]{0,2})\r?$'))
+            $boundedPassed = ($bounded.exit -eq 0 -and -not $bounded.timedOut -and $boundedPassLines.Count -eq 1 -and $boundedPassLines[0].Groups[1].Value -ceq '4')
+            $row.feedBoundedReadFixture = [ordered]@{
+                status=$(if ($boundedPassed) { 'pass' } else { 'fail' })
+                exitCode=$bounded.exit; timedOut=$bounded.timedOut
+                checks=$(if ($boundedPassed) { [int]$boundedPassLines[0].Groups[1].Value } else { $null })
+            }
+        }
+        # Independent result-only observation, same fixture apphost/firewall/scratch.
+        # Do not credit this as the full journal suite or change aggregate outcome.
+        if ($row.installPlan) {
+            $preflight = Invoke-Isolated -Program $exe -Argv @('--journal-readonly-preflight-fixture') -Work (Split-Path -Parent $exe) -LocalHome $HomeDir -TimeoutSeconds 60
+            $preflightPassLines = @([regex]::Matches($preflight.stdout,'(?m)^PGEXTWIN_JOURNAL_PREFLIGHT_PASS:([1-9][0-9]{0,2})\r?$'))
+            $passed = ($preflight.exit -eq 0 -and -not $preflight.timedOut -and $preflightPassLines.Count -eq 1 -and $preflightPassLines[0].Groups[1].Value -ceq '3')
+            $row.journalReadOnlyPreflight = [ordered]@{
+                status= $(if ($passed) { 'pass' } else { 'fail' })
+                exitCode=$preflight.exit; timedOut=$preflight.timedOut
+                checks=$(if ($passed) { [int]$preflightPassLines[0].Groups[1].Value } else { $null })
+            }
+        }
         # Exactly the test apphost without arguments; no restore, no production
         # command. Its native fixture children use the same executable path.
         $test = Invoke-Isolated -Program $exe -Argv @() -Work (Split-Path -Parent $exe) -LocalHome $HomeDir -TimeoutSeconds 240

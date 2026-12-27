@@ -56,14 +56,14 @@
     "dotnet/src/PgExtWin.Releases/PgExtWin.Releases.csproj": "a7f6e98d192d20b9675f72cd5e8c2cf7659ef878af9d97c76813a176ada3b172",
     "dotnet/src/PgExtWin.Releases/PinnedBrowserDownloader.cs": "d11269fd8ed285490d7ee44e36da7a48fd615204e1b777bd73a4df72863a5b64",
     "dotnet/src/PgExtWin.Releases/ReleasePins.cs": "af1fb9a5d38ce190095669335080a66c3849fefa07190f78ec2660d5ee1aeec7",
-    "dotnet/tests/PgExtWin.Contract.Tests/CliV1ContractTests.cs": "07acf10c7c3dd6ec492ba81ee054c29637686a3171533b6510ee259bd61d0949",
+    "dotnet/tests/PgExtWin.Contract.Tests/CliV1ContractTests.cs": "54271c93d3331598c88650318301124b88d84bc3ee8d53848de433079c8bef9b",
     "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "c3c37e7c4456e57cbdb127f3d3bd8c699c69eb5bd5e0a4d726244c07fc4af632",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "0af312229d2f441d42d09db130fe27b289ebf2c8cf263925e6b2427c7d641778",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallTransactionCandidate.cs": "1641958cc044b67f2dd7cb87a649e69bde33d0e4d68076ce31b7da77634c9b02",
     "dotnet/tests/PgExtWin.Contract.Tests/MsiAndArchitectureTests.cs": "73f191ec46b74782494bd00fbcdae4b69bb29d08ebbb5a66d631b3f0f36694d4",
     "dotnet/tests/PgExtWin.Contract.Tests/PgExtWin.Contract.Tests.csproj": "a56a3de2604cf4a4931e19454bcf9a951a31ca977d238da8981450e239342b9a",
-    "dotnet/tests/PgExtWin.Contract.Tests/Program.cs": "a0f15cdb2ce12ab0351e2ad70829da3d5dc8897e111e0a1e3aca963b7c217e71",
-    "dotnet/tests/PgExtWin.Contract.Tests/WindowsApplyJournalFixture.cs": "181da5fe5390c70ccf9aba782f295ccb4300a0c97423c9073a2bde2891b4ac4e",
+    "dotnet/tests/PgExtWin.Contract.Tests/Program.cs": "fd209f7370b65e57f54cde45ea5386d40eaa7ae9c1e01ad82eb09dbac7e6424f",
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsApplyJournalFixture.cs": "07d7d9115beb769c3c7996f3c48e62e12646adf5e68a3d06251aa34a42bd6e1e",
     "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "1b62e805f3a320411f719496f642070d82b31bd254e10028bb205ef68ee9a610"
   },
   "privateCleanRecordedOverrides": {

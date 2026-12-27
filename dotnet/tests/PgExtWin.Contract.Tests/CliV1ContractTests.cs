@@ -118,6 +118,40 @@ internal static class CliV1ContractTests
         await FixtureListDownloadVerifyCandidateTests.RunAsync(check);
     }
 
+    // Existing input size limit; synthetic memory streams only, no HTTP or signature.
+    internal static async Task RunBoundedReadFixtureAsync(Action<bool,string> check)
+    {
+        var limit = V1Feed.MaxEnvelope;
+        var exact = new byte[limit];
+        exact[0] = 1; exact[65536] = 2; exact[^1] = 3;
+        using (var stream = new MemoryStream(exact, writable:false))
+        {
+            var got = await V1Feed.ReadBoundedAsync(stream, limit, CancellationToken.None);
+            check(got.AsSpan().SequenceEqual(exact), "exact envelope limit across read chunks is not truncated");
+        }
+        using (var stream = new MemoryStream(new byte[limit+1], writable:false))
+        {
+            bool rejected = false;
+            try { _ = await V1Feed.ReadBoundedAsync(stream, limit, CancellationToken.None); }
+            catch (InvalidDataException) { rejected = true; }
+            check(rejected, "one byte above existing envelope limit is refused");
+        }
+        using (var stream = new MemoryStream(Array.Empty<byte>(), writable:false))
+        {
+            var got = await V1Feed.ReadBoundedAsync(stream, limit, CancellationToken.None);
+            check(got.Length == 0, "empty stream is not expanded or fabricated");
+        }
+        using (var stream = new MemoryStream(new byte[]{ 1 }, writable:false))
+        using (var cts = new CancellationTokenSource())
+        {
+            cts.Cancel();
+            bool cancelled = false;
+            try { _ = await V1Feed.ReadBoundedAsync(stream, limit, cts.Token); }
+            catch (OperationCanceledException) { cancelled = true; }
+            check(cancelled, "pre-cancelled bounded read propagates cancellation");
+        }
+    }
+
     internal static void TestParity(Action<bool, string> check, V1Catalog feed)
     {
         V1Item[] Pick(params string[] args) => V1Program.Choose(V1Program.Parse(args), feed);
