@@ -230,7 +230,21 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
 
     // Protected NTFS apply with durable JOURNAL.json, handle-bound FileRenameInformation
     // (ReplaceIfExists=0, NULL RootDirectory), ledger-last commit, and automatic handle-bound rollback.
-    internal static int Execute(VerifiedWindowsApplyInput input, bool replace)
+    internal static int Execute(VerifiedWindowsApplyInput input, bool replace) => ExecuteCore(input, replace, null);
+
+    // Test assembly only: the normal entry above never supplies an interruption hook.
+    // This seam cannot change target identity, signed-plan checks, handles or file operations.
+    internal static int ExecuteFixtureOnly(VerifiedWindowsApplyInput input, bool replace, Action<int> afterPayload)
+    {
+        var root = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(input.Target.Root));
+        var temp = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(System.IO.Path.GetTempPath()));
+        if (!string.Equals(System.IO.Path.GetDirectoryName(root), temp, StringComparison.OrdinalIgnoreCase) ||
+            !System.IO.Path.GetFileName(root).StartsWith("pgextwin-native-execute-fixture-",StringComparison.Ordinal))
+            throw new InvalidDataException("Interruption hook is restricted to the generated synthetic prefix.");
+        return ExecuteCore(input, replace, afterPayload);
+    }
+
+    private static int ExecuteCore(VerifiedWindowsApplyInput input, bool replace, Action<int>? afterPayloadForFixture)
     {
         var filesByPath = input.Files.ToDictionary(f => f.RelativePath, StringComparer.OrdinalIgnoreCase);
         var grantKey = ProtectedApplyLedger.GrantKey(input.Grant);
@@ -315,6 +329,7 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
                 RequirePostgresStopped();
                 tx.CheckRetained();
 
+                int payloadCount = 0;
                 foreach (var row in stagedRows)
                 {
                     if (row.Original is not null)
@@ -326,6 +341,7 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
                     row.StagedPlaced = true;
                     if (Hash(row.Staged) != row.Plan.NewHash)
                         throw new InvalidDataException("Committed payload readback mismatch.");
+                    afterPayloadForFixture?.Invoke(++payloadCount);
                 }
 
                 if (tx.ledgerHandle is not null)

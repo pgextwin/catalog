@@ -1,5 +1,8 @@
 #if PGEXTWIN_INSTALL_PLAN
 using System.Text;
+using System.IO.Compression;
+using System.Reflection;
+using PgExtWin.Releases;
 using PgExtWin.Cli;
 using PgExtWin.Core;
 
@@ -49,6 +52,7 @@ internal static class WindowsProtectedApplyCandidateTests
             return;
         }
         RunWindows(check);
+        RunNativeExecute(check);
     }
     private static void Reject(Action f,Action<bool,string> check,string name)
     {
@@ -123,6 +127,110 @@ internal static class WindowsProtectedApplyCandidateTests
                 Reject(()=>native.PinFile(newPath),check,"additional NTFS data stream denied");
         }
         finally { Directory.Delete(root,recursive:true); }
+    }
+
+    // This test consumes only an in-memory ZIP and synthetic grant through the
+    // existing VerifiedWindowsApplyInput/BuildPlan entry point, not a signed CLI
+    // invocation. No test path is passed to the production command line.
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RunNativeExecute(Action<bool,string> check)
+    {
+        var root = Directory.CreateTempSubdirectory("pgextwin-native-execute-fixture-").FullName;
+        try
+        {
+            AtomicStageGuard.InitializeStageDirectory(root);
+            var bin = Path.Combine(root,"bin");
+            Directory.CreateDirectory(bin);
+            Directory.CreateDirectory(Path.Combine(root,"lib"));
+            Directory.CreateDirectory(Path.Combine(root,"share","extension"));
+            // The contract apphost is stamped with FileVersion 15.0.0.0 by the test
+            // project only. These PE files are never executed; ReadWindowsTarget
+            // checks their actual architecture and version resources unchanged.
+            var apphost = Path.ChangeExtension(Assembly.GetExecutingAssembly().Location,".exe")
+                ?? throw new InvalidDataException("Missing test apphost.");
+            var config = Path.Combine(bin,"pg_config.exe");
+            File.Copy(apphost,config,false);
+            File.Copy(apphost,Path.Combine(bin,"postgres.exe"),false);
+            var target = InstallCandidate.ReadWindowsTarget(config);
+            check(target.Root == Path.TrimEndingDirectorySeparator(root) && target.Major == 15 && target.Architecture == "x64",
+                "synthetic prefix passes real target PE/version/NTFS checks");
+            const string control = "share/extension/vector.control", sql = "share/extension/vector--1.2.3.sql";
+            string PathFor(string relative) => Path.Combine(root,relative.Replace('/',Path.DirectorySeparatorChar));
+            var ledgerPath=Path.Combine(root,".pgextwin-install","OWNERS.json");
+            VerifiedWindowsApplyInput Make(int revision, string label)
+            {
+                var payloads=new Dictionary<string,byte[]>(StringComparer.Ordinal)
+                {
+                    [control]=Encoding.UTF8.GetBytes("# synthetic "+label+"\n"),
+                    [sql]=Encoding.UTF8.GetBytes("-- synthetic "+label+"\n")
+                };
+                using var mem=new MemoryStream();
+                using (var archive=new ZipArchive(mem,ZipArchiveMode.Create,true))
+                {
+                    foreach(var (path,bytes) in payloads)
+                    {
+                        using var stream=archive.CreateEntry(path).Open();
+                        stream.Write(bytes);
+                    }
+                }
+                var original=mem.ToArray(); var asset=StrictJson.Sha256(original);
+                var grant=new InstallGrant("vector","1.2.3",revision,asset,revision,
+                    payloads.ToDictionary(r=>r.Key,r=>StrictJson.Sha256(r.Value),StringComparer.Ordinal));
+                const string assetName="vector-v1.2.3-pg15-windows-x64.zip";
+                var tag="vector/v1.2.3-windows."+revision.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var item=new V1Item("vector","Vector","Synthetic","extensions","central",15,"x64","zip","build",
+                    [],"1.2.3",revision,tag,assetName,original.LongLength,asset,
+                    "https://github.com/pgextwin/build/releases/download/"+tag+"/"+assetName,"PostgreSQL",
+                    "standard","pgextwin/build",4242424242,50,60);
+                return VerifiedWindowsApplyInput.Prepare(target,item,grant,original);
+            }
+            bool Matches(VerifiedWindowsApplyInput input) => input.Files.All(f=>
+                File.Exists(PathFor(f.RelativePath))&&StrictJson.Sha256(File.ReadAllBytes(PathFor(f.RelativePath)))==f.Sha256);
+            bool LedgerMatches(VerifiedWindowsApplyInput input)
+            {
+                var ledger=ProtectedApplyLedger.Parse(File.ReadAllBytes(ledgerPath));
+                return ledger.Sequence==input.Grant.Sequence &&
+                    ledger.LastGrant==ProtectedApplyLedger.GrantKey(input.Grant) &&
+                    ledger.Owners.Count==input.Files.Length &&
+                    input.Files.All(f=>ledger.Owners.TryGetValue(f.RelativePath,out var owner) &&
+                        owner.Extension==input.Grant.Name && owner.Hash==f.Sha256 &&
+                        owner.Sequence==input.Grant.Sequence && owner.Asset==input.Grant.AssetSha256);
+            }
+            var initial=Make(1,"first");
+            check(WindowsProtectedApplyCandidate.Execute(initial,false)==2 && Matches(initial),
+                "native Execute creates both exact verified payloads");
+            check(LedgerMatches(initial),"native Execute OWNERS.json exact first grant");
+            var before=File.ReadAllBytes(ledgerPath);
+            check(WindowsProtectedApplyCandidate.Execute(initial,false)==0 && Matches(initial) &&
+                File.ReadAllBytes(ledgerPath).SequenceEqual(before),"native Execute same grant no-op");
+            var replacement=Make(2,"second");
+            Reject(()=>WindowsProtectedApplyCandidate.Execute(replacement,false),check,"native Execute denies implicit replacement");
+            check(Matches(initial)&&File.ReadAllBytes(ledgerPath).SequenceEqual(before),
+                "native replacement denial leaves payload and ledger unchanged");
+            check(WindowsProtectedApplyCandidate.Execute(replacement,true)==2 && Matches(replacement),
+                "native Execute explicit owned replacement");
+            check(LedgerMatches(replacement),"native Execute replacement OWNERS.json exact");
+            var secondLedger=File.ReadAllBytes(ledgerPath);
+            var interrupted=Make(3,"interrupted");
+            bool hit=false;
+            try
+            {
+                _=WindowsProtectedApplyCandidate.ExecuteFixtureOnly(interrupted,true,n=>
+                {
+                    if(n==1) { hit=true; throw new IOException("synthetic native execute interruption"); }
+                });
+            }
+            catch(IOException e) when(e.Message=="synthetic native execute interruption") { }
+            check(hit && Matches(replacement) && !Matches(interrupted),
+                "native Execute injected interruption restores original payloads");
+            check(File.ReadAllBytes(ledgerPath).SequenceEqual(secondLedger)&&LedgerMatches(replacement),
+                "native Execute injected interruption retains exact prior ownership ledger");
+        }
+        finally
+        {
+            AtomicStageGuard.RestoreWritablePermissions(root,writableFiles:true);
+            Directory.Delete(root,recursive:true);
+        }
     }
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode,
