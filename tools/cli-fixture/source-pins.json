@@ -57,7 +57,7 @@
     "dotnet/src/PgExtWin.Releases/PinnedBrowserDownloader.cs": "d11269fd8ed285490d7ee44e36da7a48fd615204e1b777bd73a4df72863a5b64",
     "dotnet/src/PgExtWin.Releases/ReleasePins.cs": "af1fb9a5d38ce190095669335080a66c3849fefa07190f78ec2660d5ee1aeec7",
     "dotnet/tests/PgExtWin.Contract.Tests/CliV1ContractTests.cs": "4408e65378bd2184d9f259b59dde79d06090a90cd30663e1aef8df4c699b4185",
-    "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "e90f8491d513051012238540a45bfda76fdee99f16921786cddf539be3c27792",
+    "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "5749853b5248d4dd61d3cf3ebef48102331d1071fae305680e580f5fb005fe04",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "0af312229d2f441d42d09db130fe27b289ebf2c8cf263925e6b2427c7d641778",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallTransactionCandidate.cs": "1641958cc044b67f2dd7cb87a649e69bde33d0e4d68076ce31b7da77634c9b02",
     "dotnet/tests/PgExtWin.Contract.Tests/MsiAndArchitectureTests.cs": "73f191ec46b74782494bd00fbcdae4b69bb29d08ebbb5a66d631b3f0f36694d4",
@@ -105,5 +105,23 @@
     "tools/registry-v1/materialize_current_registry.py": "e70eb441c81759e70c6bc4259f743607761f133c4cd735a59108d3b043b41ad2",
     "tools/registry-v1/test_materialize_current_registry.py": "b0041125aba64670631ff5d4fbcbda5f068965e0f054c9ba16ce86bdedacebd2",
     "registry/current.pending.json": "95252966cbc4f6ffb0d9acbf44d1ac365ae1a57a9f4a6a3c6727965510a84705"
+  },
+  "signedFeedConnectionFixtureFiles": {
+    "tools/cli-fixture/signed-feed-connection/feed_signature_verifier.py": "f2752e7b5aa0a9fde8c6337e0b2ea8c0e80d6f647588f373f970cf0073bed761",
+    "tools/cli-fixture/signed-feed-connection/real_feed_connector.py": "6d2f060c66d9020bd53cc7b63991a5b26f7fcf962f43d25be279d558e75e3d68",
+    "tools/cli-fixture/signed-feed-connection/candidate_feed_consumer.py": "ec52df4a03cf8aa83feeaed9bc426e3e866f4308de73d7318fe528f4d6217814",
+    "tools/cli-fixture/signed-feed-connection/candidate_feed_downloader.py": "803b1c8f04ab11e7b1844d442bfe63329e1897660ffae06f96eed07116b2f261",
+    "tools/cli-fixture/signed-feed-connection/test_signed_feed_connection.py": "f1e29ce91e73d54bfa82a5c9c727f7dc7a0cb0539af4a60292b266a186a6e138",
+    "tools/cli-fixture/signed-feed-connection/run_signed_feed_connection.py": "a8392000c1c1a565c48cbd17f59a47095ee2c191ed0530a87e9bde2412a05e0d"
+  },
+  "signedFeedConnectionCI": {
+    "dependencies": {
+      "cryptography": "50.0.0",
+      "cffi": "2.1.1",
+      "pycparser": "3.0"
+    },
+    "dependencySource": "https://pypi.org/simple",
+    "runnerSha256": "310c8e65999deccfb6d31b4272a77584d4069aaeaa5fef90458041d6eccd4745",
+    "fixtureOnly": true
   }
 }

@@ -48,6 +48,9 @@ jobs:
       - name: Restore existing public build dependencies and run both isolated fixtures
         shell: pwsh
         run: ./tools/cli-fixture/run-cli-contract-fixtures.ps1
+      - name: Test signature-to-asset connection with isolated Python fixture
+        shell: pwsh
+        run: ./tools/cli-fixture/run-signed-feed-connection.ps1
       - name: Upload only the sanitized test result
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

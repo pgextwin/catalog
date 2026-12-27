@@ -331,6 +331,461 @@ internal static class FixtureListDownloadVerifyCandidateTests
     }
 #endif
 
+
+#if !PGEXTWIN_INSTALL_PLAN
+    // Read-only public-safe roster projection from #1581:
+    // buildManifests (63 source entries) supplies the input rows;
+    // independently frozen #1096 matrixRows supplies expected central slot keys.
+    // Version, URL, IDs, ZIP content and hashes below are SYNTHETIC only.
+    private const string RosterFixtureBuild = """
+anon:15,16,17,18,19
+credcheck:15,16,17,18,19
+duckdb_fdw:15,16,17,18,19
+h3:15,16,17,18,19
+http:15,16,17,18,19
+hypopg:15,16,17,18,19
+index_advisor:15,16,17,18,19
+ip4r:15,16,17,18,19
+odbc_fdw:15,16,17,18,19
+orafce:15,16,17,18,19
+pg_background:15,16,17,18,19
+pg_bigm:15,16,17,18,19
+pg_bulkload:18
+pg_cron:15,16,17,18,19
+pg_dbms_metadata:15,16,17,18,19
+pg_failover_slots:15,16,17,18
+pg_hint_plan:15,16,17,18,19
+pg_incremental:15,16,17,18,19
+pg_ivm:15,16,17,18,19
+pg_jobmon:15,16,17,18,19
+pg_partman:15,16,17,18,19
+pg_permissions:15,16,17,18,19
+pg_profile:15,16,17,18,19
+pg_qualstats:15,16,17,18,19
+pg_repack:15,16,17,18,19
+pg_show_plans:15,16,17,18,19
+pg_squeeze:15,16,17,18,19
+pg_stat_monitor:15,16,17,18,19
+pg_statviz:15,16,17,18,19
+pg_store_plans:15,16,17,18
+pg_textsearch:17,18,19
+pg_tle:15,16,17,18,19
+pg_track_settings:15,16,17,18,19
+pg_variables:15,16,17,18
+pg_wait_sampling:15,16,17,18,19
+pgaudit:15,16,17,18,19
+pgbouncer_fdw:15,16,17,18,19
+pgfaceting:15,16,17,18,19
+pgfr_analyze:15,16,17,18
+pgfr_record:15,16,17,18
+pglogical:15,16,17,18,19
+pgmq:15,16,17,18,19
+pgq:15,16,17,18,19
+pgsentinel:15,16,17,18,19
+pgtap:15,16,17,18,19
+pgtt:15,16,17,18,19
+pguint:15,16,17,18,19
+plan_filter:15,16,17,18
+pldebugger:15,16,17,18,19
+pllua:16
+plpgsql_check:15,16,17,18,19
+powa:15,16,17,18,19
+q3c:15,16,17,18,19
+roaringbitmap:15,16,17,18,19
+rum:15,16,17,18,19
+safeupdate:15,16,17,18,19
+set_user:15,16,17,18,19
+system_stats:15,16,17,18,19
+tdigest:15,16,17,18,19
+timescaledb:16,17,18
+timeseries:15,16,17,18
+vector:15,16,17,18,19
+wal2json:15,16,17,18,19
+""";
+    private const string RosterFixtureExpected = """
+anon|15
+anon|16
+anon|17
+anon|18
+anon|19
+credcheck|15
+credcheck|16
+credcheck|17
+credcheck|18
+credcheck|19
+duckdb_fdw|15
+duckdb_fdw|16
+duckdb_fdw|17
+duckdb_fdw|18
+duckdb_fdw|19
+h3|15
+h3|16
+h3|17
+h3|18
+h3|19
+http|15
+http|16
+http|17
+http|18
+http|19
+hypopg|15
+hypopg|16
+hypopg|17
+hypopg|18
+hypopg|19
+index_advisor|15
+index_advisor|16
+index_advisor|17
+index_advisor|18
+index_advisor|19
+ip4r|15
+ip4r|16
+ip4r|17
+ip4r|18
+ip4r|19
+odbc_fdw|15
+odbc_fdw|16
+odbc_fdw|17
+odbc_fdw|18
+odbc_fdw|19
+orafce|15
+orafce|16
+orafce|17
+orafce|18
+orafce|19
+pg_background|15
+pg_background|16
+pg_background|17
+pg_background|18
+pg_background|19
+pg_bigm|15
+pg_bigm|16
+pg_bigm|17
+pg_bigm|18
+pg_bigm|19
+pg_bulkload|18
+pg_cron|15
+pg_cron|16
+pg_cron|17
+pg_cron|18
+pg_cron|19
+pg_dbms_metadata|15
+pg_dbms_metadata|16
+pg_dbms_metadata|17
+pg_dbms_metadata|18
+pg_dbms_metadata|19
+pg_failover_slots|15
+pg_failover_slots|16
+pg_failover_slots|17
+pg_failover_slots|18
+pg_hint_plan|15
+pg_hint_plan|16
+pg_hint_plan|17
+pg_hint_plan|18
+pg_hint_plan|19
+pg_incremental|15
+pg_incremental|16
+pg_incremental|17
+pg_incremental|18
+pg_incremental|19
+pg_ivm|15
+pg_ivm|16
+pg_ivm|17
+pg_ivm|18
+pg_ivm|19
+pg_jobmon|15
+pg_jobmon|16
+pg_jobmon|17
+pg_jobmon|18
+pg_jobmon|19
+pg_partman|15
+pg_partman|16
+pg_partman|17
+pg_partman|18
+pg_partman|19
+pg_permissions|15
+pg_permissions|16
+pg_permissions|17
+pg_permissions|18
+pg_permissions|19
+pg_profile|15
+pg_profile|16
+pg_profile|17
+pg_profile|18
+pg_profile|19
+pg_qualstats|15
+pg_qualstats|16
+pg_qualstats|17
+pg_qualstats|18
+pg_qualstats|19
+pg_repack|15
+pg_repack|16
+pg_repack|17
+pg_repack|18
+pg_repack|19
+pg_show_plans|15
+pg_show_plans|16
+pg_show_plans|17
+pg_show_plans|18
+pg_show_plans|19
+pg_squeeze|15
+pg_squeeze|16
+pg_squeeze|17
+pg_squeeze|18
+pg_squeeze|19
+pg_stat_monitor|15
+pg_stat_monitor|16
+pg_stat_monitor|17
+pg_stat_monitor|18
+pg_stat_monitor|19
+pg_statviz|15
+pg_statviz|16
+pg_statviz|17
+pg_statviz|18
+pg_statviz|19
+pg_store_plans|15
+pg_store_plans|16
+pg_store_plans|17
+pg_store_plans|18
+pg_textsearch|17
+pg_textsearch|18
+pg_textsearch|19
+pg_tle|15
+pg_tle|16
+pg_tle|17
+pg_tle|18
+pg_tle|19
+pg_track_settings|15
+pg_track_settings|16
+pg_track_settings|17
+pg_track_settings|18
+pg_track_settings|19
+pg_variables|15
+pg_variables|16
+pg_variables|17
+pg_variables|18
+pg_wait_sampling|15
+pg_wait_sampling|16
+pg_wait_sampling|17
+pg_wait_sampling|18
+pg_wait_sampling|19
+pgaudit|15
+pgaudit|16
+pgaudit|17
+pgaudit|18
+pgaudit|19
+pgbouncer_fdw|15
+pgbouncer_fdw|16
+pgbouncer_fdw|17
+pgbouncer_fdw|18
+pgbouncer_fdw|19
+pgfaceting|15
+pgfaceting|16
+pgfaceting|17
+pgfaceting|18
+pgfaceting|19
+pgfr_analyze|15
+pgfr_analyze|16
+pgfr_analyze|17
+pgfr_analyze|18
+pgfr_record|15
+pgfr_record|16
+pgfr_record|17
+pgfr_record|18
+pglogical|15
+pglogical|16
+pglogical|17
+pglogical|18
+pglogical|19
+pgmq|15
+pgmq|16
+pgmq|17
+pgmq|18
+pgmq|19
+pgq|15
+pgq|16
+pgq|17
+pgq|18
+pgq|19
+pgsentinel|15
+pgsentinel|16
+pgsentinel|17
+pgsentinel|18
+pgsentinel|19
+pgtap|15
+pgtap|16
+pgtap|17
+pgtap|18
+pgtap|19
+pgtt|15
+pgtt|16
+pgtt|17
+pgtt|18
+pgtt|19
+pguint|15
+pguint|16
+pguint|17
+pguint|18
+pguint|19
+plan_filter|15
+plan_filter|16
+plan_filter|17
+plan_filter|18
+pldebugger|15
+pldebugger|16
+pldebugger|17
+pldebugger|18
+pldebugger|19
+pllua|16
+plpgsql_check|15
+plpgsql_check|16
+plpgsql_check|17
+plpgsql_check|18
+plpgsql_check|19
+powa|15
+powa|16
+powa|17
+powa|18
+powa|19
+q3c|15
+q3c|16
+q3c|17
+q3c|18
+q3c|19
+roaringbitmap|15
+roaringbitmap|16
+roaringbitmap|17
+roaringbitmap|18
+roaringbitmap|19
+rum|15
+rum|16
+rum|17
+rum|18
+rum|19
+safeupdate|15
+safeupdate|16
+safeupdate|17
+safeupdate|18
+safeupdate|19
+set_user|15
+set_user|16
+set_user|17
+set_user|18
+set_user|19
+system_stats|15
+system_stats|16
+system_stats|17
+system_stats|18
+system_stats|19
+tdigest|15
+tdigest|16
+tdigest|17
+tdigest|18
+tdigest|19
+timescaledb|16
+timescaledb|17
+timescaledb|18
+timeseries|15
+timeseries|16
+timeseries|17
+timeseries|18
+vector|15
+vector|16
+vector|17
+vector|18
+vector|19
+wal2json|15
+wal2json|16
+wal2json|17
+wal2json|18
+wal2json|19
+""";
+
+    private static async Task RunRosterHybridAsync(Action<bool,string> check)
+    {
+        var (seed, assets) = CreateFixture();
+        var rows = seed.Items.ToList();
+        int ordinal=0;
+        foreach(var line in RosterFixtureBuild.Split('\n',StringSplitOptions.RemoveEmptyEntries))
+        {
+            var fields=line.Split(':');
+            var name=fields[0];
+            foreach(var majorText in fields[1].Split(','))
+            {
+                var pg=int.Parse(majorText,CultureInfo.InvariantCulture);
+                const string version="0.0.1";
+                var tag=name+"/v"+version+"-windows.1";
+                var asset=name+"-v"+version+"-pg"+majorText+"-windows-x64.zip";
+                var url="https://github.com/pgextwin/build/releases/download/"+tag+"/"+asset;
+                var zip=Zip(asset);
+                assets.Add(url,zip);
+                rows.Add(new V1Item(name,"TEST ONLY "+name,"Synthetic roster",
+                    "extensions","central",pg,"x64","zip","fixture-provider",[],version,1,tag,asset,
+                    zip.LongLength,Digest(zip),url,"PostgreSQL","standard","pgextwin/build",
+                    FixtureBuildId,10000+ordinal,20000+ordinal));
+                ordinal++;
+            }
+        }
+        var catalog=new V1Catalog(seed.Commit,seed.Tag,seed.Sha256,seed.Majors,rows.ToArray(),seed.Envelope);
+        V1Feed.CheckCanonicalMappings(catalog.Items);
+        static string SlotKey(V1Item r) => r.Name+"|"+r.PgMajor!.Value.ToString(CultureInfo.InvariantCulture);
+        var expected=RosterFixtureExpected.Split('\n',StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+        var central=V1Program.Choose(V1Program.Parse(["list","--origin","central","--pg","all"]),catalog)
+            .Where(r=>r.Name!="route_example").ToArray();
+        check(central.Length==296 && expected.Count==296 && central.Select(SlotKey).ToHashSet(StringComparer.Ordinal).SetEquals(expected) &&
+            central.Select(r=>r.Name).Distinct(StringComparer.Ordinal).Count()==63,
+            "production selector all 296 synthetic central roster keys match independent frozen matrix");
+        foreach(var row in central)
+        {
+            var selected=V1Program.Choose(V1Program.Parse(["download",row.Name,"--pg",row.PgMajor!.Value.ToString(CultureInfo.InvariantCulture)]),catalog);
+            if(selected.Length!=1 || selected[0]!=row) throw new InvalidDataException("Roster fixture ordinary select disagrees.");
+        }
+        check(true,"ordinary specified PostgreSQL major selection matches each frozen roster slot");
+        foreach(var pg in new[]{15,16,17,18,19})
+        {
+            var suffix="|"+pg.ToString(CultureInfo.InvariantCulture);
+            var selected=V1Program.Choose(V1Program.Parse(["list","--pg",pg.ToString(CultureInfo.InvariantCulture),"--origin","central"]),catalog)
+                .Where(r=>r.Name!="route_example").Select(SlotKey).ToHashSet(StringComparer.Ordinal);
+            if(!selected.SetEquals(expected.Where(k=>k.EndsWith(suffix,StringComparison.Ordinal)))) throw new InvalidDataException("Roster fixture PG selector disagrees.");
+        }
+        check(true,"all five PG-specific list selections equal independent roster subsets");
+        var bulk=V1Program.Choose(V1Program.Parse(["download","--all","--origin","all","--pg","all","--arch","all"]),catalog);
+        check(bulk.Length==302 && bulk.Count(r=>r.Origin=="central")==297 &&
+            bulk.Count(r=>r.Origin=="external")==4 && bulk.Count(r=>r.Origin=="standalone")==1 &&
+            bulk.Where(r=>r.Origin=="central" && r.Name!="route_example").Select(SlotKey).ToHashSet(StringComparer.Ordinal).SetEquals(expected),
+            "bulk 296 central roster plus six explicitly synthetic hybrid routing rows");
+        bool markerDenied=false;
+        try { _=await V1Feed.VerifyEnvelopeAsync(catalog.Envelope,(FixtureCatalogId,FixtureBuildId),CancellationToken.None,offline:true); }
+        catch(InvalidDataException){markerDenied=true;}
+        catch(V1Error e) when(e.Exit==5){markerDenied=true;}
+        check(markerDenied,"296 roster fixture is not an authenticated production feed");
+        var parent=Directory.CreateTempSubdirectory("pgextwin-hybrid-roster-fixture-").FullName;
+        try
+        {
+            var transport=new FixtureTransport(assets);
+            var dir=await StageFixtureAsync(parent,"all-closed-fixtures",catalog,bulk,transport,null,check);
+            check(transport.Requests.SequenceEqual(bulk.Select(r=>r.DownloadUrl)),
+                "bulk local fixture fetched exact signed-shape URLs once each, no other transport");
+            var saved=CheckSavedFixtureComponents(dir,catalog,check);
+            check(saved.SequenceEqual(bulk),"bulk saved receipt canonical paths, origins, IDs and SHA match all selected synthetic rows");
+            check(saved.Where(r=>r.Origin=="central" && r.Name!="route_example").Select(SlotKey).ToHashSet(StringComparer.Ordinal).SetEquals(expected),
+                "saved central fixture slots match independent matrix (not actual Release assets)");
+            var ordinary=V1Program.Choose(V1Program.Parse(["download","route_example","--pg","18"]),catalog);
+            check(ordinary.Length==1 && ordinary[0].Origin=="external","ordinary hybrid selects external for fixture PG18");
+            var ordinaryTransport=new FixtureTransport(assets);
+            var single=await StageFixtureAsync(parent,"ordinary-external",catalog,ordinary,ordinaryTransport,"route_example",check);
+            check(ordinaryTransport.Requests.SequenceEqual(ordinary.Select(r=>r.DownloadUrl)) &&
+                CheckSavedFixtureComponents(single,catalog,check).SequenceEqual(ordinary),
+                "ordinary external fixture route and saved original match exactly");
+        }
+        finally
+        {
+            AtomicStageGuard.RestoreWritablePermissions(parent,writableFiles:true);
+            Directory.Delete(parent,recursive:true);
+        }
+    }
+#endif
+
     public static async Task RunAsync(Action<bool,string> check)
     {
         var (catalog,assets)=CreateFixture();
@@ -388,5 +843,8 @@ internal static class FixtureListDownloadVerifyCandidateTests
                  "successful fixture still unchanged after failed batch");
         }
         finally { Directory.Delete(parent,recursive:true); }
+#if !PGEXTWIN_INSTALL_PLAN
+        await RunRosterHybridAsync(check);
+#endif
     }
 }
