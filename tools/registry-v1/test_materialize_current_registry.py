@@ -1,0 +1,101 @@
+"""Actual pending-inventory generation checks; existing synthetic builder units only."""
+import copy
+import hashlib
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from compile_feed import canonical, InvalidRegistry
+from materialize_current_registry import (prepare_pending, materialize_current, build_reviewed_candidate,
+                                          PENDING_SCHEMA, PENDING_PATH)
+from test_inventory_consistency import DATA, PINS, strict_json, verify_baseline, InventoryError
+from test_build_registry_candidate import (sample_central_inventory, DEFAULT_BUILD_REPO_ID,
+                                            DEFAULT_CATALOG_REPO_ID, COMMIT)
+
+ROOT=Path(__file__).resolve().parents[2]
+GEN="tools/registry-v1/materialize_current_registry.py"
+TEST="tools/registry-v1/test_materialize_current_registry.py"
+
+class MaterializationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.baseline=strict_json(ROOT/DATA)
+        cls.inventory=verify_baseline(cls.baseline)
+        cls.review={"build_repository_id":DEFAULT_BUILD_REPO_ID,"catalog_repository_id":DEFAULT_CATALOG_REPO_ID,
+            "catalog_commit":COMMIT,"reviewed_by":"fixture-only-reviewer","reviewed_at":"2026-12-21"}
+
+    def test_actual_pending_bytes_exact_deterministic(self):
+        one=canonical(prepare_pending(self.baseline))
+        two=canonical(prepare_pending(self.baseline))
+        self.assertEqual(one,two)
+        self.assertEqual(one,(ROOT/PENDING_PATH).read_bytes())
+        pending=strict_json(ROOT/PENDING_PATH)
+        self.assertEqual(pending["schemaVersion"],PENDING_SCHEMA)
+        self.assertFalse(pending["registryV1Ready"])
+        self.assertFalse(pending["publicationAuthorized"])
+        self.assertEqual(pending["scope"],{"extensions":63,"slots":296,"noticeSlots":83,"nonIncluded":29})
+
+    def test_actual_slots_and_no_invented_asset_metadata(self):
+        p=prepare_pending(self.baseline)
+        rows=[r for pkg in p["packages"] for r in pkg["slots"]]
+        self.assertEqual(len(rows),296)
+        self.assertEqual({r["slot"] for r in rows},self.inventory[1])
+        self.assertEqual({r["slot"] for r in rows if r["noticeRequired"]},self.inventory[2])
+        self.assertEqual(set(p["nonIncludedIds"]),self.inventory[3])
+        self.assertTrue(all(r["releaseAsset"] is None for r in rows))
+
+    def test_actual_preparation_entry_no_clobber(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"current.pending.json"
+            cmd=[sys.executable,"-B",str(ROOT/GEN),"--root",str(ROOT),"--mode","prepare","--output",str(path)]
+            self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+            self.assertEqual(path.read_bytes(),(ROOT/PENDING_PATH).read_bytes())
+            self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+            self.assertEqual(path.read_bytes(),(ROOT/PENDING_PATH).read_bytes())
+
+    def test_pending_must_not_be_named_current(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"current.json"
+            cmd=[sys.executable,"-B",str(ROOT/GEN),"--root",str(ROOT),"--mode","prepare","--output",str(path)]
+            self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+            self.assertFalse(path.exists())
+
+    def test_genuine_materialization_requires_inputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"current.json"
+            cmd=[sys.executable,"-B",str(ROOT/GEN),"--root",str(ROOT),"--mode","materialize","--output",str(path)]
+            self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)
+            self.assertFalse(path.exists())
+
+    def test_existing_builder_synthetic_contract_only(self):
+        # Existing fixture, no claim of production assets or complete 296 slots.
+        a=build_reviewed_candidate(sample_central_inventory(),None,**self.review)
+        b=build_reviewed_candidate(sample_central_inventory(),None,**self.review)
+        self.assertEqual(canonical(a),canonical(b))
+        self.assertEqual(a["schemaVersion"],"pgextwin.registry/v1")
+        self.assertEqual(len(a["packages"]),1)
+
+    def test_partial_existing_builder_fixture_denied_by_actual_scope(self):
+        with self.assertRaises(InventoryError):
+            materialize_current(self.baseline,sample_central_inventory(),None,**self.review)
+
+    def test_builder_missing_release_identity_denied(self):
+        bad=copy.deepcopy(sample_central_inventory())
+        bad["packages"][0]["routes"][0]["release"]["assets"][0]["assetId"]=None
+        with self.assertRaises((InvalidRegistry,ValueError)):
+            build_reviewed_candidate(bad,None,**self.review)
+
+    def test_missing_review_denied(self):
+        with self.assertRaises(InventoryError):
+            build_reviewed_candidate(sample_central_inventory(),None,**(self.review|{"reviewed_by":""}))
+
+    def test_source_pins(self):
+        pins=strict_json(ROOT/PINS)["registryMaterializationFiles"]
+        self.assertEqual(set(pins),{GEN,TEST,PENDING_PATH})
+        for p,digest in pins.items():
+            self.assertEqual(hashlib.sha256((ROOT/p).read_bytes()).hexdigest(),digest)
+
+if __name__=="__main__":
+    unittest.main()

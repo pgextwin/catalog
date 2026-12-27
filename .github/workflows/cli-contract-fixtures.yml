@@ -43,6 +43,8 @@ jobs:
         run: |
           python -B tools/registry-v1/test_inventory_consistency.py --root .
           if ($LASTEXITCODE -ne 0) { throw 'Candidate inventory consistency test failed.' }
+          python -B tools/registry-v1/test_materialize_current_registry.py
+          if ($LASTEXITCODE -ne 0) { throw 'Registry preparation test failed.' }
       - name: Restore existing public build dependencies and run both isolated fixtures
         shell: pwsh
         run: ./tools/cli-fixture/run-cli-contract-fixtures.ps1
