@@ -44,7 +44,7 @@
     "dotnet/src/PgExtWin.Cli/Program.cs": "b20f146825613adf243a0a1ace82f370b745a3475aae9e82cbdf29f639fbdbed",
     "dotnet/src/PgExtWin.Cli/V1Feed.cs": "880017a49ad4a3143291ee75514b9f0a697686eff4f50fdf5bad24d7170c117b",
     "dotnet/src/PgExtWin.Cli/V1Parity.cs": "73f9ec8dbaf312c2f15d2ed15baecf6fd5b7b6afe9ef41fd05c76090bb1d9c11",
-    "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "acc22b49251bda8080e7f2d37aa204071b7514fc705bc28b9d55b3bd20e2dfa4",
+    "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "d12ea7323e2a23f15bcaaf7cadd0754c5b1555d20601e64bf0756a6690f5cf38",
     "dotnet/src/PgExtWin.Core/PgExtWin.Core.csproj": "ab455f1ad4432ea9123b6522c1d1e92516d7e57694f0a437a9806b665f0714b8",
     "dotnet/src/PgExtWin.Core/StrictJson.cs": "7b02c3f4a499c05ed320ee0d008c93a6e29e16a13a8682f23aa370ffa2ab9944",
     "dotnet/src/PgExtWin.Releases/AtomicOriginalBatchDirectory.cs": "fcb88b396a67c371ed5dc84f0eb5cd86cd7df63c4a24874901837e6fe9b25bb7",
@@ -64,7 +64,7 @@
     "dotnet/tests/PgExtWin.Contract.Tests/PgExtWin.Contract.Tests.csproj": "a56a3de2604cf4a4931e19454bcf9a951a31ca977d238da8981450e239342b9a",
     "dotnet/tests/PgExtWin.Contract.Tests/Program.cs": "a0f15cdb2ce12ab0351e2ad70829da3d5dc8897e111e0a1e3aca963b7c217e71",
     "dotnet/tests/PgExtWin.Contract.Tests/WindowsApplyJournalFixture.cs": "181da5fe5390c70ccf9aba782f295ccb4300a0c97423c9073a2bde2891b4ac4e",
-    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "a84aa96e904a92c2b0084aa867b4c609b57a3707b1afd0bf27473924747c9406"
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "1b62e805f3a320411f719496f642070d82b31bd254e10028bb205ef68ee9a610"
   },
   "privateCleanRecordedOverrides": {
     "dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj": "b34c8cf16cd9f3035348595f1c5ceb36ea80e319d1f17491c43a01334c131271",

@@ -34,10 +34,18 @@ internal static class WindowsProtectedApplyCandidateTests
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static void RunWindows(Action<bool,string> check)
     {
-        var header=WindowsProtectedApplyCandidate.RenameBuffer(new IntPtr(1),"fixture.sql");
+        var header=WindowsProtectedApplyCandidate.RenameBuffer("fixture.sql");
         check(BitConverter.ToUInt32(header,0)==0,"native rename never uses replace flag");
-        Reject(()=>WindowsProtectedApplyCandidate.RenameBuffer(new IntPtr(1),"../bad.sql"),check,"relative path refused");
-        Reject(()=>WindowsProtectedApplyCandidate.RenameBuffer(new IntPtr(1),"x.sql:ads"),check,"alternate stream name refused");
+        int rootOffset=IntPtr.Size==8?8:4, lengthOffset=IntPtr.Size==8?16:8;
+        int nameOffset=lengthOffset+sizeof(uint), structBytes=IntPtr.Size==8?24:16;
+        var leafBytes=Encoding.Unicode.GetBytes("fixture.sql");
+        check(header.AsSpan(rootOffset,IntPtr.Size).ToArray().All(b=>b==0) &&
+            BitConverter.ToUInt32(header,lengthOffset)==leafBytes.Length &&
+            header.Length==structBytes+leafBytes.Length &&
+            header.AsSpan(nameOffset,leafBytes.Length).SequenceEqual(leafBytes),
+            "native simple-leaf same-directory rename buffer has exact ABI and NULL RootDirectory");
+        Reject(()=>WindowsProtectedApplyCandidate.RenameBuffer("../bad.sql"),check,"relative path refused");
+        Reject(()=>WindowsProtectedApplyCandidate.RenameBuffer("x.sql:ads"),check,"alternate stream name refused");
         var root=Directory.CreateTempSubdirectory("pgextwin-win32-apply-fixture-").FullName;
         var oldPath=Path.Combine(root,"old.sql"); var newPath=Path.Combine(root,"new.sql");
         var old=Encoding.UTF8.GetBytes("old fixture"); var next=Encoding.UTF8.GetBytes("new fixture");
@@ -52,6 +60,13 @@ internal static class WindowsProtectedApplyCandidateTests
                 var first=before.Id; var second=staged.Id; var acl=before.OwnerDacl;
                 check(WindowsProtectedApplyCandidate.Hash(before)==oh && WindowsProtectedApplyCandidate.Hash(staged)==nh,
                     "native held handles exact initial hashes");
+                bool occupiedRefused=false;
+                try { native.RenameHeld(before,parent,"new.sql"); }
+                catch(System.ComponentModel.Win32Exception) { occupiedRefused=true; }
+                check(occupiedRefused && before.Path==oldPath && staged.Path==newPath &&
+                    before.Id==first && staged.Id==second &&
+                    WindowsProtectedApplyCandidate.Hash(before)==oh && WindowsProtectedApplyCandidate.Hash(staged)==nh,
+                    "native no-replace refuses existing leaf and retains both identities and bytes");
                 bool interrupted=false;
                 try { native.SwapFixtureOnly(before,staged,parent,"backup.sql",oh,nh,()=>throw new IOException("fixture interruption")); }
                 catch(IOException e) when(e.Message=="fixture interruption") { interrupted=true; }

@@ -36,7 +36,7 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
     private const uint ShareRead = 1, ShareWrite = 2, OpenExisting = 3, CreateNew = 1, WriteThrough = 0x80000000;
     private const uint BackupSemantics = 0x02000000, OpenReparsePoint = 0x00200000;
     private const uint DirectoryAttribute = 0x10, DeviceAttribute = 0x40, ReparseAttribute = 0x400;
-    private const int FileRenameInfo = 3, FileStreamInfo = 7;
+    private const int FileRenameInformation = 10, FileStreamInfo = 7;
     private const uint OwnerAndDacl = 5; // OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION
     internal readonly record struct Identity(uint Volume, ulong FileId, uint Links);
     internal sealed class Held : IDisposable
@@ -296,18 +296,22 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
         catch { h.Dispose(); throw; }
     }
 
-    // Atomic single-name move by retained file handle and retained directory handle.
-    // No replace flag: an unexpected occupant is never overwritten.
-    // The fixture-only transaction below is the only caller; CLI --apply stays disabled.
+    // Native FileRenameInformation, simple leaf and NULL RootDirectory means
+    // rename within the source handle's own directory, not the process CWD.
+    // Keep the independently pinned parent and require the same parent exactly.
+    // No replace flag; no absolute-path or fallback rename; fixture-only callers.
     internal void RenameHeld(Held file, Held parent, string newName)
     {
         if (file.Directory || !parent.Directory || file.Id.Volume != parent.Id.Volume ||
-            !held.Contains(file) || !held.Contains(parent) || !InstallCandidate.SafePart(newName))
+            !held.Contains(file) || !held.Contains(parent) || !InstallCandidate.SafePart(newName) ||
+            !string.Equals(System.IO.Path.GetDirectoryName(file.Path), parent.Path, StringComparison.Ordinal))
             throw new InvalidDataException("Unsafe protected rename.");
         CheckRetained();
-        var bytes = RenameBuffer(parent.Handle.DangerousGetHandle(), newName);
-        if (!SetFileInformationByHandle(file.Handle, FileRenameInfo, bytes, (uint)bytes.Length))
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Handle-bound no-replace rename failed.");
+        var bytes = RenameBuffer(newName);
+        // CreateFileW handles are synchronous (no FILE_FLAG_OVERLAPPED).
+        int status = NtSetInformationFile(file.Handle, out _, bytes, (uint)bytes.Length, FileRenameInformation);
+        if (status != 0)
+            throw new Win32Exception(unchecked((int)RtlNtStatusToDosError(status)), "Handle-bound no-replace rename failed.");
         file.Renamed(System.IO.Path.Combine(parent.Path, newName));
         CheckRetained();
     }
@@ -354,21 +358,26 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
     }
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct RenameHeader { public uint Flags; public IntPtr Root; public uint NameLength; }
-
-    internal static byte[] RenameBuffer(IntPtr parent, string leaf)
+    private struct RenameHeader
     {
-        if (parent == IntPtr.Zero || !InstallCandidate.SafePart(leaf))
+        public uint Flags;
+        public IntPtr Root;
+        public uint NameLength;
+        public ushort FirstNameChar;
+    }
+
+    internal static byte[] RenameBuffer(string leaf)
+    {
+        if (!InstallCandidate.SafePart(leaf))
             throw new InvalidDataException("Invalid relative rename leaf.");
         var name = Encoding.Unicode.GetBytes(leaf);
-        int rootOffset = Marshal.OffsetOf<RenameHeader>(nameof(RenameHeader.Root)).ToInt32();
         int sizeOffset = Marshal.OffsetOf<RenameHeader>(nameof(RenameHeader.NameLength)).ToInt32();
-        var result = new byte[Math.Max(Marshal.SizeOf<RenameHeader>(), sizeOffset + sizeof(uint) + name.Length + sizeof(char))];
-        // Flags remain all zero: never overwrite.
-        if (IntPtr.Size == 8) BitConverter.GetBytes(parent.ToInt64()).CopyTo(result, rootOffset);
-        else BitConverter.GetBytes(parent.ToInt32()).CopyTo(result, rootOffset);
+        int nameOffset = Marshal.OffsetOf<RenameHeader>(nameof(RenameHeader.FirstNameChar)).ToInt32();
+        // FILE_RENAME_INFORMATION: allocate sizeof(struct) plus name byte length.
+        // ReplaceIfExists/Flags and RootDirectory are zero; name length excludes NUL.
+        var result = new byte[checked(Marshal.SizeOf<RenameHeader>() + name.Length)];
         BitConverter.GetBytes((uint)name.Length).CopyTo(result, sizeOffset);
-        name.CopyTo(result, sizeOffset + sizeof(uint));
+        name.CopyTo(result, nameOffset);
         return result;
     }
 
@@ -464,9 +473,13 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
     [DllImport("kernel32.dll", SetLastError=true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetFileInformationByHandleEx(SafeFileHandle h, int cls, [Out] byte[] data, uint len);
-    [DllImport("kernel32.dll", SetLastError=true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetFileInformationByHandle(SafeFileHandle h, int cls, byte[] data, uint len);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct IoStatusBlock { public IntPtr Status; public UIntPtr Information; }
+    [DllImport("ntdll.dll", ExactSpelling=true)]
+    private static extern int NtSetInformationFile(SafeFileHandle h, out IoStatusBlock ioStatus,
+        [In] byte[] data, uint len, int cls);
+    [DllImport("ntdll.dll", ExactSpelling=true)]
+    private static extern uint RtlNtStatusToDosError(int status);
     [DllImport("advapi32.dll")]
     private static extern uint GetSecurityInfo(SafeFileHandle h, int type, uint info, out IntPtr owner,
         out IntPtr group, out IntPtr dacl, out IntPtr sacl, out IntPtr descriptor);
