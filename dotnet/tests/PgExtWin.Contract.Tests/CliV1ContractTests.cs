@@ -143,7 +143,9 @@ internal static class CliV1ContractTests
             "Unsupported signed envelope schema.","unknown envelope schema rejected before signature");
         await Reject(Wrapper(V1Feed.EnvelopeSchema,canonical+" "),
             "Invalid feed payload serialization.","noncanonical Base64 whitespace rejected before signature");
-        var oversized = Convert.ToBase64String(new byte[V1Feed.MaxFeed+1]);
+        // Fixed source declares a private 2 MiB decoded-feed cap; keep that production member private.
+        const int reviewedMaxFeedBytes = 2 * 1024 * 1024;
+        var oversized = Convert.ToBase64String(new byte[reviewedMaxFeedBytes+1]);
         await Reject(Wrapper(V1Feed.EnvelopeSchema,oversized),
             "Invalid feed payload serialization.","decoded feed one byte above existing cap rejected before signature");
         await Reject(Encoding.UTF8.GetBytes(
