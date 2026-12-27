@@ -1,6 +1,9 @@
 """Actual pending-inventory generation checks; existing synthetic builder units only."""
 import copy
 import hashlib
+import io
+import json
+import zipfile
 import subprocess
 import sys
 import tempfile
@@ -8,8 +11,9 @@ import unittest
 from pathlib import Path
 
 from compile_feed import canonical, InvalidRegistry
+from inspect_actions_package import inspected_package, ObservationError
 from materialize_current_registry import (prepare_pending, materialize_current, build_reviewed_candidate,
-                                          PENDING_SCHEMA, PENDING_PATH, PRODUCTION_DATA, production_observations)
+                                          PENDING_SCHEMA, PENDING_PATH, PRODUCTION_DATA, LEGACY_DATA, production_observations, legacy_comparisons)
 from test_inventory_consistency import DATA, PINS, strict_json, verify_baseline, InventoryError
 from test_build_registry_candidate import (sample_central_inventory, DEFAULT_BUILD_REPO_ID,
                                             DEFAULT_CATALOG_REPO_ID, COMMIT)
@@ -24,12 +28,13 @@ class MaterializationTests(unittest.TestCase):
         cls.baseline=strict_json(ROOT/DATA)
         cls.inventory=verify_baseline(cls.baseline)
         cls.production=strict_json(ROOT/PRODUCTION_DATA)
+        cls.legacy=strict_json(ROOT/LEGACY_DATA)
         cls.review={"build_repository_id":DEFAULT_BUILD_REPO_ID,"catalog_repository_id":DEFAULT_CATALOG_REPO_ID,
             "catalog_commit":COMMIT,"reviewed_by":"fixture-only-reviewer","reviewed_at":"2026-12-21"}
 
     def test_actual_pending_bytes_exact_deterministic(self):
-        one=canonical(prepare_pending(self.baseline,self.production))
-        two=canonical(prepare_pending(self.baseline,self.production))
+        one=canonical(prepare_pending(self.baseline,self.production,self.legacy))
+        two=canonical(prepare_pending(self.baseline,self.production,self.legacy))
         self.assertEqual(one,two)
         self.assertEqual(one,(ROOT/PENDING_PATH).read_bytes())
         pending=strict_json(ROOT/PENDING_PATH)
@@ -39,7 +44,7 @@ class MaterializationTests(unittest.TestCase):
         self.assertEqual(pending["scope"],{"extensions":63,"slots":296,"noticeSlots":83,"nonIncluded":29})
 
     def test_actual_slots_and_no_invented_asset_metadata(self):
-        p=prepare_pending(self.baseline,self.production)
+        p=prepare_pending(self.baseline,self.production,self.legacy)
         rows=[r for pkg in p["packages"] for r in pkg["slots"]]
         self.assertEqual(len(rows),296)
         self.assertEqual({r["slot"] for r in rows},self.inventory[1])
@@ -93,12 +98,13 @@ class MaterializationTests(unittest.TestCase):
             build_reviewed_candidate(sample_central_inventory(),None,**(self.review|{"reviewed_by":""}))
 
     def test_actual_production_observation_distinct_from_release_assets(self):
-        p=prepare_pending(self.baseline,self.production)
+        p=prepare_pending(self.baseline,self.production,self.legacy)
         rows=[r for pkg in p["packages"] for r in pkg["slots"]]
         observed=[r for r in rows if "productionObservation" in r]
         self.assertEqual(len(observed),46)
         self.assertEqual({r["slot"] for r in observed},set(self.production["expectedSlots"]))
-        self.assertEqual(sum(r["productionObservation"]["packageReceipt"] is not None for r in observed),5)
+        self.assertEqual(sum(r["productionObservation"]["packageReceipt"]["kind"]=="q3c_same_build_join_receipt" for r in observed),5)
+        self.assertEqual(sum(r["productionObservation"]["packageReceipt"]["kind"]=="actions_inner_zip_sidecar_observed" for r in observed),41)
         self.assertEqual(p["productionObservationSummary"]["releaseAssetsSatisfied"],0)
         self.assertTrue(all(r["releaseAsset"] is None for r in rows))
         self.assertFalse(p["registryV1Ready"])
@@ -117,9 +123,51 @@ class MaterializationTests(unittest.TestCase):
                 with self.assertRaises(InventoryError):
                     production_observations(bad,self.inventory[1])
 
+    def test_actual_legacy_difference_is_not_repaired_by_new_build(self):
+        comparisons=legacy_comparisons(self.legacy,self.inventory[1])
+        self.assertEqual(len(comparisons),18)
+        self.assertTrue(all(not x["comparison"]["sameAsLegacyT2"] and
+            not x["comparison"]["sameAsLegacyCliReceipt"] and
+            not x["comparison"]["legacyChainRepaired"] for x in comparisons.values()))
+
+    def test_inner_observation_rejects_wrong_outer_id_or_receipt_sha(self):
+        for key,value in (("artifactId",1),("finalPackageSha256","x"),("sidecarMatched",False)):
+            bad=copy.deepcopy(self.production)
+            next(r for r in bad["records"] if r["packageReceipt"]["kind"]=="actions_inner_zip_sidecar_observed")["packageReceipt"][key]=value
+            with self.assertRaises(InventoryError):
+                production_observations(bad,self.inventory[1])
+
+    def test_read_only_inspector_fixture_and_negative(self):
+        def archive(files):
+            output=io.BytesIO()
+            with zipfile.ZipFile(output,"w") as z:
+                for name,value in files.items():z.writestr(name,value)
+            return output.getvalue()
+        head="a"*40
+        info={"buildMode":"normal","package":{"name":"fixture","platform":"windows","architecture":"x64"},
+            "postgresql":{"major":15},"source":{"packagingRepository":"pgextwin/build-clean-candidate","packagingCommit":head},
+            "buildInfrastructure":{"repository":"pgextwin/build-clean-candidate","commit":head},
+            "workflowRun":{"id":123,"attempt":1}}
+        name="fixture-v1-pg15-windows-x64.zip"
+        def sample(sidecar_bad=False,unsafe=False):
+            contents={"PACKAGE-INFO.json":json.dumps(info),"PACKAGE-INFO.txt":"synthetic fixture"}
+            if unsafe: contents["../outside"]=b"not extracted"
+            inner=archive(contents)
+            sha=hashlib.sha256(inner).hexdigest()
+            raw=archive({name:inner,name+".sha256":("0"*64 if sidecar_bad else sha)+"  "+name,
+                name[:-4]+".spdx.json":json.dumps({"spdxVersion":"SPDX-2.3"})})
+            row={"slot":"fixture|15","buildHead":head,"runId":123,"artifact":{"id":456,
+                "bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()}}
+            return raw,row
+        raw,row=sample()
+        self.assertTrue(inspected_package(raw,row)["sidecarMatched"])
+        for kwargs in ({"sidecar_bad":True},{"unsafe":True}):
+            with self.assertRaises(ObservationError): inspected_package(*sample(**kwargs))
+        with self.assertRaises(ObservationError): inspected_package(raw+b"x",row)
+
     def test_source_pins(self):
         pins=strict_json(ROOT/PINS)["registryMaterializationFiles"]
-        self.assertEqual(set(pins),{GEN,TEST,PENDING_PATH,PRODUCTION_DATA})
+        self.assertEqual(set(pins),{GEN,TEST,PENDING_PATH,PRODUCTION_DATA,LEGACY_DATA,"tools/registry-v1/inspect_actions_package.py"})
         for p,digest in pins.items():
             self.assertEqual(hashlib.sha256((ROOT/p).read_bytes()).hexdigest(),digest)
 

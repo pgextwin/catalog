@@ -12,6 +12,7 @@ from pathlib import Path
 
 from build_registry_candidate import build_registry
 from compile_feed import canonical, compile_feed
+from inspect_actions_package import compare_legacy
 from test_inventory_consistency import (DATA, verify_baseline, verify_registry, verify_pins,
                                         strict_json, require, slot)
 
@@ -19,6 +20,51 @@ PENDING_SCHEMA = "pgextwin.registry-preparation/v1"
 PENDING_PATH = "registry/current.pending.json"
 CURRENT_PATH = "registry/current.json"
 PRODUCTION_DATA = "tools/registry-v1/production-evidence-46.json"
+LEGACY_DATA = "tools/registry-v1/legacy-sha-comparison-18.json"
+
+def verify_inner_observation(row, receipt):
+    """Validate the measured inner observation against its Actions outer identity."""
+    fields={"kind","slot","buildHead","runId","runAttempt","artifactId","outerSha256","outerBytes",
+        "packageZipName","finalPackageBytes","finalPackageSha256","sidecarSha256","spdxSha256",
+        "packageInfoJsonSha256","packageInfoTextSha256","outerCrcOk","innerCrcOk","sidecarMatched",
+        "packageIdentityMatched","spdxVersion"}
+    require(set(receipt)==fields and receipt["kind"]=="actions_inner_zip_sidecar_observed",
+        "unexpected inner observation shape")
+    a=row["artifact"]
+    require(receipt["slot"]==row["slot"] and receipt["buildHead"]==row["buildHead"] and
+        receipt["runId"]==row["runId"] and receipt["artifactId"]==a["id"] and
+        receipt["outerSha256"]==a["sha256"] and receipt["outerBytes"]==a["bytes"],
+        "inner observation is not bound to Actions outer identity")
+    name,major=row["slot"].split("|")
+    require(receipt["packageZipName"].startswith(name+"-") and
+        receipt["packageZipName"].endswith("-pg"+major+"-windows-x64.zip") and
+        "/" not in receipt["packageZipName"] and "\\" not in receipt["packageZipName"] and
+        type(receipt["runAttempt"]) is int and receipt["runAttempt"]>0 and
+        type(receipt["finalPackageBytes"]) is int and receipt["finalPackageBytes"]>0 and
+        all(isinstance(receipt[k],str) and re.fullmatch(r"[0-9a-f]{64}",receipt[k]) is not None for k in
+            ("finalPackageSha256","sidecarSha256","spdxSha256","packageInfoJsonSha256","packageInfoTextSha256")) and
+        all(receipt[k] is True for k in ("outerCrcOk","innerCrcOk","sidecarMatched","packageIdentityMatched")) and
+        receipt["spdxVersion"]=="SPDX-2.3","invalid inner ZIP/sidecar observation")
+
+def legacy_comparisons(document, roster):
+    require(set(document)=={"schema","source","records"} and
+        document["schema"]=="pgextwin.legacy-sha-comparison-input/v1","unexpected legacy comparison input")
+    source=document["source"]
+    require(source["reconciliationPr"]==1606 and
+        all(isinstance(source[k],str) and re.fullmatch(r"[0-9a-f]{"+str(n)+r"}",source[k]) is not None
+            for k,n in (("reconciliationHead",40),("legacyManifestHead",40),("legacyManifestSha256",64))),
+        "invalid legacy comparison source")
+    out={}
+    for row in document["records"]:
+        key=row["slot"]
+        require(key in roster and key not in out and row["t2Sha256"]!=row["cliSha256"] and
+            all(isinstance(row[k],str) and re.fullmatch(r"[0-9a-f]{64}",row[k]) is not None
+                for k in ("t2Sha256","cliSha256","legacyReleaseSha256")) and
+            all(type(row[k]) is int and row[k]>0 for k in ("t2Bytes","cliBytes","legacyReleaseBytes")),
+            "invalid legacy SHA difference")
+        verify_inner_observation(row,row["packageReceipt"])
+        out[key]={"observation":row,"comparison":compare_legacy(row["packageReceipt"],row["t2Sha256"],row["cliSha256"])}
+    return out
 
 def production_observations(document, roster):
     """Validate observed Actions evidence; it never supplies a Release asset."""
@@ -53,7 +99,9 @@ def production_observations(document, roster):
             "invalid Actions outer artifact observation")
         ids.add(a["id"])
         receipt=row["packageReceipt"]
-        if receipt is not None:
+        if receipt is not None and receipt.get("kind")=="actions_inner_zip_sidecar_observed":
+            verify_inner_observation(row,receipt)
+        elif receipt is not None:
             require(name=="q3c" and set(receipt)=={"kind","artifactId","artifactBytes","artifactSha256",
                 "memberSha256","slot","buildHead","status","finalPackageBytes","finalPackageSha256","formalBindingCount"} and
                 receipt["kind"]=="q3c_same_build_join_receipt" and receipt["slot"]==key and
@@ -69,10 +117,11 @@ def production_observations(document, roster):
     require(set(by_slot)==set(expected),"missing production observation row")
     return by_slot
 
-def prepare_pending(baseline, production_records=None):
+def prepare_pending(baseline, production_records=None, legacy_records=None):
     names, slots, notice, nonincluded = verify_baseline(baseline)
     manifests={row["name"]:row for row in baseline["buildManifests"]}
     observations=production_observations(production_records,slots) if production_records is not None else {}
+    comparisons=legacy_comparisons(legacy_records,slots) if legacy_records is not None else {}
     packages=[]
     for name in sorted(names):
         row=manifests[name]
@@ -97,8 +146,16 @@ def prepare_pending(baseline, production_records=None):
                     row["productionObservation"]=observations[row["slot"]]
         result["productionObservationSummary"]={"source":production_records["source"],
             "actionsOuterArtifactRows":len(observations),
-            "sameBuildReceiptRows":sum(r["packageReceipt"] is not None for r in observations.values()),
+            "sameBuildReceiptRows":sum(r["packageReceipt"] is not None and r["packageReceipt"]["kind"]=="q3c_same_build_join_receipt" for r in observations.values()),
+            "observedInnerZipRows":sum(r["packageReceipt"] is not None and r["packageReceipt"]["kind"]=="actions_inner_zip_sidecar_observed" for r in observations.values()),
             "releaseAssetsSatisfied":0}
+    if legacy_records is not None:
+        for package in packages:
+            for row in package["slots"]:
+                if row["slot"] in comparisons:
+                    row["legacyShaComparison"]=comparisons[row["slot"]]
+        result["legacyShaComparisonSummary"]={"source":legacy_records["source"],"comparedRows":len(comparisons),
+            "legacyChainRepaired":sum(x["comparison"]["legacyChainRepaired"] for x in comparisons.values())}
     return result
 
 def build_reviewed_candidate(central, external, *, build_repository_id, catalog_repository_id,
@@ -146,7 +203,7 @@ def main(argv=None):
     baseline=strict_json(root/DATA)
     if a.mode=="prepare":
         require(a.output.name=="current.pending.json","pending preparation cannot be named current.json")
-        raw=canonical(prepare_pending(baseline,strict_json(root/PRODUCTION_DATA)))
+        raw=canonical(prepare_pending(baseline,strict_json(root/PRODUCTION_DATA),strict_json(root/LEGACY_DATA)))
         status="PENDING_INVENTORY_GENERATED"
     else:
         require(a.output.name=="current.json","materialized registry must use its existing filename")
