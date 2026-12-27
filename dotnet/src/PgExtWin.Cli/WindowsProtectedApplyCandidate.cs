@@ -1,17 +1,18 @@
 #if PGEXTWIN_INSTALL_PLAN
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Win32.SafeHandles;
 using PgExtWin.Core;
 using PgExtWin.Releases;
 
 namespace PgExtWin.Cli;
 
-// Candidate only. This class does not register an Apply command or change --apply denial.
 internal static class ProtectedApplyDecision
 {
     internal enum Change { NoOp, Create, Replace }
@@ -28,12 +29,75 @@ internal static class ProtectedApplyDecision
     }
 }
 
+internal static class ProtectedApplyLedger
+{
+    internal sealed record Owned(string Extension, string Hash, long Sequence, string Asset);
+    internal sealed record Ownership(long Sequence, string LastGrant, IReadOnlyDictionary<string, Owned> Owners);
+
+    internal static Ownership Empty => new(0, "", new Dictionary<string, Owned>(StringComparer.OrdinalIgnoreCase));
+
+    internal static string GrantKey(InstallGrant grant) => grant.Name + ":" + grant.AssetSha256;
+
+    internal static Ownership Parse(byte[] bytes)
+    {
+        using var doc = StrictJson.Parse(bytes);
+        var row = doc.RootElement;
+        V1Feed.CheckFields(row, "sequence", "lastGrant", "owners");
+        var owners = new Dictionary<string, Owned>(StringComparer.OrdinalIgnoreCase);
+        long sequence = V1Feed.ReadLong(row, "sequence");
+        foreach (var x in row.GetProperty("owners").EnumerateArray())
+        {
+            V1Feed.CheckFields(x, "path", "extension", "hash", "sequence", "assetSha256");
+            string path = V1Feed.ReadString(x, "path", 220), extension = V1Feed.ReadString(x, "extension", 64),
+                hash = V1Feed.ReadString(x, "hash", 64), asset = V1Feed.ReadString(x, "assetSha256", 64);
+            long generation = V1Feed.ReadLong(x, "sequence");
+            if (!InstallCandidate.InstallPath(path) || !V1Feed.NamePattern.IsMatch(extension) ||
+                !V1Feed.Hex64.IsMatch(hash) || !V1Feed.Hex64.IsMatch(asset) || generation < 1 || generation > sequence ||
+                !owners.TryAdd(path, new(extension, hash, generation, asset)))
+                throw new InvalidDataException("Invalid existing ownership record.");
+        }
+        if (sequence < 1) throw new InvalidDataException("Invalid authorization watermark.");
+        return new(sequence, V1Feed.ReadString(row, "lastGrant", 130), owners);
+    }
+
+    internal static byte[] BuildNextBytes(Ownership prior, InstallGrant grant, InstallFile[] files)
+    {
+        if (grant.Sequence < prior.Sequence ||
+            prior.Owners.Values.Any(x => x.Extension == grant.Name && x.Sequence == grant.Sequence && x.Asset != grant.AssetSha256))
+            throw new InvalidDataException("Previous authorization watermark cannot be replayed.");
+        var next = new Dictionary<string, Owned>(prior.Owners, StringComparer.OrdinalIgnoreCase);
+        foreach (var f in files)
+            next[f.RelativePath] = new(grant.Name, f.Sha256, grant.Sequence, grant.AssetSha256);
+        using var memory = new MemoryStream();
+        using (var w = new Utf8JsonWriter(memory))
+        {
+            w.WriteStartObject();
+            w.WriteNumber("sequence", grant.Sequence);
+            w.WriteString("lastGrant", GrantKey(grant));
+            w.WriteStartArray("owners");
+            foreach (var (path, owner) in next.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+            {
+                w.WriteStartObject();
+                w.WriteString("path", path);
+                w.WriteString("extension", owner.Extension);
+                w.WriteString("hash", owner.Hash);
+                w.WriteNumber("sequence", owner.Sequence);
+                w.WriteString("assetSha256", owner.Asset);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+        return memory.ToArray();
+    }
+}
+
 [SupportedOSPlatform("windows")]
 internal sealed class WindowsProtectedApplyCandidate : IDisposable
 {
     private const uint ReadAttributes = 0x80, ReadControl = 0x00020000;
     private const uint GenericRead = 0x80000000, GenericWrite = 0x40000000, DeleteAccess = 0x00010000;
-    private const uint ShareRead = 1, ShareWrite = 2, OpenExisting = 3, CreateNew = 1, WriteThrough = 0x80000000;
+    private const uint ShareRead = 1, ShareWrite = 2, OpenExisting = 3, CreateNew = 1, OpenAlways = 4, WriteThrough = 0x80000000;
     private const uint BackupSemantics = 0x02000000, OpenReparsePoint = 0x00200000;
     private const uint DirectoryAttribute = 0x10, DeviceAttribute = 0x40, ReparseAttribute = 0x400;
     private const int FileRenameInformation = 10, FileStreamInfo = 7;
@@ -53,9 +117,12 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
     }
     private readonly List<Held> held = [];
     private readonly Dictionary<string,Held> directories = new(StringComparer.Ordinal);
+    private readonly Dictionary<string,(Held Parent, Held? Target)> pinnedTargets = new(StringComparer.OrdinalIgnoreCase);
+    private ProtectedApplyLedger.Ownership currentOwnership = ProtectedApplyLedger.Empty;
+    private Held? stateDirectory;
+    private Held? lockHandle;
+    private Held? ledgerHandle;
     private bool disposed;
-    internal sealed record Owned(string Extension, string Hash, long Sequence, string Asset);
-    internal sealed record Ownership(long Sequence, string LastGrant, IReadOnlyDictionary<string, Owned> Owners);
     internal sealed record Planned(string RelativePath, string? OldHash, string NewHash, ProtectedApplyDecision.Change Change);
     private readonly List<Planned> changes = [];
     internal IReadOnlyList<Planned> Changes => changes.AsReadOnly();
@@ -97,18 +164,19 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
             result.PinDirectory(System.IO.Path.Combine(target.Root, "lib"));
             result.PinDirectory(System.IO.Path.Combine(target.Root, "share", "extension"));
             var state = System.IO.Path.Combine(target.Root, ".pgextwin-install");
-            Ownership ownership = new(0, "", new Dictionary<string,Owned>(StringComparer.OrdinalIgnoreCase));
+            var ownership = ProtectedApplyLedger.Empty;
             if (EntryExists(state))
             {
-                result.PinDirectory(state);
+                result.stateDirectory = result.PinDirectory(state);
                 AtomicStageGuard.EnsureOwnerOnlyDirectory(state); // Windows verification only, no ACL change.
-                _ = result.PinFile(System.IO.Path.Combine(state, "LOCK"), optional:true);
+                result.lockHandle = result.PinFile(System.IO.Path.Combine(state, "LOCK"), optional:true);
                 if (EntryExists(System.IO.Path.Combine(state, "JOURNAL.json")) ||
                     EntryExists(System.IO.Path.Combine(state, "pending")))
                     throw new InvalidDataException("Interrupted transaction requires reviewed recovery.");
-                var ledger = result.PinFile(System.IO.Path.Combine(state, "OWNERS.json"), optional:true);
-                if (ledger is not null) ownership = ParseOwnership(ReadBytes(ledger, 2*1024*1024));
+                result.ledgerHandle = result.PinFile(System.IO.Path.Combine(state, "OWNERS.json"), optional:true);
+                if (result.ledgerHandle is not null) ownership = ProtectedApplyLedger.Parse(ReadBytes(result.ledgerHandle, 2*1024*1024));
             }
+            result.currentOwnership = ownership;
             if (input.Grant.Sequence < ownership.Sequence ||
                 ownership.Owners.Values.Any(x => x.Extension == input.Grant.Name && x.Sequence == input.Grant.Sequence &&
                     x.Asset != input.Grant.AssetSha256))
@@ -131,6 +199,7 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
                     throw new InvalidDataException("Installation file crossed NTFS volume.");
                 var actualHash = destination is null ? null : Hash(destination);
                 ownership.Owners.TryGetValue(f.RelativePath,out var prior);
+                result.pinnedTargets[f.RelativePath] = (parent, destination);
                 result.changes.Add(new(f.RelativePath, actualHash, f.Sha256,
                     ProtectedApplyDecision.Decide(input.Grant.Name, f.Sha256, actualHash, prior?.Extension, prior?.Hash, replace)));
             }
@@ -143,6 +212,232 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
             return result;
         }
         catch { result.Dispose(); throw; }
+    }
+
+    private sealed class StagedEntry(Planned plan, Held parent, Held? original, Held staged,
+        string targetLeaf, string stageLeaf, string backupLeaf)
+    {
+        internal Planned Plan { get; } = plan;
+        internal Held Parent { get; } = parent;
+        internal Held? Original { get; } = original;
+        internal Held Staged { get; } = staged;
+        internal string TargetLeaf { get; } = targetLeaf;
+        internal string StageLeaf { get; } = stageLeaf;
+        internal string BackupLeaf { get; } = backupLeaf;
+        internal bool OriginalBackedUp { get; set; }
+        internal bool StagedPlaced { get; set; }
+    }
+
+    // Protected NTFS apply with durable JOURNAL.json, handle-bound FileRenameInformation
+    // (ReplaceIfExists=0, NULL RootDirectory), ledger-last commit, and automatic handle-bound rollback.
+    internal static int Execute(VerifiedWindowsApplyInput input, bool replace)
+    {
+        var filesByPath = input.Files.ToDictionary(f => f.RelativePath, StringComparer.OrdinalIgnoreCase);
+        var grantKey = ProtectedApplyLedger.GrantKey(input.Grant);
+        var cleanupPaths = new List<string>();
+        bool ledgerCommitted = false;
+        int appliedCount;
+
+        using (var tx = Prepare(input, replace))
+        {
+            var pending = tx.changes.Where(c => c.Change != ProtectedApplyDecision.Change.NoOp).ToArray();
+            if (pending.Length == 0 &&
+                tx.currentOwnership.LastGrant == grantKey &&
+                tx.currentOwnership.Sequence == input.Grant.Sequence)
+                return 0;
+
+            var statePath = System.IO.Path.Combine(input.Target.Root, ".pgextwin-install");
+            if (tx.stateDirectory is null)
+            {
+                if (File.Exists(statePath))
+                    throw new InvalidDataException("Protected state path is occupied.");
+                Directory.CreateDirectory(statePath);
+                AtomicStageGuard.InitializeStageDirectory(statePath);
+                AtomicStageGuard.EnsureOwnerOnlyDirectory(statePath);
+                tx.stateDirectory = tx.PinDirectory(statePath);
+            }
+            if (tx.lockHandle is null)
+            {
+                var lockPath = System.IO.Path.Combine(tx.stateDirectory.Path, "LOCK");
+                var lh = CreateFileW(lockPath, GenericRead | GenericWrite | ReadControl | ReadAttributes | DeleteAccess, 0,
+                    IntPtr.Zero, OpenAlways, OpenReparsePoint | WriteThrough, IntPtr.Zero);
+                if (lh.IsInvalid)
+                {
+                    int err = Marshal.GetLastWin32Error(); lh.Dispose();
+                    throw new Win32Exception(err, "Protected lock acquisition failed.");
+                }
+                try
+                {
+                    CheckPath(lh, lockPath);
+                    var lid = GetIdentity(lh, false);
+                    if (lid.Volume != tx.stateDirectory.Id.Volume)
+                        throw new InvalidDataException("Lock crossed volume.");
+                    CheckDefaultStreamOnly(lh);
+                    tx.lockHandle = new Held(lh, lockPath, lid, ReadOwnerDacl(lh), false);
+                    tx.held.Add(tx.lockHandle);
+                }
+                catch { lh.Dispose(); throw; }
+            }
+
+            var token = Guid.NewGuid().ToString("N")[..12];
+            var nextLedgerBytes = ProtectedApplyLedger.BuildNextBytes(tx.currentOwnership, input.Grant, input.Files);
+            var nextLedgerHash = StrictJson.Sha256(nextLedgerBytes);
+            var stagedRows = new List<StagedEntry>(pending.Length);
+            Held? ledgerStaged = null;
+            Held? journalHandle = null;
+            string ledgerStageLeaf = $"pgextwin-l-{token}.tmp";
+            string ledgerBackupLeaf = $"pgextwin-lbak-{token}.tmp";
+            bool ledgerBackedUp = false;
+
+            try
+            {
+                for (int i = 0; i < pending.Length; i++)
+                {
+                    var p = pending[i];
+                    var f = filesByPath[p.RelativePath];
+                    var (parent, original) = tx.pinnedTargets[p.RelativePath];
+                    var targetLeaf = System.IO.Path.GetFileName(p.RelativePath.Replace('/', System.IO.Path.DirectorySeparatorChar));
+                    var stageLeaf = string.Create(CultureInfo.InvariantCulture, $"pgextwin-s-{token}-{i:D3}.tmp");
+                    var backupLeaf = string.Create(CultureInfo.InvariantCulture, $"pgextwin-b-{token}-{i:D3}.tmp");
+                    var staged = tx.CreateFixtureStaged(parent, stageLeaf, f.Bytes, f.Sha256);
+                    if (original is not null && original.OwnerDacl != staged.OwnerDacl)
+                        throw new InvalidDataException("Staged replacement does not preserve target Owner/DACL.");
+                    stagedRows.Add(new StagedEntry(p, parent, original, staged, targetLeaf, stageLeaf, backupLeaf));
+                }
+
+                ledgerStaged = tx.CreateFixtureStaged(tx.stateDirectory, ledgerStageLeaf, nextLedgerBytes, nextLedgerHash);
+                if (tx.ledgerHandle is not null && tx.ledgerHandle.OwnerDacl != ledgerStaged.OwnerDacl)
+                    throw new InvalidDataException("Staged ownership ledger does not preserve Owner/DACL.");
+
+                var journalBytes = SerializeApplyJournal(token, input.Grant, stagedRows, tx.ledgerHandle, ledgerStaged, ledgerStageLeaf, ledgerBackupLeaf);
+                journalHandle = tx.CreateFixtureStaged(tx.stateDirectory, "JOURNAL.json", journalBytes, StrictJson.Sha256(journalBytes));
+
+                RequirePostgresStopped();
+                tx.CheckRetained();
+
+                foreach (var row in stagedRows)
+                {
+                    if (row.Original is not null)
+                    {
+                        tx.RenameHeld(row.Original, row.Parent, row.BackupLeaf);
+                        row.OriginalBackedUp = true;
+                    }
+                    tx.RenameHeld(row.Staged, row.Parent, row.TargetLeaf);
+                    row.StagedPlaced = true;
+                    if (Hash(row.Staged) != row.Plan.NewHash)
+                        throw new InvalidDataException("Committed payload readback mismatch.");
+                }
+
+                if (tx.ledgerHandle is not null)
+                {
+                    tx.RenameHeld(tx.ledgerHandle, tx.stateDirectory, ledgerBackupLeaf);
+                    ledgerBackedUp = true;
+                }
+                tx.RenameHeld(ledgerStaged, tx.stateDirectory, "OWNERS.json");
+                if (Hash(ledgerStaged) != nextLedgerHash)
+                    throw new InvalidDataException("Committed ownership ledger readback mismatch.");
+                ledgerCommitted = true;
+                appliedCount = pending.Length;
+
+                cleanupPaths.Add(journalHandle.Path);
+                if (ledgerBackedUp && tx.ledgerHandle is not null)
+                    cleanupPaths.Add(tx.ledgerHandle.Path);
+                foreach (var row in stagedRows)
+                    if (row.OriginalBackedUp && row.Original is not null)
+                        cleanupPaths.Add(row.Original.Path);
+            }
+            catch
+            {
+                if (!ledgerCommitted)
+                {
+                    bool rollbackOk = true;
+                    try
+                    {
+                        if (ledgerBackedUp && tx.ledgerHandle is not null)
+                            tx.RenameHeld(tx.ledgerHandle, tx.stateDirectory, "OWNERS.json");
+                        for (int i = stagedRows.Count - 1; i >= 0; i--)
+                        {
+                            var row = stagedRows[i];
+                            if (row.StagedPlaced)
+                                tx.RenameHeld(row.Staged, row.Parent, row.StageLeaf);
+                            if (row.OriginalBackedUp && row.Original is not null)
+                            {
+                                tx.RenameHeld(row.Original, row.Parent, row.TargetLeaf);
+                                if (Hash(row.Original) != row.Plan.OldHash)
+                                    throw new InvalidDataException("Rollback readback mismatch.");
+                            }
+                        }
+                    }
+                    catch
+                    {
+                        rollbackOk = false;
+                    }
+                    if (rollbackOk)
+                    {
+                        if (journalHandle is not null) cleanupPaths.Add(journalHandle.Path);
+                        if (ledgerStaged is not null) cleanupPaths.Add(ledgerStaged.Path);
+                        foreach (var row in stagedRows)
+                            cleanupPaths.Add(row.Staged.Path);
+                    }
+                }
+                throw;
+            }
+        }
+
+        // Handles are disposed; delete only verified temporary/backup/journal files.
+        foreach (var path in cleanupPaths)
+        {
+            try { if (File.Exists(path)) File.Delete(path); }
+            catch { /* Best-effort cleanup of temp/backup files after committed or rolled-back transaction. */ }
+        }
+        return appliedCount;
+    }
+
+    private static byte[] SerializeApplyJournal(string token, InstallGrant grant, List<StagedEntry> rows,
+        Held? ledgerOriginal, Held ledgerStaged, string ledgerStageLeaf, string ledgerBackupLeaf)
+    {
+        using var memory = new MemoryStream();
+        using (var w = new Utf8JsonWriter(memory))
+        {
+            w.WriteStartObject();
+            w.WriteString("schemaVersion", "pgextwin.windows-apply-journal/v1");
+            w.WriteString("token", token);
+            w.WriteString("extension", grant.Name);
+            w.WriteString("assetSha256", grant.AssetSha256);
+            w.WriteNumber("sequence", grant.Sequence);
+            w.WriteStartArray("entries");
+            foreach (var row in rows)
+            {
+                w.WriteStartObject();
+                w.WriteString("relativePath", row.Plan.RelativePath);
+                w.WriteString("targetLeaf", row.TargetLeaf);
+                w.WriteString("stageLeaf", row.StageLeaf);
+                w.WriteString("backupLeaf", row.BackupLeaf);
+                w.WriteString("newSha256", row.Plan.NewHash);
+                w.WriteNumber("stagedFileId", row.Staged.Id.FileId);
+                if (row.Original is not null)
+                {
+                    w.WriteString("oldSha256", row.Plan.OldHash);
+                    w.WriteNumber("originalFileId", row.Original.Id.FileId);
+                }
+                else
+                {
+                    w.WriteNull("oldSha256");
+                    w.WriteNull("originalFileId");
+                }
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteStartObject("ledger");
+            w.WriteString("stageLeaf", ledgerStageLeaf);
+            w.WriteString("backupLeaf", ledgerBackupLeaf);
+            w.WriteNumber("stagedFileId", ledgerStaged.Id.FileId);
+            if (ledgerOriginal is not null) w.WriteNumber("originalFileId", ledgerOriginal.Id.FileId);
+            else w.WriteNull("originalFileId");
+            w.WriteEndObject();
+            w.WriteEndObject();
+        }
+        return memory.ToArray();
     }
 
     private static bool EntryExists(string path)
@@ -165,27 +460,6 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
         }
         if (RandomAccess.GetLength(file.Handle) != size) throw new InvalidDataException("Ledger changed.");
         return bytes;
-    }
-
-    private static Ownership ParseOwnership(byte[] bytes)
-    {
-        using var doc = StrictJson.Parse(bytes); var row = doc.RootElement;
-        V1Feed.CheckFields(row, "sequence", "lastGrant", "owners");
-        var owners = new Dictionary<string,Owned>(StringComparer.OrdinalIgnoreCase);
-        long sequence = V1Feed.ReadLong(row,"sequence");
-        foreach (var x in row.GetProperty("owners").EnumerateArray())
-        {
-            V1Feed.CheckFields(x,"path","extension","hash","sequence","assetSha256");
-            string path = V1Feed.ReadString(x,"path",220), extension = V1Feed.ReadString(x,"extension",64),
-                hash = V1Feed.ReadString(x,"hash",64), asset = V1Feed.ReadString(x,"assetSha256",64);
-            long generation = V1Feed.ReadLong(x,"sequence");
-            if (!InstallCandidate.InstallPath(path) || !V1Feed.NamePattern.IsMatch(extension) ||
-                !V1Feed.Hex64.IsMatch(hash) || !V1Feed.Hex64.IsMatch(asset) || generation < 1 || generation > sequence ||
-                !owners.TryAdd(path, new(extension,hash,generation,asset)))
-                throw new InvalidDataException("Invalid existing ownership record.");
-        }
-        if (sequence < 1) throw new InvalidDataException("Invalid authorization watermark.");
-        return new(sequence,V1Feed.ReadString(row,"lastGrant",130),owners);
     }
 
     // Native handles are retained root-to-leaf, without FILE_SHARE_DELETE.

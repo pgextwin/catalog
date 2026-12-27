@@ -18,6 +18,31 @@ internal static class WindowsProtectedApplyCandidateTests
         Reject(()=>ProtectedApplyDecision.Decide("vector",next,old,"other",old,true),check,"other owner's file denied");
         Reject(()=>ProtectedApplyDecision.Decide("vector",next,old,"vector",next,true),check,"changed owned file denied");
         Reject(()=>ProtectedApplyDecision.Decide("vector",next,old,"vector",old,false),check,"implicit replacement denied");
+
+        // Cross-platform verification of protected apply ledger serialization, replay guard, and apply JSON result.
+        var fileBytes = Encoding.UTF8.GetBytes("control bytes");
+        var fileHash = StrictJson.Sha256(fileBytes);
+        var assetHash = new string('c', 64);
+        var grant1 = new InstallGrant("vector", "1.0.0", 1, assetHash, 10,
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["share/extension/vector.control"] = fileHash });
+        var files1 = new[] { new InstallFile("share/extension/vector.control", fileHash, fileBytes) };
+        var ledgerBytes = ProtectedApplyLedger.BuildNextBytes(ProtectedApplyLedger.Empty, grant1, files1);
+        var parsedLedger = ProtectedApplyLedger.Parse(ledgerBytes);
+        check(parsedLedger.Sequence == 10 && parsedLedger.LastGrant == "vector:" + assetHash &&
+            parsedLedger.Owners.Count == 1 && parsedLedger.Owners["share/extension/vector.control"].Hash == fileHash,
+            "protected apply ledger round-trip exact");
+        Reject(()=>ProtectedApplyLedger.BuildNextBytes(parsedLedger, grant1 with { Sequence = 9 }, files1),
+            check, "protected apply ledger rejects lower sequence replay");
+        Reject(()=>ProtectedApplyLedger.BuildNextBytes(parsedLedger, grant1 with { AssetSha256 = new string('d', 64) }, files1),
+            check, "protected apply ledger rejects same-sequence asset swap");
+        var applyJson = Encoding.UTF8.GetString(InstallPlanResult.EncodeApply(18, "x64", "vector", "1.0.0", 1,
+            assetHash, new string('e', 64), 1, [new KeyValuePair<string, string>("share/extension/vector.control", fileHash)]));
+        check(applyJson.Contains("\"phase\":\"apply\"", StringComparison.Ordinal) &&
+            applyJson.Contains("\"dryRun\":false", StringComparison.Ordinal) &&
+            applyJson.Contains("\"applied\":true", StringComparison.Ordinal) &&
+            applyJson.Contains("\"appliedFileCount\":1", StringComparison.Ordinal),
+            "install apply JSON result emits exact apply contract fields");
+
         if (!OperatingSystem.IsWindows())
         {
             Console.WriteLine("SKIP: native Windows handle/ACL/rollback fixture (not Windows).");

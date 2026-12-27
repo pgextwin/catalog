@@ -5,8 +5,8 @@
     <Version>1.0.0</Version>
     <EnablePgExtWinInstallPlan Condition="'$(EnablePgExtWinInstallPlan)' == ''">false</EnablePgExtWinInstallPlan>
     <DefineConstants Condition="'$(EnablePgExtWinInstallPlan)' == 'true'">$(DefineConstants);PGEXTWIN_INSTALL_PLAN</DefineConstants>
-    <CatalogRepositoryId></CatalogRepositoryId>
-    <BuildRepositoryId></BuildRepositoryId>
+    <CatalogRepositoryId Condition="'$(CatalogRepositoryId)' == ''">1512723737</CatalogRepositoryId>
+    <BuildRepositoryId Condition="'$(BuildRepositoryId)' == ''">1512723678</BuildRepositoryId>
     <StartupObject>PgExtWin.Cli.V1Program</StartupObject>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>

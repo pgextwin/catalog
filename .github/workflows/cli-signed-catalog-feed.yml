@@ -1,0 +1,132 @@
+name: Publish Sigstore-attested Catalog v1 feed
+
+# Candidate workflow aligned with V1Feed.cs signer identity:
+#   https://github.com/pgextwin/catalog/.github/workflows/cli-signed-catalog-feed.yml@refs/heads/main
+# Signing and publication are strictly gated to pgextwin/catalog (repo ID 1512723737)
+# on protected refs/heads/main plus owner-approved Environment; PRs and candidate repos
+# run offline contract checks and unsigned dry-runs only.
+on:
+  pull_request:
+    paths:
+      - 'registry/current.json'
+      - 'tools/registry-v1/**'
+      - '.github/workflows/cli-signed-catalog-feed.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run_only:
+        description: Run offline contract checks and unsigned feed compilation dry-run (no signing or publication)
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - 'registry/current.json'
+      - 'tools/registry-v1/compile_feed.py'
+      - 'tools/registry-v1/pack_envelope.py'
+      - '.github/workflows/cli-signed-catalog-feed.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pgextwin-signed-catalog-feed-v1
+  cancel-in-progress: false
+
+jobs:
+  offline-validate-and-dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Run registry-v1 contract and builder unit tests
+        run: |
+          set -euo pipefail
+          python3 tools/registry-v1/test_contract.py
+          python3 tools/registry-v1/test_optional_parity_candidate.py
+          python3 tools/registry-v1/test_build_registry_candidate.py
+      - name: Compile unsigned feed candidate if registry/current.json is present
+        env:
+          CATALOG_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -f registry/current.json ]]; then
+            python3 tools/registry-v1/compile_feed.py \
+              --registry registry/current.json \
+              --catalog-commit "$CATALOG_COMMIT" \
+              --catalog-repository-id 1512723737 \
+              --build-repository-id 1512723678 \
+              --output "$RUNNER_TEMP/catalog-latest.json"
+            echo 'CATALOG_FEED_V1_DRYRUN=PASS NO_SIGN NO_RELEASE'
+          else
+            echo 'CATALOG_FEED_V1_DRYRUN=SKIP_NO_REGISTRY_CURRENT NO_SIGN NO_RELEASE'
+          fi
+
+  attest-v1-feed:
+    needs: offline-validate-and-dryrun
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'pgextwin/catalog' &&
+      github.repository_id == '1512723737' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require registry/current.json and compile deterministic v1 feed
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -f registry/current.json
+          python3 tools/registry-v1/compile_feed.py \
+            --registry registry/current.json \
+            --catalog-commit "$SOURCE" \
+            --catalog-repository-id 1512723737 \
+            --build-repository-id 1512723678 \
+            --output "$RUNNER_TEMP/catalog-latest.json"
+      - name: Mint GitHub Actions Sigstore attestation for catalog-latest.json
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ runner.temp }}/catalog-latest.json
+      - name: Independently verify Sigstore bundle and pack atomic envelope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.sha }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          test -f "$BUNDLE"
+          cp "$BUNDLE" "$RUNNER_TEMP/catalog-latest.sigstore.json"
+          gh attestation verify "$RUNNER_TEMP/catalog-latest.json" \
+            --repo pgextwin/catalog --bundle "$BUNDLE" \
+            --signer-workflow pgextwin/catalog/.github/workflows/cli-signed-catalog-feed.yml \
+            --source-ref refs/heads/main --source-digest "$SOURCE" \
+            --deny-self-hosted-runners --format json > "$RUNNER_TEMP/verified.json"
+          jq -e 'length>=1' "$RUNNER_TEMP/verified.json" >/dev/null
+          python3 tools/registry-v1/pack_envelope.py \
+            --feed "$RUNNER_TEMP/catalog-latest.json" \
+            --bundle "$RUNNER_TEMP/catalog-latest.sigstore.json" \
+            --output "$RUNNER_TEMP/current.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-catalog-feed-v1-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/catalog-latest.json
+            ${{ runner.temp }}/catalog-latest.sigstore.json
+            ${{ runner.temp }}/current.json
+          if-no-files-found: error
+          retention-days: 7

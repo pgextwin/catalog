@@ -1,0 +1,110 @@
+name: CLI v1 Windows single-file candidate build (no publication)
+
+# Builds self-contained Native AOT Windows x64 pgextwin.exe with clean repo IDs
+# (1512723737 / 1512723678), runs full contract tests and smoke_cli.py against the
+# actual built EXE, and uploads private candidate artifacts only.
+# Never signs, tags, or publishes a GitHub Release.
+on:
+  workflow_dispatch:
+    inputs:
+      enable_install_plan:
+        description: Build with EnablePgExtWinInstallPlan=true (includes install --apply)
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'global.json'
+      - 'dotnet/**'
+      - 'tools/registry-v1/smoke_cli.py'
+      - '.github/workflows/cli-v1-candidate-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-v1-candidate-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '11.0.100'
+          cache: false
+      - name: Publish Windows x64 Native AOT pgextwin.exe candidate
+        shell: pwsh
+        env:
+          ENABLE_INSTALL_PLAN: ${{ inputs.enable_install_plan == true && 'true' || 'false' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'cli-v1-candidate'
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishAot=true `
+            -p:RuntimeFrameworkVersion=11.0.0 `
+            -p:StripSymbols=true `
+            -p:OptimizationPreference=Size `
+            -p:InvariantGlobalization=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -p:CatalogRepositoryId=1512723737 `
+            -p:BuildRepositoryId=1512723678 `
+            -p:EnablePgExtWinInstallPlan=$env:ENABLE_INSTALL_PLAN `
+            -o $dir
+          if ($LASTEXITCODE -ne 0) { throw 'CLI v1 publish failed.' }
+          $exe = Join-Path $dir 'pgextwin.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'pgextwin.exe missing.' }
+          $size = (Get-Item -LiteralPath $exe).Length
+          if ($size -le 0 -or $size -ge 24000000) { throw "Unexpected CLI binary size: $size" }
+          $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $ver = (& $exe --version).Trim()
+          if ($LASTEXITCODE -ne 0 -or $ver -cne '1.0.0') { throw "Unexpected --version output: $ver" }
+          $receipt = [ordered]@{
+            schema = 'pgextwin.cli-v1-candidate-build-receipt/v1'
+            commit = $env:GITHUB_SHA
+            runId = $env:GITHUB_RUN_ID
+            version = $ver
+            installPlanEnabled = ($env:ENABLE_INSTALL_PLAN -eq 'true')
+            catalogRepositoryId = 1512723737
+            buildRepositoryId = 1512723678
+            bytes = $size
+            sha256 = $sha
+            signed = $false
+            published = $false
+          }
+          $receipt | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $dir 'candidate-build-receipt.json') -Encoding utf8NoBOM
+          Write-Output "CLI_V1_CANDIDATE_EXE=PASS VERSION=$ver BYTES=$size SHA256=$sha RELEASE=DENY"
+      - name: Run smoke_cli.py against built pgextwin.exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $env:RUNNER_TEMP 'cli-v1-candidate/pgextwin.exe'
+          python tools/registry-v1/smoke_cli.py $exe
+          if ($LASTEXITCODE -ne 0) { throw 'smoke_cli.py failed on built pgextwin.exe.' }
+      - name: Run PgExtWin.Contract.Tests (both profiles) on Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet run --project dotnet/tests/PgExtWin.Contract.Tests -c Release -p:EnablePgExtWinInstallPlan=false
+          if ($LASTEXITCODE -ne 0) { throw 'Contract tests (core) failed.' }
+          dotnet run --project dotnet/tests/PgExtWin.Contract.Tests -c Release -p:EnablePgExtWinInstallPlan=true
+          if ($LASTEXITCODE -ne 0) { throw 'Contract tests (install-plan) failed.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cli-v1-windows-candidate-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/cli-v1-candidate/pgextwin.exe
+            ${{ runner.temp }}/cli-v1-candidate/candidate-build-receipt.json
+          if-no-files-found: error
+          retention-days: 7

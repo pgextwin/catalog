@@ -67,8 +67,13 @@
     "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "1b62e805f3a320411f719496f642070d82b31bd254e10028bb205ef68ee9a610"
   },
   "privateCleanRecordedOverrides": {
-    "dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj": "b34c8cf16cd9f3035348595f1c5ceb36ea80e319d1f17491c43a01334c131271",
-    "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "47e12c4083132a08e44dfe96c3da96a156ddb67eff57aec1db86866bd16cf1c2"
+    "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "b1b5937bebb69e2b6e6941cac2a3cebec2aa840139254893b3e6dadf3c1a3695",
+    "dotnet/src/PgExtWin.Cli/InstallPlanResult.cs": "3c2a923402b00c0ba69d00f1a91369761009b3da87a76115866241d66aae1bff",
+    "dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj": "a0ed848f78023b7dcafd90038f31c7e74ff29990b745dedea0fef75e08eec289",
+    "dotnet/src/PgExtWin.Cli/Program.cs": "5ef555e8d58e27347464854ba200fe7cee0aaa49cd04577215f2f70a43c78132",
+    "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "ddfaf015c5b091fc4640b0f3ee350017b9470e63bcef8106550c2352c7fad250",
+    "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "47e12c4083132a08e44dfe96c3da96a156ddb67eff57aec1db86866bd16cf1c2",
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "0b7c7e92bb14a89c4dc059742d89528c06f0097245c197b0938ec2e6758ba2ae"
   },
   "sdkVersion": "11.0.100",
   "source": "https://api.nuget.org/v3/index.json",

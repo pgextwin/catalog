@@ -2,14 +2,14 @@
 
 ## 非収録
 
-- PGroonga (pgroonga) — 対象Windows ZIPの同梱依存物について、正確なソース版とライセンス通知の結び付けを確認できていません。次のリリースでの上流対応を待っています。 <https://pgroonga.github.io/>
-- pg_lockout (pg_lockout) — CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。 <https://www.cybertec-postgresql.com/>
-- pg_prohibit_commands (pg_prohibit_commands) — CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。 <https://www.cybertec-postgresql.com/>
-- pgAgent (pgagent) — 上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。 <https://github.com/pgadmin-org/pgagent>
-- EDB Language Pack (edb_language_pack) — Windows向けの公式一覧ではPG15は3.13-2、PG16は4.12-2です。各配布物の条件・通知は未確認です。PG17～19向けWindows一括版は一覧にありません。 <https://www.enterprisedb.com/docs/language_pack/latest/>
-- ASP Bluefin (asp_bluefin) — 審査した1.7.0-1同梱のEnterpriseDB Limited Use License 2.10は利用を内部の非商用評価に限り、配布を禁止します。他の版や配布形態には一般化しません。 <https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/>
-- PostgreSQL 本体・マイナー更新用インストーラー (postgresql_minor_updates) — PostgreSQLサーバー本体とその更新は拡張機能カタログの対象外です。 <https://www.postgresql.org/support/versioning/>
-- EDB 商用ツール (edb_commercial_tools) — 審査対象としたPEMやMigration Toolkitは、利用者登録等を前提とする商用品のため扱いません。 <https://www.enterprisedb.com/docs/pem/latest/>
+- PGroonga (pgroonga) — 対象Windows ZIPの同梱依存物について、正確なソース版とライセンス通知の結び付けを確認できていません。次のリリースでの上流対応を待っています。（最終確認日: 2026-12-21） <https://pgroonga.github.io/>
+- pg_lockout (pg_lockout) — CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/>
+- pg_prohibit_commands (pg_prohibit_commands) — CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/>
+- pgAgent (pgagent) — 上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。（最終確認日: 2026-12-21） <https://github.com/pgadmin-org/pgagent>
+- EDB Language Pack (edb_language_pack) — Windows向けの公式一覧ではPG15は3.13-2、PG16は4.12-2です。各配布物の条件・通知は未確認です。PG17～19向けWindows一括版は一覧にありません。（最終確認日: 2026-12-21） <https://www.enterprisedb.com/docs/language_pack/latest/>
+- ASP Bluefin (asp_bluefin) — 審査した1.7.0-1同梱のEnterpriseDB Limited Use License 2.10は利用を内部の非商用評価に限り、配布を禁止します。他の版や配布形態には一般化しません。（最終確認日: 2026-12-21） <https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/>
+- PostgreSQL 本体・マイナー更新用インストーラー (postgresql_minor_updates) — PostgreSQLサーバー本体とその更新は拡張機能カタログの対象外です。（最終確認日: 2026-12-21） <https://www.postgresql.org/support/versioning/>
+- EDB 商用ツール (edb_commercial_tools) — 審査対象としたPEMやMigration Toolkitは、利用者登録等を前提とする商用品のため扱いません。（最終確認日: 2026-12-21） <https://www.enterprisedb.com/docs/pem/latest/>
 - semver (semver) — Windows/MSVCでの宣言と整数境界の上流修正待ちです。（最終確認日: 2026-12-21） <https://github.com/theory/pg-semver>
 - pg_uuidv7 (pg_uuidv7) — 審査したリリースにはソース配布がありますが、対象PGメジャーのWindows配布物は検証できていません。PG18以降の組み込み関数は拡張機能全体の代替とは限りません。（最終確認日: 2026-12-21） <https://github.com/fboulnois/pg_uuidv7>
 - postgresql-hll (hll) — 審査したソース版は対象にできますが、Windowsでのビルド・集計動作とMurmurHash等の同梱通知を照合していません。（最終確認日: 2026-12-21） <https://github.com/citusdata/postgresql-hll>
