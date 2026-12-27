@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from compile_feed import canonical, InvalidRegistry
-from inspect_actions_package import inspected_package, ObservationError
+from inspect_actions_package import inspected_package, inspect_legacy_signed_members, ObservationError
 from materialize_current_registry import (prepare_pending, materialize_current, build_reviewed_candidate,
                                           PENDING_SCHEMA, PENDING_PATH, PRODUCTION_DATA, LEGACY_DATA, production_observations, legacy_comparisons)
 from test_inventory_consistency import DATA, PINS, strict_json, verify_baseline, InventoryError
@@ -105,6 +105,8 @@ class MaterializationTests(unittest.TestCase):
         self.assertEqual({r["slot"] for r in observed},set(self.production["expectedSlots"]))
         self.assertEqual(sum(r["productionObservation"]["packageReceipt"]["kind"]=="q3c_same_build_join_receipt" for r in observed),5)
         self.assertEqual(sum(r["productionObservation"]["packageReceipt"]["kind"]=="actions_inner_zip_sidecar_observed" for r in observed),41)
+        self.assertEqual(sum("innerPackageObservation" in r["productionObservation"] for r in observed),5)
+        self.assertEqual(p["productionObservationSummary"]["observedInnerZipRows"],46)
         self.assertEqual(p["productionObservationSummary"]["releaseAssetsSatisfied"],0)
         self.assertTrue(all(r["releaseAsset"] is None for r in rows))
         self.assertFalse(p["registryV1Ready"])
@@ -129,6 +131,7 @@ class MaterializationTests(unittest.TestCase):
         self.assertTrue(all(not x["comparison"]["sameAsLegacyT2"] and
             not x["comparison"]["sameAsLegacyCliReceipt"] and
             not x["comparison"]["legacyChainRepaired"] for x in comparisons.values()))
+        self.assertTrue(all(x["comparison"]["legacyTypedMemberEvidenceComplete"] for x in comparisons.values()))
 
     def test_inner_observation_rejects_wrong_outer_id_or_receipt_sha(self):
         for key,value in (("artifactId",1),("finalPackageSha256","x"),("sidecarMatched",False)):
@@ -164,6 +167,40 @@ class MaterializationTests(unittest.TestCase):
         for kwargs in ({"sidecar_bad":True},{"unsafe":True}):
             with self.assertRaises(ObservationError): inspected_package(*sample(**kwargs))
         with self.assertRaises(ObservationError): inspected_package(raw+b"x",row)
+
+    def test_q3c_inner_observation_must_agree_with_existing_join(self):
+        bad=copy.deepcopy(self.production)
+        q=next(r for r in bad["records"] if "innerPackageObservation" in r)
+        q["innerPackageObservation"]["finalPackageSha256"]="0"*64
+        with self.assertRaises(InventoryError):
+            production_observations(bad,self.inventory[1])
+
+    def test_legacy_typed_member_does_not_change_raw_t2_sha(self):
+        bad=copy.deepcopy(self.legacy)
+        bad["records"][0]["legacyTypedArtifact"]["spdxSha256"]=bad["records"][0]["cliSha256"]
+        with self.assertRaises(InventoryError):
+            legacy_comparisons(bad,self.inventory[1])
+
+    def test_legacy_inspector_member_bindings(self):
+        def archive(files):
+            output=io.BytesIO()
+            with zipfile.ZipFile(output,"w") as z:
+                for name,value in files.items(): z.writestr(name,value)
+            return output.getvalue()
+        zname="fixture-pg15-windows-x64.zip";sname=zname[:-4]+".spdx.json"
+        pkg=archive({"fixture.txt":"synthetic"});spdx=json.dumps({"spdxVersion":"SPDX-2.3"}).encode()
+        zsha=hashlib.sha256(pkg).hexdigest();ssha=hashlib.sha256(spdx).hexdigest()
+        raw=archive({zname:pkg,sname:spdx})
+        binding={"fileName":zname,"sha256":zsha,"bytes":len(pkg)}
+        row={"slot":"fixture|15","runId":1,"artifact":{"id":2,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()},
+            "legacy":{"fileName":zname,"cliReceipt":binding,"release":binding,"handoffs":{
+                "T0":binding,"T1":binding|{"previousSha256":zsha},
+                "T2":{"fileName":sname,"sha256":ssha,"bytes":len(spdx),"previousSha256":zsha}}}}
+        result=inspect_legacy_signed_members(raw,row)
+        self.assertTrue(result["typedMemberEvidenceComplete"])
+        self.assertFalse(result["literalT2EqualsCli"])
+        row["legacy"]["handoffs"]["T2"]["sha256"]=zsha
+        with self.assertRaises(ObservationError):inspect_legacy_signed_members(raw,row)
 
     def test_source_pins(self):
         pins=strict_json(ROOT/PINS)["registryMaterializationFiles"]

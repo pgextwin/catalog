@@ -1338,6 +1338,28 @@
         "finalPackageBytes": 1692916,
         "finalPackageSha256": "7909c9824d1dc81a4c6e3d811902751418975cbb519b229cfe0ef27d2654eb7b",
         "formalBindingCount": 0
+      },
+      "innerPackageObservation": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "q3c|15",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "runId": 52078998366,
+        "runAttempt": 1,
+        "artifactId": 17963687954,
+        "outerSha256": "b127e8bed761ab44f74a90c1a6664a8613ab6706ac56ab2dbbbc52d4485fc94f",
+        "outerBytes": 1529614,
+        "packageZipName": "q3c-v2.0.6-pg15-windows-x64.zip",
+        "finalPackageBytes": 1692916,
+        "finalPackageSha256": "7909c9824d1dc81a4c6e3d811902751418975cbb519b229cfe0ef27d2654eb7b",
+        "sidecarSha256": "dcb0c75a0606cc77c88076d6b838eebf240a4787dd3eb3e6e9af478a31a61928",
+        "spdxSha256": "dcf790460fc6b1e7c5465612449aef2edeb296be1a1efc0d452dd77f666f0875",
+        "packageInfoJsonSha256": "345f34306e3540a85426f9d90cc7c0a98f53c6dd93128b8d06c39578ceff84c3",
+        "packageInfoTextSha256": "1e6c7dd2d2d3b0fbe1f77ab94bf6a0b1537bd0aa95099ae99cde8260edc10c09",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
       }
     },
     {
@@ -1364,6 +1386,28 @@
         "finalPackageBytes": 1693035,
         "finalPackageSha256": "c632933f9f82164ed0749bab177b1796d69ae02f9286eef05c087d21b20f091a",
         "formalBindingCount": 0
+      },
+      "innerPackageObservation": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "q3c|16",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "runId": 52079437664,
+        "runAttempt": 1,
+        "artifactId": 17963519307,
+        "outerSha256": "adf15dfb1d6b8f5203e404a8fdf671224bd078f1c4c7d770a5f2c98671108938",
+        "outerBytes": 1529733,
+        "packageZipName": "q3c-v2.0.6-pg16-windows-x64.zip",
+        "finalPackageBytes": 1693035,
+        "finalPackageSha256": "c632933f9f82164ed0749bab177b1796d69ae02f9286eef05c087d21b20f091a",
+        "sidecarSha256": "a81ab63dc97e4506392874e1d9949ff49b5861159c8c8a0721b93d817914b89c",
+        "spdxSha256": "397f5b33693d76d3c1f1a90b1a6237e3eee4c0b78f7ba719f9f80120d2a6cc0b",
+        "packageInfoJsonSha256": "466bb42376a5e7f9cb63554fa658fcb37813f0ef4a3f0862b6851776457c644f",
+        "packageInfoTextSha256": "47e444d99e2b0a3d522f36e756d979e21a34284e922f33f102dd631dec945b73",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
       }
     },
     {
@@ -1390,6 +1434,28 @@
         "finalPackageBytes": 1693040,
         "finalPackageSha256": "52ad1a8e8b33107fb7b959ee56d73fdd46a50e08b9a443d869b5dfac2982e962",
         "formalBindingCount": 0
+      },
+      "innerPackageObservation": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "q3c|17",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "runId": 52079884033,
+        "runAttempt": 1,
+        "artifactId": 17964018837,
+        "outerSha256": "42babd6371f51bbe927e71b51d320fc6a19d6392dcbb4acc5e397bc87d4b5709",
+        "outerBytes": 1529544,
+        "packageZipName": "q3c-v2.0.6-pg17-windows-x64.zip",
+        "finalPackageBytes": 1693040,
+        "finalPackageSha256": "52ad1a8e8b33107fb7b959ee56d73fdd46a50e08b9a443d869b5dfac2982e962",
+        "sidecarSha256": "00711b14596d70d591e445539408ee33489dfcf835c7ed4dd25e0863a2cc95ce",
+        "spdxSha256": "7e638b57b1c9572430278d139848c5815d8fb963356d0ad5a343f3f2fa433355",
+        "packageInfoJsonSha256": "0aaa4762bb52da52e0480352b56a3be4aed005dfbae06f621b26519fe1573d8b",
+        "packageInfoTextSha256": "fddd3697e77b1c5f414180d6600489e702807a51e743eb9595034607641761af",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
       }
     },
     {
@@ -1416,6 +1482,28 @@
         "finalPackageBytes": 1693063,
         "finalPackageSha256": "a5ccfae8c473b4a0ef0f70428806ce458b777b9d75ed40f2d775d79623115bd3",
         "formalBindingCount": 0
+      },
+      "innerPackageObservation": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "q3c|18",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "runId": 52080420927,
+        "runAttempt": 1,
+        "artifactId": 17964277631,
+        "outerSha256": "b39f28bace6a21e98fb95c2681a776722d1b206f5288ef554306e797b037d556",
+        "outerBytes": 1529906,
+        "packageZipName": "q3c-v2.0.6-pg18-windows-x64.zip",
+        "finalPackageBytes": 1693063,
+        "finalPackageSha256": "a5ccfae8c473b4a0ef0f70428806ce458b777b9d75ed40f2d775d79623115bd3",
+        "sidecarSha256": "62eb84e5b468ab251c6faa3cf53182f00e307385d5453c3381018af7bd8f0b9a",
+        "spdxSha256": "d4b902fb5621151f150112f697c5510aca8d18783b485fb6475f10fc5ed2028b",
+        "packageInfoJsonSha256": "178a43ebe360f3477339b5ba68617a7d37769e7c3a33d5d24bc37e4957745ca5",
+        "packageInfoTextSha256": "cd02985665881e16f9a1fc3b74279da1094f75258da530e76ef96c65a1846eb4",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
       }
     },
     {
@@ -1442,6 +1530,28 @@
         "finalPackageBytes": 1693405,
         "finalPackageSha256": "20356f94c94f71177eb3987ae9cb8103595f3dcd863e6b8ec961b919852e02d6",
         "formalBindingCount": 0
+      },
+      "innerPackageObservation": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "q3c|19",
+        "buildHead": "8c3b9e4df3e1432ccc3b3e8b2900bf12acf44535",
+        "runId": 52080810054,
+        "runAttempt": 1,
+        "artifactId": 17964995879,
+        "outerSha256": "4019f2b194f1bc5b3b71fe5cfe1dec7a5ac87e27ee64316e5107ec5d38397dd4",
+        "outerBytes": 1529802,
+        "packageZipName": "q3c-v2.0.6-pg19-windows-x64.zip",
+        "finalPackageBytes": 1693405,
+        "finalPackageSha256": "20356f94c94f71177eb3987ae9cb8103595f3dcd863e6b8ec961b919852e02d6",
+        "sidecarSha256": "c3a07b98eb2ad7ceaf2131f8005249f78c90e80a2f1eb9868a09eef0cec58d02",
+        "spdxSha256": "2e235e7ce81a4f141edd9694cc14178eedc3c62331cd4153138fefa3c4fef6b5",
+        "packageInfoJsonSha256": "1929ba9ef07649443f158f5457987fd9f7685e4ebce06e118c535abe71273cc4",
+        "packageInfoTextSha256": "591a859b82a91f3bff7efe9dbf2018b8ef1faef9126f766bfc408adf7c7d8cf5",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
       }
     },
     {

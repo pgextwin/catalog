@@ -93,3 +93,33 @@ def compare_legacy(observed, t2_sha, cli_sha):
     actual=observed["finalPackageSha256"]
     return {"sameAsLegacyT2":actual==t2_sha,"sameAsLegacyCliReceipt":actual==cli_sha,
             "legacyChainRepaired":False}
+
+
+def inspect_legacy_signed_members(raw, row):
+    """Read the exact retained legacy ZIP and SPDX members by typed file identity."""
+    a=row["artifact"];legacy=row["legacy"];handoffs=legacy["handoffs"]
+    require(len(raw)==a["bytes"] and digest(raw)==a["sha256"],"LEGACY_OUTER_API_MISMATCH")
+    zip_name=legacy["fileName"];spdx_name=zip_name[:-4]+".spdx.json"
+    require(zip_name.endswith(".zip") and handoffs["T0"]["fileName"]==zip_name and
+        handoffs["T1"]["fileName"]==zip_name and handoffs["T2"]["fileName"]==spdx_name,
+        "LEGACY_HANDOFF_TYPE_MISMATCH")
+    with checked_zip(raw) as outer:
+        require(zip_name in outer.namelist() and spdx_name in outer.namelist(),"LEGACY_TYPED_MEMBERS_MISSING")
+        package=outer.read(zip_name);spdx=outer.read(spdx_name)
+        zsha=digest(package);ssha=digest(spdx)
+        with checked_zip(package):pass
+        spdx_doc=json.loads(spdx)
+        require(spdx_doc.get("spdxVersion")=="SPDX-2.3","LEGACY_SPDX_VERSION")
+        zip_matches=all(x["sha256"]==zsha and x["bytes"]==len(package)
+            for x in (handoffs["T0"],handoffs["T1"],legacy["cliReceipt"],legacy["release"]))
+        spdx_matches=handoffs["T2"]["sha256"]==ssha and handoffs["T2"]["bytes"]==len(spdx)
+        require(zip_matches and spdx_matches and handoffs["T1"]["previousSha256"]==zsha and
+            handoffs["T2"]["previousSha256"]==zsha and zsha!=ssha,
+            "LEGACY_TYPED_MEMBER_SHA_MISMATCH")
+        return {"kind":"legacy_typed_zip_and_spdx_observed","slot":row["slot"],"runId":row["runId"],
+            "artifactId":a["id"],"outerBytes":a["bytes"],"outerSha256":a["sha256"],
+            "zipName":zip_name,"zipBytes":len(package),"zipSha256":zsha,
+            "spdxName":spdx_name,"spdxBytes":len(spdx),"spdxSha256":ssha,
+            "zipMatchesT0T1CliRelease":True,"spdxMatchesT2":True,"outerCrcOk":True,"innerCrcOk":True,
+            "typedMemberEvidenceComplete":True,"literalT2EqualsCli":False,
+            "signatureVerified":False}

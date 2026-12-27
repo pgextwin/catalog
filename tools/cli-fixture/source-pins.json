@@ -102,12 +102,12 @@
     "tools/registry-v1/inventory-review-baseline.json": "bb8fffca4efb7241e96181f8701e6348aadea23fd59e7799e28bb2c509e6714b"
   },
   "registryMaterializationFiles": {
-    "tools/registry-v1/materialize_current_registry.py": "07cc53e30feff465ee99489dd8a3ba156b3cb9e555ae35185ce52310ddc38039",
-    "tools/registry-v1/test_materialize_current_registry.py": "d80cb8bdae4516078320e7533a8645049d8e6cb789b00d50568fe92c245aa646",
-    "tools/registry-v1/inspect_actions_package.py": "fd399e71601a1d0c18cd6637a913bef3295226fe3d557fc7a9975bd77f1acf42",
-    "tools/registry-v1/production-evidence-46.json": "676521f3383ea57d589940b36a6ee0294969bdeb1d4674c190398dbb7ddd6aba",
-    "tools/registry-v1/legacy-sha-comparison-18.json": "b067fab2e44d30455278ed24e9215ff7021c85ac106c0e8b113c51171c0d0984",
-    "registry/current.pending.json": "31372e20634b6e5c67ec95ae15d33bdd40da1f769ab11381025f8421b4b8baf1"
+    "tools/registry-v1/legacy-sha-comparison-18.json": "6bc782864f7839ce53ab88cbc8db2d47765dfe8c1b167d171e5f5514cb79fc62",
+    "tools/registry-v1/production-evidence-46.json": "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
+    "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
+    "tools/registry-v1/materialize_current_registry.py": "f334560bc67dbc5fa6f35e1312361180842a33fa81a44ff5f775c738c4ee3b6f",
+    "tools/registry-v1/test_materialize_current_registry.py": "5acdd65d72e74722585e25c0c1be89ad9deea728a47c1677d3c8a7f1aef20181",
+    "registry/current.pending.json": "26835a40ef0032521bd6592ca65a7dcb0568f75a740d0c7b7e81e60e6b19e5b0"
   },
   "signedFeedConnectionFixtureFiles": {
     "tools/cli-fixture/signed-feed-connection/feed_signature_verifier.py": "f2752e7b5aa0a9fde8c6337e0b2ea8c0e80d6f647588f373f970cf0073bed761",

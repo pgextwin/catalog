@@ -46,6 +46,34 @@ def verify_inner_observation(row, receipt):
         all(receipt[k] is True for k in ("outerCrcOk","innerCrcOk","sidecarMatched","packageIdentityMatched")) and
         receipt["spdxVersion"]=="SPDX-2.3","invalid inner ZIP/sidecar observation")
 
+def verify_legacy_typed_artifact(row):
+    """Retain type-correct historical evidence without rewriting old hashes."""
+    item=row["legacyTypedArtifact"];handoffs=row["legacyHandoffs"]
+    fields={"kind","slot","runId","artifactId","outerBytes","outerSha256","zipName","zipBytes","zipSha256",
+        "spdxName","spdxBytes","spdxSha256","zipMatchesT0T1CliRelease","spdxMatchesT2","outerCrcOk",
+        "innerCrcOk","typedMemberEvidenceComplete","literalT2EqualsCli","signatureVerified"}
+    require(set(item)==fields and item["kind"]=="legacy_typed_zip_and_spdx_observed" and item["slot"]==row["slot"] and
+        all(type(item[k]) is int and item[k]>0 for k in ("runId","artifactId","outerBytes","zipBytes","spdxBytes")) and
+        all(isinstance(item[k],str) and re.fullmatch(r"[0-9a-f]{64}",item[k]) is not None
+            for k in ("outerSha256","zipSha256","spdxSha256")) and
+        item["zipName"].endswith(".zip") and item["spdxName"]==item["zipName"][:-4]+".spdx.json" and
+        set(handoffs)=={"T0","T1","T2"} and
+        all(item[k] is True for k in ("zipMatchesT0T1CliRelease","spdxMatchesT2","outerCrcOk",
+            "innerCrcOk","typedMemberEvidenceComplete")) and
+        item["literalT2EqualsCli"] is False and item["signatureVerified"] is False,
+        "invalid typed historical artifact observation")
+    zsha=item["zipSha256"];ssha=item["spdxSha256"]
+    require(zsha==row["cliSha256"]==row["legacyReleaseSha256"] and
+        item["zipBytes"]==row["cliBytes"]==row["legacyReleaseBytes"] and
+        ssha==row["t2Sha256"] and item["spdxBytes"]==row["t2Bytes"] and zsha!=ssha and
+        all(handoffs[k]["fileName"]==item["zipName"] and handoffs[k]["sha256"]==zsha and
+            handoffs[k]["bytes"]==item["zipBytes"] for k in ("T0","T1")) and
+        handoffs["T2"]["fileName"]==item["spdxName"] and handoffs["T2"]["sha256"]==ssha and
+        handoffs["T2"]["bytes"]==item["spdxBytes"] and
+        handoffs["T1"]["previousSha256"]==zsha and handoffs["T2"]["previousSha256"]==zsha,
+        "typed historical members differ from pinned legacy record")
+    return True
+
 def legacy_comparisons(document, roster):
     require(set(document)=={"schema","source","records"} and
         document["schema"]=="pgextwin.legacy-sha-comparison-input/v1","unexpected legacy comparison input")
@@ -54,6 +82,10 @@ def legacy_comparisons(document, roster):
         all(isinstance(source[k],str) and re.fullmatch(r"[0-9a-f]{"+str(n)+r"}",source[k]) is not None
             for k,n in (("reconciliationHead",40),("legacyManifestHead",40),("legacyManifestSha256",64))),
         "invalid legacy comparison source")
+    if "typedResolutionPr" in source:
+        require(source["typedResolutionPr"]==1612 and
+            isinstance(source["typedResolutionHead"],str) and re.fullmatch(r"[0-9a-f]{40}",source["typedResolutionHead"]) is not None,
+            "invalid existing typed-resolution source")
     out={}
     for row in document["records"]:
         key=row["slot"]
@@ -63,7 +95,10 @@ def legacy_comparisons(document, roster):
             all(type(row[k]) is int and row[k]>0 for k in ("t2Bytes","cliBytes","legacyReleaseBytes")),
             "invalid legacy SHA difference")
         verify_inner_observation(row,row["packageReceipt"])
-        out[key]={"observation":row,"comparison":compare_legacy(row["packageReceipt"],row["t2Sha256"],row["cliSha256"])}
+        classification=compare_legacy(row["packageReceipt"],row["t2Sha256"],row["cliSha256"])
+        if "legacyTypedArtifact" in row:
+            classification["legacyTypedMemberEvidenceComplete"]=verify_legacy_typed_artifact(row)
+        out[key]={"observation":row,"comparison":classification}
     return out
 
 def production_observations(document, roster):
@@ -85,7 +120,8 @@ def production_observations(document, roster):
         "observation scope differs from frozen roster")
     by_slot={}; ids=set()
     for row in document["records"]:
-        require(set(row)=={"slot","runId","buildHead","workflowId","runConclusion","artifact","packageReceipt"},
+        ordinaryFields={"slot","runId","buildHead","workflowId","runConclusion","artifact","packageReceipt"}
+        require(set(row) in (ordinaryFields,ordinaryFields|{"innerPackageObservation"}),
             "unexpected production observation fields")
         key=row["slot"]
         require(key in expected and key not in by_slot and positive(row["runId"]) and
@@ -113,6 +149,13 @@ def production_observations(document, roster):
                 positive(receipt["finalPackageBytes"]) and digest(receipt["finalPackageSha256"]),
                 "invalid bounded same-build receipt projection")
             ids.add(receipt["artifactId"])
+        if "innerPackageObservation" in row:
+            inner=row["innerPackageObservation"]
+            require(name=="q3c" and receipt is not None and receipt["kind"]=="q3c_same_build_join_receipt",
+                "extra inner observation only for existing Q3C join")
+            verify_inner_observation(row,inner)
+            require(inner["finalPackageSha256"]==receipt["finalPackageSha256"] and
+                inner["finalPackageBytes"]==receipt["finalPackageBytes"],"Q3C inner ZIP differs from join")
         by_slot[key]=row
     require(set(by_slot)==set(expected),"missing production observation row")
     return by_slot
@@ -147,7 +190,7 @@ def prepare_pending(baseline, production_records=None, legacy_records=None):
         result["productionObservationSummary"]={"source":production_records["source"],
             "actionsOuterArtifactRows":len(observations),
             "sameBuildReceiptRows":sum(r["packageReceipt"] is not None and r["packageReceipt"]["kind"]=="q3c_same_build_join_receipt" for r in observations.values()),
-            "observedInnerZipRows":sum(r["packageReceipt"] is not None and r["packageReceipt"]["kind"]=="actions_inner_zip_sidecar_observed" for r in observations.values()),
+            "observedInnerZipRows":sum("innerPackageObservation" in r or (r["packageReceipt"] is not None and r["packageReceipt"]["kind"]=="actions_inner_zip_sidecar_observed") for r in observations.values()),
             "releaseAssetsSatisfied":0}
     if legacy_records is not None:
         for package in packages:
@@ -155,7 +198,8 @@ def prepare_pending(baseline, production_records=None, legacy_records=None):
                 if row["slot"] in comparisons:
                     row["legacyShaComparison"]=comparisons[row["slot"]]
         result["legacyShaComparisonSummary"]={"source":legacy_records["source"],"comparedRows":len(comparisons),
-            "legacyChainRepaired":sum(x["comparison"]["legacyChainRepaired"] for x in comparisons.values())}
+            "legacyChainRepaired":sum(x["comparison"]["legacyChainRepaired"] for x in comparisons.values()),
+            "legacyTypedMemberEvidenceComplete":sum(x["comparison"].get("legacyTypedMemberEvidenceComplete",False) for x in comparisons.values())}
     return result
 
 def build_reviewed_candidate(central, external, *, build_repository_id, catalog_repository_id,
