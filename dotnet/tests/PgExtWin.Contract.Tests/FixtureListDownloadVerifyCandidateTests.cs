@@ -107,6 +107,75 @@ internal static class FixtureListDownloadVerifyCandidateTests
             pinned.AssetName, pinned.ZipProfile);
     }
 
+    // Closed in-memory redirect fixture; no socket, live request or credential.
+    private sealed class FixtureCentralRedirectTransport(string browserUrl, string location,
+        byte[] bytes, bool allowSecond) : HttpMessageHandler
+    {
+        internal List<string> Requests { get; } = [];
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            var uri = request.RequestUri?.AbsoluteUri ?? throw new InvalidDataException("Fixture URI missing");
+            Requests.Add(uri);
+            if (request.Method != HttpMethod.Get || request.Headers.Authorization is not null ||
+                request.Content is not null || request.Headers.Accept.Count != 0)
+                throw new InvalidDataException("Unexpected redirect fixture request; no live transport");
+            if (Requests.Count == 1 && uri == browserUrl)
+            {
+                var redirect = new HttpResponseMessage(HttpStatusCode.Redirect);
+                redirect.Headers.Location = new Uri(location);
+                return Task.FromResult(redirect);
+            }
+            if (allowSecond && Requests.Count == 2 && uri == location)
+            {
+                var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
+                response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
+                return Task.FromResult(response);
+            }
+            throw new InvalidDataException("Unexpected redirect fixture sequence; no live transport");
+        }
+    }
+
+    private static async Task ObserveCentralRedirectAsync(string parent, V1Catalog catalog,
+        V1Item pinned, byte[] bytes, Action<bool,string> check)
+    {
+        const string allowed = "https://release-assets.githubusercontent.com/fixture-only/asset.zip";
+        const string rejected = "https://untrusted.invalid/fixture-only/asset.zip";
+        var goodDir = Path.Combine(parent,"central-redirect-allowed");
+        var badDir = Path.Combine(parent,"central-redirect-rejected");
+        Directory.CreateDirectory(goodDir);
+        Directory.CreateDirectory(badDir);
+        var good = new FixtureCentralRedirectTransport(pinned.DownloadUrl,allowed,bytes,true);
+        using (var downloader = new PinnedBrowserDownloader(FixtureBuildId,good))
+        {
+            var receipt = await downloader.DownloadAsync(pinned.Pin(catalog.Commit),goodDir,CancellationToken.None);
+            check(good.Requests.SequenceEqual([pinned.DownloadUrl,allowed]),
+                "actual central redirect fixture follows one allowed CDN hop only");
+            var final = Path.Combine(goodDir,pinned.AssetName);
+            check(receipt.RepositoryId==pinned.RepositoryId && receipt.ReleaseId==pinned.ReleaseId &&
+                receipt.AssetId==pinned.AssetId && receipt.Sha256==pinned.Sha256 &&
+                receipt.Size==pinned.Bytes && receipt.VerificationLevel=="INTEGRITY_ONLY" &&
+                Path.GetFullPath(receipt.FilePath)==Path.GetFullPath(final) &&
+                File.ReadAllBytes(final).SequenceEqual(bytes) &&
+                Directory.EnumerateFileSystemEntries(goodDir).SequenceEqual([final]),
+                "allowed redirect retains exact pinned bytes and identity, no partial output");
+            HttpsPinVerifier.VerifyBytes(File.ReadAllBytes(final),pinned.Bytes,pinned.Sha256,
+                pinned.AssetName,pinned.ZipProfile);
+        }
+        var bad = new FixtureCentralRedirectTransport(pinned.DownloadUrl,rejected,bytes,false);
+        using (var downloader = new PinnedBrowserDownloader(FixtureBuildId,bad))
+        {
+            bool denied=false;
+            try { _=await downloader.DownloadAsync(pinned.Pin(catalog.Commit),badDir,CancellationToken.None); }
+            catch(InvalidDataException e) when(e.Message=="Untrusted original Release browser redirect")
+            { denied=true; }
+            check(denied && bad.Requests.SequenceEqual([pinned.DownloadUrl]),
+                "actual off-allowlist redirect refused before requesting the redirected URL");
+            check(!Directory.EnumerateFileSystemEntries(badDir).Any(),
+                "refused redirect leaves no final or partial fixture output");
+        }
+    }
+
     private static (V1Catalog Catalog, Dictionary<string, byte[]> Assets) CreateFixture()
     {
         var assets = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -227,6 +296,7 @@ internal static class FixtureListDownloadVerifyCandidateTests
         try
         {
             await ObserveCentralFallbackAsync(parent, catalog, selected[0], assets[selected[0].DownloadUrl], check);
+            await ObserveCentralRedirectAsync(parent, catalog, selected[0], assets[selected[0].DownloadUrl], check);
             var singleHandler=new FixtureTransport(assets);
             var dir=await StageFixtureAsync(parent,"single",catalog,selected,singleHandler,"route_example",check);
             check(singleHandler.Requests.SequenceEqual([selected[0].DownloadUrl]),"actual downloader fixture single exact URL only");
