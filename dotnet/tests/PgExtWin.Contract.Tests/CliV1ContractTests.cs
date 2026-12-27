@@ -115,7 +115,40 @@ internal static class CliV1ContractTests
             check(false, "empty feed must never reach deployment");
         }
         catch (InvalidDataException) { check(true, "empty feed rejected"); }
+        await RunEnvelopeIntakeRejectionFixtureAsync(check);
         await FixtureListDownloadVerifyCandidateTests.RunAsync(check);
+    }
+
+    // Existing envelope canonicalization before signature parsing. No network,
+    // key, trust-root material or actual signed payload is supplied.
+    internal static async Task RunEnvelopeIntakeRejectionFixtureAsync(Action<bool,string> check)
+    {
+        static byte[] Wrapper(string schema, string payload) =>
+            JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                schemaVersion = schema, feedBytesBase64 = payload,
+                bundle = new Dictionary<string,string>()
+            });
+
+        async Task Reject(byte[] envelope, string expected, string label)
+        {
+            bool rejected = false;
+            try { _ = await V1Feed.VerifyEnvelopeAsync(envelope, (101,102), CancellationToken.None, offline:true); }
+            catch (InvalidDataException e) when (e.Message == expected) { rejected = true; }
+            check(rejected,label);
+        }
+
+        const string canonical = "e30="; // synthetic "{}" bytes, never authentic
+        await Reject(Wrapper("pgextwin.catalog.envelope/unknown",canonical),
+            "Unsupported signed envelope schema.","unknown envelope schema rejected before signature");
+        await Reject(Wrapper(V1Feed.EnvelopeSchema,canonical+" "),
+            "Invalid feed payload serialization.","noncanonical Base64 whitespace rejected before signature");
+        var oversized = Convert.ToBase64String(new byte[V1Feed.MaxFeed+1]);
+        await Reject(Wrapper(V1Feed.EnvelopeSchema,oversized),
+            "Invalid feed payload serialization.","decoded feed one byte above existing cap rejected before signature");
+        await Reject(Encoding.UTF8.GetBytes(
+            """{"schemaVersion":"pgextwin.catalog.envelope/v1","feedBytesBase64":"e30=","bundle":{},"extra":false}"""),
+            "Unexpected schema fields.","unexpected envelope field rejected before signature");
     }
 
     // Existing input size limit; synthetic memory streams only, no HTTP or signature.
