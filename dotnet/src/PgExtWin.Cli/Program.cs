@@ -108,7 +108,7 @@ internal static partial class V1Program
         {
             return Fail(json, verb, 6, "local_io_error", "Local input or output could not be opened safely.");
         }
-        catch (Exception)
+        catch (Exception e)
         {
             return Fail(json, verb, 1, "internal_error",
                 Environment.GetEnvironmentVariable("PGEXTWIN_DEBUG") == "1"
