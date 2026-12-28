@@ -6,6 +6,9 @@ Inputs (canonical, hand-maintained elsewhere):
   site/data/not-included.json  29 non-included items (EN/JA)
   site/data/official-watch.json official-build watch items (EN/JA)
   site/data/package-summaries-ja.json Japanese package summaries (all packages)
+  site/data/package-categories.json use-case categories (all packages)
+  site/data/package-meta.json   official URL / upstream & published dates / patches
+  site/data/package-limitations.json feature-limitation notes (subset)
   site/{en,ja}/docs/*.md       documentation hub documents (68-doc set)
   site/en/docs/quickstart.md   CLI version / download URL / SHA-256 source
 
@@ -36,7 +39,12 @@ COPY = {
   steps=["Download pgextwin.exe and verify its SHA-256 (below).","Discover available extensions with list.","Fetch and verify packages with download and verify.","Preview with install (dry-run by default), then write with install --apply."],
   central="Included extensions", central_intro="63 PostgreSQL extensions built and provided by pgextwin across 296 extension × PG-major slots for Windows x64 (PostgreSQL 15–19), published through a signed catalog feed with provenance and license notices. Expand a row for versions, per-PG downloads, and checksums.",
   external="External and standalone packages", external_intro="Packages provided by upstream or community builds and standalone tools, listed in the same signed catalog.",
-  search="Search extensions…", all_origins="All origins", origin_central="Provided by pgextwin", origin_external="External / standalone", all_pg="All PostgreSQL majors",
+  search="Search extensions…", all_categories="All use cases", filter_category="Filter by use case",
+  upstream_updated="Upstream updated", package_published="Package published", last_reviewed="Last reviewed",
+  reviewed_title="Catalog approval review date", dates_note="\"Upstream updated\" is the upstream commit date of the included version, \"Package published\" is the publication date of the included version in the pgextwin catalog (or the provider's release publication date for external packages), and \"Last reviewed\" is the catalog approval review date.",
+  badge_upstream="Upstream source", badge_patches="Compatibility patches", badge_external="Upstream / community build", badge_limit="Feature limitations",
+  cmd_central="CLI commands (install runs as a dry-run by default; add --apply to write)", cmd_external="CLI commands (download & verify; install manually)",
+  all_origins="All origins", origin_central="Provided by pgextwin", origin_external="External / standalone", all_pg="All PostgreSQL majors",
   noninc="Non-included items", noninc_intro="29 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
   watch="Official builds under observation",
   docs="Documentation Hub", cli="CLI", home="Catalog", other="日本語",
@@ -57,7 +65,12 @@ COPY = {
   steps=["pgextwin.exe をダウンロードし、SHA-256（下記）を確認します。","list で利用可能な拡張機能を検索します。","download と verify でパッケージを取得・検証します。","既定ドライランの install で内容を確認し、install --apply で書き込みを実行します。"],
   central="収録拡張（pgextwin提供）", central_intro="pgextwinがビルドして提供する、Windows x64（PostgreSQL 15–19）向けの63拡張機能・296枠（拡張機能 × PG メジャーバージョン）を収録し、署名付きカタログフィードと出所情報・ライセンス表記を公開しています。各行を開くと版・PG別ダウンロード・チェックサムを確認できます。",
   external="外部・スタンドアロンパッケージ", external_intro="上流・コミュニティビルドのパッケージとスタンドアロンツールも、同じ署名付きカタログに掲載しています。",
-  search="拡張機能を検索…", all_origins="すべての提供元", origin_central="pgextwin提供", origin_external="外部・スタンドアロン", all_pg="すべての PostgreSQL メジャー",
+  search="拡張機能を検索…", all_categories="すべての用途", filter_category="用途で絞り込む",
+  upstream_updated="上流更新日", package_published="パッケージ公開日", last_reviewed="最終確認日",
+  reviewed_title="カタログ収録の承認審査日", dates_note="「上流更新日」は収録版の上流コミット日、「パッケージ公開日」はpgextwinカタログ収録版の公開日（外部パッケージは提供元のリリース公開日）、「最終確認日」はカタログ収録の承認審査日です。",
+  badge_upstream="上流ソース準拠", badge_patches="互換パッチあり", badge_external="公式・コミュニティビルド", badge_limit="一部機能制限あり",
+  cmd_central="CLI コマンド例（install は既定でドライラン・書き込みは --apply を追加）", cmd_external="CLI コマンド例（取得・検証まで／配置は手動）",
+  all_origins="すべての提供元", origin_central="pgextwin提供", origin_external="外部・スタンドアロン", all_pg="すべての PostgreSQL メジャー",
   noninc="非収録項目", noninc_intro="カタログに収録していない検討済み 29 項目について、理由・最終確認日・公式リンクを公開しています。",
   watch="公式ビルド監視中",
   docs="ドキュメントハブ", cli="CLI", home="カタログ", other="English",
@@ -84,18 +97,22 @@ code,pre{font-family:ui-monospace,Consolas,monospace}pre{background:#102a43;colo
 .pkg table{border-collapse:collapse;margin:10px 0}.pkg td,.pkg th{border:1px solid #d9e2ec;padding:4px 10px;text-align:left;font-size:14px}
 .sha{word-break:break-all;font-size:12px;color:#52606d}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .filters input,.filters select{padding:8px 10px;border:1px solid #bcccdc;border-radius:8px;font-size:15px}
+.pkg-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 6px;font-size:13px;color:#52606d}
+.badge{padding:1px 8px;border-radius:999px;border:1px solid #d9e2ec;background:#f0f4f8;color:#334e68;font-weight:600;text-decoration:none}
+.badge.warn{border-color:#f6d58e;background:#fffbeb;color:#92400e}
+.cmd-label{margin:10px 0 4px;font-size:13px;color:#52606d;font-weight:600}
 footer{background:#102a43;color:#cfe3f5;padding:22px 0}footer a{color:#fff}
 .doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px}.doc table{border-collapse:collapse}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px}
 """
 
 JS = """document.addEventListener('DOMContentLoaded',function(){
- var q=document.getElementById('pkg-search'),o=document.getElementById('pkg-origin'),p=document.getElementById('pkg-pg');
+ var q=document.getElementById('pkg-search'),o=document.getElementById('pkg-origin'),p=document.getElementById('pkg-pg'),cat=document.getElementById('pkg-category');
  if(!q)return;
- function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value;
+ function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value,cv=cat?cat.value:'';
   document.querySelectorAll('.pkg').forEach(function(el){
-   var ok=(!s||el.dataset.search.indexOf(s)>=0)&&(!ov||el.dataset.origin===ov)&&(!pv||(' '+el.dataset.pg+' ').indexOf(' '+pv+' ')>=0);
+   var ok=(!s||el.dataset.search.indexOf(s)>=0)&&(!ov||el.dataset.origin===ov)&&(!pv||(' '+el.dataset.pg+' ').indexOf(' '+pv+' ')>=0)&&(!cv||(' '+el.dataset.categories+' ').indexOf(' '+cv+' ')>=0);
    el.style.display=ok?'':'none';});}
- [q,o,p].forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
+ [q,o,p,cat].filter(Boolean).forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
 });
 """
 
@@ -150,7 +167,7 @@ def chrome(lang,depth,body,hero=""):
 </html>
 """
 
-def pkg_block(lang,p,origin,ja_summaries=None):
+def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labels=None,limitations=None):
     c=COPY[lang]
     majors=sorted({m for r in p["routes"] for m in (r["pgMajors"] or [])})
     versions=sorted({(r.get("release") or {}).get("version","") for r in p["routes"]})
@@ -164,12 +181,51 @@ def pkg_block(lang,p,origin,ja_summaries=None):
     summary=p.get("summary","")
     if isinstance(summary,dict): summary=summary.get(lang,"")
     if lang=="ja":
-        summary=(ja_summaries or {})[p["name"]]  # KeyError = missing JA summary; asserted in build()
-    search=esc((p["name"]+" "+p.get("displayName","")+" "+str(summary)).lower())
-    return f"""<details class="pkg" id="pkg-{esc(p['name'])}" data-name="{esc(p['name'])}" data-origin="{origin}" data-pg="{' '.join(map(str,majors))}" data-search="{search}">
+        summary=(ja_summaries or {})[p["name"]]
+    cats=(categories or {})[p["name"]]
+    cat_text=" ".join((cat_labels or {}).get(x,{}).get(lang,x) for x in cats)
+    search=esc((p["name"]+" "+p.get("displayName","")+" "+str(summary)+" "+cat_text).lower())
+    m=(meta or {})[p["name"]]
+    reviewed=max(r["release"]["approval"]["reviewedAt"] for r in p["routes"])
+    if origin=="central" and m.get("hasPatches"):
+        badge=f'<a class="badge" href="https://github.com/pgextwin/build/tree/main/extensions/{esc(p["name"])}/patches">{c["badge_patches"]}</a>'
+    elif origin=="central":
+        badge=f'<span class="badge">{c["badge_upstream"]}</span>'
+    else:
+        badge=f'<span class="badge">{c["badge_external"]}</span>'
+    limit=(limitations or {}).get(p["name"])
+    if limit:
+        badge+=f' <span class="badge warn" title="{esc(limit[lang])}">{c["badge_limit"]}</span>'
+    cat_badges=" ".join(f'<span class="badge">{esc((cat_labels or {})[x][lang])}</span>' for x in cats)
+    meta_line=f"""<div class="pkg-meta">{cat_badges} {badge}
+<span>{c['upstream_updated']}: {esc(m.get('upstreamUpdatedOn') or '—')}</span>
+<span>{c['package_published']}: {esc(m.get('packagePublishedOn') or '—')}</span>
+<span title="{esc(c['reviewed_title'])}">{c['last_reviewed']}: {esc(reviewed)}</span>
+<a href="{esc(m['officialUrl'])}">{c['official']}</a></div>"""
+    limit_note=f'<p>{esc(limit[lang])}</p>' if limit else ""
+    pg=majors[-1] if majors else 17
+    route=max(p["routes"],key=lambda r:len(r["pgMajors"] or []))
+    ver=route["release"]["version"]; rev=route["release"].get("packagingRevision",1)
+    if origin=="central":
+        cmds=(f"pgextwin download {p['name']} --origin central --pg {pg} --arch x64 --output {p['name']}_pg{pg}\n"
+              f"pgextwin verify {p['name']}_pg{pg}\n"
+              f'pgextwin install {p["name"]} --version {ver} --revision {rev} --pg-config "C:\\Program Files\\PostgreSQL\\{pg}\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\{p["name"]}-pg{pg}')
+        cmd_label=c["cmd_central"]
+    else:
+        standalone=any(r["providerId"] in ("pgbouncer-pgbouncer","postgresql-interfaces-psqlodbc") for r in p["routes"])
+        if standalone:
+            cmds=(f"pgextwin download {p['name']} --origin standalone --arch x64 --output {p['name']}\n"
+                  f"pgextwin verify {p['name']}")
+        else:
+            cmds=(f"pgextwin download {p['name']} --origin external --pg {pg} --arch x64 --output {p['name']}_pg{pg}\n"
+                  f"pgextwin verify {p['name']}_pg{pg}")
+        cmd_label=c["cmd_external"]
+    return f"""<details class="pkg" id="pkg-{esc(p['name'])}" data-name="{esc(p['name'])}" data-origin="{origin}" data-pg="{' '.join(map(str,majors))}" data-categories="{' '.join(cats)}" data-search="{search}">
 <summary>{esc(p.get('displayName',p['name']))} <span class="meta">{esc(p['name'])} · {c['version']} {esc(', '.join(versions))} · {c['pg']} {', '.join(map(str,majors))} · {esc(', '.join(licenses))}</span></summary>
-<p>{esc(summary)}</p>
-<pre>pgextwin download {esc(p['name'])} --origin {origin} --pg {majors[-1] if majors else 17} --arch x64 --output {esc(p['name'])}_pg{majors[-1] if majors else 17}</pre>
+{meta_line}
+<p>{esc(summary)}</p>{limit_note}
+<p class="cmd-label">{esc(cmd_label)}</p>
+<pre>{esc(cmds)}</pre>
 {table}
 </details>"""
 
@@ -178,6 +234,16 @@ def build():
     non=json.loads((ROOT/"site/data/not-included.json").read_text(encoding="utf-8"))["items"]
     watch=json.loads((ROOT/"site/data/official-watch.json").read_text(encoding="utf-8"))["items"]
     ja_summaries=json.loads((ROOT/"site/data/package-summaries-ja.json").read_text(encoding="utf-8"))["summaries"]
+    cat_data=json.loads((ROOT/"site/data/package-categories.json").read_text(encoding="utf-8"))
+    categories=cat_data["packages"]; cat_labels={x["id"]:x["label"] for x in cat_data["categories"]}
+    pkg_meta=json.loads((ROOT/"site/data/package-meta.json").read_text(encoding="utf-8"))["packages"]
+    limitations=json.loads((ROOT/"site/data/package-limitations.json").read_text(encoding="utf-8"))["packages"]
+    names={p["name"] for p in reg["packages"]}
+    assert set(categories)==names, f'category coverage mismatch: missing={sorted(names-set(categories))} extra={sorted(set(categories)-names)}'
+    assert all(categories[n] and all(x in cat_labels for x in categories[n]) for n in names), 'unknown/empty category'
+    assert set(pkg_meta)==names, f'package meta coverage mismatch: missing={sorted(names-set(pkg_meta))} extra={sorted(set(pkg_meta)-names)}'
+    assert all(pkg_meta[n].get("officialUrl") for n in names), 'missing official URL'
+    assert set(limitations)<=names, f'limitations for unknown packages: {sorted(set(limitations)-names)}' 
     missing=[p["name"] for p in reg["packages"] if not ja_summaries.get(p["name"])]
     assert not missing, f'missing Japanese package summaries: {missing}'
     untranslated=[n for n,s in ja_summaries.items() if not re.search(r"[\u3040-\u30ff\u4e00-\u9fff]",s)]
@@ -210,16 +276,18 @@ def build():
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
 pgextwin verify vector_pg17
-pgextwin install vector_pg17</pre>
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\vector-pg17</pre>
 <p>{c['sha']}: <code class="sha">{sha}</code></p></section>
 <section><h2>{c['central']}</h2><p>{esc(c['central_intro'])}</p>
+<p>{esc(c['dates_note'])}</p>
 <div class="filters"><input id="pkg-search" type="search" placeholder="{c['search']}" aria-label="{c['search']}">
+<select id="pkg-category" aria-label="{c['filter_category']}"><option value="">{c['all_categories']}</option>{''.join(f'<option value="{x["id"]}">{esc(x["label"][lang])}</option>' for x in cat_data["categories"])}</select>
 <select id="pkg-origin" aria-label="{c['all_origins']}"><option value="">{c['all_origins']}</option><option value="central">{c['origin_central']}</option><option value="external">{c['origin_external']}</option></select>
 <select id="pkg-pg" aria-label="{c['all_pg']}"><option value="">{c['all_pg']}</option>{''.join(f'<option value="{m}">PostgreSQL {m}</option>' for m in reg['supportedPgMajors'])}</select></div>
-{''.join(pkg_block(lang,p,'central',ja_summaries) for p in central)}
+{''.join(pkg_block(lang,p,'central',ja_summaries,pkg_meta,categories,cat_labels,limitations) for p in central)}
 </section>
 <section><h2>{c['external']}</h2><p>{esc(c['external_intro'])}</p>
-{''.join(pkg_block(lang,p,'external',ja_summaries) for p in external)}
+{''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations) for p in external)}
 </section>
 <section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (29)</a></p></section>
 """
@@ -233,8 +301,8 @@ pgextwin install vector_pg17</pre>
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
 pgextwin verify vector_pg17
-pgextwin install vector_pg17
-pgextwin install vector_pg17 --apply</pre>
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\vector-pg17
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\vector-pg17 --apply</pre>
 <p><a href="docs/quickstart.html">{c['quick']}</a> · <a href="docs/install.html">install</a> · <a href="docs/cli-reference.html">CLI reference</a> · <a href="docs/index.html">{c['docs']}</a></p></section>"""
         out[f"site/{lang}/cli.html"]=head(lang,f"pgextwin CLI {ver}",c["desc"],f"{lang}/cli.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/cli.html")

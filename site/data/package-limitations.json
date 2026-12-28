@@ -1,0 +1,13 @@
+{
+ "packages": {
+  "h3": {
+   "en": "h3_postgis is not included (PostGIS dependency).",
+   "ja": "h3_postgisは含まれていません（PostGIS依存のため）。"
+  },
+  "timescaledb": {
+   "en": "Apache-2.0 edition only; TSL features are not included.",
+   "ja": "Apache-2.0版のみで、TSL機能は含まれていません。"
+  }
+ },
+ "schemaVersion": 1
+}
