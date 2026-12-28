@@ -1,6 +1,6 @@
 # Frequently Asked Questions (FAQ) — pgextwin
 
-> Bilingual pair: [日本語 (`site/ja/docs/faq.md`)](../../ja/docs/faq.md) | Docs Hub: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`site/ja/docs/faq.md`)](../../ja/docs/faq.md) | Docs Hub: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. General Questions
 
@@ -21,7 +21,7 @@ No. By design, no `pgextwin` command writes into `Program Files`, edits the Wind
 - **`standalone`**: Standalone tools not bound to a single PostgreSQL major version (included only when no numeric `--pg MAJOR` is specified).
 
 ### Why are 29 well-known extensions listed under "Non-included"?
-29 reviewed items are documented separately under **Non-included** (see `website-copy-en.md`) with factual status and official upstream links when redistribution licenses, bundled dependency notices, or Windows binary terms cannot be established cleanly.
+29 reviewed items are documented separately under **Non-included** (see `docs/website/website-copy-en.md`) with factual status and official upstream links when redistribution licenses, bundled dependency notices, or Windows binary terms cannot be established cleanly.
 
 ## 3. Licensing and Verification
 
@@ -34,5 +34,5 @@ Run `pgextwin verify DIR --json`. It checks the entire directory offline with no
 ## 4. Related Documentation
 
 - **Installation & Troubleshooting**: [install.md](install.md), [troubleshooting.md](troubleshooting.md)
-- **Overview, Security & Support**: `README.md`, `website-copy-en.md`, `SECURITY.md`, `SUPPORT.md`
-- **Documentation Hub**: `docs-hub-en.md` (public URL undetermined: `https://pgextwin.github.io/catalog`)
+- **Overview, Security & Support**: `README.md`, `docs/website/website-copy-en.md`, `https://github.com/pgextwin/build/blob/main/SECURITY.md`, `https://github.com/pgextwin/build/blob/main/SUPPORT.md`
+- **Documentation Hub**: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)

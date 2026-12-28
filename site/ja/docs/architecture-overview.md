@@ -33,6 +33,6 @@
 
 - 対訳: [Architecture Overview (EN)](../../en/docs/architecture-overview.md)
 - 関連概念ガイド: [基本概念](concepts.md) | [用語集](glossary.md)
-- 関連文書: [README](../../../README_ja.md) | [はじめに](getting-started.md) | [ダウンロードガイド](download.md) | [検証（Verify）ガイド](verify.md) | [インストールガイド](install.md) | [アップグレード・アンインストールガイド](upgrade-uninstall.md) | セキュリティポリシー（`SECURITY_ja.md`）
+- 関連文書: [README](../../../README_ja.md) | [はじめに](getting-started.md) | [ダウンロードガイド](download.md) | [検証（Verify）ガイド](verify.md) | [インストールガイド](install.md) | [アップグレード・アンインストールガイド](upgrade-uninstall.md) | セキュリティポリシー（`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md`）
 
 > **サポート・ポリシー注記**: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は `docs/DEPRECATION_ja.md` を参照してください。

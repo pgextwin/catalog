@@ -37,4 +37,4 @@ If `pgextwin verify DIR` reports any failure (such as a missing receipt from an 
 
 - Bilingual pair: [検証（Verify）ガイド (JA)](../../ja/docs/verify.md)
 - Companion workflow guides: [Download Guide](download.md) | [Upgrade & Uninstall Guide](upgrade-uninstall.md)
-- Related documentation: [Install Guide](install.md) | [FAQ](faq.md) | [Troubleshooting](troubleshooting.md) | [Terms of Use](terms.md) | Security Policy (`SECURITY.md`)
+- Related documentation: [Install Guide](install.md) | [FAQ](faq.md) | [Troubleshooting](troubleshooting.md) | [Terms of Use](terms.md) | Security Policy (`https://github.com/pgextwin/build/blob/main/SECURITY.md`)

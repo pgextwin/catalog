@@ -1,12 +1,12 @@
 # Installation Guide — pgextwin (Windows)
 
-> Bilingual pair: [日本語 (`site/ja/docs/install.md`)](../../ja/docs/install.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`site/ja/docs/install.md`)](../../ja/docs/install.md) | Docs Hub: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Prerequisites
 
 - **OS**: Windows (`x64` for central PostgreSQL extension builds; CLI also supports `--arch x86|all` filtering)
 - **PostgreSQL**: Installed PostgreSQL `15`, `16`, `17`, `18`, or `19`
-- **CLI**: `pgextwin.exe` (`{{CLI_RELEASE_TAG}}`) obtained from `{{CLI_EXE_URL}}` and verified against candidate build SHA-256 `ff25d23ee9c50babd55fe0d0e7708d4ae5368eaf77bb98711e65914764dd0863` (HEAD `9db2ef3` / Run `52164260529` — candidate value only, NOT the official Release SHA-256; replace tag, URL, and SHA-256 with the official CLI 1.0 release artifact values at release time). Confirm locally with `pgextwin --version`.
+- **CLI**: `pgextwin.exe` (`cli-v1.0.0`) obtained from `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe` and verified against SHA-256 `{{CLI_SHA256}}`. Confirm locally with `pgextwin --version`.
 
 ## 2. Step 1: Discover Matching Packages
 
@@ -53,5 +53,5 @@ pgextwin verify .\pgextwin_pg17 --json
 ## 6. Related Documentation
 
 - **FAQ & Troubleshooting**: [faq.md](faq.md), [troubleshooting.md](troubleshooting.md)
-- **Detailed CLI Guides**: `download-en.md`, `verify-en.md`, `upgrade-uninstall-en.md`, `quickstart-en.md`, `cli-reference-en.md`
-- **Repository & Support**: `README.md`, `website-copy-en.md`, `SUPPORT.md`, `docs-hub-en.md`
+- **Detailed CLI Guides**: `site/en/docs/download.md`, `site/en/docs/verify.md`, `site/en/docs/upgrade-uninstall.md`, `site/en/docs/quickstart.md`, `site/en/docs/cli-reference.md`
+- **Repository & Support**: `README.md`, `docs/website/website-copy-en.md`, `https://github.com/pgextwin/build/blob/main/SUPPORT.md`, `site/en/docs/index.md`

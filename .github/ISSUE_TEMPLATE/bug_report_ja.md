@@ -1,7 +1,7 @@
 # バグ報告 — pgextwin
 
-> 対訳: [English (`bug_report_en.md`)](bug_report_en.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）  
-> **セキュリティ注意**: セキュリティ脆弱性はここへ投稿せず、`SECURITY_ja.md` に従い GitHub Private Vulnerability Reporting からご報告ください（個人メールは非公開・初回応答は7日以内のベストエフォート）。起票前に `troubleshooting-ja.md`、`SUPPORT_ja.md`、および GitHub Discussions をご確認ください。
+> 対訳: [English (`bug_report_en.md`)](bug_report_en.md) | ドキュメントハブ: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）  
+> **セキュリティ注意**: セキュリティ脆弱性はここへ投稿せず、`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md` に従い GitHub Private Vulnerability Reporting からご報告ください（個人メールは非公開・初回応答は7日以内のベストエフォート）。起票前に `site/ja/docs/troubleshooting.md`、`https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md`、および GitHub Discussions をご確認ください。
 
 ## 1. 概要
 
@@ -24,4 +24,4 @@
 ## 4. 関連ドキュメント
 
 - **機能要望・PR テンプレート**: [feature_request_ja.md](feature_request_ja.md)、[../PULL_REQUEST_TEMPLATE_ja.md](../PULL_REQUEST_TEMPLATE_ja.md)
-- **行動規範・サポート**: [../../CODE_OF_CONDUCT_ja.md](../../CODE_OF_CONDUCT_ja.md)、`SUPPORT_ja.md`、`SECURITY_ja.md`
+- **行動規範・サポート**: [../../CODE_OF_CONDUCT_ja.md](../../CODE_OF_CONDUCT_ja.md)、`https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md`、`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md`

@@ -1,0 +1,114 @@
+name: Publish CLI v1.0.0 Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cli-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    if: >-
+      github.repository == 'pgextwin/catalog' &&
+      github.repository_id == '1512723737' &&
+      github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '11.0.100'
+          cache: false
+      - name: Fetch and verify offline Sigstore trust root
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'cli-release'
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          gh attestation trusted-root --verify-only
+          if ($LASTEXITCODE -ne 0) { throw 'trusted-root TUF verification failed.' }
+          $root = Join-Path $dir 'trusted_root.jsonl'
+          gh attestation trusted-root | Set-Content -LiteralPath $root -Encoding utf8NoBOM
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $root)) { throw 'trusted-root fetch failed.' }
+          $sha = (Get-FileHash -LiteralPath $root -Algorithm SHA256).Hash.ToLowerInvariant()
+          "TRUST_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "TRUST_ROOT_SHA256=$sha" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "TRUST_ROOT_SHA256=$sha"
+      - name: Publish Windows x64 Native AOT pgextwin.exe 1.0.0
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'cli-release'
+          dotnet publish dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishAot=true `
+            -p:RuntimeFrameworkVersion=11.0.0 `
+            -p:StripSymbols=true `
+            -p:OptimizationPreference=Size `
+            -p:InvariantGlobalization=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -p:CatalogRepositoryId=1512723737 `
+            -p:BuildRepositoryId=1512723678 `
+            -p:EnablePgExtWinInstallPlan=false `
+            -p:OfflineTrustRootPath=$env:TRUST_ROOT `
+            -p:OfflineTrustRootSha256=$env:TRUST_ROOT_SHA256 `
+            -o $dir
+          if ($LASTEXITCODE -ne 0) { throw 'CLI publish failed.' }
+          $exe = Join-Path $dir 'pgextwin.exe'
+          $ver = (& $exe --version).Trim()
+          if ($LASTEXITCODE -ne 0 -or $ver -cne '1.0.0') { throw "Unexpected --version output: $ver" }
+          python tools/registry-v1/smoke_cli.py $exe
+          if ($LASTEXITCODE -ne 0) { throw 'smoke_cli.py failed.' }
+      - name: Run contract tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet run --project dotnet/tests/PgExtWin.Contract.Tests -c Release -p:EnablePgExtWinInstallPlan=false
+          if ($LASTEXITCODE -ne 0) { throw 'Contract tests failed.' }
+      - name: Assemble Release assets and publish cli-v1.0.0
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'cli-release'
+          Copy-Item THIRD-PARTY-NOTICES.md (Join-Path $dir 'THIRD-PARTY-NOTICES.md')
+          if (Test-Path third_party/dotnet-runtime/THIRD-PARTY-NOTICES.TXT) { Copy-Item third_party/dotnet-runtime/THIRD-PARTY-NOTICES.TXT (Join-Path $dir 'DOTNET-THIRD-PARTY-NOTICES.txt') }
+          $exe = Join-Path $dir 'pgextwin.exe'
+          $exeSha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $exeBytes = (Get-Item -LiteralPath $exe).Length
+          $spdx = [ordered]@{
+            spdxVersion = 'SPDX-2.3'; dataLicense = 'CC0-1.0'; SPDXID = 'SPDXRef-DOCUMENT'
+            name = 'pgextwin-1.0.0-win-x64'
+            documentNamespace = "https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin-1.0.0-win-x64.spdx.json"
+            creationInfo = [ordered]@{ created = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); creators = @('Tool: pgextwin cli-release workflow') }
+            packages = @([ordered]@{
+              name = 'pgextwin'; SPDXID = 'SPDXRef-Package-pgextwin'; versionInfo = '1.0.0'
+              downloadLocation = 'https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe'
+              filesAnalyzed = $false
+              checksums = @([ordered]@{ algorithm = 'SHA256'; checksumValue = $exeSha })
+            })
+          }
+          $spdx | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dir 'pgextwin-1.0.0-win-x64.spdx.json') -Encoding utf8NoBOM
+          $names = @('pgextwin.exe','pgextwin-1.0.0-win-x64.spdx.json','THIRD-PARTY-NOTICES.md','DOTNET-THIRD-PARTY-NOTICES.txt') | Where-Object { Test-Path (Join-Path $dir $_) }
+          $lines = foreach ($n in $names) { "$((Get-FileHash -LiteralPath (Join-Path $dir $n) -Algorithm SHA256).Hash.ToLowerInvariant())  $n" }
+          $lines | Set-Content -LiteralPath (Join-Path $dir 'SHA256SUMS.txt') -Encoding utf8NoBOM
+          $assets = @($names + 'SHA256SUMS.txt') | ForEach-Object { Join-Path $dir $_ }
+          gh release view cli-v1.0.0 --repo pgextwin/catalog *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'cli-v1.0.0 release already exists; refusing to overwrite.' }
+          gh release create cli-v1.0.0 --repo pgextwin/catalog --draft --target $env:GITHUB_SHA --title 'pgextwin CLI v1.0.0' --notes 'pgextwin CLI 1.0.0 for Windows x64. See https://pgextwin.github.io/catalog/ for documentation.' @assets
+          if ($LASTEXITCODE -ne 0) { throw 'release create failed.' }
+          gh release edit cli-v1.0.0 --repo pgextwin/catalog --draft=false --latest=true
+          if ($LASTEXITCODE -ne 0) { throw 'release publish failed.' }
+          Write-Output "CLI_RELEASE=PASS VERSION=1.0.0 BYTES=$exeBytes SHA256=$exeSha TRUST_ROOT_SHA256=$env:TRUST_ROOT_SHA256"

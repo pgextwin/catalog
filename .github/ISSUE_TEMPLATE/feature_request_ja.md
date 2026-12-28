@@ -1,12 +1,12 @@
 # 機能・拡張機能追加要望 — pgextwin
 
-> 対訳: [English (`feature_request_en.md`)](feature_request_en.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`feature_request_en.md`)](feature_request_en.md) | ドキュメントハブ: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
-> **連絡・セキュリティ方針**: 本プロジェクトでは個人のメールアドレスを公開していません。一般的なご相談は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（`SECURITY_ja.md`）をご利用ください。
+> **連絡・セキュリティ方針**: 本プロジェクトでは個人のメールアドレスを公開していません。一般的なご相談は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md`）をご利用ください。
 
 ## 1. 事前確認
 
-- [ ] カタログの**非収録**リスト（審査済み29件、`website-copy-ja.md` 参照）を確認し、すでに非収録対象として記載されていないことを確認しました。
+- [ ] カタログの**非収録**リスト（審査済み29件、`docs/website/website-copy-ja.md` 参照）を確認し、すでに非収録対象として記載されていないことを確認しました。
 
 ## 2. 概要
 
@@ -23,4 +23,4 @@
 
 - Windows 版 PostgreSQL 利用者にとっての有用性を記載してください。
 - **バグ報告・PR テンプレート**: [bug_report_ja.md](bug_report_ja.md)、[../PULL_REQUEST_TEMPLATE_ja.md](../PULL_REQUEST_TEMPLATE_ja.md)
-- **行動規範・貢献ガイド**: [../../CODE_OF_CONDUCT_ja.md](../../CODE_OF_CONDUCT_ja.md)、`CONTRIBUTING_ja.md`
+- **行動規範・貢献ガイド**: [../../CODE_OF_CONDUCT_ja.md](../../CODE_OF_CONDUCT_ja.md)、`https://github.com/pgextwin/build/blob/main/CONTRIBUTING_ja.md`
