@@ -5,7 +5,7 @@
 
 `pgextwin` CLI と `pgextwin.catalog.feed/v1` を使い、4 ステップで検証済みのローカルパッケージフォルダを作成する最短手順です。
 
-> **注意:** `list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL を一切変更しません。明示的に `--apply` を指定した `pgextwin install` のみが停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド拡張を適用します（Windows サービス・Windows レジストリ・データベースは変更しません）。
+> **注意:** `list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL を一切変更しません。明示的に `--apply` を指定した `pgextwin install` のみが停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供の拡張を適用します（Windows サービス・Windows レジストリ・データベースは変更しません）。
 
 ## 1. CLI バイナリの動作確認
 
@@ -47,9 +47,9 @@ pgextwin verify my_ext_pg17
 
 `list` / `download` / `verify` / `install` はいずれも `--json` を付けることで、スクリプトや CI パイプライン向けの JSON 出力を取得できます。
 
-## 5. 任意: 中央ビルド拡張の保護付きインストール（`pgextwin install`）
+## 5. 任意: pgextwin提供の拡張の保護付きインストール（`pgextwin install`）
 
-`pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）の真正署名 grant と、既存 250 枠の凍結 legacy pin（`1405931353`）・46 枠の `production-evidence-46.json` `observed-production` 例外・今後の更新ビルドの `1512723678` タグ来歴が揃った中央ビルド ZIP 拡張（既存 296 枠は再ビルド・feed 差し替えなし）では、ローカルの `--proof-dir DIR` に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL `18` の `hypopg`）、PostgreSQL を停止してから `--apply` を実行します。
+`pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）の真正署名 grant と、既存 250 枠の凍結 legacy pin（`1405931353`）・46 枠の `production-evidence-46.json` `observed-production` 例外・今後の更新ビルドの `1512723678` タグ来歴が揃ったpgextwin提供のZIP拡張（既存 296 枠は再ビルド・feed 差し替えなし）では、ローカルの `--proof-dir DIR` に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL `18` の `hypopg`）、PostgreSQL を停止してから `--apply` を実行します。
 
 ```powershell
 pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Files\PostgreSQL\18\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\hypopg-pg18

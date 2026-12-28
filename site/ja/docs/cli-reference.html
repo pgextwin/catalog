@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CLI 1.0 完全リファレンス — pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/cli-reference.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/cli-reference.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/cli-reference.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/cli-reference.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="CLI 1.0 完全リファレンス — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="CLI 1.0 完全リファレンス — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/cli-reference.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -29,7 +29,7 @@
 <li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
 </ul>
 <p><code>pgextwin</code> CLI 1.0（<code>pgextwin.catalog.feed/v1</code>、<code>1.0.0</code>）のコマンドライン完全仕様です。初回利用者向けの簡易チェックリストは <a href="getting-started.html">はじめに</a> および <a href="cli-quick-reference.html">CLI クイックリファレンス</a> を参照してください。</p>
-<blockquote><strong>安全境界:</strong> <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は厳格に非侵襲です。明示的に <code>--apply</code>（必要に応じ <code>--replace</code>）を指定した <code>pgextwin install</code> のみが、停止済み Windows NTFS 上の PostgreSQL 対象ディレクトリ（<code>lib\</code>・<code>share\extension\</code>・<code>.pgextwin-install\</code>）へ検証済み中央ビルド拡張を適用します。いずれのコマンドも Windows サービス・Windows レジストリ・データベース・外部設定ファイルを変更せず、独自の <code>PGEXTWIN_*</code> 環境変数も読み込みません。</blockquote>
+<blockquote><strong>安全境界:</strong> <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は厳格に非侵襲です。明示的に <code>--apply</code>（必要に応じ <code>--replace</code>）を指定した <code>pgextwin install</code> のみが、停止済み Windows NTFS 上の PostgreSQL 対象ディレクトリ（<code>lib\</code>・<code>share\extension\</code>・<code>.pgextwin-install\</code>）へ検証済みpgextwin提供の拡張を適用します。いずれのコマンドも Windows サービス・Windows レジストリ・データベース・外部設定ファイルを変更せず、独自の <code>PGEXTWIN_*</code> 環境変数も読み込みません。</blockquote>
 <h2>1. <code>pgextwin list</code></h2>
 <pre>pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]</pre>
 <ul>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Frequently Asked Questions (FAQ) — pgextwin — pgextwin</title>
-<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 extensions provided by pgextwin (296 slots) plus external and standalone packages.">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/faq.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/faq.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/faq.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/faq.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="Frequently Asked Questions (FAQ) — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:title" content="Frequently Asked Questions (FAQ) — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 extensions provided by pgextwin (296 slots) plus external and standalone packages.">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/faq.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -29,7 +29,7 @@
 <h3>What is pgextwin?</h3>
 <p><code>pgextwin</code> is an unofficial Windows PostgreSQL extension catalog, build pipeline (<code>pgextwin/build</code>, repo ID <code>1512723678</code>), and standalone CLI (<code>1.0.0</code>: <code>list</code>, <code>download</code>, <code>verify</code>, <code>install</code>, <code>--version</code>, <code>COMMAND --help</code>) backed by the signed <code>pgextwin.catalog.feed/v1</code> feed.</p>
 <h3>Which PostgreSQL versions are supported?</h3>
-<p>PostgreSQL <strong>15, 16, 17, 18, and 19</strong> on Windows (<code>x64</code> for central builds; CLI catalog filtering also supports <code>--arch x86|all</code> and <code>standalone</code> tools). Because PostgreSQL extension binaries are major-version-specific, always match <code>--pg MAJOR</code> to your server.</p>
+<p>PostgreSQL <strong>15, 16, 17, 18, and 19</strong> on Windows (<code>x64</code> for pgextwin-provided builds; CLI catalog filtering also supports <code>--arch x86|all</code> and <code>standalone</code> tools). Because PostgreSQL extension binaries are major-version-specific, always match <code>--pg MAJOR</code> to your server.</p>
 <h3>Does <code>pgextwin</code> modify my PostgreSQL installation or database?</h3>
 <p>By default, no: <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never touch your PostgreSQL directory. Only opt-in <code>pgextwin install --apply [--replace]</code> writes verified central extension files and <code>.pgextwin-install</code> (<code>JOURNAL.json</code> / <code>OWNERS.json</code>) into a stopped Windows NTFS PostgreSQL target after verifying a <code>pgextwin/catalog</code> (repo ID <code>1512723737</code>, <code>refs/heads/main</code>) signed grant in <code>--proof-dir DIR</code> paired with frozen legacy provenance (<code>1405931353</code> / <code>central-extension-attested.yml</code> / <code>refs/heads/main</code>, 250 slots), the pinned <code>production-evidence-46.json</code> <code>observed-production</code> exception (46 slots / 11 extensions), or <code>pgextwin/build</code> (<code>1512723678</code>, <code>refs/tags/&lt;releaseTag&gt;</code>) provenance for future updates. No command modifies Windows services, edits the Windows Registry, reads external config files or custom <code>PGEXTWIN_*</code> environment variables, or alters any database.</p>
 <h2>2. Packages and Origins</h2>

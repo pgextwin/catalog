@@ -31,7 +31,7 @@ pgextwin verify DIR [--json]
 
 1. そのフォルダ内のファイルは **PostgreSQL へ配置しない** でください。
 2. [ダウンロードガイド](download.md) の `--output DIR` 規則に従った **新しい** 出力フォルダ（`--output NEW_DIR`）を指定し、`pgextwin download` を再実行します。
-3. `pgextwin verify NEW_DIR` を再実行し、検証成功を確認してから `pgextwin install`（対象の中央ビルド ZIP は `--apply`）または手動配置（[インストールガイド](install.md)）へ進んでください。
+3. `pgextwin verify NEW_DIR` を再実行し、検証成功を確認してから `pgextwin install`（対象のpgextwin提供のZIP は `--apply`）または手動配置（[インストールガイド](install.md)）へ進んでください。
 
 ## 4. 関連文書
 

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>アップグレード・アンインストールガイド — pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/upgrade-uninstall.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/upgrade-uninstall.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/upgrade-uninstall.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/upgrade-uninstall.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="アップグレード・アンインストールガイド — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="アップグレード・アンインストールガイド — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/upgrade-uninstall.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -28,7 +28,7 @@
 <li>言語: <a href="../../en/docs/upgrade-uninstall.html">English</a> | 日本語</li>
 <li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
 </ul>
-<blockquote><strong>重要:</strong> <code>install</code> 有効化済み CLI（<code>1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。検証済み <code>--proof-dir DIR</code> 証跡が揃った中央ビルド ZIP 拡張については、PostgreSQL 停止状態で明示的に <code>pgextwin install --apply --replace</code> を実行することで、<code>.pgextwin-install\OWNERS.json</code> 管理下の既存ファイルを安全に置換できます。SQL アップグレード（<code>ALTER EXTENSION ... UPDATE</code>）・<code>DROP EXTENSION</code>・ファイル削除は引き続き管理者が実施します。</blockquote>
+<blockquote><strong>重要:</strong> <code>install</code> 有効化済み CLI（<code>1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。検証済み <code>--proof-dir DIR</code> 証跡が揃ったpgextwin提供のZIP拡張については、PostgreSQL 停止状態で明示的に <code>pgextwin install --apply --replace</code> を実行することで、<code>.pgextwin-install\OWNERS.json</code> 管理下の既存ファイルを安全に置換できます。SQL アップグレード（<code>ALTER EXTENSION ... UPDATE</code>）・<code>DROP EXTENSION</code>・ファイル削除は引き続き管理者が実施します。</blockquote>
 <h2>1. 拡張機能のアップグレード（同一 PostgreSQL メジャーバージョン内）</h2>
 <ul>
 <li><strong>データベースのバックアップを取得</strong>し、現在導入されている拡張バージョンを記録します。</li>

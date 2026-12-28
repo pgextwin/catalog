@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>クイックスタートガイド — pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/quickstart.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/quickstart.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/quickstart.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/quickstart.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="クイックスタートガイド — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="クイックスタートガイド — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/quickstart.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -29,7 +29,7 @@
 <li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
 </ul>
 <p><code>pgextwin</code> CLI と <code>pgextwin.catalog.feed/v1</code> を使い、4 ステップで検証済みのローカルパッケージフォルダを作成する最短手順です。</p>
-<blockquote><strong>注意:</strong> <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。明示的に <code>--apply</code> を指定した <code>pgextwin install</code> のみが停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド拡張を適用します（Windows サービス・Windows レジストリ・データベースは変更しません）。</blockquote>
+<blockquote><strong>注意:</strong> <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。明示的に <code>--apply</code> を指定した <code>pgextwin install</code> のみが停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供の拡張を適用します（Windows サービス・Windows レジストリ・データベースは変更しません）。</blockquote>
 <h2>1. CLI バイナリの動作確認</h2>
 <p><code>cli-v1.0.0</code> の配布資産を差し替えた <code>install</code> 有効化済み <code>pgextwin</code> 実行ファイル（<code>1.0.0</code>、配布 URL: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code>、SHA-256: <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code>）を <code>PATH</code> の通ったフォルダへ配置（または直接実行）し、応答を確認します。</p>
 <pre>pgextwin --version
@@ -49,8 +49,8 @@ pgextwin list --help</pre>
 <p>ファイルを配置する前に、出力フォルダ全体（アーキテクチャフィルタなし）を検証します。</p>
 <pre>pgextwin verify my_ext_pg17</pre>
 <p><code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> はいずれも <code>--json</code> を付けることで、スクリプトや CI パイプライン向けの JSON 出力を取得できます。</p>
-<h2>5. 任意: 中央ビルド拡張の保護付きインストール（<code>pgextwin install</code>）</h2>
-<p><code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）の真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>）・46 枠の <code>production-evidence-46.json</code> <code>observed-production</code> 例外・今後の更新ビルドの <code>1512723678</code> タグ来歴が揃った中央ビルド ZIP 拡張（既存 296 枠は再ビルド・feed 差し替えなし）では、ローカルの <code>--proof-dir DIR</code> に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）、PostgreSQL を停止してから <code>--apply</code> を実行します。</p>
+<h2>5. 任意: pgextwin提供の拡張の保護付きインストール（<code>pgextwin install</code>）</h2>
+<p><code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）の真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>）・46 枠の <code>production-evidence-46.json</code> <code>observed-production</code> 例外・今後の更新ビルドの <code>1512723678</code> タグ来歴が揃ったpgextwin提供のZIP拡張（既存 296 枠は再ビルド・feed 差し替えなし）では、ローカルの <code>--proof-dir DIR</code> に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）、PostgreSQL を停止してから <code>--apply</code> を実行します。</p>
 <pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18
 # PostgreSQL 停止後に適用:
 pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</pre>

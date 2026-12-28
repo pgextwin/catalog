@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>アーキテクチャ概要（Architecture Overview）— pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/architecture-overview.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/architecture-overview.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/architecture-overview.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/architecture-overview.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="アーキテクチャ概要（Architecture Overview）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="アーキテクチャ概要（Architecture Overview）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/architecture-overview.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -50,7 +50,7 @@
 <li>配置前や CI 上でいつでも <code>pgextwin verify DIR [--json]</code> を実行し、フォルダ全体の整合性を再確認できる。</li>
 </ul>
 <h2>3. 運用境界（pgextwin が変更しない範囲）</h2>
-<p><code>pgextwin list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）の責務は検証済みローカルフォルダの作成までです。明示指定の <code>pgextwin install --apply [--replace]</code> のみが、<code>--proof-dir DIR</code> 内の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>・<code>597896707d40dbbb8a0fa9aaf6b3a48de8753e9f</code>）真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠の <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（repo ID <code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で（既存 296 枠の feed 差し替えなし）、停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張と <code>.pgextwin-install\OWNERS.json</code> を適用します。いずれのコマンドも <code>postgresql.conf</code>・<code>shared_preload_libraries</code>・PostgreSQL サービス状態・Windows レジストリ・外部設定ファイル・データベーススキーマには一切触れず、配置方法の選択（<a href="install.html">インストールガイド</a>）および SQL ライフサイクル操作（<code>CREATE EXTENSION</code> / <code>ALTER EXTENSION</code> / <code>DROP EXTENSION</code>、<a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> 参照）は管理者が明示的に実行します。</p>
+<p><code>pgextwin list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）の責務は検証済みローカルフォルダの作成までです。明示指定の <code>pgextwin install --apply [--replace]</code> のみが、<code>--proof-dir DIR</code> 内の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>・<code>597896707d40dbbb8a0fa9aaf6b3a48de8753e9f</code>）真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠の <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（repo ID <code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で（既存 296 枠の feed 差し替えなし）、停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張と <code>.pgextwin-install\OWNERS.json</code> を適用します。いずれのコマンドも <code>postgresql.conf</code>・<code>shared_preload_libraries</code>・PostgreSQL サービス状態・Windows レジストリ・外部設定ファイル・データベーススキーマには一切触れず、配置方法の選択（<a href="install.html">インストールガイド</a>）および SQL ライフサイクル操作（<code>CREATE EXTENSION</code> / <code>ALTER EXTENSION</code> / <code>DROP EXTENSION</code>、<a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> 参照）は管理者が明示的に実行します。</p>
 <h2>4. 関連文書</h2>
 <ul>
 <li>対訳: <a href="../../en/docs/architecture-overview.html">Architecture Overview (EN)</a></li>

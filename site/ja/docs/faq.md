@@ -8,10 +8,10 @@
 `pgextwin` は、署名済みカタログ（`pgextwin.catalog.feed/v1`）を基盤とする非公式の Windows 版 PostgreSQL 拡張機能カタログ、ビルドパイプライン（`pgextwin/build`、repo ID `1512723678`）、および単体 CLI（`1.0.0`: `list` / `download` / `verify` / `install` / `--version` / `COMMAND --help`）です。
 
 ### 対応している PostgreSQL バージョンは？
-Windows 版 PostgreSQL **15・16・17・18・19** です（中央ビルドは `x64`。CLI のカタログフィルタは `--arch x86|all` および `standalone` ツールにも対応）。拡張機能バイナリは PostgreSQL メジャーバージョンごとに異なるため、必ずサーバーに合わせて `--pg MAJOR` を指定してください。
+Windows 版 PostgreSQL **15・16・17・18・19** です（pgextwin提供ビルドは `x64`。CLI のカタログフィルタは `--arch x86|all` および `standalone` ツールにも対応）。拡張機能バイナリは PostgreSQL メジャーバージョンごとに異なるため、必ずサーバーに合わせて `--pg MAJOR` を指定してください。
 
 ### `pgextwin` は PostgreSQL 本体やデータベースを書き換えますか？
-既定動作では書き換えません（`list`・`download`・`verify` および既定の `install` ドライランは PostgreSQL ディレクトリに一切触れません）。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 内の `pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）真正署名 grant と、既存 250 枠の凍結 legacy pin（`1405931353`・`central-extension-attested.yml`・`refs/heads/main`）・46 枠（11 拡張）の `production-evidence-46.json` 固定 `observed-production` 例外・今後の更新ビルドの `pgextwin/build`（`1512723678`・`refs/tags/<releaseTag>`）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド拡張と `.pgextwin-install`（`JOURNAL.json` / `OWNERS.json`）を適用します。いずれのコマンドも Windows サービス変更、Windows レジストリ変更、外部設定ファイルや独自の `PGEXTWIN_*` 環境変数の参照、データベース変更は一切行いません。
+既定動作では書き換えません（`list`・`download`・`verify` および既定の `install` ドライランは PostgreSQL ディレクトリに一切触れません）。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 内の `pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）真正署名 grant と、既存 250 枠の凍結 legacy pin（`1405931353`・`central-extension-attested.yml`・`refs/heads/main`）・46 枠（11 拡張）の `production-evidence-46.json` 固定 `observed-production` 例外・今後の更新ビルドの `pgextwin/build`（`1512723678`・`refs/tags/<releaseTag>`）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供の拡張と `.pgextwin-install`（`JOURNAL.json` / `OWNERS.json`）を適用します。いずれのコマンドも Windows サービス変更、Windows レジストリ変更、外部設定ファイルや独自の `PGEXTWIN_*` 環境変数の参照、データベース変更は一切行いません。
 
 ## 2. パッケージと origin 区分
 

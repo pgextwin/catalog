@@ -20,7 +20,7 @@ Windows 向け PostgreSQL 拡張機能は、特定の PostgreSQL メジャーバ
 カタログ内の各項目は 2 つの軸で分類されます。
 
 - **配布元（`--origin`）**:
-  - `central`: `pgextwin` の中央配布経路で提供されるパッケージ
+  - `central`: `pgextwin` のpgextwinの配布経路で提供されるパッケージ
   - `external`: カタログ上で外部配布元として管理されるパッケージ
   - `standalone`: 数値の PostgreSQL メジャーバージョンに依存しない単体ツール
   - `all`: 全配布元を対象とする指定
@@ -40,7 +40,7 @@ Windows 向け PostgreSQL 拡張機能は、特定の PostgreSQL メジャーバ
 
 ## 5. 安全境界および関連文書
 
-`pgextwin` はバイナリ取得・検証とサーバー運用を意図的に分離しています。`install` 有効化済み CLI（`1.0.0`、リリース `cli-v1.0.0`）では、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ファイルを一切変更せず、明示指定の `pgextwin install --apply [--replace]` のみが `--proof-dir DIR` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を配置します（Windows サービス・Windows レジストリ・外部設定ファイル・データベースは変更しません）。
+`pgextwin` はバイナリ取得・検証とサーバー運用を意図的に分離しています。`install` 有効化済み CLI（`1.0.0`、リリース `cli-v1.0.0`）では、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ファイルを一切変更せず、明示指定の `pgextwin install --apply [--replace]` のみが `--proof-dir DIR` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します（Windows サービス・Windows レジストリ・外部設定ファイル・データベースは変更しません）。
 
 - 対訳: [Core Concepts (EN)](../../en/docs/concepts.md)
 - 関連概念ガイド: [アーキテクチャ概要](architecture-overview.md) | [用語集](glossary.md)

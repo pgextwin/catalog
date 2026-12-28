@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pgextwin ドキュメントハブ — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/index.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/index.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/index.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/index.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="pgextwin ドキュメントハブ — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="pgextwin ドキュメントハブ — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/index.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -29,7 +29,7 @@
 <li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code> | CLI リリース: <code>cli-v1.0.0</code> | 最終確認日: <code>2026-12-28</code></li>
 </ul>
 <h2>1. pgextwin ドキュメントへようこそ</h2>
-<p><code>pgextwin</code>（<code>1.0.0</code>）は、署名済みカタログ（<code>pgextwin.catalog.feed/v1</code>）から Windows 版 PostgreSQL 拡張機能パッケージ等を一覧表示・ダウンロード・検証し、必要に応じて保護付きインストールを行う Windows CLI です。<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は非侵襲であり、明示指定の <code>pgextwin install --apply</code> は <code>--proof-dir DIR</code> 上の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）真正署名 <code>INSTALL-AUTHORIZATION</code> と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠（11 拡張）の <code>production-evidence-46.json</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（<code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を適用します（Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の <code>PGEXTWIN_*</code> 環境変数は変更しません）。</p>
+<p><code>pgextwin</code>（<code>1.0.0</code>）は、署名済みカタログ（<code>pgextwin.catalog.feed/v1</code>）から Windows 版 PostgreSQL 拡張機能パッケージ等を一覧表示・ダウンロード・検証し、必要に応じて保護付きインストールを行う Windows CLI です。<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は非侵襲であり、明示指定の <code>pgextwin install --apply</code> は <code>--proof-dir DIR</code> 上の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）真正署名 <code>INSTALL-AUTHORIZATION</code> と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠（11 拡張）の <code>production-evidence-46.json</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（<code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を適用します（Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の <code>PGEXTWIN_*</code> 環境変数は変更しません）。</p>
 <p>本ドキュメントハブは、<strong>必須公開ドキュメント 34 テーマ（EN/JA 計 68 文書）</strong>の正本入口・総目次であり、一括正式公開日（<code>2026-12-28</code>）に統一公開されます。</p>
 <h2>2. クイックコマンド確認（CLI 1.0）</h2>
 <pre>pgextwin --version

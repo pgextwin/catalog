@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>リファレンス: カタログ・署名付きフィード — pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/reference-catalog-feed.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/reference-catalog-feed.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/reference-catalog-feed.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/reference-catalog-feed.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="リファレンス: カタログ・署名付きフィード — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="リファレンス: カタログ・署名付きフィード — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/reference-catalog-feed.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -50,7 +50,7 @@
 <li><code>pgextwin verify DIR</code> は <strong>アーキテクチャフィルタなし</strong> で出力フォルダ全体を検証します。</li>
 </ul>
 <h2>4. 安全契約・ライフサイクルおよびサポート窓口</h2>
-<p><code>install</code> 有効化済み CLI（<code>1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更しません。明示指定の <code>pgextwin install --apply [--replace]</code> のみが、固定ポリシー（<code>InstallApprovalWorkflow</code>: <code>cli-install-grant.yml</code>、<code>InstallBuildWorkflow</code>: <code>build-extension.yml</code>、<code>InstallSequenceFloor</code>: <code>1</code>）に対して <code>--proof-dir DIR</code> 証跡を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を配置します。Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の <code>PGEXTWIN_*</code> 環境変数は変更・定義しません。</p>
+<p><code>install</code> 有効化済み CLI（<code>1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更しません。明示指定の <code>pgextwin install --apply [--replace]</code> のみが、固定ポリシー（<code>InstallApprovalWorkflow</code>: <code>cli-install-grant.yml</code>、<code>InstallBuildWorkflow</code>: <code>build-extension.yml</code>、<code>InstallSequenceFloor</code>: <code>1</code>）に対して <code>--proof-dir DIR</code> 証跡を検証した上で、停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します。Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の <code>PGEXTWIN_*</code> 環境変数は変更・定義しません。</p>
 <ul>
 <li><strong>フィード・CLI の非推奨化方針</strong>: フィード項目や CLI オプションの廃止・非推奨化は <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a> に従い、90日前告知（セキュリティ緊急時は例外）を行います。</li>
 <li><strong>問い合わせ・セキュリティ報告</strong>: カタログやフィードに関する一般的な質問は GitHub Discussions を利用してください。署名付きフィードや検証証明に関する脆弱性報告は、個人メールアドレスを非公開としたうえで GitHub Private Vulnerability Reporting へ集約します（初回応答は 7 日以内のベストエフォート）。</li>

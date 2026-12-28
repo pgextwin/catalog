@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>用語集（Glossary）— pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/glossary.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/glossary.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/glossary.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/glossary.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="用語集（Glossary）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="用語集（Glossary）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/glossary.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -34,7 +34,7 @@
 <li><strong>カタログ（Catalog）</strong>: <code>pgextwin list</code> および <code>pgextwin download</code> が参照する構造化パッケージ一覧（<code>pgextwin.catalog.feed/v1</code>）。</li>
 <li><strong>カテゴリ（Category / <code>--category</code>）</strong>: パッケージの用途別分類（<code>extensions</code> / <code>spatial</code> / <code>tools</code> / <code>drivers</code>）。</li>
 <li><strong>CLI（<code>pgextwin</code>）</strong>: <code>list</code>、<code>download</code>、<code>verify</code>、<code>install</code>、<code>COMMAND --help</code>、<code>--version</code> を提供するローカル Windows コマンドラインツール（<code>1.0.0</code>）。</li>
-<li><strong>非侵襲／保護付き適用境界</strong>: <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更せず、明示指定の <code>pgextwin install --apply [--replace]</code> のみが <code>--proof-dir DIR</code> 証跡と <code>.pgextwin-install\OWNERS.json</code> 台帳を用いて停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP を適用する設計保証（Windows サービス・レジストリ・外部設定ファイル・データベースは変更しません）。</li>
+<li><strong>非侵襲／保護付き適用境界</strong>: <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更せず、明示指定の <code>pgextwin install --apply [--replace]</code> のみが <code>--proof-dir DIR</code> 証跡と <code>.pgextwin-install\OWNERS.json</code> 台帳を用いて停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP を適用する設計保証（Windows サービス・レジストリ・外部設定ファイル・データベースは変更しません）。</li>
 <li><strong>配布元（Origin / <code>--origin</code>）</strong>: パッケージの配布経路分類（<code>central</code> / <code>external</code> / <code>standalone</code> / <code>all</code>）。</li>
 <li><strong>出力フォルダ（Output Folder / <code>--output DIR</code>）</strong>: 既存の親ディレクトリ配下に作成する新規フォルダ。半角英数字・ハイフン（<code>-</code>）・アンダースコア（<code>_</code>）のみ使用可能で、Windows 予約デバイス名（<code>CON</code>/<code>PRN</code>/<code>AUX</code>/<code>NUL</code>/<code>COM1</code>〜<code>COM9</code>/<code>LPT1</code>〜<code>LPT9</code>）は不可。</li>
 <li><strong>PostgreSQL メジャーバージョン（<code>--pg MAJOR</code>）</strong>: 対応する PostgreSQL メジャー系統（<code>15</code>〜<code>19</code>）。単体の PostgreSQL 紐づきパッケージ取得時は数値指定が必須。</li>

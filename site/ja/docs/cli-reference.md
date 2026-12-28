@@ -5,7 +5,7 @@
 
 `pgextwin` CLI 1.0（`pgextwin.catalog.feed/v1`、`1.0.0`）のコマンドライン完全仕様です。初回利用者向けの簡易チェックリストは [はじめに](getting-started.md) および [CLI クイックリファレンス](cli-quick-reference.md) を参照してください。
 
-> **安全境界:** `list`・`download`・`verify` および既定の `install`（ドライラン）は厳格に非侵襲です。明示的に `--apply`（必要に応じ `--replace`）を指定した `pgextwin install` のみが、停止済み Windows NTFS 上の PostgreSQL 対象ディレクトリ（`lib\`・`share\extension\`・`.pgextwin-install\`）へ検証済み中央ビルド拡張を適用します。いずれのコマンドも Windows サービス・Windows レジストリ・データベース・外部設定ファイルを変更せず、独自の `PGEXTWIN_*` 環境変数も読み込みません。
+> **安全境界:** `list`・`download`・`verify` および既定の `install`（ドライラン）は厳格に非侵襲です。明示的に `--apply`（必要に応じ `--replace`）を指定した `pgextwin install` のみが、停止済み Windows NTFS 上の PostgreSQL 対象ディレクトリ（`lib\`・`share\extension\`・`.pgextwin-install\`）へ検証済みpgextwin提供の拡張を適用します。いずれのコマンドも Windows サービス・Windows レジストリ・データベース・外部設定ファイルを変更せず、独自の `PGEXTWIN_*` 環境変数も読み込みません。
 
 ## 1. `pgextwin list`
 

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pgextwin はじめに（Getting Started） — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/getting-started.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/getting-started.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/getting-started.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/getting-started.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="pgextwin はじめに（Getting Started） — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="pgextwin はじめに（Getting Started） — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/getting-started.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -29,7 +29,7 @@
 <li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
 </ul>
 <p><code>pgextwin</code> は、Windows 版 PostgreSQL 向けの拡張機能バイナリおよび関連ツールを、署名付きカタログフィード（<code>pgextwin.catalog.feed/v1</code>）から検索・ダウンロード・検証するためのツールです。</p>
-<blockquote><strong>動作範囲と安全境界:</strong> 検証済み CLI 1.0 契約（<code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> / <code>--version</code> / <code>COMMAND --help</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更しません。明示的に <code>--apply</code>（必要に応じ <code>--replace</code>）を指定した <code>pgextwin install</code> のみが、署名付き <code>--proof-dir</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を配置します。Windows サービス・設定ファイル・Windows レジストリ・データベースは変更しません。</blockquote>
+<blockquote><strong>動作範囲と安全境界:</strong> 検証済み CLI 1.0 契約（<code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> / <code>--version</code> / <code>COMMAND --help</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更しません。明示的に <code>--apply</code>（必要に応じ <code>--replace</code>）を指定した <code>pgextwin install</code> のみが、署名付き <code>--proof-dir</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します。Windows サービス・設定ファイル・Windows レジストリ・データベースは変更しません。</blockquote>
 <h2>1. 開始前の前提条件</h2>
 <ul>
 <li><strong>OS</strong>: Windows（ご利用の PostgreSQL に合わせた <code>x64</code> または <code>x86</code>）</li>
@@ -49,7 +49,7 @@
 <li><strong><a href="quickstart.html">クイックスタートガイド</a></strong> で、最初の <code>list</code> → <code>download</code> → <code>verify</code> の一連手順を試す。</li>
 <li><strong><a href="cli-quick-reference.html">CLI クイックリファレンス</a></strong> でコマンド構文、<code>--output DIR</code> 規則、初回チェックリストを確認する。</li>
 <li><strong><a href="download.html">ダウンロードガイド</a> および <a href="verify.html">検証（Verify）ガイド</a></strong> で単体・一括（<code>--all</code>）取得オプション、受領記録検証、失敗時の対処を確認する。</li>
-<li><strong>中央ビルド ZIP の <code>pgextwin install</code>（ドライラン後に <code>--apply</code>）または手動配置</strong>は <a href="install.html">インストールガイド</a> を参照し、将来の更新・削除時は <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> を参照する。</li>
+<li><strong>pgextwin提供のZIP の <code>pgextwin install</code>（ドライラン後に <code>--apply</code>）または手動配置</strong>は <a href="install.html">インストールガイド</a> を参照し、将来の更新・削除時は <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> を参照する。</li>
 </ul>
 <h2>4. 関連文書</h2>
 <ul>

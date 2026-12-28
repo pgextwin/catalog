@@ -5,7 +5,7 @@
 
 `pgextwin` は、Windows 版 PostgreSQL 向けの拡張機能バイナリおよび関連ツールを、署名付きカタログフィード（`pgextwin.catalog.feed/v1`）から検索・ダウンロード・検証するためのツールです。
 
-> **動作範囲と安全境界:** 検証済み CLI 1.0 契約（`list` / `download` / `verify` / `install` / `--version` / `COMMAND --help`）では、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ファイルを一切変更しません。明示的に `--apply`（必要に応じ `--replace`）を指定した `pgextwin install` のみが、署名付き `--proof-dir` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を配置します。Windows サービス・設定ファイル・Windows レジストリ・データベースは変更しません。
+> **動作範囲と安全境界:** 検証済み CLI 1.0 契約（`list` / `download` / `verify` / `install` / `--version` / `COMMAND --help`）では、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ファイルを一切変更しません。明示的に `--apply`（必要に応じ `--replace`）を指定した `pgextwin install` のみが、署名付き `--proof-dir` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します。Windows サービス・設定ファイル・Windows レジストリ・データベースは変更しません。
 
 ## 1. 開始前の前提条件
 
@@ -27,7 +27,7 @@
 1. **[クイックスタートガイド](quickstart.md)** で、最初の `list` → `download` → `verify` の一連手順を試す。
 2. **[CLI クイックリファレンス](cli-quick-reference.md)** でコマンド構文、`--output DIR` 規則、初回チェックリストを確認する。
 3. **[ダウンロードガイド](download.md) および [検証（Verify）ガイド](verify.md)** で単体・一括（`--all`）取得オプション、受領記録検証、失敗時の対処を確認する。
-4. **中央ビルド ZIP の `pgextwin install`（ドライラン後に `--apply`）または手動配置**は [インストールガイド](install.md) を参照し、将来の更新・削除時は [アップグレード・アンインストールガイド](upgrade-uninstall.md) を参照する。
+4. **pgextwin提供のZIP の `pgextwin install`（ドライラン後に `--apply`）または手動配置**は [インストールガイド](install.md) を参照し、将来の更新・削除時は [アップグレード・アンインストールガイド](upgrade-uninstall.md) を参照する。
 
 ## 4. 関連文書
 

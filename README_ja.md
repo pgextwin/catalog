@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**pgextwin** は、Windows x64 版 PostgreSQL 15〜19 向けの拡張機能を 1 つの Windows CLI で検索・取得・検証・導入できるようにするプロジェクトです。中央カタログには **63 拡張機能・296 枠**（拡張機能 × PostgreSQL メジャーバージョン）を収録しています。上流から公式の Windows バイナリが配布されている場合はそれを取得し、公式バイナリがない場合に独自ビルドを提供します。すべての収録バージョンでライセンス確認、署名検証、取得バイト列の整合性検証を実施しています。
+**pgextwin** は、Windows x64 版 PostgreSQL 15〜19 向けの拡張機能を 1 つの Windows CLI で検索・取得・検証・導入できるようにするプロジェクトです。カタログには **63 拡張機能・296 枠**（拡張機能 × PostgreSQL メジャーバージョン）を収録しています。上流から公式の Windows バイナリが配布されている場合はそれを取得し、公式バイナリがない場合に独自ビルドを提供します。すべての収録バージョンでライセンス確認、署名検証、取得バイト列の整合性検証を実施しています。
 
 - **カタログサイト:** <https://pgextwin.github.io/catalog/ja/>
 - **CLI v1.0.0 ダウンロード:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe)（同一リリースに `SHA256SUMS.txt` を掲載）
@@ -25,7 +25,7 @@ Scoop バケット（<https://github.com/pgextwin/scoop-pgextwin>）からも入
 CLI は `list`・`download`・`verify`・`install` の 4 つの基本コマンドを備えています。
 
 ```powershell
-# PostgreSQL 17（Windows x64）向けの中央収録拡張機能を一覧表示
+# PostgreSQL 17（Windows x64）向けの収録拡張機能を一覧表示
 pgextwin list --origin central --pg 17 --arch x64
 
 # 拡張機能パッケージを作業ディレクトリへダウンロード
@@ -39,7 +39,7 @@ pgextwin verify C:\pgextwin-staging\pg17
 
 ### 拡張機能を探す
 
-中央収録（Central extensions）の 63 拡張機能・296 枠（PostgreSQL 15〜19）は、[pgextwin カタログサイト](https://pgextwin.github.io/catalog/ja/) で検索・絞り込みができます。各拡張機能のページで、対応 PostgreSQL バージョン、拡張バージョン、ライセンス、ZIP ファイル、SHA-256 ハッシュ、ダウンロードコマンドを確認できます。
+収録拡張の 63 拡張機能・296 枠（PostgreSQL 15〜19）は、[pgextwin カタログサイト](https://pgextwin.github.io/catalog/ja/) で検索・絞り込みができます。各拡張機能のページで、対応 PostgreSQL バージョン、拡張バージョン、ライセンス、ZIP ファイル、SHA-256 ハッシュ、ダウンロードコマンドを確認できます。
 
 カタログに見当たらない拡張機能については、[非収録](#非収録) セクションから非収録 29 件の一覧と理由を確認してください。
 
@@ -84,7 +84,7 @@ Windows 向けビルドのレシピや構成は [pgextwin/build](https://github.
 
 ## 非収録
 
-中央カタログに収録していない 29 件の拡張機能については、非収録の理由・最終確認日・公式ページへのリンクをウェブサイトで公開しています。
+カタログに収録していない 29 件の拡張機能については、非収録の理由・最終確認日・公式ページへのリンクをウェブサイトで公開しています。
 
 - <https://pgextwin.github.io/catalog/ja/not-included.html>
 

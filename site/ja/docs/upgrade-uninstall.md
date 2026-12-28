@@ -3,7 +3,7 @@
 - 言語: [English](../../en/docs/upgrade-uninstall.md) | 日本語
 - ドキュメントサイト: `https://pgextwin.github.io/catalog`
 
-> **重要:** `install` 有効化済み CLI（`1.0.0`）では、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL を一切変更しません。検証済み `--proof-dir DIR` 証跡が揃った中央ビルド ZIP 拡張については、PostgreSQL 停止状態で明示的に `pgextwin install --apply --replace` を実行することで、`.pgextwin-install\OWNERS.json` 管理下の既存ファイルを安全に置換できます。SQL アップグレード（`ALTER EXTENSION ... UPDATE`）・`DROP EXTENSION`・ファイル削除は引き続き管理者が実施します。
+> **重要:** `install` 有効化済み CLI（`1.0.0`）では、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL を一切変更しません。検証済み `--proof-dir DIR` 証跡が揃ったpgextwin提供のZIP拡張については、PostgreSQL 停止状態で明示的に `pgextwin install --apply --replace` を実行することで、`.pgextwin-install\OWNERS.json` 管理下の既存ファイルを安全に置換できます。SQL アップグレード（`ALTER EXTENSION ... UPDATE`）・`DROP EXTENSION`・ファイル削除は引き続き管理者が実施します。
 
 ## 1. 拡張機能のアップグレード（同一 PostgreSQL メジャーバージョン内）
 

@@ -4,7 +4,7 @@
 
 ## 1. 前提条件
 
-- **OS**: Windows（中央ビルド拡張機能は `x64`。CLI のフィルタは `--arch x86|all` にも対応）
+- **OS**: Windows（pgextwin提供の拡張機能は `x64`。CLI のフィルタは `--arch x86|all` にも対応）
 - **PostgreSQL**: 導入済みの PostgreSQL `15` / `16` / `17` / `18` / `19`
 - **CLI**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe` から取得し、SHA-256 `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe` を確認した `pgextwin.exe`（`cli-v1.0.0`）。ローカルで `pgextwin --version` および `pgextwin install --help` を確認します。
 
@@ -46,7 +46,7 @@ pgextwin verify .\pgextwin_pg17 --json
 
 ## 5. ステップ 4: PostgreSQL への配置と有効化
 
-### 方法 A: 保護付き CLI インストール（`pgextwin install`、Windows NTFS 上の `pgextwin/build` 中央ビルド ZIP 拡張向け）
+### 方法 A: 保護付き CLI インストール（`pgextwin install`、Windows NTFS 上の `pgextwin/build` pgextwin提供のZIP拡張向け）
 
 `pgextwin install` は、ローカルの Windows NTFS 上の PostgreSQL を対象に、`pgextwin/build` が配布する `origin == "central"` の ZIP 拡張パッケージ（サイズ `<= 128 MiB`）に対応します。**既定動作はドライラン計画のみ**であり、`--apply` を明示指定しない限り PostgreSQL 側のファイルは一切変更しません。
 
@@ -82,7 +82,7 @@ pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Fil
 - **そのまま出力される `V1Error` コード（テキスト・`--json` 共通）**:
   - `install_trust_not_configured`（終了コード `5`）: バイナリ内に独立固定された承認／ビルドポリシーが未登録（バンドル内ファイルから信頼付与不可）。
   - `install_proofs_required`（終了コード `5`）: `--proof-dir DIR` 未指定。
-  - `install_route_not_approved`（終了コード `5`）: 対象が承認済み中央ビルド `pgextwin/build` 拡張 ZIP ではない（`external`・`standalone`・MSI 経路はダウンロード専用）。
+  - `install_route_not_approved`（終了コード `5`）: 対象が承認済みpgextwin提供ビルド `pgextwin/build` 拡張 ZIP ではない（`external`・`standalone`・MSI 経路はダウンロード専用）。
   - `install_asset_too_large`（終了コード `5`）: アーカイブが `128 MiB` 超過。
   - `unsupported_install_target`（終了コード `6`）: 保護付き `--apply` は対応するローカル Windows NTFS 上の PostgreSQL が必須。
   - `no_match`（終了コード `3`）・`ambiguous_target`（終了コード `2`）・`invalid_argument`（終了コード `2`）: パッケージ／版／リビジョン不一致または引数不正。
