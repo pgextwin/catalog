@@ -1,109 +1,96 @@
 # pgextwin
 
+[English](README.md)
+
+**pgextwin** は、Windows x64 版 PostgreSQL 15〜19 向けの拡張機能を 1 つの Windows CLI で検索・取得・検証・導入できるようにするプロジェクトです。中央カタログには **63 拡張機能・296 枠**（拡張機能 × PostgreSQL メジャーバージョン）を収録しています。上流から公式の Windows バイナリが配布されている場合はそれを取得し、公式バイナリがない場合に独自ビルドを提供します。すべての収録バージョンでライセンス確認、署名検証、取得バイト列の整合性検証を実施しています。
+
+- **カタログサイト:** <https://pgextwin.github.io/catalog/ja/>
+- **CLI v1.0.0 ダウンロード:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe)（同一リリースに `SHA256SUMS.txt` を掲載）
+- **CLI ガイド:** <https://pgextwin.github.io/catalog/ja/cli.html>
+- **ドキュメント一覧:** <https://pgextwin.github.io/catalog/ja/docs/index.html>
+
+## 利用者向け
+
+### CLI の入手
+
+GitHub Releases から `pgextwin.exe`（v1.0.0）を直接ダウンロードできます。
+
+- バイナリ: <https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe>
+- SHA-256: `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe`（同一リリースの `SHA256SUMS.txt` でも確認できます）
+
+Scoop バケット（<https://github.com/pgextwin/scoop-pgextwin>）からも入手できます。
+
+### クイックスタート
+
+CLI は `list`・`download`・`verify`・`install` の 4 つの基本コマンドを備えています。
+
+```powershell
+# PostgreSQL 17（Windows x64）向けの中央収録拡張機能を一覧表示
+pgextwin list --origin central --pg 17 --arch x64
+
+# 拡張機能パッケージを作業ディレクトリへダウンロード
+pgextwin download vector --origin central --pg 17 --arch x64 --output C:\pgextwin-staging\pg17
+
+# インストール前にダウンロード済みファイルを検証
+pgextwin verify C:\pgextwin-staging\pg17
+```
+
+`pgextwin install` は既定で **dry-run** 動作となり、ファイルを書き換えずに適用内容を確認できます。PostgreSQL を停止したうえで `pgextwin install --apply` を実行すると、検証済みのジャーナル付きインストール（ロールバック対応・`OWNERS` 台帳記録付き）が行われます。検証用証跡はオンライン環境で自動取得され、オフライン環境では `--proof-dir` で指定できます。詳細は [CLI ガイド](https://pgextwin.github.io/catalog/ja/cli.html) を参照してください。
+
+### 拡張機能を探す
+
+中央収録（Central extensions）の 63 拡張機能・296 枠（PostgreSQL 15〜19）は、[pgextwin カタログサイト](https://pgextwin.github.io/catalog/ja/) で検索・絞り込みができます。各拡張機能のページで、対応 PostgreSQL バージョン、拡張バージョン、ライセンス、ZIP ファイル、SHA-256 ハッシュ、ダウンロードコマンドを確認できます。
+
+カタログに見当たらない拡張機能については、[非収録](#非収録) セクションから非収録 29 件の一覧と理由を確認してください。
+
+### ドキュメント
+
+使い方や検証の仕組みなどの関連資料は [ドキュメント一覧](https://pgextwin.github.io/catalog/ja/docs/index.html) にまとめています。
+
+### サポート
+
+- **使い方の質問:** [GitHub Discussions](https://github.com/pgextwin/catalog/discussions)
+- **不具合報告・機能要望:** [GitHub Issues](https://github.com/pgextwin/catalog/issues)
+- **脆弱性報告:** リポジトリの **Security** タブにある GitHub Private Vulnerability Reporting から非公開で報告してください（個人のメールアドレスは公開していません）。
+
+## 拡張機能開発者・上流メンテナ向け
+
+### ビルドリポジトリ
+
+各拡張機能のビルドレシピと Windows バイナリのリリースは [pgextwin/build](https://github.com/pgextwin/build) で管理しています。
+
+### 署名済みフィード・インストール許可（grant）・レジストリ
+
+- **署名済みフィード（固定 URL）:** <https://pgextwin.github.io/catalog/feed/v1/current.json>
+- **インストール許可情報（固定 URL）:** <https://pgextwin.github.io/catalog/grant/v1/current.json>
+- **レジストリ正本:** [`registry/current.json`](registry/current.json)
+- **CLI 契約仕様:** [`tools/registry-v1/README.md`](tools/registry-v1/README.md)
+
+### 来歴証明（Provenance）
+
+ビルド成果物には SLSA/Sigstore による来歴証明（provenance attestation）が付与されており、インストール前に CLI が署名済みインストール許可情報と照合して検証します。
+
+### 互換性情報・上流との差分
+
+Windows 向けビルドのレシピや構成は [pgextwin/build](https://github.com/pgextwin/build) に置いており、関連ドキュメントは [ドキュメント一覧](https://pgextwin.github.io/catalog/ja/docs/index.html) で公開しています。pgextwin の配布物は非公式ビルドであり、拡張機能本体の保守は各上流プロジェクトが行っています。Windows ビルド固有の問題は上流ではなく pgextwin 側へお寄せください。
+
+### 収録・ライセンス方針
+
+収録するすべてのバージョンについて、ライセンス確認・署名検証・取得バイト列の整合性検証を行っています。上流から公式の Windows バイナリが公開されている場合はそれを優先して取得し、公式バイナリがない場合に限り独自ビルドを行います。収録していない拡張機能については、理由・最終確認日・公式リンクをウェブサイトで公開しています。
+
+### 上流メンテナからの連絡窓口
+
+上流プロジェクトのメンテナの方で、掲載内容の変更や掲載停止をご希望の場合は、[GitHub Issues](https://github.com/pgextwin/catalog/issues) または [GitHub Discussions](https://github.com/pgextwin/catalog/discussions) よりご連絡ください。速やかに対応します。
+
 ## 非収録
 
-- PGroonga (pgroonga) — 対象Windows ZIPの同梱依存物について、正確なソース版とライセンス通知の結び付けを確認できていません。次のリリースでの上流対応を待っています。（最終確認日: 2026-12-21） <https://pgroonga.github.io/>
-- pg_lockout (pg_lockout) — CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/>
-- pg_prohibit_commands (pg_prohibit_commands) — CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/>
-- pgAgent (pgagent) — 上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。（最終確認日: 2026-12-21） <https://github.com/pgadmin-org/pgagent>
-- EDB Language Pack (edb_language_pack) — Windows向けの公式一覧ではPG15は3.13-2、PG16は4.12-2です。各配布物の条件・通知は未確認です。PG17～19向けWindows一括版は一覧にありません。（最終確認日: 2026-12-21） <https://www.enterprisedb.com/docs/language_pack/latest/>
-- ASP Bluefin (asp_bluefin) — 審査した1.7.0-1同梱のEnterpriseDB Limited Use License 2.10は利用を内部の非商用評価に限り、配布を禁止します。他の版や配布形態には一般化しません。（最終確認日: 2026-12-21） <https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/>
-- PostgreSQL 本体・マイナー更新用インストーラー (postgresql_minor_updates) — PostgreSQLサーバー本体とその更新は拡張機能カタログの対象外です。（最終確認日: 2026-12-21） <https://www.postgresql.org/support/versioning/>
-- EDB 商用ツール (edb_commercial_tools) — 審査対象としたPEMやMigration Toolkitは、利用者登録等を前提とする商用品のため扱いません。（最終確認日: 2026-12-21） <https://www.enterprisedb.com/docs/pem/latest/>
-- semver (semver) — Windows/MSVCでの宣言と整数境界の上流修正待ちです。（最終確認日: 2026-12-21） <https://github.com/theory/pg-semver>
-- pg_uuidv7 (pg_uuidv7) — 審査したリリースにはソース配布がありますが、対象PGメジャーのWindows配布物は検証できていません。PG18以降の組み込み関数は拡張機能全体の代替とは限りません。（最終確認日: 2026-12-21） <https://github.com/fboulnois/pg_uuidv7>
-- postgresql-hll (hll) — 審査したソース版は対象にできますが、Windowsでのビルド・集計動作とMurmurHash等の同梱通知を照合していません。（最終確認日: 2026-12-21） <https://github.com/citusdata/postgresql-hll>
-- pg_jsonschema (pg_jsonschema) — 審査した版のpgrx構成にPG19機能がなく、公式成果物のWindows対象範囲も確認できません。（最終確認日: 2026-12-21） <https://github.com/supabase/pg_jsonschema>
-- periods (periods) — 上流のソースタグv1.2.3にはPG18向けLinux検証の記載がありますが、Windowsでの動作とbtree_gist依存、PG19対応は未確認です。（最終確認日: 2026-12-21） <https://github.com/xocolatl/periods>
-- sqlite_fdw (sqlite_fdw) — 審査版でPG18/19の上流対応が確定せず、WindowsビルドとSQLite依存の来歴も未検証です。（最終確認日: 2026-12-21） <https://github.com/pgspider/sqlite_fdw>
-- icu_ext (icu_ext) — 上流v1.11.0にはPG19対応が明記されています。Windowsで使用するICUのライブラリ・データ・通知と互換性は未確認です。（最終確認日: 2026-12-21） <https://github.com/dverite/icu_ext>
-- pg_hashids (pg_hashids) — 審査した未タグの1.3ソースと上流タグv1.2.1は区別しています。組み込みHashids Cには別のMIT通知があり、対象PGメジャーのWindowsビルドは未確認です。（最終確認日: 2026-12-21） <https://github.com/iCyberon/pg_hashids>
-- sslutils (sslutils) — ルートのライセンスとCソースの表記が一致しないため、この版のWindowsバイナリは次の構成に収録しません。再配布条件は権利者に確認中です。（最終確認日: 2026-12-21） <https://github.com/EnterpriseDB/sslutils>
-- file_textarray_fdw (file_textarray_fdw) — PG15～19向けソースのMETA.jsonにはPostgreSQL Licenseとありますが、対象版のライセンス本文が確認できず、上流の回答を待っています。Windows配布物も未検証です。（最終確認日: 2026-12-21） <https://github.com/adunstan/file_text_array_fdw>
-- PL/.NET (pldotnet) — 公開RCの上流配布はLinux向けで、Windowsパッケージは未提供と明記されています。（最終確認日: 2026-12-21） <https://github.com/Brick-Abode/pldotnet>
-- TimescaleDB Toolkit (timescaledb_toolkit) — ToolkitのTimescale Licenseは未改変の単体配布と派生物を区別します。想定する独自Windowsビルド・変更・梱包に適用できる条件は確認できていません。（最終確認日: 2026-12-21） <https://github.com/timescale/timescaledb-toolkit>
-- plpgsql_sec (plpgsql_sec) — CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイナリの適用条件とCommunity PostgreSQL互換性を確認できていません。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/>
-- pg_statsinfo（NTT） (pg_statsinfo) — 上流18.0の要件はPG18とRHEL/Rocky Linuxです。Windows向け常駐プロセスとOS統計取得は未検証です。（最終確認日: 2026-12-21） <https://github.com/ossc-db/pg_statsinfo>
-- DocumentDB (documentdb) — ベンダー現行パッケージはLinux PG17/18向けで、Windowsでの評価手段はDockerです。標準Windows PostgreSQLに追加する独立DLLの依存とABIは未実証です。（最終確認日: 2026-12-21） <https://github.com/documentdb/documentdb>
-- Citus（Microsoft） (citus) — 公式のCitus 15配布手順はPG19のLinuxパッケージまたはDockerであり、標準Windowsの分散構成は実証できていません。（最終確認日: 2026-12-21） <https://github.com/citusdata/citus>
-- pg_similarity (pg_similarity) — 公開タグ1.0はPG19ヘッダーでコンパイルできず、未タグの上流HEADでも公式回帰5件中1件が失敗しました。（最終確認日: 2026-12-21） <https://github.com/eulerto/pg_similarity>
-- pg_mooncake (pg_mooncake) — 公式v0.3はPG18のLinuxコンテナ経路です。Moonlink、pg_duckdbおよびDuckDB用拡張が標準Windows上で連携する原本・ABIを確認できません。（最終確認日: 2026-12-21） <https://github.com/Mooncake-Labs/pg_mooncake>
-- pgsodium (pgsodium) — v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。（最終確認日: 2026-12-21） <https://github.com/michelp/pgsodium/blob/v3.1.11/LICENSE>
-- pgvecto.rs（vectors） (vectors) — v0.4.0はLinux・macOS・FreeBSD以外でコンパイルを明示的に拒否し、プロセス間通信もUnixソケットに依存するため、ネイティブWindows非対応です。上流は後継のVectorChordを案内しています。（最終確認日: 2026-12-21） <https://github.com/tensorchord/pgvecto.rs>
-- pg_net (pg_net) — v0.20.5はLinux、macOS、一部BSD向けのイベント処理のみを実装し、ネイティブWindowsではコンパイルが停止します。（最終確認日: 2026-12-21） <https://github.com/supabase/pg_net>
+中央カタログに収録していない 29 件の拡張機能については、非収録の理由・最終確認日・公式ページへのリンクをウェブサイトで公開しています。
 
-## 公式配布物の確認対象
+- <https://pgextwin.github.io/catalog/ja/not-included.html>
 
-- TimescaleDB (timescaledb) — pgextwin では Apache-2.0 のみの自前ビルド（-DAPACHE_ONLY=1）を提供しています。上流公式の Windows リリースは、非 OSI ライセンスの TSL バイナリ（timescaledb-tsl-*.dll）を同梱し、ZIP 内に LICENSE/NOTICE が含まれない等の理由から不採用としています。TSL 機能が必要な場合は、TSL 同梱の公式リリース URL から直接取得してください。 <https://github.com/timescale/timescaledb/releases>
-- HypoPG (hypopg) — 上流公式 Windows バイナリは 1.4.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。 <https://github.com/HypoPG/hypopg/releases>
-- pg_qualstats (pg_qualstats) — 上流公式 Windows バイナリは 2.1.1（PG 10–16）で止まっているため、ダウングレードを避けて pgextwin 自前ビルド（PG 15–19）を提供しています。 <https://github.com/powa-team/pg_qualstats/releases>
-- pg_permissions (pg_permissions) — CYBERTEC 公式 Windows バイナリ（1.4.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。 <https://repository.cybertec.at/windows/public/>
-- pg_squeeze (pg_squeeze) — CYBERTEC 公式 Windows バイナリ（1.9.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。 <https://repository.cybertec.at/windows/public/>
+## ライセンス
 
-## 中央ビルド収録拡張
+- **pgextwin のツール・ドキュメント:** [PostgreSQL License](LICENSE)
+- **各拡張機能:** 配布・参照される各拡張機能には、それぞれの上流ライセンスと著作権表示が適用されます。詳細は [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) を参照してください。
 
-- anon · PG 15, 16, 17, 18, 19
-- credcheck · PG 15, 16, 17, 18, 19
-- duckdb_fdw · PG 15, 16, 17, 18, 19
-- h3 · PG 15, 16, 17, 18, 19
-- http · PG 15, 16, 17, 18, 19
-- hypopg · PG 15, 16, 17, 18, 19
-- index_advisor · PG 15, 16, 17, 18, 19
-- ip4r · PG 15, 16, 17, 18, 19
-- odbc_fdw · PG 15, 16, 17, 18, 19
-- orafce · PG 15, 16, 17, 18, 19
-- pg_background · PG 15, 16, 17, 18, 19
-- pg_bigm · PG 15, 16, 17, 18, 19
-- pg_bulkload · PG 18
-- pg_cron · PG 15, 16, 17, 18, 19
-- pg_dbms_metadata · PG 15, 16, 17, 18, 19
-- pg_failover_slots · PG 15, 16, 17, 18
-- pg_hint_plan · PG 15, 16, 17, 18, 19
-- pg_incremental · PG 15, 16, 17, 18, 19
-- pg_ivm · PG 15, 16, 17, 18, 19
-- pg_jobmon · PG 15, 16, 17, 18, 19
-- pg_partman · PG 15, 16, 17, 18, 19
-- pg_permissions · PG 15, 16, 17, 18, 19
-- pg_profile · PG 15, 16, 17, 18, 19
-- pg_qualstats · PG 15, 16, 17, 18, 19
-- pg_repack · PG 15, 16, 17, 18, 19
-- pg_show_plans · PG 15, 16, 17, 18, 19
-- pg_squeeze · PG 15, 16, 17, 18, 19
-- pg_stat_monitor · PG 15, 16, 17, 18, 19
-- pg_statviz · PG 15, 16, 17, 18, 19
-- pg_store_plans · PG 15, 16, 17, 18
-- pg_textsearch · PG 17, 18, 19
-- pg_tle · PG 15, 16, 17, 18, 19
-- pg_track_settings · PG 15, 16, 17, 18, 19
-- pg_variables · PG 15, 16, 17, 18
-- pg_wait_sampling · PG 15, 16, 17, 18, 19
-- pgaudit · PG 15, 16, 17, 18, 19
-- pgbouncer_fdw · PG 15, 16, 17, 18, 19
-- pgfaceting · PG 15, 16, 17, 18, 19
-- pgfr_analyze · PG 15, 16, 17, 18
-- pgfr_record · PG 15, 16, 17, 18
-- pglogical · PG 15, 16, 17, 18, 19
-- pgmq · PG 15, 16, 17, 18, 19
-- pgq · PG 15, 16, 17, 18, 19
-- pgsentinel · PG 15, 16, 17, 18, 19
-- pgtap · PG 15, 16, 17, 18, 19
-- pgtt · PG 15, 16, 17, 18, 19
-- pguint · PG 15, 16, 17, 18, 19
-- plan_filter · PG 15, 16, 17, 18
-- pldebugger · PG 15, 16, 17, 18, 19
-- pllua · PG 16
-- plpgsql_check · PG 15, 16, 17, 18, 19
-- powa · PG 15, 16, 17, 18, 19
-- q3c · PG 15, 16, 17, 18, 19
-- roaringbitmap · PG 15, 16, 17, 18, 19
-- rum · PG 15, 16, 17, 18, 19
-- safeupdate · PG 15, 16, 17, 18, 19
-- set_user · PG 15, 16, 17, 18, 19
-- system_stats · PG 15, 16, 17, 18, 19
-- tdigest · PG 15, 16, 17, 18, 19
-- timescaledb · PG 16, 17, 18
-- timeseries · PG 15, 16, 17, 18
-- vector · PG 15, 16, 17, 18, 19
-- wal2json · PG 15, 16, 17, 18, 19
-
-[English](README.md)
+pgextwin が提供するバイナリは非公式ビルドです。拡張機能本体の保守は各上流プロジェクトが行っているため、Windows ビルド固有の不具合については上流ではなく pgextwin 側へ報告してください。
