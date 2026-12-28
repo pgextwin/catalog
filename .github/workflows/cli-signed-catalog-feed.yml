@@ -23,7 +23,6 @@ on:
       - 'registry/current.json'
       - 'tools/registry-v1/compile_feed.py'
       - 'tools/registry-v1/pack_envelope.py'
-      - '.github/workflows/cli-signed-catalog-feed.yml'
 
 permissions:
   contents: read
