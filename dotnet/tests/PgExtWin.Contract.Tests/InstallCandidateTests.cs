@@ -34,7 +34,8 @@ internal static class InstallCandidateTests
             CheckReject<V1Error>(()=>V1Program.Parse(["download","vector","--pg","16","--cache",d,"--output","other"]),
                 check,"download refuses competing output and cache destinations");
             check(InstallCandidate.InstallPath("lib/vector.dll") &&
-                InstallCandidate.InstallPath("share/extension/vector--1.2.3.sql"),"explicit install path allowlist");
+                InstallCandidate.InstallPath("share/extension/vector--1.2.3.sql") &&
+                InstallCandidate.InstallPath("share/extension/anon/address.csv"),"explicit install path allowlist");
             foreach(var bad in new[]{"share/extension","bin/tool.exe","lib/vector.txt","lib/vector.dll.","lib/aux.dll","share/extension/unknown.ps1","share/extension/schema.sql:stream"})
                 check(!InstallCandidate.InstallPath(bad),"path policy excludes unsuitable member: "+bad);
             var pe=new byte[128];"PE\0\0"u8.CopyTo(pe);
@@ -55,14 +56,15 @@ internal static class InstallCandidateTests
             var feed=new V1Catalog(new string('b',40),"catalog-feed-"+new string('b',40),new string('c',64),[16],[item],[]);
             var now=DateTimeOffset.Parse("2026-12-21T09:00:00Z");
             using var valid=Manifest(feed,item,30,now.AddDays(-2),now.AddDays(3));
-            var parsed=InstallTrust.ParseManifest(valid.RootElement,feed,item,10,now,out var commit,out var build);
-            check(parsed.Sequence==30 && parsed.Files.Count==2 && commit==feed.Commit && build=="dddddddddddddddddddddddddddddddddddddddd",
+            var parsed=InstallTrust.ParseGrant(valid.RootElement,feed,item,10,now,out var commit);
+            check(parsed.Grant.Sequence==30 && parsed.Grant.Files.Count==2 && commit==feed.Commit &&
+                parsed.ProvenanceKind=="legacy-slsa",
                 "signed-payload contract binds exact immutable metadata before proof application");
-            CheckReject<InvalidDataException>(()=>InstallTrust.ParseManifest(valid.RootElement,feed,item,31,now,out _,out _),
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item,31,now,out _),
                 check,"compiled policy minimum defends offline replay");
-            CheckReject<InvalidDataException>(()=>InstallTrust.ParseManifest(valid.RootElement,feed,item,1,now.AddDays(4),out _,out _),
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item,1,now.AddDays(4),out _),
                 check,"expired local approval denied");
-            CheckReject<InvalidDataException>(()=>InstallTrust.ParseManifest(valid.RootElement,feed,item with {PgMajor=17},1,now,out _,out _),
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item with {PgMajor=17},1,now,out _),
                 check,"authorization cannot cross PG major");
             var old=Fixture(30,"old");var newer=Fixture(31,"new");
             var root=NewRoot(d,"normal");
@@ -149,15 +151,26 @@ internal static class InstallCandidateTests
     {
         var x=new Dictionary<string,object?>
         {
-            ["schemaVersion"]="pgextwin.install-authorization/v1",["catalogDigest"]=c.Sha256,
-            ["catalogCommit"]=c.Commit,["buildCommit"]=new string('d',40),["assetName"]=i.AssetName,
-            ["assetSha256"]=i.Sha256,["providerId"]=i.ProviderId,["repositoryId"]=i.RepositoryId,
-            ["releaseId"]=i.ReleaseId,["assetId"]=i.AssetId,["name"]=i.Name,["version"]=i.Version,
-            ["packagingRevision"]=i.PackagingRevision,["pgMajor"]=i.PgMajor,["architecture"]=i.Architecture,
-            ["sequence"]=sequence,["notBefore"]=from.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
+            ["schemaVersion"]="pgextwin.install-grant/v1",["catalogDigest"]=c.Sha256,
+            ["catalogCommit"]=c.Commit,["sequence"]=sequence,
+            ["notBefore"]=from.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
             ["notAfter"]=to.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
-            ["files"]=new[] {new{path="lib/vector.dll",sha256=new string('1',64)},
-                new{path="share/extension/vector.control",sha256=new string('2',64)}}
+            ["observedEvidenceSha256"]="b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
+            ["entries"]=new[] {new Dictionary<string,object?>
+            {
+                ["name"]=i.Name,["version"]=i.Version,["packagingRevision"]=i.PackagingRevision,
+                ["pgMajor"]=i.PgMajor,["architecture"]=i.Architecture,["assetName"]=i.AssetName,
+                ["assetSha256"]=i.Sha256,["bytes"]=i.Bytes,["repositoryId"]=i.RepositoryId,
+                ["releaseId"]=i.ReleaseId,["assetId"]=i.AssetId,["releaseTag"]=i.ReleaseTag,
+                ["provenance"]=new Dictionary<string,object?>
+                {
+                    ["kind"]="legacy-slsa",
+                    ["proofUrl"]="https://github.com/pgextwin/build/releases/download/vector/1.2.3/vector.slsa.sigstore.json",
+                    ["proofSha256"]=new string('3',64)
+                },
+                ["files"]=new[] {new{path="lib/vector.dll",sha256=new string('1',64)},
+                    new{path="share/extension/vector.control",sha256=new string('2',64)}}
+            }}
         };
         return JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(x));
     }

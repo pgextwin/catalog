@@ -158,7 +158,8 @@ internal static class InstallCandidate
         if(c.Any(s=>!SafePart(s))) return false;
         return c is ["lib",_] && c[^1].EndsWith(".dll",StringComparison.Ordinal) ||
             c is ["share","extension",_] &&
-            (c[^1].EndsWith(".control",StringComparison.Ordinal)||c[^1].EndsWith(".sql",StringComparison.Ordinal));
+            (c[^1].EndsWith(".control",StringComparison.Ordinal)||c[^1].EndsWith(".sql",StringComparison.Ordinal)) ||
+            c is ["share","extension",_,_] && c[^1].EndsWith(".csv",StringComparison.Ordinal);
     }
 
     public static V1Item Choose(InstallArguments a,TargetIdentity target,IEnumerable<V1Item> entries)
@@ -182,10 +183,11 @@ internal static class InstallCandidate
             target.Name!=grant.Name || target.Version!=grant.Version || target.PackagingRevision!=grant.Revision)
             throw new InvalidDataException("Installation grant does not cover the original asset bytes.");
         HttpsPinVerifier.VerifyBytes(bytes,target.Bytes,target.Sha256,target.AssetName,target.ZipProfile);
-        if(grant.Files.Count is <1 or >768 ||
-            grant.Files.Keys.Count(x=>x==("share/extension/"+target.Name+".control"))!=1 ||
-            !grant.Files.Keys.Any(x=>x.StartsWith("share/extension/"+target.Name+"--",StringComparison.Ordinal)&&x.EndsWith(".sql",StringComparison.Ordinal)))
-            throw new InvalidDataException("Require the named extension control and SQL, without implicit database work.");
+        // DLL-only extensions (no control/SQL), alias control files and empty
+        // SQL members are part of the signed grant roster; the grant file list
+        // itself is the placement authority.
+        if(grant.Files.Count is <1 or >768)
+            throw new InvalidDataException("Signed installation manifest size is outside the approved profile.");
         using var z=new ZipArchive(new MemoryStream(bytes,false),ZipArchiveMode.Read);
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var result=new List<InstallFile>();
@@ -205,7 +207,7 @@ internal static class InstallCandidate
                     throw new InvalidDataException("Unexpected file under a target install directory.");
                 continue;
             }
-            if(!InstallPath(p) || e.Length is <1 or >MaxSingleFile ||
+            if(!InstallPath(p) || e.Length is <0 or >MaxSingleFile ||
                 (expanded+=e.Length)>MaxExpandedInstall || !V1Feed.Hex64.IsMatch(pin))
                 throw new InvalidDataException("File is outside the approved installation layout or bounds.");
             using var s=e.Open();var data=new byte[checked((int)e.Length)];s.ReadExactly(data);

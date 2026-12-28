@@ -1,0 +1,133 @@
+name: CLI install E2E (real PostgreSQL 18)
+
+on:
+  workflow_dispatch:
+    inputs:
+      exe_run_id:
+        description: cli-release build_only run id; empty uses published cli-v1.0.0
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  real-install:
+    if: ${{ github.repository == 'pgextwin/catalog' && github.repository_id == '1512723737' && github.ref == 'refs/heads/main' && github.run_attempt == 1 }}
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXE_RUN: ${{ inputs.exe_run_id }}
+    steps:
+      - name: Install hypopg/ip4r/anon/wal2json into isolated real PG18 and verify
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP ('pgextwin-install-e2e-' + [Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $work | Out-Null
+          "INSTALL_WORK=$work" >> $env:GITHUB_ENV
+          $receipt = Join-Path $work 'result.json'
+          @{schema='pgextwin.install-e2e/v1';status='not_started';commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8NoBOM
+          $exe = Join-Path $work 'pgextwin.exe'
+          if ($env:EXE_RUN) {
+            if ($env:EXE_RUN -cnotmatch '^[1-9][0-9]*$') { throw 'exe_run_id must be numeric.' }
+            $dl = Join-Path $work 'candidate'
+            gh run download $env:EXE_RUN --repo pgextwin/catalog --name "cli-v1.0.0-install-enabled-$env:EXE_RUN" --dir $dl
+            if ($LASTEXITCODE -ne 0) { throw 'Candidate EXE artifact unavailable.' }
+            Copy-Item (Join-Path $dl 'pgextwin.exe') $exe
+          } else {
+            Invoke-WebRequest 'https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe' -OutFile $exe
+          }
+          $exeSha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((& $exe --version).Trim() -cne '1.0.0' -or $LASTEXITCODE -ne 0) { throw 'CLI version differs.' }
+          $help = & $exe install --help
+          if ($LASTEXITCODE -ne 0 -or -not ($help -match 'pgextwin install')) { throw 'EXE does not support install.' }
+          $list = (& $exe list --pg 18 --json | Out-String) | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'list failed.' }
+          $zip = Join-Path $work 'pg18.zip'
+          Invoke-WebRequest 'https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip' -OutFile $zip
+          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'c9bf7cec5fc3943bd89a3212db22d23394b1b14fa021432395bd1cbd05e77347') { throw 'EDB PG18 checksum differs.' }
+          $sdk = Join-Path $work 'sdk'
+          Expand-Archive -LiteralPath $zip -DestinationPath $sdk
+          $pg = Join-Path $sdk 'pgsql'
+          $pgConfig = Join-Path $pg 'bin/pg_config.exe'
+          if (-not (Test-Path -LiteralPath $pgConfig -PathType Leaf)) { throw 'PG18 layout differs.' }
+          $targets = @('hypopg','ip4r','anon','wal2json')
+          $meta = @{}
+          foreach ($name in $targets) {
+            $row = @($list.items | Where-Object { $_.name -ceq $name -and $_.pgMajor -eq 18 })
+            if ($row.Count -ne 1) { throw "list row missing: $name" }
+            $meta[$name] = $row[0]
+            & $exe install $name --version $row[0].version --revision $row[0].packagingRevision --pg-config $pgConfig --json
+            if ($LASTEXITCODE -ne 0) { throw "install dry-run failed: $name" }
+            & $exe install $name --version $row[0].version --revision $row[0].packagingRevision --pg-config $pgConfig --apply --json
+            if ($LASTEXITCODE -ne 0) { throw "install apply failed: $name" }
+          }
+          $ledger = Get-Content -LiteralPath (Join-Path $pg '.pgextwin-install/OWNERS.json') -Raw | ConvertFrom-Json
+          foreach ($name in $targets) {
+            $owned = @($ledger.owners | Where-Object { $_.extension -ceq $name })
+            if ($owned.Count -lt 1) { throw "OWNERS ledger missing: $name" }
+            foreach ($o in $owned) {
+              $f = Join-Path $pg ($o.path -replace '/','\')
+              if ((Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLowerInvariant() -cne $o.hash) { throw "installed bytes differ: $($o.path)" }
+            }
+          }
+          if (-not (Test-Path -LiteralPath (Join-Path $pg 'lib/wal2json.dll'))) { throw 'wal2json DLL not placed.' }
+          if (-not (Test-Path -LiteralPath (Join-Path $pg 'share/extension/anon/address.csv'))) { throw 'anon CSV not placed.' }
+          # Reapply is a no-op success.
+          & $exe install hypopg --version $meta['hypopg'].version --revision $meta['hypopg'].packagingRevision --pg-config $pgConfig --apply --json
+          if ($LASTEXITCODE -ne 0) { throw 'reapply failed.' }
+          # Tampered grant must be rejected offline.
+          $envelope = Invoke-RestMethod 'https://pgextwin.github.io/catalog/grant/v1/current.json'
+          $grantBytes = [Convert]::FromBase64String($envelope.grantBytesBase64)
+          $proof = Join-Path $work 'proof-tampered'
+          New-Item -ItemType Directory -Path $proof | Out-Null
+          $tampered = [byte[]]$grantBytes.Clone()
+          $tampered[100] = $tampered[100] -bxor 1
+          [IO.File]::WriteAllBytes((Join-Path $proof 'INSTALL-GRANT.json'), $tampered)
+          ($envelope.bundle | ConvertTo-Json -Depth 32 -Compress) | Set-Content -LiteralPath (Join-Path $proof 'INSTALL-GRANT.sigstore.json') -Encoding utf8NoBOM
+          $bundle = Join-Path $work 'bundle'
+          & $exe download ip4r --pg 18 --output $bundle --json
+          if ($LASTEXITCODE -ne 0) { throw 'download for tamper test failed.' }
+          & $exe verify $bundle --json
+          if ($LASTEXITCODE -ne 0) { throw 'verify for tamper test failed.' }
+          & $exe install ip4r --version $meta['ip4r'].version --revision $meta['ip4r'].packagingRevision --pg-config $pgConfig --offline --bundle $bundle --proof-dir $proof --apply --json
+          if ($LASTEXITCODE -eq 0) { throw 'tampered grant was accepted.' }
+          # Conflict with an unknown manual file must fail and preserve it.
+          $sdk2 = Join-Path $work 'sdk2'
+          Expand-Archive -LiteralPath $zip -DestinationPath $sdk2
+          $pg2 = Join-Path $sdk2 'pgsql'
+          'manual' | Set-Content -LiteralPath (Join-Path $pg2 'lib/wal2json.dll') -Encoding utf8NoBOM
+          & $exe install wal2json --version $meta['wal2json'].version --revision $meta['wal2json'].packagingRevision --pg-config (Join-Path $pg2 'bin/pg_config.exe') --apply --replace --json
+          if ($LASTEXITCODE -eq 0) { throw 'unknown manual file was adopted.' }
+          if ((Get-Content -LiteralPath (Join-Path $pg2 'lib/wal2json.dll') -Raw).Trim() -cne 'manual') { throw 'manual file not preserved.' }
+          # Real cluster checks.
+          $data = Join-Path $work 'cluster'; $log = Join-Path $work 'postgres.log'
+          & (Join-Path $pg 'bin/initdb.exe') -D $data --auth=trust --username=postgres --no-locale
+          if ($LASTEXITCODE -ne 0) { throw 'initdb failed.' }
+          $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
+          $listener.Start(); $port = ([Net.IPEndPoint]$listener.LocalEndpoint).Port; $listener.Stop()
+          try {
+            & (Join-Path $pg 'bin/pg_ctl.exe') -D $data -l $log -o "-h 127.0.0.1 -p $port" -w start
+            if ($LASTEXITCODE -ne 0) { throw 'postgres start failed.' }
+            $sql = "CREATE EXTENSION hypopg; CREATE EXTENSION ip4r; CREATE EXTENSION anon; SELECT extname FROM pg_extension WHERE extname IN ('hypopg','ip4r','anon') ORDER BY 1; SELECT '1.2.3.4'::ip4r IS NOT NULL; SELECT anon.random_company() IS NOT NULL;"
+            $result = & (Join-Path $pg 'bin/psql.exe') -X -qAt -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $port -U postgres -d postgres -c $sql
+            if ($LASTEXITCODE -ne 0) { throw 'CREATE EXTENSION / operation check failed.' }
+            $joined = ($result -join ',')
+            if ($joined -cnotmatch 'anon,hypopg,ip4r') { throw "extension roster differs: $joined" }
+          } finally {
+            & (Join-Path $pg 'bin/pg_ctl.exe') -D $data -m fast -w stop
+            if ($LASTEXITCODE -ne 0) { throw 'postgres stop failed.' }
+          }
+          @{schema='pgextwin.install-e2e/v1';status='pass';commit=$env:GITHUB_SHA;exeSha256=$exeSha;extensions=$targets;createExtension=$true;ownersLedger=$true;tamperedGrantRejected=$true;reapplyNoop=$true;manualFilePreserved=$true} | ConvertTo-Json | Set-Content -LiteralPath $receipt -Encoding utf8NoBOM
+          Write-Output "INSTALL_E2E=PASS EXE_SHA256=$exeSha"
+      - name: Upload result only
+        if: always() && env.INSTALL_WORK != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cli-install-e2e-${{ github.run_id }}
+          path: ${{ env.INSTALL_WORK }}/result.json
+          if-no-files-found: error
