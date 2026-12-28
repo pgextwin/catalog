@@ -31,8 +31,8 @@
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
 pgextwin verify vector_pg17
-pgextwin install vector_pg17
-pgextwin install vector_pg17 --apply</pre>
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\Program Files\PostgreSQL\17\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\vector-pg17
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\Program Files\PostgreSQL\17\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\vector-pg17 --apply</pre>
 <p><a href="docs/quickstart.html">クイックスタート</a> · <a href="docs/install.html">install</a> · <a href="docs/cli-reference.html">CLI reference</a> · <a href="docs/index.html">ドキュメントハブ</a></p></section>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
