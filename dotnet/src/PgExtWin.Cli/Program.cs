@@ -110,7 +110,10 @@ internal static partial class V1Program
         }
         catch (Exception)
         {
-            return Fail(json, verb, 1, "internal_error", "Unexpected internal error.");
+            return Fail(json, verb, 1, "internal_error",
+                Environment.GetEnvironmentVariable("PGEXTWIN_DEBUG") == "1"
+                    ? "Unexpected internal error: " + e.GetType().Name + ": " + e.Message
+                    : "Unexpected internal error.");
         }
         finally
         {
