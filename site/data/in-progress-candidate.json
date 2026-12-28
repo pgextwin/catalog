@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "sourceStatus": "missing_authoritative_mapping",
+  "sourceStatus": "verified",
   "expectedCount": 10,
-  "actualCount": 0,
+  "actualCount": 10,
   "sourceData": "site/data/not-included.json",
   "checkedLocations": [
     "pgextwin/catalog: site/data/not-included.json, docs/website/*, git history, PRs/Issues",
@@ -14,9 +14,9 @@
   },
   "pageCopy": {
     "en": {
-      "title": "Extensions in Progress (Candidate) — pgextwin",
+      "title": "Extensions in Progress — pgextwin",
       "heading": "Extensions in progress",
-      "intro": "PostgreSQL extensions currently under active investigation or Windows packaging work, sourced directly from the reviewed non-included catalog records.",
+      "intro": "PostgreSQL extensions currently under active investigation or Windows packaging work, sourced from the reviewed non-included catalog records.",
       "missingHeading": "Authoritative 10-item mapping required before publication",
       "missingHowToApply": "Once the approved 10 extension IDs from site/data/not-included.json are recorded in site/data/in-progress-candidate.json (with sourceStatus set to 'verified'), run python3 tools/site/render_in_progress_candidate.py to populate this page directly from site/data/not-included.json.",
       "last": "Last checked",
@@ -29,9 +29,9 @@
       "footer": "Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting"
     },
     "ja": {
-      "title": "対応中の拡張機能一覧（候補） — pgextwin",
+      "title": "対応中の拡張機能一覧 — pgextwin",
       "heading": "対応中の拡張機能",
-      "intro": "審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧ページ候補です。",
+      "intro": "審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧です。",
       "missingHeading": "公開前に「対応中 10 件」の分類正本マッピングが必要です",
       "missingHowToApply": "site/data/not-included.json の 30 件から承認済みの対応中 10 件の ID を site/data/in-progress-candidate.json の inProgressIds に登録し、sourceStatus を 'verified' に更新して python3 tools/site/render_in_progress_candidate.py を実行すると、既存データの表示名・理由・公式URLをそのまま引用した一覧が生成されます。",
       "last": "最終確認日",
@@ -44,5 +44,23 @@
       "footer": "ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）"
     }
   },
-  "inProgressIds": []
+  "inProgressIds": [
+    "pgagent",
+    "pg_uuidv7",
+    "hll",
+    "pg_jsonschema",
+    "sqlite_fdw",
+    "icu_ext",
+    "pg_hashids",
+    "pg_statsinfo",
+    "pg_similarity",
+    "pgsodium"
+  ],
+  "sourceRecord": "2026-12-28 23:14 JST approved 4-category classification",
+  "reviewNotes": {
+    "pgagent": "2026-12-29 00:11 JST に正式収録見送りが確定しているため、最終反映前に pgagent の分類（対応中からの移動要否）を要再確認。",
+    "pg_lockout_and_pg_prohibit_commands": "書面回答待ちのため対応予定（回答次第で条件により収録不可へ移る可能性あり）。",
+    "edb_language_pack": "配布条件未確認のため条件により収録不可。",
+    "pg_mooncake": "Windows 連携の原本・ABI 未確認で着手不可確定のため対象外。"
+  }
 }

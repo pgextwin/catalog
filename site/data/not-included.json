@@ -1,4 +1,50 @@
 {
+  "categories": [
+    {
+      "id": "in-progress",
+      "label": {
+        "en": "In progress",
+        "ja": "対応中"
+      },
+      "description": {
+        "en": "Extensions currently under active investigation, Windows build verification, or packaging work.",
+        "ja": "Windows 向けのビルド検証やパッケージ化、動作調査を現在進めている拡張機能です。"
+      }
+    },
+    {
+      "id": "planned",
+      "label": {
+        "en": "Planned (awaiting upstream response or release)",
+        "ja": "対応予定（返事・リリース待ち）"
+      },
+      "description": {
+        "en": "Extensions awaiting upstream responses on licensing, Windows fixes, or upcoming releases before packaging can proceed.",
+        "ja": "ライセンス確認の回答待ちや、上流での Windows 修正・次期リリースを待ってから対応を進める予定の拡張機能です。"
+      }
+    },
+    {
+      "id": "ineligible-by-terms",
+      "label": {
+        "en": "Not eligible under current terms",
+        "ja": "条件により収録不可"
+      },
+      "description": {
+        "en": "Items that cannot be redistributed in the catalog under their current license or distribution terms.",
+        "ja": "現在のライセンス条件や再配布条件のもとではカタログへ収録できない項目です。"
+      }
+    },
+    {
+      "id": "out-of-scope",
+      "label": {
+        "en": "Out of scope",
+        "ja": "対象外"
+      },
+      "description": {
+        "en": "Items outside the scope of the pgextwin Windows extension catalog, such as non-extension products, archived repositories, or Linux-only architectures.",
+        "ja": "拡張機能以外の製品、アーカイブ済みリポジトリ、Linux 専用構成など、pgextwin の Windows 拡張機能カタログの対象外としている項目です。"
+      }
+    }
+  ],
   "items": [
     {
       "id": "pgroonga",
@@ -11,7 +57,8 @@
         "en": "The exact bundled source versions and license notices for the reviewed Windows ZIPs have not been fully established. Upstream plans to address them in a future release."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://pgroonga.github.io/"
+      "officialUrl": "https://pgroonga.github.io/",
+      "category": "planned"
     },
     {
       "id": "pg_lockout",
@@ -24,7 +71,8 @@
         "en": "CYBERTEC lists the reviewed PostgreSQL 17 Windows ZIP. Written confirmation of its binary license and notices is pending."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.cybertec-postgresql.com/"
+      "officialUrl": "https://www.cybertec-postgresql.com/",
+      "category": "planned"
     },
     {
       "id": "pg_prohibit_commands",
@@ -37,7 +85,8 @@
         "en": "CYBERTEC lists the reviewed PostgreSQL 17 Windows ZIP. Written confirmation of its binary license and notices is pending."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.cybertec-postgresql.com/"
+      "officialUrl": "https://www.cybertec-postgresql.com/",
+      "category": "planned"
     },
     {
       "id": "pgagent",
@@ -50,7 +99,8 @@
         "en": "Upstream has announced the discontinuation of pgAgent. Terms and notices for the reviewed Windows installer and its three helper executables remain unverified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/pgadmin-org/pgagent"
+      "officialUrl": "https://github.com/pgadmin-org/pgagent",
+      "category": "in-progress"
     },
     {
       "id": "edb_language_pack",
@@ -63,7 +113,8 @@
         "en": "The official Windows list shows 3.13-2 for PostgreSQL 15 and 4.12-2 for PostgreSQL 16. The terms and notices for those installers remain unverified. No combined Windows package for PostgreSQL 17–19 appears on that list."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.enterprisedb.com/docs/language_pack/latest/"
+      "officialUrl": "https://www.enterprisedb.com/docs/language_pack/latest/",
+      "category": "ineligible-by-terms"
     },
     {
       "id": "asp_bluefin",
@@ -76,7 +127,8 @@
         "en": "The EnterpriseDB Limited Use License 2.10 found in the evaluated 1.7.0-1 build limits use to internal evaluation for non-commercial purposes and bars distribution. This is not a conclusion about other builds."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/"
+      "officialUrl": "https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/",
+      "category": "ineligible-by-terms"
     },
     {
       "id": "postgresql_minor_updates",
@@ -89,7 +141,8 @@
         "en": "The PostgreSQL server and its updates are outside the extension catalog's scope."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.postgresql.org/support/versioning/"
+      "officialUrl": "https://www.postgresql.org/support/versioning/",
+      "category": "out-of-scope"
     },
     {
       "id": "edb_commercial_tools",
@@ -102,7 +155,8 @@
         "en": "EDB offerings such as PEM and Migration Toolkit are commercial tools rather than PostgreSQL extensions, and their use presupposes registration with the provider, access procedures, or similar steps. pgextwin does not distribute or include them and only directs users to the official product pages and support channels."
       },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://www.enterprisedb.com/docs/pem/latest/"
+      "officialUrl": "https://www.enterprisedb.com/docs/pem/latest/",
+      "category": "out-of-scope"
     },
     {
       "id": "semver",
@@ -115,7 +169,8 @@
         "en": "A Windows/MSVC declaration fix and integer-range handling remain unresolved upstream."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/theory/pg-semver"
+      "officialUrl": "https://github.com/theory/pg-semver",
+      "category": "planned"
     },
     {
       "id": "pg_uuidv7",
@@ -128,7 +183,8 @@
         "en": "The reviewed release provides source distributions. Windows deliverables for the target majors have not been verified. PostgreSQL's built-in UUIDv7 function does not necessarily replace the whole extension."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/fboulnois/pg_uuidv7"
+      "officialUrl": "https://github.com/fboulnois/pg_uuidv7",
+      "category": "in-progress"
     },
     {
       "id": "hll",
@@ -141,7 +197,8 @@
         "en": "A source release is available, but Windows builds, aggregation behavior and bundled notices such as MurmurHash have not been verified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/citusdata/postgresql-hll"
+      "officialUrl": "https://github.com/citusdata/postgresql-hll",
+      "category": "in-progress"
     },
     {
       "id": "pg_jsonschema",
@@ -154,7 +211,8 @@
         "en": "The reviewed pgrx configuration has no PostgreSQL 19 feature, and official Windows coverage has not been established."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/supabase/pg_jsonschema"
+      "officialUrl": "https://github.com/supabase/pg_jsonschema",
+      "category": "in-progress"
     },
     {
       "id": "periods",
@@ -167,7 +225,8 @@
         "en": "Upstream source tag v1.2.3 lists PostgreSQL 18 in its Linux test matrix. Windows compatibility, the btree_gist dependency and PostgreSQL 19 support are not yet verified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/xocolatl/periods"
+      "officialUrl": "https://github.com/xocolatl/periods",
+      "category": "out-of-scope"
     },
     {
       "id": "sqlite_fdw",
@@ -180,7 +239,8 @@
         "en": "Upstream PostgreSQL 18/19 support is not established for the reviewed version; Windows builds and SQLite provenance are also unverified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/pgspider/sqlite_fdw"
+      "officialUrl": "https://github.com/pgspider/sqlite_fdw",
+      "category": "in-progress"
     },
     {
       "id": "icu_ext",
@@ -193,7 +253,8 @@
         "en": "Upstream v1.11.0 documents PostgreSQL 19 compatibility. The Windows ICU library, data, notices and ABI remain unverified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/dverite/icu_ext"
+      "officialUrl": "https://github.com/dverite/icu_ext",
+      "category": "in-progress"
     },
     {
       "id": "pg_hashids",
@@ -206,7 +267,8 @@
         "en": "The reviewed untagged 1.3 source is distinct from the upstream v1.2.1 tag. Bundled Hashids C carries a separate MIT notice, and Windows builds for the target PostgreSQL majors remain unverified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/iCyberon/pg_hashids"
+      "officialUrl": "https://github.com/iCyberon/pg_hashids",
+      "category": "in-progress"
     },
     {
       "id": "sslutils",
@@ -219,7 +281,8 @@
         "en": "This Windows build is not included in the next catalog while the rights holder clarifies the difference between the root license and the C source notice."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/EnterpriseDB/sslutils"
+      "officialUrl": "https://github.com/EnterpriseDB/sslutils",
+      "category": "planned"
     },
     {
       "id": "file_textarray_fdw",
@@ -232,7 +295,8 @@
         "en": "The PostgreSQL 15–19 source branches declare the PostgreSQL License in META.json, but the full terms for the reviewed versions are not established. An upstream reply is pending and Windows packages remain unverified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/adunstan/file_text_array_fdw"
+      "officialUrl": "https://github.com/adunstan/file_text_array_fdw",
+      "category": "planned"
     },
     {
       "id": "pldotnet",
@@ -245,7 +309,8 @@
         "en": "The published RC documents Linux packaging and explicitly says it is not packaged for Windows."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/Brick-Abode/pldotnet"
+      "officialUrl": "https://github.com/Brick-Abode/pldotnet",
+      "category": "planned"
     },
     {
       "id": "timescaledb_toolkit",
@@ -258,7 +323,8 @@
         "en": "The Toolkit uses the Timescale License, which distinguishes unmodified standalone distribution and derivative works. The planned Windows build and packaging have not been cleared."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/timescale/timescaledb-toolkit"
+      "officialUrl": "https://github.com/timescale/timescaledb-toolkit",
+      "category": "ineligible-by-terms"
     },
     {
       "id": "plpgsql_sec",
@@ -271,7 +337,8 @@
         "en": "The four CYBERTEC Windows ZIPs for PG15–18 were retrieved. Terms covering those binaries and compatibility with Community PostgreSQL have not been established."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/"
+      "officialUrl": "https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/",
+      "category": "ineligible-by-terms"
     },
     {
       "id": "pg_statsinfo",
@@ -284,7 +351,8 @@
         "en": "Upstream 18.0 lists PG18 and RHEL/Rocky Linux. Its agent and OS measurements are unverified on native Windows."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/ossc-db/pg_statsinfo"
+      "officialUrl": "https://github.com/ossc-db/pg_statsinfo",
+      "category": "in-progress"
     },
     {
       "id": "documentdb",
@@ -297,7 +365,8 @@
         "en": "This MongoDB-compatible document database (latest release v1.3-0) is a multi-component stack consisting of pg_documentdb_core, pg_documentdb, and pg_documentdb_gw (the gateway), rather than a single extension that can be included, so pgextwin does not include it. If it becomes available as a single extension in the future, pgextwin will reconsider including it."
       },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/documentdb/documentdb"
+      "officialUrl": "https://github.com/documentdb/documentdb",
+      "category": "out-of-scope"
     },
     {
       "id": "citus",
@@ -310,7 +379,8 @@
         "en": "This distributed PostgreSQL extension is provided under the AGPL-3.0 license (latest release v15.0.0), which differs from pgextwin's current inclusion policy, so pgextwin does not include it. If the licensing terms change to align with the policy, pgextwin will reconsider including it."
       },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/citusdata/citus"
+      "officialUrl": "https://github.com/citusdata/citus",
+      "category": "ineligible-by-terms"
     },
     {
       "id": "pg_similarity",
@@ -323,7 +393,8 @@
         "en": "Release 1.0 does not compile with PG19 headers. An untagged upstream revision builds but fails one of the five upstream regressions."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/eulerto/pg_similarity"
+      "officialUrl": "https://github.com/eulerto/pg_similarity",
+      "category": "in-progress"
     },
     {
       "id": "pg_mooncake",
@@ -336,7 +407,8 @@
         "en": "The reference for v0.3 uses a Linux PG18 container. Native standard Windows binaries and ABI for Moonlink, pg_duckdb and the DuckDB-side extension are not verified."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/Mooncake-Labs/pg_mooncake"
+      "officialUrl": "https://github.com/Mooncake-Labs/pg_mooncake",
+      "category": "out-of-scope"
     },
     {
       "id": "pgsodium",
@@ -349,7 +421,8 @@
         "en": "The v3.1.11 ZIP contains source. A standard Windows module and libsodium ABI are not verified. Supabase flags it for deprecation on its platform."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/michelp/pgsodium"
+      "officialUrl": "https://github.com/michelp/pgsodium",
+      "category": "in-progress"
     },
     {
       "id": "vectors",
@@ -362,7 +435,8 @@
         "en": "The latest release, v0.4.0 (November 2024), does not support native Windows. It is designed to block compilation on platforms other than Linux, macOS, and FreeBSD, and it uses Unix domain sockets for inter-process communication, so it cannot be used on Windows. Inclusion will be reconsidered if Windows support progresses and it becomes usable in a standard PostgreSQL environment."
       },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/tensorchord/pgvecto.rs"
+      "officialUrl": "https://github.com/tensorchord/pgvecto.rs",
+      "category": "out-of-scope"
     },
     {
       "id": "pg_net",
@@ -375,7 +449,8 @@
         "en": "This extension provides asynchronous HTTP/HTTPS requests, but its latest release (v0.20.5) relies on Linux epoll for event waiting (kqueue on macOS and BSD) and does not support native Windows, so pgextwin does not include it. If Windows support is added in the future, pgextwin will reconsider including it."
       },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/supabase/pg_net"
+      "officialUrl": "https://github.com/supabase/pg_net",
+      "category": "out-of-scope"
     },
     {
       "id": "zombodb",
@@ -388,7 +463,8 @@
         "en": "The official repository is archived (latest release v3000.2.8, 2025-03-01). Upstream supports PostgreSQL 12–15 (including PostgreSQL 15), but because pgextwin does not include extensions solely for PostgreSQL 15, it is not included at this time. Inclusion will be reconsidered if development resumes or support for PostgreSQL 16 and later is added."
       },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/zombodb/zombodb"
+      "officialUrl": "https://github.com/zombodb/zombodb",
+      "category": "out-of-scope"
     }
   ]
 }

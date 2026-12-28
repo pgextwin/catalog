@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>対応中の拡張機能一覧（候補） — pgextwin</title>
-<meta name="description" content="審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧ページ候補です。">
+<title>対応中の拡張機能一覧 — pgextwin</title>
+<meta name="description" content="審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧です。">
 <link rel="stylesheet" href="../../../../site/assets/styles.css">
 </head>
 <body>
@@ -14,8 +14,28 @@
 <span class="spacer"></span><nav><a href="../en/in-progress.html">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<section><h1>対応中の拡張機能 (0 / 10)</h1><p>審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧ページ候補です。</p>
-<div class="card"><h2>公開前に「対応中 10 件」の分類正本マッピングが必要です</h2><p>非収録30件に対する承認済み4分類マッピング（対応中10件・対応予定7件・条件により収録不可5件・対象外8件のうち、対応中10件を特定する正本対応表）が pgextwin/catalog および pgextwin/pgextwin-build-staging のいずれにも見つかりませんでした。推測による選定・混入は行っていません。</p><p>site/data/not-included.json の 30 件から承認済みの対応中 10 件の ID を site/data/in-progress-candidate.json の inProgressIds に登録し、sourceStatus を &#x27;verified&#x27; に更新して python3 tools/site/render_in_progress_candidate.py を実行すると、既存データの表示名・理由・公式URLをそのまま引用した一覧が生成されます。</p><ul><li><code>pgextwin/catalog: site/data/not-included.json, docs/website/*, git history, PRs/Issues</code></li><li><code>pgextwin/pgextwin-build-staging: docs/*, scripts/*, metadata/*, PRs/Issues</code></li></ul></div>
+<section><h1>対応中の拡張機能 (10)</h1><p>審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧です。</p>
+<details class="pkg" id="in-progress-pgagent" data-id="pgagent">
+<summary>pgAgent <span class="meta">pgagent · 最終確認日: 2026-12-21</span></summary>
+<p>上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。</p><p><a href="https://github.com/pgadmin-org/pgagent">公式サイト</a></p></details><details class="pkg" id="in-progress-pg_uuidv7" data-id="pg_uuidv7">
+<summary>pg_uuidv7 <span class="meta">pg_uuidv7 · 最終確認日: 2026-12-21</span></summary>
+<p>審査したリリースにはソース配布がありますが、対象PGメジャーのWindows配布物は検証できていません。PG18以降の組み込み関数は拡張機能全体の代替とは限りません。</p><p><a href="https://github.com/fboulnois/pg_uuidv7">公式サイト</a></p></details><details class="pkg" id="in-progress-hll" data-id="hll">
+<summary>postgresql-hll <span class="meta">hll · 最終確認日: 2026-12-21</span></summary>
+<p>審査したソース版は対象にできますが、Windowsでのビルド・集計動作とMurmurHash等の同梱通知を照合していません。</p><p><a href="https://github.com/citusdata/postgresql-hll">公式サイト</a></p></details><details class="pkg" id="in-progress-pg_jsonschema" data-id="pg_jsonschema">
+<summary>pg_jsonschema <span class="meta">pg_jsonschema · 最終確認日: 2026-12-21</span></summary>
+<p>審査した版のpgrx構成にPG19機能がなく、公式成果物のWindows対象範囲も確認できません。</p><p><a href="https://github.com/supabase/pg_jsonschema">公式サイト</a></p></details><details class="pkg" id="in-progress-sqlite_fdw" data-id="sqlite_fdw">
+<summary>sqlite_fdw <span class="meta">sqlite_fdw · 最終確認日: 2026-12-21</span></summary>
+<p>審査版でPG18/19の上流対応が確定せず、WindowsビルドとSQLite依存の来歴も未検証です。</p><p><a href="https://github.com/pgspider/sqlite_fdw">公式サイト</a></p></details><details class="pkg" id="in-progress-icu_ext" data-id="icu_ext">
+<summary>icu_ext <span class="meta">icu_ext · 最終確認日: 2026-12-21</span></summary>
+<p>上流v1.11.0にはPG19対応が明記されています。Windowsで使用するICUのライブラリ・データ・通知と互換性は未確認です。</p><p><a href="https://github.com/dverite/icu_ext">公式サイト</a></p></details><details class="pkg" id="in-progress-pg_hashids" data-id="pg_hashids">
+<summary>pg_hashids <span class="meta">pg_hashids · 最終確認日: 2026-12-21</span></summary>
+<p>審査した未タグの1.3ソースと上流タグv1.2.1は区別しています。組み込みHashids Cには別のMIT通知があり、対象PGメジャーのWindowsビルドは未確認です。</p><p><a href="https://github.com/iCyberon/pg_hashids">公式サイト</a></p></details><details class="pkg" id="in-progress-pg_statsinfo" data-id="pg_statsinfo">
+<summary>pg_statsinfo（NTT） <span class="meta">pg_statsinfo · 最終確認日: 2026-12-21</span></summary>
+<p>上流18.0の要件はPG18とRHEL/Rocky Linuxです。Windows向け常駐プロセスとOS統計取得は未検証です。</p><p><a href="https://github.com/ossc-db/pg_statsinfo">公式サイト</a></p></details><details class="pkg" id="in-progress-pg_similarity" data-id="pg_similarity">
+<summary>pg_similarity <span class="meta">pg_similarity · 最終確認日: 2026-12-21</span></summary>
+<p>公開タグ1.0はPG19ヘッダーでコンパイルできず、未タグの上流HEADでも公式回帰5件中1件が失敗しました。</p><p><a href="https://github.com/eulerto/pg_similarity">公式サイト</a></p></details><details class="pkg" id="in-progress-pgsodium" data-id="pgsodium">
+<summary>pgsodium <span class="meta">pgsodium · 最終確認日: 2026-12-21</span></summary>
+<p>v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。</p><p><a href="https://github.com/michelp/pgsodium">公式サイト</a></p></details>
 </section>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p></div></footer>

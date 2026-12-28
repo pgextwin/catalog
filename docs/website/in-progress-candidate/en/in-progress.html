@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Extensions in Progress (Candidate) — pgextwin</title>
-<meta name="description" content="PostgreSQL extensions currently under active investigation or Windows packaging work, sourced directly from the reviewed non-included catalog records.">
+<title>Extensions in Progress — pgextwin</title>
+<meta name="description" content="PostgreSQL extensions currently under active investigation or Windows packaging work, sourced from the reviewed non-included catalog records.">
 <link rel="stylesheet" href="../../../../site/assets/styles.css">
 </head>
 <body>
@@ -14,8 +14,28 @@
 <span class="spacer"></span><nav><a href="../ja/in-progress.html">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<section><h1>Extensions in progress (0 / 10)</h1><p>PostgreSQL extensions currently under active investigation or Windows packaging work, sourced directly from the reviewed non-included catalog records.</p>
-<div class="card"><h2>Authoritative 10-item mapping required before publication</h2><p>The approved 4-category classification mapping for the 30 reviewed non-included items (specifically identifying the 10 &#x27;In progress&#x27; items) was not found in pgextwin/catalog or pgextwin/pgextwin-build-staging. No items have been guessed or added.</p><p>Once the approved 10 extension IDs from site/data/not-included.json are recorded in site/data/in-progress-candidate.json (with sourceStatus set to &#x27;verified&#x27;), run python3 tools/site/render_in_progress_candidate.py to populate this page directly from site/data/not-included.json.</p><ul><li><code>pgextwin/catalog: site/data/not-included.json, docs/website/*, git history, PRs/Issues</code></li><li><code>pgextwin/pgextwin-build-staging: docs/*, scripts/*, metadata/*, PRs/Issues</code></li></ul></div>
+<section><h1>Extensions in progress (10)</h1><p>PostgreSQL extensions currently under active investigation or Windows packaging work, sourced from the reviewed non-included catalog records.</p>
+<details class="pkg" id="in-progress-pgagent" data-id="pgagent">
+<summary>pgAgent <span class="meta">pgagent · Last checked: 2026-12-21</span></summary>
+<p>Upstream has announced the discontinuation of pgAgent. Terms and notices for the reviewed Windows installer and its three helper executables remain unverified.</p><p><a href="https://github.com/pgadmin-org/pgagent">Official site</a></p></details><details class="pkg" id="in-progress-pg_uuidv7" data-id="pg_uuidv7">
+<summary>pg_uuidv7 <span class="meta">pg_uuidv7 · Last checked: 2026-12-21</span></summary>
+<p>The reviewed release provides source distributions. Windows deliverables for the target majors have not been verified. PostgreSQL&#x27;s built-in UUIDv7 function does not necessarily replace the whole extension.</p><p><a href="https://github.com/fboulnois/pg_uuidv7">Official site</a></p></details><details class="pkg" id="in-progress-hll" data-id="hll">
+<summary>postgresql-hll <span class="meta">hll · Last checked: 2026-12-21</span></summary>
+<p>A source release is available, but Windows builds, aggregation behavior and bundled notices such as MurmurHash have not been verified.</p><p><a href="https://github.com/citusdata/postgresql-hll">Official site</a></p></details><details class="pkg" id="in-progress-pg_jsonschema" data-id="pg_jsonschema">
+<summary>pg_jsonschema <span class="meta">pg_jsonschema · Last checked: 2026-12-21</span></summary>
+<p>The reviewed pgrx configuration has no PostgreSQL 19 feature, and official Windows coverage has not been established.</p><p><a href="https://github.com/supabase/pg_jsonschema">Official site</a></p></details><details class="pkg" id="in-progress-sqlite_fdw" data-id="sqlite_fdw">
+<summary>sqlite_fdw <span class="meta">sqlite_fdw · Last checked: 2026-12-21</span></summary>
+<p>Upstream PostgreSQL 18/19 support is not established for the reviewed version; Windows builds and SQLite provenance are also unverified.</p><p><a href="https://github.com/pgspider/sqlite_fdw">Official site</a></p></details><details class="pkg" id="in-progress-icu_ext" data-id="icu_ext">
+<summary>icu_ext <span class="meta">icu_ext · Last checked: 2026-12-21</span></summary>
+<p>Upstream v1.11.0 documents PostgreSQL 19 compatibility. The Windows ICU library, data, notices and ABI remain unverified.</p><p><a href="https://github.com/dverite/icu_ext">Official site</a></p></details><details class="pkg" id="in-progress-pg_hashids" data-id="pg_hashids">
+<summary>pg_hashids <span class="meta">pg_hashids · Last checked: 2026-12-21</span></summary>
+<p>The reviewed untagged 1.3 source is distinct from the upstream v1.2.1 tag. Bundled Hashids C carries a separate MIT notice, and Windows builds for the target PostgreSQL majors remain unverified.</p><p><a href="https://github.com/iCyberon/pg_hashids">Official site</a></p></details><details class="pkg" id="in-progress-pg_statsinfo" data-id="pg_statsinfo">
+<summary>pg_statsinfo <span class="meta">pg_statsinfo · Last checked: 2026-12-21</span></summary>
+<p>Upstream 18.0 lists PG18 and RHEL/Rocky Linux. Its agent and OS measurements are unverified on native Windows.</p><p><a href="https://github.com/ossc-db/pg_statsinfo">Official site</a></p></details><details class="pkg" id="in-progress-pg_similarity" data-id="pg_similarity">
+<summary>pg_similarity <span class="meta">pg_similarity · Last checked: 2026-12-21</span></summary>
+<p>Release 1.0 does not compile with PG19 headers. An untagged upstream revision builds but fails one of the five upstream regressions.</p><p><a href="https://github.com/eulerto/pg_similarity">Official site</a></p></details><details class="pkg" id="in-progress-pgsodium" data-id="pgsodium">
+<summary>pgsodium <span class="meta">pgsodium · Last checked: 2026-12-21</span></summary>
+<p>The v3.1.11 ZIP contains source. A standard Windows module and libsodium ABI are not verified. Supabase flags it for deprecation on its platform.</p><p><a href="https://github.com/michelp/pgsodium">Official site</a></p></details>
 </section>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p></div></footer>
