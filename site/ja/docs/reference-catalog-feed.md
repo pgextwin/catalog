@@ -27,9 +27,9 @@
 - 検証済みカタログフィード形式識別子は `pgextwin.catalog.feed/v1` です（公開エンドポイント URL: `https://pgextwin.github.io/catalog/feed/v1/current.json`）。
 - `pgextwin verify DIR` は **アーキテクチャフィルタなし** で出力フォルダ全体を検証します。
 
-## 4. 非侵襲契約・ライフサイクルおよびサポート窓口
+## 4. 安全契約・ライフサイクルおよびサポート窓口
 
-検証済み CLI 1.0 契約（`list` / `download` / `verify` / `--version` / `COMMAND --help`）の下、`pgextwin` のいずれの操作もインストール・アップグレード・アンインストールや PostgreSQL ファイル・Windows レジストリ・データベースの変更を行わず、外部設定ファイルや独自の `PGEXTWIN_*` 環境変数も定義しません。
+`install` 有効化済み CLI（`1.0.0`）では、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ファイルを一切変更しません。明示指定の `pgextwin install --apply [--replace]` のみが、固定ポリシー（`InstallApprovalWorkflow`: `cli-install-grant.yml`、`InstallBuildWorkflow`: `build-extension.yml`、`InstallSequenceFloor`: `1`）に対して `--proof-dir DIR` 証跡を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を配置します。Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の `PGEXTWIN_*` 環境変数は変更・定義しません。
 
 - **フィード・CLI の非推奨化方針**: フィード項目や CLI オプションの廃止・非推奨化は [非推奨化方針](../../../docs/DEPRECATION_ja.md) に従い、90日前告知（セキュリティ緊急時は例外）を行います。
 - **問い合わせ・セキュリティ報告**: カタログやフィードに関する一般的な質問は GitHub Discussions を利用してください。署名付きフィードや検証証明に関する脆弱性報告は、個人メールアドレスを非公開としたうえで GitHub Private Vulnerability Reporting へ集約します（初回応答は 7 日以内のベストエフォート）。

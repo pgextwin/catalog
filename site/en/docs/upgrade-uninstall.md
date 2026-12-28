@@ -3,7 +3,7 @@
 - Language: English | [日本語](../../ja/docs/upgrade-uninstall.md)
 - Documentation Site: `https://pgextwin.github.io/catalog`
 
-> **Important:** Under the verified CLI 1.0 contract (`pgextwin.catalog.feed/v1`), `pgextwin` CLI commands (`list`, `download`, `verify`, `--version`, `COMMAND --help`) never install, upgrade, or uninstall software and never modify your PostgreSQL server or databases. All deployment, SQL migration, and file removal steps below are performed manually by the administrator.
+> **Important:** Under the install-enabled CLI (`1.0.0`), `list`, `download`, `verify`, and default `install` (dry-run) never modify PostgreSQL. For eligible central `pgextwin/build` ZIP extensions with verified `--proof-dir DIR` proofs, opt-in `pgextwin install --apply --replace` can replace previously CLI-owned files tracked in `.pgextwin-install\OWNERS.json` while PostgreSQL is stopped. SQL upgrades (`ALTER EXTENSION ... UPDATE`), `DROP EXTENSION`, and file removal remain administrator-controlled.
 
 ## 1. Upgrading an Extension (Same PostgreSQL Major Version)
 

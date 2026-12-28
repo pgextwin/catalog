@@ -5,7 +5,7 @@
 
 `pgextwin` helps Windows PostgreSQL administrators discover, download, and verify extension binaries and related tools from a signed catalog feed (`pgextwin.catalog.feed/v1`).
 
-> **Scope & Safety Boundary:** Under the verified CLI 1.0 contract (`list`, `download`, `verify`, `--version`, `COMMAND --help`), `pgextwin` is strictly a download and verification tool. No `pgextwin` command installs, upgrades, or uninstalls software, and no command modifies your PostgreSQL installation, configuration files, Windows Registry, or databases.
+> **Scope & Safety Boundary:** Under the verified CLI 1.0 contract (`list`, `download`, `verify`, `install`, `--version`, `COMMAND --help`), `list`, `download`, `verify`, and default `install` (dry-run) never modify PostgreSQL files. Only opt-in `pgextwin install --apply [--replace]` deploys verified central `pgextwin/build` ZIP extensions into a stopped Windows NTFS PostgreSQL target using signed `--proof-dir` proofs; no command modifies Windows services, configuration files, Windows Registry, or databases.
 
 ## 1. What You Need Before Starting
 
@@ -27,7 +27,7 @@ When browsing `pgextwin.catalog.feed/v1` with `pgextwin list`, packages are grou
 1. **Follow the [Quickstart Guide](quickstart.md)** to run your first `list` → `download` → `verify` sequence.
 2. **Keep the [CLI Quick Reference](cli-quick-reference.md)** handy for command syntax, `--output DIR` rules, and the first-run checklist.
 3. **Use the [Download Guide](download.md) and [Verify Guide](verify.md)** for single-package and bulk (`--all`) options, receipt verification, and failure recovery.
-4. **Deploy manually** using the [Install Guide](install.md), and consult the [Upgrade & Uninstall Guide](upgrade-uninstall.md) when updating or removing extensions later.
+4. **Install via `pgextwin install` (dry-run then `--apply` for central ZIPs) or deploy manually** using the [Install Guide](install.md), and consult the [Upgrade & Uninstall Guide](upgrade-uninstall.md) when updating or removing extensions later.
 
 ## 4. Related Documents
 

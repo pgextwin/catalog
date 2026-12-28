@@ -5,7 +5,7 @@
 
 ## 1. Welcome to pgextwin Documentation
 
-`pgextwin` is a non-invasive Windows CLI for listing, downloading, and verifying PostgreSQL extension packages and standalone tools from the signed `pgextwin.catalog.feed/v1` catalog. It stages files into a brand-new `--output DIR` without modifying PostgreSQL installations, Windows services, the Windows Registry, external configuration files, or custom `PGEXTWIN_*` environment variables.
+`pgextwin` (`1.0.0`) is a Windows CLI for listing, downloading, verifying, and optionally installing PostgreSQL extension packages from the signed `pgextwin.catalog.feed/v1` catalog. `list`, `download`, `verify`, and default `install` (dry-run) are non-invasive; opt-in `pgextwin install --apply` verifies `pgextwin/catalog` (repo ID `1512723737`, `refs/heads/main`) signed `INSTALL-AUTHORIZATION` proofs paired with frozen legacy provenance (`1405931353` / `central-extension-attested.yml` / `refs/heads/main`, 250 slots), the pinned `production-evidence-46.json` `observed-production` exception (46 slots / 11 extensions), or `pgextwin/build` (`1512723678`, `refs/tags/<releaseTag>`) provenance for future updates from `--proof-dir DIR` before applying verified central ZIP files into a stopped Windows NTFS PostgreSQL target without modifying Windows services, the Windows Registry, databases, external configuration files, or custom `PGEXTWIN_*` environment variables.
 
 This Documentation Hub is the canonical entry point and master table of contents for all **34 required public documentation themes** (English and Japanese, 68 documents total), published together on the unified single-shot cutover date (`2026-12-28`).
 
@@ -14,7 +14,7 @@ This Documentation Hub is the canonical entry point and master table of contents
 ```powershell
 pgextwin --version
 pgextwin list --origin central --pg 17 --arch x64
-pgextwin download postgis --origin central --pg 17 --arch x64 --output C:\pgextwin-staging\pg17_x64_run01
+pgextwin download vector --origin central --pg 17 --arch x64 --output C:\pgextwin-staging\pg17_x64_run01
 pgextwin verify C:\pgextwin-staging\pg17_x64_run01
 pgextwin download --help
 ```

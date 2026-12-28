@@ -12,12 +12,12 @@ pgextwin is an unofficial open-source project providing Windows builds, a signed
 - Third-party extensions, bundled libraries, and upstream-derived patches remain subject to their respective upstream licenses and third-party notices bundled inside each package.
 - Users are solely responsible for reviewing and complying with all applicable third-party licenses and attribution requirements before deployment.
 
-## 3. Verification Responsibility, Non-Invasive CLI & No Warranty
+## 3. Verification Responsibility, CLI Safety Boundary & No Warranty
 
 All archives, scripts, CLI binaries, and catalog entries are provided **"AS IS"** without warranty of any kind, express or implied.
 
-- The verified CLI 1.0 contract (`pgextwin list`, `pgextwin download`, `pgextwin verify`, `pgextwin --version`, `pgextwin COMMAND --help`) downloads and verifies files into a staging directory only and does not automatically modify PostgreSQL installations or databases.
-- Before copying any verified files into a PostgreSQL server, users must run `pgextwin verify DIR` (optionally with `--json`) and validate compatibility and licensing in a non-production environment.
+- `pgextwin list`, `pgextwin download`, `pgextwin verify`, and default `pgextwin install` (dry-run) do not modify PostgreSQL installations or databases; only explicit opt-in `pgextwin install --apply [--replace]` writes verified central ZIP files into a stopped Windows NTFS PostgreSQL target using `--proof-dir DIR` proofs.
+- Before running `pgextwin install --apply` or manually copying verified files into a PostgreSQL server, users must run `pgextwin verify DIR` / `pgextwin install` dry-run and validate compatibility, `OWNERS.json` ledger state, and licensing in a non-production environment.
 
 ## 4. Non-Included Items & External Links
 

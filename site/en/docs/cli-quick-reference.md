@@ -9,9 +9,11 @@ Compact reference for the verified `pgextwin` CLI 1.0 contract (`pgextwin.catalo
 
 ```powershell
 pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]
-pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--json]
+pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]
 pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]
 pgextwin verify DIR [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
 pgextwin COMMAND --help
 pgextwin --version
 ```
@@ -25,15 +27,17 @@ pgextwin --version
 | `--pg` | `15`–`19`, `all` | Numeric `--pg MAJOR` required for single PG-bound `download NAME`; `standalone` tools included only when no numeric major is selected. |
 | `--arch` | `x64`, `x86`, `all` | Required explicitly for `download --all`. |
 | `--output DIR` | Brand-new folder name | ASCII letters/digits, `-`, `_` only inside an existing parent directory; no Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`). |
+| `--proof-dir DIR` | Local absolute path | Required directory for `pgextwin install` proofs (`INSTALL-AUTHORIZATION.json`, `INSTALL-AUTHORIZATION.sigstore.json`, `ARTIFACT-PROVENANCE.sigstore.json`). |
+| `--apply` / `--replace` | Flags | Opt-in protected Windows NTFS apply for stopped PostgreSQL (`--replace` requires `--apply` to update CLI-owned files tracked in `OWNERS.json`). |
 | `--json` | Flag | Machine-readable JSON output for automation. |
 
 ## 3. First-Run Checklist
 
-- [ ] Confirmed `pgextwin --version` matches expected release (`1.0.0`).
-- [ ] Confirmed target PostgreSQL major version (`15`–`19`) and architecture (`x64` / `x86`) before running `pgextwin download`.
-- [ ] Used a brand-new `--output DIR` folder name obeying ASCII naming rules.
-- [ ] Ran `pgextwin verify DIR` (checks entire directory with no architecture filter) and confirmed verification succeeded.
-- [ ] Reviewed [Install Guide](install.md) before manually copying files into PostgreSQL (`pgextwin` never installs, upgrades, or uninstalls software or alters databases, Registry, or external config files).
+- [ ] Confirmed `pgextwin --version` matches expected install-enabled release (`1.0.0`).
+- [ ] Confirmed target PostgreSQL major version (`15`–`19`) and architecture (`x64` / `x86`) before running `pgextwin download` or `pgextwin install`.
+- [ ] Used a brand-new `--output DIR` folder name obeying ASCII naming rules (or `--cache DIR` for offline `install`).
+- [ ] Ran `pgextwin verify DIR` (checks entire directory with no architecture filter) and `pgextwin install` dry-run and confirmed verification succeeded.
+- [ ] Reviewed [Install Guide](install.md) before running `pgextwin install --apply` (with PostgreSQL stopped; `hypopg` PG18 real E2E baseline through `CREATE EXTENSION` and `OWNERS.json`) or manually copying files.
 
 ## 4. Related Documents
 

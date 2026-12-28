@@ -14,7 +14,7 @@
    ```
 2. `bundle_pg17_x64` フォルダ全体（受領記録および署名付き `pgextwin.catalog.feed/v1` 証明を含む）をオフラインの Windows サーバーへコピーします。
 3. 持ち込み先サーバー上で `pgextwin verify bundle_pg17_x64` を再実行し、転送中の破損がないことを確認します。
-4. [インストールガイド](install.md) に従って手動配置します。
+4. 対象の中央ビルド ZIP 拡張では PostgreSQL 停止状態でオフライン `pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--bundle DIR | --cache DIR) --proof-dir PROOF_DIR --apply` を実行するか、または [インストールガイド](install.md) に従って手動配置します。
 
 ## 2. レシピ 2: PostgreSQL メジャーバージョン更新（PG 15〜19）前の事前準備
 

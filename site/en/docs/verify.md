@@ -31,7 +31,7 @@ If `pgextwin verify DIR` reports any failure (such as a missing receipt from an 
 
 1. **Do not deploy** files from that directory into your PostgreSQL installation.
 2. Re-run `pgextwin download` into a **brand-new** output folder (`--output NEW_DIR`) following the `--output DIR` rules in [Download Guide](download.md).
-3. Run `pgextwin verify NEW_DIR` again and confirm it succeeds before proceeding to manual deployment ([Install Guide](install.md)).
+3. Run `pgextwin verify NEW_DIR` again and confirm it succeeds before proceeding to `pgextwin install` (`--apply` for eligible central ZIPs) or manual deployment ([Install Guide](install.md)).
 
 ## 4. Related Documents
 

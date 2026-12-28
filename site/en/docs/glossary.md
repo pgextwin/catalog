@@ -9,8 +9,8 @@ Definitions of core terms used across the `pgextwin` documentation, `pgextwin.ca
 
 - **Catalog**: The structured package index (`pgextwin.catalog.feed/v1`) queried by `pgextwin list` and `pgextwin download`.
 - **Category (`--category`)**: Functional grouping of packages in the catalog: `extensions`, `spatial`, `tools`, or `drivers`.
-- **CLI (`pgextwin`)**: The local Windows command-line client providing `list`, `download`, `verify`, `COMMAND --help`, and `--version`.
-- **Non-Invasive Boundary**: The design guarantee that no `pgextwin` command installs, upgrades, or uninstalls software or modifies PostgreSQL files, Windows Registry, external config files, or databases.
+- **CLI (`pgextwin`)**: The local Windows command-line client (`1.0.0`) providing `list`, `download`, `verify`, `install`, `COMMAND --help`, and `--version`.
+- **Non-Invasive / Protected Apply Boundary**: The design guarantee that `list`, `download`, `verify`, and default `install` (dry-run) never modify PostgreSQL files, and only opt-in `pgextwin install --apply [--replace]` writes verified central ZIP files into a stopped Windows NTFS PostgreSQL target using `--proof-dir DIR` proofs and `.pgextwin-install\OWNERS.json` tracking (never altering Windows services, Registry, external config files, or databases).
 - **Origin (`--origin`)**: Package distribution channel classification: `central`, `external`, `standalone`, or `all`.
 - **Output Folder (`--output DIR`)**: A brand-new destination folder created inside an existing parent directory using only ASCII letters/digits, hyphens (`-`), and underscores (`_`), excluding Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`).
 - **PostgreSQL Major Version (`--pg MAJOR`)**: Supported PostgreSQL major release line (`15`–`19`) required when downloading a single PostgreSQL-bound package.
