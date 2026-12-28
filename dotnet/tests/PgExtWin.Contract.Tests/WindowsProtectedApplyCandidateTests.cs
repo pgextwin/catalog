@@ -260,7 +260,7 @@ internal static class WindowsProtectedApplyCandidateTests
             VerifiedWindowsApplyInput Make(TargetIdentity target,int revision,string label)
             {
                 var a=InstallCandidateTests.StatsinfoAsset(revision,InstallCandidateTests.StatsinfoPayloads(label));
-                return new VerifiedWindowsApplyInput(target,a.Grant,InstallCandidate.BuildPlan(a.Zip,a.Item,a.Grant));
+                return VerifiedWindowsApplyInput.Prepare(target,a.Item,a.Grant,a.Zip);
             }
             static string PathFor(TargetIdentity target,string relative)=>Path.Combine(target.Root,relative.Replace('/',Path.DirectorySeparatorChar));
             static string Ledger(TargetIdentity target)=>Path.Combine(target.Root,".pgextwin-install","OWNERS.json");

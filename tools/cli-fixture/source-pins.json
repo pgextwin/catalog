@@ -74,7 +74,7 @@
     "dotnet/src/PgExtWin.Cli/Program.cs": "39bb95e833525659f84d583351cd323ae66568e21f2d316e401995f16d6003a9",
     "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "8a7b338e14ea698ba50640a163168e1844b261885cbe284f58f1e5287584d6bd",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "ea2cf38b6feb6a30476cf60856b978254a39f25677a1d8b054aa24a14c09e440",
-    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "b6225b4d8e212b14c1a7bf48e562a3419c98f12289009cceeacaee37017f98d4"
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "50df5a0e99694c838c2f123db5773bb0f00b36f2718eac900e5ce2aec7de341e"
   },
   "sdkVersion": "11.0.100",
   "source": "https://api.nuget.org/v3/index.json",
