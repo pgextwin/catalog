@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pgextwin.github.io/catalog/sitemap.xml
