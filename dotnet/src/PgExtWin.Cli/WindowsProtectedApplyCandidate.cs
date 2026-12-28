@@ -252,6 +252,24 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
         bool ledgerCommitted = false;
         int appliedCount;
 
+        // Signed placement may include one data subdirectory under
+        // share/extension (anon CSV). Create exactly those directories;
+        // Prepare then pins and validates them like every other parent.
+        foreach (var dir in input.Files
+                     .Select(f => System.IO.Path.GetDirectoryName(
+                         System.IO.Path.Combine(input.Target.Root,
+                             f.RelativePath.Replace('/', System.IO.Path.DirectorySeparatorChar)))!)
+                     .Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!Directory.Exists(dir))
+            {
+                AtomicStageGuard.RequireNoReparsePointsInAncestors(
+                    System.IO.Path.GetDirectoryName(dir)!);
+                Directory.CreateDirectory(dir);
+            }
+            AtomicStageGuard.RequireNoReparsePointsInAncestors(dir);
+        }
+
         using (var tx = Prepare(input, replace))
         {
             var pending = tx.changes.Where(c => c.Change != ProtectedApplyDecision.Change.NoOp).ToArray();
