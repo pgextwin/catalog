@@ -102,7 +102,15 @@ code,pre{font-family:ui-monospace,Consolas,monospace}pre{background:#102a43;colo
 .badge.warn{border-color:#f6d58e;background:#fffbeb;color:#92400e}
 .cmd-label{margin:10px 0 4px;font-size:13px;color:#52606d;font-weight:600}
 footer{background:#102a43;color:#cfe3f5;padding:22px 0}footer a{color:#fff}
-.doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px}.doc table{border-collapse:collapse}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px}
+.doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px;overflow-wrap:break-word}
+.doc table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px;text-align:left;vertical-align:top}
+.doc h1{font-size:29px;line-height:1.3}.doc h3{margin-top:26px}.doc h4{margin-top:20px}
+.doc code{background:#eef2f7;border-radius:4px;padding:1px 5px;font-size:.92em}.doc pre code{background:none;padding:0;color:inherit}
+.doc blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid #2f80ed;background:#f0f6fc;border-radius:0 8px 8px 0}
+.doc li{margin:4px 0}.doc li>pre{margin:8px 0}.doc img{max-width:100%;height:auto}
+main h1{font-size:29px;border-bottom:2px solid #d9e2ec;padding-bottom:6px}
+.code-wrap{position:relative}.copy-btn{position:absolute;top:8px;right:8px;background:#243b53;color:#fff;border:1px solid #486581;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+.copy-btn:hover{background:#334e68}
 """
 
 JS = """document.addEventListener('DOMContentLoaded',function(){
@@ -113,6 +121,21 @@ JS = """document.addEventListener('DOMContentLoaded',function(){
    var ok=(!s||el.dataset.search.indexOf(s)>=0)&&(!ov||el.dataset.origin===ov)&&(!pv||(' '+el.dataset.pg+' ').indexOf(' '+pv+' ')>=0)&&(!cv||(' '+el.dataset.categories+' ').indexOf(' '+cv+' ')>=0);
    el.style.display=ok?'':'none';});}
  [q,o,p,cat].filter(Boolean).forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
+});
+document.addEventListener('DOMContentLoaded',function(){
+ var ja=document.documentElement.lang==='ja';
+ document.querySelectorAll('pre').forEach(function(pre){
+  var wrap=document.createElement('div');wrap.className='code-wrap';
+  pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
+  var btn=document.createElement('button');btn.type='button';btn.className='copy-btn';
+  btn.textContent=ja?'コピー':'Copy';
+  btn.addEventListener('click',function(){
+   var done=function(){btn.textContent=ja?'コピー済み':'Copied';setTimeout(function(){btn.textContent=ja?'コピー':'Copy';},1600);};
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pre.innerText).then(done);}
+   else{var ta=document.createElement('textarea');ta.value=pre.innerText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+  });
+  wrap.appendChild(btn);
+ });
 });
 """
 
@@ -293,7 +316,7 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
 """
         out[f"site/{lang}/index.html"]=head(lang,c["title"],c["desc"],f"{lang}/",1)+chrome(lang,1,body,hero)
         # CLI page
-        body=f"""<section><h2>pgextwin CLI {ver}</h2><p>{esc(c['lead'])}</p>
+        body=f"""<section><h1>pgextwin CLI {ver}</h1><p>{esc(c['lead'])}</p>
 <p><a class="btn" href="{url}">{c['dl']} (CLI {ver})</a></p>
 <p>{c['sha']}: <code class="sha">{sha}</code></p>
 <h3>{c['quick']}</h3><ol>{steps}</ol>
@@ -313,7 +336,7 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
         witems="".join(f"""<details class="pkg" id="watch-{esc(i['id'])}">
 <summary>{esc(i['displayName'][lang])} <span class="meta">{esc(i['id'])}</span></summary>
 <p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{esc(i['officialLabel'][lang])}</a></p></details>""" for i in watch)
-        body=f"""<section><h2>{c['noninc']} (30)</h2><p>{esc(c['noninc_intro'])}</p>{items}</section>
+        body=f"""<section><h1>{c['noninc']} (30)</h1><p>{esc(c['noninc_intro'])}</p>{items}</section>
 <section><h2>{c['watch']}</h2>{witems}</section>"""
         out[f"site/{lang}/not-included.html"]=head(lang,f"{c['noninc']} — pgextwin",c["noninc_intro"],f"{lang}/not-included.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/not-included.html")
@@ -333,9 +356,14 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
     return out
 
 def inline(s):
+    codes=[]
+    def stash(m):
+        codes.append(m.group(1)); return f"\x00{len(codes)-1}\x00"
+    s=re.sub(r"`([^`]+)`",stash,s)
     s=esc(s)
-    s=re.sub(r"`([^`]+)`",r"<code>\1</code>",s)
+    s=re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)",r'<img src="\2" alt="\1">',s)
     s=re.sub(r"\*\*([^*]+)\*\*",r"<strong>\1</strong>",s)
+    s=re.sub(r"~~([^~]+)~~",r"<del>\1</del>",s)
     def link(m):
         text,href=m.group(1),m.group(2)
         if href.startswith("../../../"):
@@ -346,46 +374,99 @@ def inline(s):
         return f'<a href="{href}">{text}</a>'
     s=re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",link,s)
     s=re.sub(r"(?<![\"=])(https?://[^\s<\)]+)",r'<a href="\1">\1</a>',s)
+    s=re.sub(r"\x00(\d+)\x00",lambda m:f"<code>{esc(codes[int(m.group(1))])}</code>",s)
     return s
 
+def slug(t):
+    t=re.sub(r"[*`\[\]()]", "", t).strip().lower()
+    t=re.sub(r"[^\w\- ]", "", t, flags=re.UNICODE)
+    return re.sub(r"\s+", "-", t)
+
 def md_to_html(text):
-    lines=text.splitlines(); out=[]; title="pgextwin"; i=0; in_list=False; in_code=False; code=[]
-    def close_list():
-        nonlocal in_list
-        if in_list: out.append("</ul>"); in_list=False
+    lines=text.splitlines(); out=[]; title="pgextwin"; i=0
+    stack=[]  # [indent, tag] open lists; each open list has an open <li>
+    def close_lists(to_indent=-1):
+        while stack and stack[-1][0]>to_indent:
+            out.append("</li></"+stack.pop()[1]+">")
+    def close_all_lists():
+        close_lists(-1)
     while i<len(lines):
         line=lines[i]
-        if line.startswith("```"):
-            if in_code: out.append("<pre>"+esc("\n".join(code))+"</pre>"); code=[]; in_code=False
-            else: close_list(); in_code=True
-            i+=1; continue
-        if in_code: code.append(line); i+=1; continue
-        if line.startswith("|") and i+1<len(lines) and re.match(r"^\|[\s:|-]+\|$",lines[i+1]):
-            close_list(); head=[c.strip() for c in line.strip("|").split("|")]
-            out.append("<table><tr>"+"".join(f"<th>{inline(c)}</th>" for c in head)+"</tr>"); i+=2
-            while i<len(lines) and lines[i].startswith("|"):
-                cells=[c.strip() for c in lines[i].strip("|").split("|")]
-                out.append("<tr>"+"".join(f"<td>{inline(c)}</td>" for c in cells)+"</tr>"); i+=1
-            out.append("</table>"); continue
+        fence=re.match(r"^(\s*)```(\S*)\s*$",line)
+        if fence:
+            indent=len(fence.group(1)); lang=fence.group(2); code=[]; i+=1
+            while i<len(lines) and not re.match(r"^\s*```\s*$",lines[i]):
+                cl=lines[i]
+                # Strip the fence indentation from code lines.
+                code.append(cl[indent:] if cl.startswith(" "*indent) else cl.lstrip())
+                i+=1
+            i+=1  # closing fence
+            cls=f' class="language-{esc(lang)}"' if lang else ""
+            out.append(f"<pre><code{cls}>"+esc("\n".join(code))+"</code></pre>")
+            continue
+        if re.match(r"^\s*\|",line) and i+1<len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$",lines[i+1]):
+            close_all_lists()
+            head=[c.strip() for c in line.strip().strip("|").split("|")]
+            aligns=[]
+            for c in lines[i+1].strip().strip("|").split("|"):
+                c=c.strip()
+                aligns.append("center" if c.startswith(":") and c.endswith(":") else "right" if c.endswith(":") else "left")
+            def cell(tag,c,k):
+                a=f' style="text-align:{aligns[k]}"' if k<len(aligns) and aligns[k]!="left" else ""
+                return f"<{tag}{a}>{inline(c)}</{tag}>"
+            out.append("<table><thead><tr>"+"".join(cell("th",c,k) for k,c in enumerate(head))+"</tr></thead><tbody>"); i+=2
+            while i<len(lines) and re.match(r"^\s*\|",lines[i]):
+                cells=[c.strip() for c in lines[i].strip().strip("|").split("|")]
+                out.append("<tr>"+"".join(cell("td",c,k) for k,c in enumerate(cells))+"</tr>"); i+=1
+            out.append("</tbody></table>"); continue
         m=re.match(r"^(#{1,6})\s+(.*)$",line)
         if m:
-            close_list(); lvl=len(m.group(1)); t=m.group(2).strip()
+            close_all_lists(); lvl=len(m.group(1)); t=m.group(2).strip()
             if lvl==1 and title=="pgextwin": title=re.sub(r"[*`\[\]]","",t)
-            out.append(f"<h{lvl}>{inline(t)}</h{lvl}>"); i+=1; continue
-        m=re.match(r"^\s*[-*]\s+(.*)$",line)
+            out.append(f'<h{lvl} id="{esc(slug(t))}">{inline(t)}</h{lvl}>'); i+=1; continue
+        if re.match(r"^\s*(-{3,}|\*{3,}|_{3,})\s*$",line):
+            close_all_lists(); out.append("<hr>"); i+=1; continue
+        m=re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)$",line)
         if m:
-            if not in_list: out.append("<ul>"); in_list=True
-            out.append(f"<li>{inline(m.group(1))}</li>"); i+=1; continue
-        m=re.match(r"^\s*\d+\.\s+(.*)$",line)
-        if m:
-            if not in_list: out.append("<ul>"); in_list=True
-            out.append(f"<li>{inline(m.group(1))}</li>"); i+=1; continue
-        if line.startswith("> "):
-            close_list(); out.append(f"<blockquote>{inline(line[2:])}</blockquote>"); i+=1; continue
-        if not line.strip(): close_list(); i+=1; continue
-        close_list(); out.append(f"<p>{inline(line.strip())}</p>"); i+=1
-    close_list()
-    if in_code: out.append("<pre>"+esc("\n".join(code))+"</pre>")
+            indent=len(m.group(1)); tag="ol" if m.group(2)[0].isdigit() else "ul"; body=m.group(3)
+            # Close deeper lists, and same-indent list of a different type.
+            while stack and (stack[-1][0]>indent or (stack[-1][0]==indent and stack[-1][1]!=tag)):
+                out.append("</li></"+stack.pop()[1]+">")
+            if stack and stack[-1][0]==indent:
+                out.append("</li>")
+            else:
+                out.append(f"<{tag}>"); stack.append([indent,tag])
+            cb=re.match(r"^\[([ xX])\]\s+(.*)$",body)
+            if cb:
+                checked=" checked" if cb.group(1).lower()=="x" else ""
+                out.append(f'<li><input type="checkbox" disabled{checked}> {inline(cb.group(2))}')
+            else:
+                out.append(f"<li>{inline(body)}")
+            i+=1; continue
+        if line.startswith(">"):
+            close_all_lists()
+            quote=[]
+            while i<len(lines) and lines[i].startswith(">"):
+                quote.append(re.sub(r"^>\s?","",lines[i])); i+=1
+            inner=" ".join(q.strip() for q in quote if q.strip())
+            out.append(f"<blockquote><p>{inline(inner)}</p></blockquote>"); continue
+        if not line.strip():
+            # Blank line: keep list open only if next content is list/code/continuation.
+            j=i+1
+            while j<len(lines) and not lines[j].strip(): j+=1
+            nxt=lines[j] if j<len(lines) else ""
+            if not (re.match(r"^\s*([-*]|\d+\.)\s+",nxt) or re.match(r"^\s*```",nxt)):
+                close_all_lists()
+            i+=1; continue
+        if stack and re.match(r"^\s{2,}\S",line):
+            # Indented continuation paragraph inside the current list item.
+            out.append(f"<p>{inline(line.strip())}</p>"); i+=1; continue
+        close_all_lists()
+        para=[line.strip()]; i+=1
+        while i<len(lines) and lines[i].strip() and not re.match(r"^\s*(#{1,6}\s|[-*]\s|\d+\.\s|>|```|\|)",lines[i]):
+            para.append(lines[i].strip()); i+=1
+        out.append(f"<p>{inline(' '.join(para))}</p>")
+    close_all_lists()
     return title,"\n".join(out)
 
 def main():

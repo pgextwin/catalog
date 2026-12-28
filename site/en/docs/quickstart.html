@@ -23,45 +23,49 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>Quickstart Guide — pgextwin</h1>
+<article class="doc"><h1 id="quickstart-guide-pgextwin">Quickstart Guide — pgextwin</h1>
 <ul>
-<li>Language: English | <a href="../../ja/docs/quickstart.html">日本語</a></li>
-<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>Language: English | <a href="../../ja/docs/quickstart.html">日本語</a>
+</li>
+<li>Documentation Site: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p>Go from zero to a verified local package folder in four steps using the <code>pgextwin</code> CLI and <code>pgextwin.catalog.feed/v1</code>.</p>
-<blockquote><strong>Reminder:</strong> <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL. Only opt-in <code>pgextwin install --apply</code> writes verified central extension files into a stopped Windows NTFS PostgreSQL target; no command alters Windows services, the Windows Registry, or your databases.</blockquote>
-<h2>1. Confirm the CLI Binary</h2>
-<p>Place the install-enabled <code>pgextwin</code> executable (<code>1.0.0</code>, asset-updated under release <code>cli-v1.0.0</code>, download URL: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code>, SHA-256: <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code>) in a folder on your <code>PATH</code> (or run it directly) and confirm it responds:</p>
-<pre>pgextwin --version
-pgextwin list --help</pre>
-<h2>2. Find a Package for Your PostgreSQL Major Version</h2>
+<blockquote><p><strong>Reminder:</strong> <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL. Only opt-in <code>pgextwin install --apply</code> writes verified central extension files into a stopped Windows NTFS PostgreSQL target; no command alters Windows services, the Windows Registry, or your databases.</p></blockquote>
+<h2 id="1-confirm-the-cli-binary">1. Confirm the CLI Binary</h2>
+<p>Place the install-enabled <code>pgextwin</code> executable (<code>1.0.0</code>, asset-updated under release <code>cli-v1.0.0</code>, download URL: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</code>, SHA-256: <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code>) in a folder on your <code>PATH</code> (or run it directly) and confirm it responds:</p>
+<pre><code class="language-powershell">pgextwin --version
+pgextwin list --help</code></pre>
+<h2 id="2-find-a-package-for-your-postgresql-major-version">2. Find a Package for Your PostgreSQL Major Version</h2>
 <p>List available packages matching your PostgreSQL major version (for example, <code>17</code>) and architecture (<code>x64</code>):</p>
-<pre>pgextwin list --pg 17 --arch x64</pre>
+<pre><code class="language-powershell">pgextwin list --pg 17 --arch x64</code></pre>
 <p>Narrow results as needed with <code>--query TEXT</code>, <code>--origin central|external|standalone|all</code>, or <code>--category extensions|spatial|tools|drivers</code>.</p>
-<h2>3. Download Into a New Output Folder</h2>
+<h2 id="3-download-into-a-new-output-folder">3. Download Into a New Output Folder</h2>
 <p>Download a single PostgreSQL-bound package by specifying its name, numeric <code>--pg MAJOR</code>, and a <strong>brand-new</strong> <code>--output DIR</code> folder name inside an existing parent directory:</p>
-<pre>pgextwin download NAME --pg 17 --arch x64 --output my_ext_pg17</pre>
+<pre><code class="language-powershell">pgextwin download NAME --pg 17 --arch x64 --output my_ext_pg17</code></pre>
 <ul>
-<li><code>my_ext_pg17</code> must not already exist and may use only ASCII letters/digits, hyphens (<code>-</code>), and underscores (<code>_</code>) (no Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>).</li>
-<li>During download, <code>pgextwin</code> transfers and rechecks original bytes and writes the receipt and signed <code>pgextwin.catalog.feed/v1</code> proof into <code>my_ext_pg17</code> only when the full selection succeeds.</li>
-</ul>
-<h2>4. Verify the Downloaded Folder</h2>
+<li><code>my_ext_pg17</code> must not already exist and may use only ASCII letters/digits, hyphens (<code>-</code>), and underscores (<code>_</code>) (no Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>).
+</li>
+<li>During download, <code>pgextwin</code> transfers and rechecks original bytes and writes the receipt and signed <code>pgextwin.catalog.feed/v1</code> proof into <code>my_ext_pg17</code> only when the full selection succeeds.
+</li></ul>
+<h2 id="4-verify-the-downloaded-folder">4. Verify the Downloaded Folder</h2>
 <p>Verify the entire output folder (no architecture filter) before deploying any files:</p>
-<pre>pgextwin verify my_ext_pg17</pre>
+<pre><code class="language-powershell">pgextwin verify my_ext_pg17</code></pre>
 <p>Add <code>--json</code> to <code>list</code>, <code>download</code>, <code>verify</code>, or <code>install</code> for machine-readable output in scripts or CI pipelines.</p>
-<h2>5. Optional: Install a Central Extension (<code>pgextwin install</code>)</h2>
+<h2 id="5-optional-install-a-central-extension-pgextwin-install">5. Optional: Install a Central Extension (<code>pgextwin install</code>)</h2>
 <p>For eligible central <code>pgextwin/build</code> ZIP extensions (covered by <code>pgextwin/catalog</code> repo ID <code>1512723737</code> <code>refs/heads/main</code> signed grants paired with the frozen 250-slot legacy pin <code>1405931353</code>, the 46-slot <code>production-evidence-46.json</code> <code>observed-production</code> exception, or <code>1512723678</code> tag provenance on future updates; no rebuild or feed replacement for existing 296 slots), place the three proof files in a local <code>--proof-dir DIR</code>, run a dry-run first (baseline: <code>hypopg</code> on PostgreSQL <code>18</code>), then stop PostgreSQL and pass <code>--apply</code>:</p>
-<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18
+<pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18
 # Stop PostgreSQL, then apply:
-pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</pre>
+pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</code></pre>
 <p>Start PostgreSQL, run <code>CREATE EXTENSION hypopg;</code>, and confirm <code>.pgextwin-install\OWNERS.json</code>. For <code>--offline</code>, <code>--replace</code>, policy pins, and rollback details, see the <a href="install.html">Install Guide</a>.</p>
-<h2>6. Next Steps &amp; Related Documents</h2>
+<h2 id="6-next-steps-related-documents">6. Next Steps &amp; Related Documents</h2>
 <ul>
-<li>Bilingual pair: <a href="../../ja/docs/quickstart.html">クイックスタートガイド (JA)</a></li>
-<li>Companion onboarding guides: <a href="getting-started.html">Getting Started</a> | <a href="cli-quick-reference.html">CLI Quick Reference</a></li>
-<li>Related documentation: <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">Troubleshooting</a></li>
-</ul>
-<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+<li>Bilingual pair: <a href="../../ja/docs/quickstart.html">クイックスタートガイド (JA)</a>
+</li>
+<li>Companion onboarding guides: <a href="getting-started.html">Getting Started</a> | <a href="cli-quick-reference.html">CLI Quick Reference</a>
+</li>
+<li>Related documentation: <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">Troubleshooting</a>
+</li></ul>
+<blockquote><p><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

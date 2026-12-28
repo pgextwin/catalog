@@ -23,28 +23,31 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>ユースケース（Use Cases）— pgextwin</h1>
+<article class="doc"><h1 id="ユースケースuse-cases-pgextwin">ユースケース（Use Cases）— pgextwin</h1>
 <ul>
-<li>言語: <a href="../../en/docs/use-cases.html">English</a> | 日本語</li>
-<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>言語: <a href="../../en/docs/use-cases.html">English</a> | 日本語
+</li>
+<li>ドキュメントサイト: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p>Windows 環境の PostgreSQL 運用チームが <code>pgextwin</code>（<code>1.0.0</code>）と <code>pgextwin.catalog.feed/v1</code> を使って拡張機能パッケージを取得・検証する代表的な利用シーンです。</p>
-<blockquote><strong>運用境界:</strong> いずれの利用シーンでも、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ディレクトリを変更しません。明示的に <code>pgextwin install --apply [--replace]</code> を指定した場合のみ、<code>--proof-dir DIR</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します（Windows サービス・Windows レジストリ・データベースは変更しません）。</blockquote>
-<h2>1. オフライン・閉域網サーバーへの事前ステージング</h2>
+<blockquote><p><strong>運用境界:</strong> いずれの利用シーンでも、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ディレクトリを変更しません。明示的に <code>pgextwin install --apply [--replace]</code> を指定した場合のみ、<code>--proof-dir DIR</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します（Windows サービス・Windows レジストリ・データベースは変更しません）。</p></blockquote>
+<h2 id="1-オフライン閉域網サーバーへの事前ステージング">1. オフライン・閉域網サーバーへの事前ステージング</h2>
 <p>外部ネットワークに接続できない DB サーバー向けに、インターネット接続可能な作業端末で <code>pgextwin download</code> と <code>pgextwin verify DIR</code> を実行し、検証済みフォルダを閉域網へ持ち込んでからオフラインで再度 <code>pgextwin verify DIR</code> を実行し、手動配置（<a href="install.html">インストールガイド</a>）を行います。</p>
-<h2>2. CI/CD パイプラインでの事前検証と監査ログ取得</h2>
+<h2 id="2-cicd-パイプラインでの事前検証と監査ログ取得">2. CI/CD パイプラインでの事前検証と監査ログ取得</h2>
 <p>インフラ自動化パイプラインから <code>pgextwin list --json</code>、<code>pgextwin download ... --json</code>、<code>pgextwin verify DIR --json</code> を実行し、機械可読な検証ログを残したうえで社内イメージや配布アーカイブへ組み込みます。</p>
-<h2>3. 複数 PostgreSQL メジャーバージョン環境（PG 15〜19）の準備</h2>
+<h2 id="3-複数-postgresql-メジャーバージョン環境pg-1519の準備">3. 複数 PostgreSQL メジャーバージョン環境（PG 15〜19）の準備</h2>
 <p>複数の PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>）を並行運用する組織では、メジャーバージョン・アーキテクチャ（<code>x64</code> / <code>x86</code>）ごとに別の出力フォルダを作成して事前検証することで、稼働中インスタンスへ影響を与えずに移行準備（<a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a>）を進められます。</p>
-<h2>4. Standalone ツールの単独取得</h2>
+<h2 id="4-standalone-ツールの単独取得">4. Standalone ツールの単独取得</h2>
 <p>特定の PostgreSQL メジャーバージョンに依存しない単体ツール（<code>--origin standalone</code>）が必要な場合は、数値の <code>--pg MAJOR</code> を指定せずに検索・取得して利用します。</p>
-<h2>5. 関連文書</h2>
+<h2 id="5-関連文書">5. 関連文書</h2>
 <ul>
-<li>対訳: <a href="../../en/docs/use-cases.html">Use Cases (EN)</a></li>
-<li>関連実践ガイド: <a href="examples.html">CLI コマンド例</a> | <a href="recipes.html">運用レシピ</a></li>
-<li>関連文書: <a href="getting-started.html">はじめに</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | <a href="architecture-overview.html">アーキテクチャ概要</a></li>
-</ul>
-<blockquote><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</blockquote></article>
+<li>対訳: <a href="../../en/docs/use-cases.html">Use Cases (EN)</a>
+</li>
+<li>関連実践ガイド: <a href="examples.html">CLI コマンド例</a> | <a href="recipes.html">運用レシピ</a>
+</li>
+<li>関連文書: <a href="getting-started.html">はじめに</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | <a href="architecture-overview.html">アーキテクチャ概要</a>
+</li></ul>
+<blockquote><p><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

@@ -23,23 +23,24 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>CLI クイックリファレンス・初回チェックリスト — pgextwin</h1>
+<article class="doc"><h1 id="cli-クイックリファレンス初回チェックリスト-pgextwin">CLI クイックリファレンス・初回チェックリスト — pgextwin</h1>
 <ul>
-<li>言語: <a href="../../en/docs/cli-quick-reference.html">English</a> | 日本語</li>
-<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>言語: <a href="../../en/docs/cli-quick-reference.html">English</a> | 日本語
+</li>
+<li>ドキュメントサイト: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p>検証済み <code>pgextwin</code> CLI 1.0 契約（<code>pgextwin.catalog.feed/v1</code>）の早見表と、初回配置前の確認チェックリストです。</p>
-<h2>1. コマンド一覧</h2>
-<pre>pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]
+<h2 id="1-コマンド一覧">1. コマンド一覧</h2>
+<pre><code class="language-powershell">pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]
 pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]
 pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]
 pgextwin verify DIR [--json]
 pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
 pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
 pgextwin COMMAND --help
-pgextwin --version</pre>
-<h2>2. オプション早見表</h2>
-<table><tr><th>オプション</th><th>指定可能な値</th><th>補足</th></tr>
+pgextwin --version</code></pre>
+<h2 id="2-オプション早見表">2. オプション早見表</h2>
+<table><thead><tr><th>オプション</th><th>指定可能な値</th><th>補足</th></tr></thead><tbody>
 <tr><td><code>--origin</code></td><td><code>central</code> / <code>external</code> / <code>standalone</code> / <code>all</code></td><td><code>download --all</code> では明示指定が必須。</td></tr>
 <tr><td><code>--category</code></td><td><code>extensions</code> / <code>spatial</code> / <code>tools</code> / <code>drivers</code></td><td><code>list</code> および <code>download --all</code> の任意フィルタ。</td></tr>
 <tr><td><code>--pg</code></td><td><code>15</code>〜<code>19</code> / <code>all</code></td><td>単体 PG 紐づきパッケージの <code>download NAME</code> では数値指定が必須。<code>standalone</code> ツールは数値メジャー未指定時のみ対象。</td></tr>
@@ -48,22 +49,28 @@ pgextwin --version</pre>
 <tr><td><code>--proof-dir DIR</code></td><td>ローカル絶対パス</td><td><code>pgextwin install</code> に必須の証跡ディレクトリ（<code>INSTALL-AUTHORIZATION.json</code>・<code>INSTALL-AUTHORIZATION.sigstore.json</code>・<code>ARTIFACT-PROVENANCE.sigstore.json</code>）。</td></tr>
 <tr><td><code>--apply</code> / <code>--replace</code></td><td>フラグ</td><td>停止済み PostgreSQL への明示的な保護付き Windows NTFS 適用（<code>OWNERS.json</code> 管理下ファイルの更新には <code>--apply --replace</code> を併用）。</td></tr>
 <tr><td><code>--json</code></td><td>フラグ</td><td>自動化・CI 向けの JSON 形式出力。</td></tr>
-</table>
-<h2>3. 初回チェックリスト</h2>
+</tbody></table>
+<h2 id="3-初回チェックリスト">3. 初回チェックリスト</h2>
 <ul>
-<li>[ ] <code>pgextwin --version</code> が <code>install</code> 有効化済みリリース（<code>1.0.0</code>）と一致することを確認した。</li>
-<li>[ ] <code>pgextwin download</code> または <code>pgextwin install</code> 実行前に、対象 PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>）とアーキテクチャ（<code>x64</code> / <code>x86</code>）を確認した。</li>
-<li>[ ] ASCII 命名規則を満たす新規の <code>--output DIR</code> フォルダ名（オフライン <code>install</code> 時は <code>--cache DIR</code>）を指定した。</li>
-<li>[ ] <code>pgextwin verify DIR</code>（アーキテクチャフィルタなしで全体検証）および <code>pgextwin install</code> ドライランを実行し、検証成功を確認した。</li>
-<li>[ ] PostgreSQL 停止状態での <code>pgextwin install --apply</code>（<code>hypopg</code> PG18 実 E2E 基準: <code>CREATE EXTENSION</code> および <code>OWNERS.json</code> 台帳確認まで）または手動配置の前に <a href="install.html">インストールガイド</a> を確認した。</li>
-</ul>
-<h2>4. 関連文書</h2>
+<li><input type="checkbox" disabled> <code>pgextwin --version</code> が <code>install</code> 有効化済みリリース（<code>1.0.0</code>）と一致することを確認した。
+</li>
+<li><input type="checkbox" disabled> <code>pgextwin download</code> または <code>pgextwin install</code> 実行前に、対象 PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>）とアーキテクチャ（<code>x64</code> / <code>x86</code>）を確認した。
+</li>
+<li><input type="checkbox" disabled> ASCII 命名規則を満たす新規の <code>--output DIR</code> フォルダ名（オフライン <code>install</code> 時は <code>--cache DIR</code>）を指定した。
+</li>
+<li><input type="checkbox" disabled> <code>pgextwin verify DIR</code>（アーキテクチャフィルタなしで全体検証）および <code>pgextwin install</code> ドライランを実行し、検証成功を確認した。
+</li>
+<li><input type="checkbox" disabled> PostgreSQL 停止状態での <code>pgextwin install --apply</code>（<code>hypopg</code> PG18 実 E2E 基準: <code>CREATE EXTENSION</code> および <code>OWNERS.json</code> 台帳確認まで）または手動配置の前に <a href="install.html">インストールガイド</a> を確認した。
+</li></ul>
+<h2 id="4-関連文書">4. 関連文書</h2>
 <ul>
-<li>対訳: <a href="../../en/docs/cli-quick-reference.html">CLI Quick Reference &amp; First-Run Checklist (EN)</a></li>
-<li>関連オンボーディング文書: <a href="getting-started.html">はじめに</a> | <a href="quickstart.html">クイックスタートガイド</a></li>
-<li>関連文書: <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a></li>
-</ul>
-<blockquote><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</blockquote></article>
+<li>対訳: <a href="../../en/docs/cli-quick-reference.html">CLI Quick Reference &amp; First-Run Checklist (EN)</a>
+</li>
+<li>関連オンボーディング文書: <a href="getting-started.html">はじめに</a> | <a href="quickstart.html">クイックスタートガイド</a>
+</li>
+<li>関連文書: <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a>
+</li></ul>
+<blockquote><p><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
