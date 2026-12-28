@@ -12,12 +12,12 @@ pgextwin は、PostgreSQL 15〜19 拡張機能向けの Windows ビルド、署�
 - 各拡張機能、同梱ライブラリ、上流由来パッチには、各パッケージに同梱された上流ライセンスおよび第三者通知の条件がそのまま適用されます。
 - 利用者は導入前に、該当するすべての第三者ライセンスおよび帰属表示要件を確認・遵守する責任を負います。
 
-## 3. 検証責任・非侵襲 CLI および無保証
+## 3. 検証責任・CLI 安全境界および無保証
 
 すべてのアーカイブ、スクリプト、CLI バイナリ、およびカタログ情報は明示・黙示を問わずいかなる保証もなく**現状有姿（AS IS）**で提供されます。
 
-- 検証済み CLI 1.0 契約（`pgextwin list`、`pgextwin download`、`pgextwin verify`、`pgextwin --version`、`pgextwin COMMAND --help`）はステージングディレクトリへの取得と検証のみを行い、PostgreSQL 本体やデータベースを自動改変しません。
-- 検証済みファイルを PostgreSQL サーバーへ配置する前に、利用者は `pgextwin verify DIR`（必要に応じて `--json`）を実行し、非本番環境で互換性とライセンスを確認してください。
+- `pgextwin list`、`pgextwin download`、`pgextwin verify` および既定の `pgextwin install`（ドライラン）は PostgreSQL 本体やデータベースを変更しません。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド ZIP ファイルを適用します。
+- `pgextwin install --apply` の実行または検証済みファイルの手動配置の前に、利用者は `pgextwin verify DIR` / `pgextwin install` ドライランを実行し、非本番環境で互換性・`OWNERS.json` 台帳状態・ライセンスを確認してください。
 
 ## 4. 非収録項目と外部リンク
 

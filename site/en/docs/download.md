@@ -3,7 +3,7 @@
 - Language: English | [日本語](../../ja/docs/download.md)
 - Documentation Site: `https://pgextwin.github.io/catalog`
 
-> **Non-Invasive Guarantee:** `pgextwin` only downloads and verifies files from `pgextwin.catalog.feed/v1`. No command installs, upgrades, or uninstalls software, nor does it modify PostgreSQL installations, databases, Windows Registry entries, or external configuration files.
+> **Non-Invasive Guarantee (`download`):** `pgextwin download` only downloads and verifies files from `pgextwin.catalog.feed/v1`; it never modifies PostgreSQL installations, databases, Windows services, Windows Registry entries, or external configuration files. For opt-in protected Windows NTFS installation (`pgextwin install --apply`), see the [Install Guide](install.md).
 
 ## 1. Prerequisites & CLI Version Check
 
@@ -36,10 +36,11 @@ pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|
 Use `pgextwin download NAME` to fetch a single package into a staging folder:
 
 ```powershell
-pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--json]
+pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]
 ```
 
 - A single PostgreSQL-bound package requires an explicit numeric `--pg MAJOR` (for example, `--pg 17`).
+- `--output DIR` and `--cache DIR` are mutually exclusive; `--cache DIR` requires a fully qualified path and prepares a verified cache for `pgextwin install --offline --cache DIR`.
 - Add `--json` when capturing structured download results in automation.
 
 ## 4. Bulk Download (`--all`)

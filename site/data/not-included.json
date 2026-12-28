@@ -267,7 +267,7 @@
         "en": "plpgsql_sec"
       },
       "reason": {
-        "ja": "CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイトの適用条件とCommunity PostgreSQL互換性を確認できていません。",
+        "ja": "CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイナリの適用条件とCommunity PostgreSQL互換性を確認できていません。",
         "en": "The four CYBERTEC Windows ZIPs for PG15–18 were retrieved. Terms covering those binaries and compatibility with Community PostgreSQL have not been established."
       },
       "lastReviewedOn": "2026-12-21",

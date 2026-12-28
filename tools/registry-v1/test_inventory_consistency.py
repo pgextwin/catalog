@@ -14,10 +14,10 @@ DATA = "tools/registry-v1/inventory-review-baseline.json"
 TEST = "tools/registry-v1/test_inventory_consistency.py"
 PINS = "tools/cli-fixture/source-pins.json"
 SURFACES = {
-    "README.md": ("## Central candidates", "## Non-included"),
-    "README_ja.md": ("## 中央ビルド候補", "## 非収録"),
-    "site/en/index.html": ("## Central candidates", "## Non-included"),
-    "site/ja/index.html": ("## 中央ビルド候補", "## 非収録"),
+    "README.md": ("## Central extensions", "## Non-included"),
+    "README_ja.md": ("## 中央ビルド収録拡張", "## 非収録"),
+    "site/en/index.html": ("## Central extensions", "## Non-included"),
+    "site/ja/index.html": ("## 中央ビルド収録拡張", "## 非収録"),
 }
 CENTRAL = re.compile(r"^- ([A-Za-z0-9_]+) · PG ([0-9]+(?:, [0-9]+)*)$")
 NON_INCLUDED = re.compile(r"^- .+ \(([A-Za-z0-9_]+)\) — .+$")

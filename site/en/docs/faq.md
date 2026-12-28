@@ -5,13 +5,13 @@
 ## 1. General Questions
 
 ### What is pgextwin?
-`pgextwin` is an unofficial Windows PostgreSQL extension catalog, build pipeline (`pgextwin/build`), and non-invasive standalone CLI (`pgextwin list`, `pgextwin download`, `pgextwin verify`, `pgextwin --version`, `pgextwin COMMAND --help`) backed by the signed `pgextwin.catalog.feed/v1` feed.
+`pgextwin` is an unofficial Windows PostgreSQL extension catalog, build pipeline (`pgextwin/build`, repo ID `1512723678`), and standalone CLI (`1.0.0`: `list`, `download`, `verify`, `install`, `--version`, `COMMAND --help`) backed by the signed `pgextwin.catalog.feed/v1` feed.
 
 ### Which PostgreSQL versions are supported?
 PostgreSQL **15, 16, 17, 18, and 19** on Windows (`x64` for central builds; CLI catalog filtering also supports `--arch x86|all` and `standalone` tools). Because PostgreSQL extension binaries are major-version-specific, always match `--pg MAJOR` to your server.
 
 ### Does `pgextwin` modify my PostgreSQL installation or database?
-No. By design, no `pgextwin` command writes into `Program Files`, edits the Windows Registry, reads external config files or custom `PGEXTWIN_*` environment variables, or alters any database. It stages and verifies files into a brand-new `--output DIR` so you keep full deployment control.
+By default, no: `list`, `download`, `verify`, and default `install` (dry-run) never touch your PostgreSQL directory. Only opt-in `pgextwin install --apply [--replace]` writes verified central extension files and `.pgextwin-install` (`JOURNAL.json` / `OWNERS.json`) into a stopped Windows NTFS PostgreSQL target after verifying a `pgextwin/catalog` (repo ID `1512723737`, `refs/heads/main`) signed grant in `--proof-dir DIR` paired with frozen legacy provenance (`1405931353` / `central-extension-attested.yml` / `refs/heads/main`, 250 slots), the pinned `production-evidence-46.json` `observed-production` exception (46 slots / 11 extensions), or `pgextwin/build` (`1512723678`, `refs/tags/<releaseTag>`) provenance for future updates. No command modifies Windows services, edits the Windows Registry, reads external config files or custom `PGEXTWIN_*` environment variables, or alters any database.
 
 ## 2. Packages and Origins
 

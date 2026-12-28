@@ -44,7 +44,7 @@ The Catalog distinguishes central builds from original packages supplied by an e
 - pg_permissions (pg_permissions) — CYBERTEC official Windows binaries are older (1.4.1, PG 15–18) than pgextwin's self-built release (PG 15–19); kept on self-built binaries until official builds catch up. <https://repository.cybertec.at/windows/public/>
 - pg_squeeze (pg_squeeze) — CYBERTEC official Windows binaries are older (1.9.1, PG 15–18) than pgextwin's self-built release (PG 15–19); kept on self-built binaries until official builds catch up. <https://repository.cybertec.at/windows/public/>
 
-## Central candidates
+## Central extensions
 
 - anon · PG 15, 16, 17, 18, 19
 - credcheck · PG 15, 16, 17, 18, 19

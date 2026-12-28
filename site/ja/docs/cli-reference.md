@@ -5,7 +5,7 @@
 
 `pgextwin` CLI 1.0（`pgextwin.catalog.feed/v1`、`1.0.0`）のコマンドライン完全仕様です。初回利用者向けの簡易チェックリストは [はじめに](getting-started.md) および [CLI クイックリファレンス](cli-quick-reference.md) を参照してください。
 
-> **非侵襲保証:** いずれの `pgextwin` コマンドもインストール・アップグレード・アンインストールを行わず、PostgreSQL サーバー・Windows レジストリ・データベースを変更せず、外部設定ファイルや独自の `PGEXTWIN_*` 環境変数も読み込みません。
+> **安全境界:** `list`・`download`・`verify` および既定の `install`（ドライラン）は厳格に非侵襲です。明示的に `--apply`（必要に応じ `--replace`）を指定した `pgextwin install` のみが、停止済み Windows NTFS 上の PostgreSQL 対象ディレクトリ（`lib\`・`share\extension\`・`.pgextwin-install\`）へ検証済み中央ビルド拡張を適用します。いずれのコマンドも Windows サービス・Windows レジストリ・データベース・外部設定ファイルを変更せず、独自の `PGEXTWIN_*` 環境変数も読み込みません。
 
 ## 1. `pgextwin list`
 
@@ -46,17 +46,31 @@ pgextwin verify DIR [--json]
 
 - **アーキテクチャフィルタなし** で出力フォルダ `DIR` 全体を、保存済み受領記録・署名付き `pgextwin.catalog.feed/v1` 証明・元ファイルバイト列に対して検証します。
 
-## 5. ヘルプ・バージョン確認
+## 5. `pgextwin install`
+
+```powershell
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
+```
+
+- ローカルの Windows NTFS 上の PostgreSQL を対象に、`pgextwin/build` 配布の `origin == "central"` ZIP 拡張（`<= 128 MiB`）に対応します。
+- **既定動作はドライラン**であり、PostgreSQL ファイルを変更せずにフィード・アーカイブ・`--proof-dir` の信頼証跡を検証します。
+- `--proof-dir DIR`（必須のローカル絶対パス）には、`INSTALL-AUTHORIZATION.json`、`INSTALL-AUTHORIZATION.sigstore.json`（`cli-install-grant.yml` で検証）、`ARTIFACT-PROVENANCE.sigstore.json`（既存 250 枠は凍結 legacy pin `1405931353`/`central-extension-attested.yml`/`refs/heads/main`、46 枠は `production-evidence-46.json` SHA-256 `b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc` 固定の `observed-production` 例外、今後の更新ビルドは `1512723678` の `build-extension.yml` で検証）およびシーケンス `>= 1` が必要です。
+- `--apply` は PostgreSQL 停止状態でジャーナル付き NTFS 適用（`.pgextwin-install\JOURNAL.json`、最後に `OWNERS.json` コミット、失敗時自動ロールバック）を実行します。`--replace` は `--apply` 必須で、既存 CLI 管理ファイルの置換を許可します。
+- 成功時標準出力: ドライランは `Verified plan only: ... No PostgreSQL file changed.`、`--apply` は `Applied: ... file(s) updated (... total).` を出力します。
+- 主なエラーコード: `install_trust_not_configured`（終了コード `5`）、`install_proofs_required`（終了コード `5`）、`install_route_not_approved`（終了コード `5`）、`install_asset_too_large`（終了コード `5`）、`verification_failed`（終了コード `5`、証跡・稼働中 PG・所有権・シーケンス・中断ジャーナルの各ガードを集約）、`unsupported_install_target`（終了コード `6`）、`local_io_error`（終了コード `6`）。詳細と復旧手順は [インストールガイド](install.md) を参照してください。
+
+## 6. ヘルプ・バージョン確認
 
 ```powershell
 pgextwin COMMAND --help
 pgextwin --version
 ```
 
-## 6. 関連文書
+## 7. 関連文書
 
 - 対訳: [CLI 1.0 Full Reference (EN)](../../en/docs/cli-reference.md)
 - 関連リファレンス: [リファレンス: カタログ・署名付きフィード](reference-catalog-feed.md) | [API リファレンス: JSON 出力・自動化連携](api-json-automation.md)
-- 関連文書: [はじめに](getting-started.md) | [CLI クイックリファレンス](cli-quick-reference.md) | [ダウンロードガイド](download.md) | [検証（Verify）ガイド](verify.md) | [バージョニング方針](../../../docs/VERSIONING_ja.md)
+- 関連文書: [はじめに](getting-started.md) | [CLI クイックリファレンス](cli-quick-reference.md) | [ダウンロードガイド](download.md) | [検証（Verify）ガイド](verify.md) | [インストールガイド](install.md) | [バージョニング方針](../../../docs/VERSIONING_ja.md)
 
 > **サポート・ポリシー注記**: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は `docs/DEPRECATION_ja.md` を参照してください。

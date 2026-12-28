@@ -27,9 +27,9 @@ Technical reference for the `pgextwin` catalog classification axes, output folde
 - Verified catalog feed format identifier: `pgextwin.catalog.feed/v1` (public endpoint URL: `https://pgextwin.github.io/catalog/feed/v1/current.json`).
 - `pgextwin verify DIR` verifies the entire output directory with **no architecture filter**.
 
-## 4. Non-Invasive Contract, Lifecycle & Support Channels
+## 4. Safety Contract, Lifecycle & Support Channels
 
-Under the verified CLI 1.0 contract (`list`, `download`, `verify`, `--version`, `COMMAND --help`), no `pgextwin` operation installs, upgrades, or uninstalls software, modifies PostgreSQL files, Windows Registry, or databases, or defines external config files / custom `PGEXTWIN_*` environment variables.
+Under the install-enabled CLI (`1.0.0`), `list`, `download`, `verify`, and default `install` (dry-run) never modify PostgreSQL files. Only opt-in `pgextwin install --apply [--replace]` deploys verified central ZIP extensions into a stopped Windows NTFS PostgreSQL target after verifying `--proof-dir DIR` proofs against pinned policy metadata (`InstallApprovalWorkflow`: `cli-install-grant.yml`, `InstallBuildWorkflow`: `build-extension.yml`, `InstallSequenceFloor`: `1`). No command modifies Windows services, Windows Registry, databases, or external config files / custom `PGEXTWIN_*` environment variables.
 
 - **Feed & CLI deprecation policy**: Any deprecation of feed fields or CLI options follows the [Deprecation Policy](../../../docs/DEPRECATION.md) with 90-day advance notice (with exceptions for urgent security issues).
 - **Support & security reporting**: Use GitHub Discussions for general catalog or feed questions, and report signed-feed or verification security concerns exclusively through GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort; no personal email address is published).

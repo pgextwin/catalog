@@ -5,11 +5,11 @@
 
 Go from zero to a verified local package folder in four steps using the `pgextwin` CLI and `pgextwin.catalog.feed/v1`.
 
-> **Reminder:** `pgextwin` only downloads and verifies files into your chosen folder. It never modifies PostgreSQL, Windows Registry, or your databases.
+> **Reminder:** `list`, `download`, `verify`, and default `install` (dry-run) never modify PostgreSQL. Only opt-in `pgextwin install --apply` writes verified central extension files into a stopped Windows NTFS PostgreSQL target; no command alters Windows services, the Windows Registry, or your databases.
 
 ## 1. Confirm the CLI Binary
 
-Place the `pgextwin` executable (`1.0.0`, download URL: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`) in a folder on your `PATH` (or run it directly) and confirm it responds:
+Place the install-enabled `pgextwin` executable (`1.0.0`, asset-updated under release `cli-v1.0.0`, download URL: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`, SHA-256: `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe`) in a folder on your `PATH` (or run it directly) and confirm it responds:
 
 ```powershell
 pgextwin --version
@@ -45,9 +45,21 @@ Verify the entire output folder (no architecture filter) before deploying any fi
 pgextwin verify my_ext_pg17
 ```
 
-Add `--json` to `list`, `download`, or `verify` for machine-readable output in scripts or CI pipelines.
+Add `--json` to `list`, `download`, `verify`, or `install` for machine-readable output in scripts or CI pipelines.
 
-## 5. Next Steps & Related Documents
+## 5. Optional: Install a Central Extension (`pgextwin install`)
+
+For eligible central `pgextwin/build` ZIP extensions (covered by `pgextwin/catalog` repo ID `1512723737` `refs/heads/main` signed grants paired with the frozen 250-slot legacy pin `1405931353`, the 46-slot `production-evidence-46.json` `observed-production` exception, or `1512723678` tag provenance on future updates; no rebuild or feed replacement for existing 296 slots), place the three proof files in a local `--proof-dir DIR`, run a dry-run first (baseline: `hypopg` on PostgreSQL `18`), then stop PostgreSQL and pass `--apply`:
+
+```powershell
+pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Files\PostgreSQL\18\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\hypopg-pg18
+# Stop PostgreSQL, then apply:
+pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Files\PostgreSQL\18\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply
+```
+
+Start PostgreSQL, run `CREATE EXTENSION hypopg;`, and confirm `.pgextwin-install\OWNERS.json`. For `--offline`, `--replace`, policy pins, and rollback details, see the [Install Guide](install.md).
+
+## 6. Next Steps & Related Documents
 
 - Bilingual pair: [クイックスタートガイド (JA)](../../ja/docs/quickstart.md)
 - Companion onboarding guides: [Getting Started](getting-started.md) | [CLI Quick Reference](cli-quick-reference.md)

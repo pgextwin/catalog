@@ -38,9 +38,9 @@ When you run `pgextwin download` with `--output DIR`:
 - The **receipt** and **signed feed proof** are written into `DIR` **only when the entire requested selection succeeds**.
 - Running `pgextwin verify DIR` later validates the entire directory with **no architecture filter**.
 
-## 5. Non-Invasive Design Boundary & Related Documents
+## 5. Safety Boundary & Related Documents
 
-`pgextwin` intentionally separates artifact acquisition from server administration. Under the verified CLI 1.0 contract (`list`, `download`, `verify`, `--version`, `COMMAND --help`), no `pgextwin` command installs, upgrades, or uninstalls software or modifies PostgreSQL files, Windows Registry, or databases.
+`pgextwin` intentionally separates artifact acquisition from server administration. Under the install-enabled CLI (`1.0.0`, release `cli-v1.0.0`), `list`, `download`, `verify`, and default `install` (dry-run) never modify PostgreSQL files; only opt-in `pgextwin install --apply [--replace]` deploys verified central ZIP extensions into a stopped Windows NTFS PostgreSQL target using `--proof-dir DIR` proofs, while still never modifying Windows services, the Windows Registry, external config files, or databases.
 
 - Bilingual pair: [基本概念 (JA)](../../ja/docs/concepts.md)
 - Companion conceptual guides: [Architecture Overview](architecture-overview.md) | [Glossary](glossary.md)

@@ -3,7 +3,7 @@
 - 言語: [English](../../en/docs/download.md) | 日本語
 - ドキュメントサイト: `https://pgextwin.github.io/catalog`
 
-> **非侵襲保証:** `pgextwin` は `pgextwin.catalog.feed/v1` に基づきファイルのダウンロードと検証のみを行います。いずれのコマンドもインストール・アップグレード・アンインストールや、PostgreSQL 本体・データベース・Windows レジストリ・外部設定ファイルの変更は行いません。
+> **非侵襲保証（`download`）:** `pgextwin download` は `pgextwin.catalog.feed/v1` に基づきファイルのダウンロードと検証のみを行い、PostgreSQL 本体・データベース・Windows サービス・Windows レジストリ・外部設定ファイルを一切変更しません。明示指定による保護付き Windows NTFS インストール（`pgextwin install --apply`）は [インストールガイド](install.md) を参照してください。
 
 ## 1. 前提条件と CLI バージョン確認
 
@@ -36,10 +36,11 @@ pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|
 特定のパッケージをステージングフォルダへ取得する場合は `pgextwin download NAME` を実行します。
 
 ```powershell
-pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--json]
+pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]
 ```
 
 - PostgreSQL バージョンに紐づく単体パッケージでは、数値の `--pg MAJOR`（例: `--pg 17`）の明示指定が必要です。
+- `--output DIR` と `--cache DIR` は排他指定です。`--cache DIR` には完全修飾パスを指定し、`pgextwin install --offline --cache DIR` 用の検証済みキャッシュを構築します。
 - 自動化スクリプトで構造化結果を受け取る場合は `--json` を併用できます。
 
 ## 4. 一括ダウンロード（`--all`）

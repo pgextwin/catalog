@@ -5,13 +5,13 @@
 ## 1. 全般
 
 ### pgextwin とは何ですか？
-`pgextwin` は、署名済みカタログ（`pgextwin.catalog.feed/v1`）を基盤とする非公式の Windows 版 PostgreSQL 拡張機能カタログ、ビルドパイプライン（`pgextwin/build`）、および非侵襲単体 CLI（`pgextwin list` / `pgextwin download` / `pgextwin verify` / `pgextwin --version` / `pgextwin COMMAND --help`）です。
+`pgextwin` は、署名済みカタログ（`pgextwin.catalog.feed/v1`）を基盤とする非公式の Windows 版 PostgreSQL 拡張機能カタログ、ビルドパイプライン（`pgextwin/build`、repo ID `1512723678`）、および単体 CLI（`1.0.0`: `list` / `download` / `verify` / `install` / `--version` / `COMMAND --help`）です。
 
 ### 対応している PostgreSQL バージョンは？
-Windows 向け PostgreSQL **15 / 16 / 17 / 18 / 19** です（中央ビルドは `x64`。CLI フィルタは `--arch x86|all` および `standalone` ツールにも対応）。拡張機能バイナリはメジャーバージョン固有のため、必ず `--pg MAJOR` を対象サーバーに一致させてください。
+Windows 版 PostgreSQL **15・16・17・18・19** です（中央ビルドは `x64`。CLI のカタログフィルタは `--arch x86|all` および `standalone` ツールにも対応）。拡張機能バイナリは PostgreSQL メジャーバージョンごとに異なるため、必ずサーバーに合わせて `--pg MAJOR` を指定してください。
 
 ### `pgextwin` は PostgreSQL 本体やデータベースを書き換えますか？
-いいえ。設計上、`pgextwin` は `Program Files` への書き込み、Windows レジストリ変更、外部設定ファイルや独自の `PGEXTWIN_*` 環境変数の参照、データベース変更を一切行いません。新規 `--output DIR` への取得と検証のみを行うため、配備タイミングは利用者が完全に制御できます。
+既定動作では書き換えません（`list`・`download`・`verify` および既定の `install` ドライランは PostgreSQL ディレクトリに一切触れません）。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 内の `pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）真正署名 grant と、既存 250 枠の凍結 legacy pin（`1405931353`・`central-extension-attested.yml`・`refs/heads/main`）・46 枠（11 拡張）の `production-evidence-46.json` 固定 `observed-production` 例外・今後の更新ビルドの `pgextwin/build`（`1512723678`・`refs/tags/<releaseTag>`）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド拡張と `.pgextwin-install`（`JOURNAL.json` / `OWNERS.json`）を適用します。いずれのコマンドも Windows サービス変更、Windows レジストリ変更、外部設定ファイルや独自の `PGEXTWIN_*` 環境変数の参照、データベース変更は一切行いません。
 
 ## 2. パッケージと origin 区分
 

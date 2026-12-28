@@ -5,7 +5,7 @@
 
 Common operational scenarios where teams use `pgextwin` (`1.0.0`) and `pgextwin.catalog.feed/v1` to acquire and verify Windows PostgreSQL extension packages.
 
-> **Operational Boundary:** Across all scenarios below, `pgextwin` (`list`, `download`, `verify`, `--version`, `COMMAND --help`) only downloads and verifies files into a local directory. It never installs, upgrades, or uninstalls software or alters PostgreSQL servers, Windows Registry, or databases.
+> **Operational Boundary:** Across all scenarios below, `list`, `download`, `verify`, and default `install` (dry-run) never modify PostgreSQL directories. Only explicit opt-in `pgextwin install --apply [--replace]` deploys verified central ZIP extensions into a stopped Windows NTFS PostgreSQL target using `--proof-dir DIR` proofs (never altering Windows services, Windows Registry, or databases).
 
 ## 1. Offline & Air-Gapped Server Staging
 

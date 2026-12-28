@@ -14,7 +14,7 @@ Repeatable end-to-end recipes combining the verified `pgextwin` CLI 1.0 contract
    ```
 2. Copy the entire `bundle_pg17_x64` directory (including its receipt and signed `pgextwin.catalog.feed/v1` proof) to the offline Windows host.
 3. On the offline host, re-run `pgextwin verify bundle_pg17_x64` to confirm no transfer corruption occurred.
-4. Deploy verified files manually following the [Install Guide](install.md).
+4. Deploy verified files via offline `pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--bundle DIR | --cache DIR) --proof-dir PROOF_DIR --apply` (for eligible central ZIPs with PostgreSQL stopped) or manually following the [Install Guide](install.md).
 
 ## 2. Recipe 2: Pre-Staging Binaries Before a PostgreSQL Major Upgrade (PG 15–19)
 

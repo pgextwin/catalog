@@ -9,8 +9,8 @@
 
 - **カタログ（Catalog）**: `pgextwin list` および `pgextwin download` が参照する構造化パッケージ一覧（`pgextwin.catalog.feed/v1`）。
 - **カテゴリ（Category / `--category`）**: パッケージの用途別分類（`extensions` / `spatial` / `tools` / `drivers`）。
-- **CLI（`pgextwin`）**: `list`、`download`、`verify`、`COMMAND --help`、`--version` を提供するローカル Windows コマンドラインツール。
-- **非侵襲境界（Non-Invasive Boundary）**: いずれの `pgextwin` コマンドもインストール・アップグレード・アンインストールや PostgreSQL ファイル・Windows レジストリ・外部設定ファイル・データベースの変更を行わないという設計保証。
+- **CLI（`pgextwin`）**: `list`、`download`、`verify`、`install`、`COMMAND --help`、`--version` を提供するローカル Windows コマンドラインツール（`1.0.0`）。
+- **非侵襲／保護付き適用境界**: `list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ファイルを一切変更せず、明示指定の `pgextwin install --apply [--replace]` のみが `--proof-dir DIR` 証跡と `.pgextwin-install\OWNERS.json` 台帳を用いて停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP を適用する設計保証（Windows サービス・レジストリ・外部設定ファイル・データベースは変更しません）。
 - **配布元（Origin / `--origin`）**: パッケージの配布経路分類（`central` / `external` / `standalone` / `all`）。
 - **出力フォルダ（Output Folder / `--output DIR`）**: 既存の親ディレクトリ配下に作成する新規フォルダ。半角英数字・ハイフン（`-`）・アンダースコア（`_`）のみ使用可能で、Windows 予約デバイス名（`CON`/`PRN`/`AUX`/`NUL`/`COM1`〜`COM9`/`LPT1`〜`LPT9`）は不可。
 - **PostgreSQL メジャーバージョン（`--pg MAJOR`）**: 対応する PostgreSQL メジャー系統（`15`〜`19`）。単体の PostgreSQL 紐づきパッケージ取得時は数値指定が必須。

@@ -22,7 +22,7 @@
 - file_textarray_fdw (file_textarray_fdw) — PG15～19向けソースのMETA.jsonにはPostgreSQL Licenseとありますが、対象版のライセンス本文が確認できず、上流の回答を待っています。Windows配布物も未検証です。（最終確認日: 2026-12-21） <https://github.com/adunstan/file_text_array_fdw>
 - PL/.NET (pldotnet) — 公開RCの上流配布はLinux向けで、Windowsパッケージは未提供と明記されています。（最終確認日: 2026-12-21） <https://github.com/Brick-Abode/pldotnet>
 - TimescaleDB Toolkit (timescaledb_toolkit) — ToolkitのTimescale Licenseは未改変の単体配布と派生物を区別します。想定する独自Windowsビルド・変更・梱包に適用できる条件は確認できていません。（最終確認日: 2026-12-21） <https://github.com/timescale/timescaledb-toolkit>
-- plpgsql_sec (plpgsql_sec) — CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイトの適用条件とCommunity PostgreSQL互換性を確認できていません。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/>
+- plpgsql_sec (plpgsql_sec) — CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイナリの適用条件とCommunity PostgreSQL互換性を確認できていません。（最終確認日: 2026-12-21） <https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/>
 - pg_statsinfo（NTT） (pg_statsinfo) — 上流18.0の要件はPG18とRHEL/Rocky Linuxです。Windows向け常駐プロセスとOS統計取得は未検証です。（最終確認日: 2026-12-21） <https://github.com/ossc-db/pg_statsinfo>
 - DocumentDB (documentdb) — ベンダー現行パッケージはLinux PG17/18向けで、Windowsでの評価手段はDockerです。標準Windows PostgreSQLに追加する独立DLLの依存とABIは未実証です。（最終確認日: 2026-12-21） <https://github.com/documentdb/documentdb>
 - Citus（Microsoft） (citus) — 公式のCitus 15配布手順はPG19のLinuxパッケージまたはDockerであり、標準Windowsの分散構成は実証できていません。（最終確認日: 2026-12-21） <https://github.com/citusdata/citus>
@@ -40,7 +40,7 @@
 - pg_permissions (pg_permissions) — CYBERTEC 公式 Windows バイナリ（1.4.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。 <https://repository.cybertec.at/windows/public/>
 - pg_squeeze (pg_squeeze) — CYBERTEC 公式 Windows バイナリ（1.9.1、PG 15–18）が pgextwin 自前ビルド（PG 15–19）より旧版のため、公式版が追いつくまで自前ビルドを提供しています。 <https://repository.cybertec.at/windows/public/>
 
-## 中央ビルド候補
+## 中央ビルド収録拡張
 
 - anon · PG 15, 16, 17, 18, 19
 - credcheck · PG 15, 16, 17, 18, 19
