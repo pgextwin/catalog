@@ -333,7 +333,8 @@ internal static class InstallTrust
         }
         catch (Exception e) when (e is VerificationException or FormatException or JsonException or ArgumentException)
         {
-            throw new InvalidDataException("The Sigstore proof cannot verify against the pinned identity.", e);
+            throw new InvalidDataException(
+                "The Sigstore proof for " + name + " cannot verify against the pinned identity: " + e.Message, e);
         }
     }
 }
