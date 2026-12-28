@@ -12,7 +12,7 @@
 - **透明な来歴と検証**: `central` 中央ビルド・`external` 外部配布物・`standalone` ツールを明確に区別し、完了レシート・署名済みフィード証跡・第三者ライセンス通知を備えています。
 - **非侵襲ステージング**: PostgreSQL 本体・Windows サービス・Windows レジストリ・外部設定ファイル・独自の `PGEXTWIN_*` 環境変数を変更せず、指定した新規 `--output DIR` にのみ出力します。
 - **非収録リストの別掲**: 審査の結果、収録対象外とした29件については事実に基づく確認状況と公式リンクを別枠で公開しています。
-- **CLI リリース情報**: リリース `cli-v1.0.0`（`https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`、SHA-256 `{{CLI_SHA256}}`）。
+- **CLI リリース情報**: リリース `cli-v1.0.0`（`https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`、SHA-256 `c83dbc86efda9b4ec965127f636fbdaff1ee578eec33d05376ac1736d17f8233`）。
 
 ## 3. セクション接続ルール
 
