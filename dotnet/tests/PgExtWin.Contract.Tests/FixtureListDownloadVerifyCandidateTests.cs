@@ -210,10 +210,10 @@ internal static class FixtureListDownloadVerifyCandidateTests
     }
 
     private static async Task<string> StageFixtureAsync(string parent, string name, V1Catalog catalog,
-        V1Item[] rows, FixtureTransport handler, string? requested, Action<bool,string> check)
+        V1Item[] rows, FixtureTransport handler, string? requested, Action<bool,string> check, long fixtureBuildId = FixtureBuildId)
     {
         using var transaction = new AtomicOriginalBatchDirectory(parent, name);
-        using var downloader = new PinnedBrowserDownloader(FixtureBuildId, handler);
+        using var downloader = new PinnedBrowserDownloader(fixtureBuildId, handler);
         var stage = transaction.StageDirectory;
         foreach (var row in rows)
         {
@@ -290,8 +290,9 @@ internal static class FixtureListDownloadVerifyCandidateTests
         var commit = new string('b',40);
         var catalog = new V1Catalog(commit,"catalog-feed-"+commit,Digest(marker),[15,16,17,18,19],[item],marker);
         V1Feed.CheckCanonicalMappings(catalog.Items);
-        var listed=V1Program.Choose(V1Program.Parse(["list","--pg","15","--origin","central"]),catalog);
-        var selected=V1Program.Choose(V1Program.Parse(["download",item.Name,"--pg","15"]),catalog);
+        var pg=target.Major.ToString(CultureInfo.InvariantCulture);
+        var listed=V1Program.Choose(V1Program.Parse(["list","--pg",pg,"--origin","central"]),catalog);
+        var selected=V1Program.Choose(V1Program.Parse(["download",item.Name,"--pg",pg]),catalog);
         check(listed.SequenceEqual([item]) && selected.SequenceEqual(listed),
             "connected native fixture synthetic inventory list and download select identical release asset");
         bool markerDenied=false;
@@ -304,7 +305,7 @@ internal static class FixtureListDownloadVerifyCandidateTests
         {
             var transport=new FixtureTransport(new Dictionary<string,byte[]>(StringComparer.Ordinal)
                 { [item.DownloadUrl]=fixtureZip });
-            var bundle=await StageFixtureAsync(parent,"original",catalog,selected,transport,item.Name,check);
+            var bundle=await StageFixtureAsync(parent,"original",catalog,selected,transport,item.Name,check,item.RepositoryId ?? FixtureBuildId);
             check(transport.Requests.SequenceEqual([item.DownloadUrl]),
                 "connected native fixture uses exactly one local closed download transport response");
             var verified=CheckSavedFixtureComponents(bundle,catalog,check);

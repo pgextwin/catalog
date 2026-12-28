@@ -57,14 +57,15 @@
     "dotnet/src/PgExtWin.Releases/PinnedBrowserDownloader.cs": "d11269fd8ed285490d7ee44e36da7a48fd615204e1b777bd73a4df72863a5b64",
     "dotnet/src/PgExtWin.Releases/ReleasePins.cs": "af1fb9a5d38ce190095669335080a66c3849fefa07190f78ec2660d5ee1aeec7",
     "dotnet/tests/PgExtWin.Contract.Tests/CliV1ContractTests.cs": "4408e65378bd2184d9f259b59dde79d06090a90cd30663e1aef8df4c699b4185",
-    "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "5749853b5248d4dd61d3cf3ebef48102331d1071fae305680e580f5fb005fe04",
+    "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "71be5615a535dde77a1e6f967f94020d36727810a229196fe7c5441e487a3569",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "0af312229d2f441d42d09db130fe27b289ebf2c8cf263925e6b2427c7d641778",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallTransactionCandidate.cs": "1641958cc044b67f2dd7cb87a649e69bde33d0e4d68076ce31b7da77634c9b02",
     "dotnet/tests/PgExtWin.Contract.Tests/MsiAndArchitectureTests.cs": "73f191ec46b74782494bd00fbcdae4b69bb29d08ebbb5a66d631b3f0f36694d4",
     "dotnet/tests/PgExtWin.Contract.Tests/PgExtWin.Contract.Tests.csproj": "21ef780ac515bde575fdeefd5360ff7f97852a5582f59b93a00688b4be5af758",
-    "dotnet/tests/PgExtWin.Contract.Tests/Program.cs": "fd209f7370b65e57f54cde45ea5386d40eaa7ae9c1e01ad82eb09dbac7e6424f",
+    "dotnet/tests/PgExtWin.Contract.Tests/Program.cs": "c823d0e487774ec28c71c40193b08a69dbbbcd78f4290444137db25609f0407b",
     "dotnet/tests/PgExtWin.Contract.Tests/WindowsApplyJournalFixture.cs": "07d7d9115beb769c3c7996f3c48e62e12646adf5e68a3d06251aa34a42bd6e1e",
-    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "1b62e805f3a320411f719496f642070d82b31bd254e10028bb205ef68ee9a610"
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "1b62e805f3a320411f719496f642070d82b31bd254e10028bb205ef68ee9a610",
+    "dotnet/tests/PgExtWin.Contract.Tests/FullRosterNativeBridgeTests.cs": "32651a40b6b2ffdb7800ad3fb0686f7df12992ff029a0a1f9cff3bdd5e953861"
   },
   "privateCleanRecordedOverrides": {
     "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "b1b5937bebb69e2b6e6941cac2a3cebec2aa840139254893b3e6dadf3c1a3695",

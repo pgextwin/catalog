@@ -25,6 +25,24 @@ if (args is ["--original-msi", var original, var size, var digest])
 }
 
 #if PGEXTWIN_INSTALL_PLAN
+if (args is ["--full-roster-native-fixture", var fixtureInput])
+{
+    int bridgeChecks=0;
+    try
+    {
+        await FullRosterNativeBridgeTests.RunAsync(fixtureInput,(ok,_)=>{
+            if(!ok) throw new InvalidDataException("Native bridge fixture check failed");
+            bridgeChecks++;
+        });
+        Console.WriteLine($"PGEXTWIN_FULL_ROSTER_NATIVE_PASS:{bridgeChecks}");
+    }
+    catch(Exception)
+    {
+        Console.Error.WriteLine("PGEXTWIN_FULL_ROSTER_NATIVE_FAIL");
+        Environment.ExitCode=1;
+    }
+    return;
+}
 if (args is ["--journal-readonly-preflight-fixture"])
 {
     int preflightChecks = 0;
