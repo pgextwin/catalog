@@ -99,7 +99,10 @@ internal static partial class V1Program
         catch (Exception e) when (e is InvalidDataException or JsonException or FormatException or
                                      KeyNotFoundException or InvalidOperationException or OverflowException)
         {
-            return Fail(json, verb, 5, "verification_failed", "The Catalog, receipt or asset failed verification.");
+            return Fail(json, verb, 5, "verification_failed",
+                Environment.GetEnvironmentVariable("PGEXTWIN_DEBUG") == "1"
+                    ? "Verification failed: " + e.Message
+                    : "The Catalog, receipt or asset failed verification.");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
