@@ -34,10 +34,9 @@ internal static class InstallTrust
     private const long LegacyBuildRepositoryId = 1405931353;
     private const string LegacyBuildWorkflow = "central-extension-attested.yml";
     // The legacy attestation was minted by a reusable workflow: the SAN is
-    // central-extension-attested.yml@<commit> and the BuildSignerUri extension
-    // is central-signed-main.yml@refs/heads/main. Both are frozen here.
-    private const string LegacySignerUri =
-        "https://github.com/pgextwin/build/.github/workflows/central-signed-main.yml@refs/heads/main";
+    // central-extension-attested.yml@<commit>. That exact workflow path in
+    // the frozen legacy repository, plus repository ID/ref/URI below, is the
+    // pinned identity.
     // Frozen observed-production evidence for the 46 slots without individual
     // attestation (owner decision 2026-12-28).
     private const string ObservedEvidenceSha256 =
@@ -313,8 +312,7 @@ internal static class InstallTrust
                             SourceRepositoryUri = "https://github.com/" + repo,
                             SourceRepositoryRef = reference,
                             SourceRepositoryIdentifier = repoId.ToString(CultureInfo.InvariantCulture),
-                            RunnerEnvironment = "github-hosted",
-                            BuildSignerUri = legacyReusableWorkflow ? LegacySignerUri : null
+                            RunnerEnvironment = "github-hosted"
                         }
                     }
                 }, token);
