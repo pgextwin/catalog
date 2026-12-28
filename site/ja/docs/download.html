@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ダウンロードガイド — pgextwin — pgextwin</title>
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/download.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/download.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/download.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/download.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="ダウンロードガイド — pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/download.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../ja/">pgextwin</a>
+<nav><a href="../../ja/">カタログ</a><a href="../../ja/cli.html">CLI</a><a href="../../ja/docs/index.html">ドキュメントハブ</a><a href="../../ja/not-included.html">非収録項目</a></nav>
+<span class="spacer"></span><nav><a href="../../en/">English</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>ダウンロードガイド — pgextwin</h1>
+<ul>
+<li>言語: <a href="../../en/docs/download.html">English</a> | 日本語</li>
+<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<blockquote><strong>非侵襲保証（<code>download</code>）:</strong> <code>pgextwin download</code> は <code>pgextwin.catalog.feed/v1</code> に基づきファイルのダウンロードと検証のみを行い、PostgreSQL 本体・データベース・Windows サービス・Windows レジストリ・外部設定ファイルを一切変更しません。明示指定による保護付き Windows NTFS インストール（<code>pgextwin install --apply</code>）は <a href="install.html">インストールガイド</a> を参照してください。</blockquote>
+<h2>1. 前提条件と CLI バージョン確認</h2>
+<ul>
+<li><code>pgextwin</code> CLI バイナリ（リリース版: <code>1.0.0</code>、配布 URL: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code>）</li>
+<li>CLI のバージョン確認およびヘルプ表示:</li>
+</ul>
+<pre>pgextwin --version
+pgextwin download --help</pre>
+<h2>2. 配布パッケージの一覧確認（<code>pgextwin list</code>）</h2>
+<p>ダウンロード前に、対象パッケージ・対応 PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>）・アーキテクチャ（<code>x64</code> / <code>x86</code>）・配布元（origin）・カテゴリを確認します。</p>
+<pre>pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]</pre>
+<ul>
+<li><code>--origin ORIGIN</code>: <code>central</code> / <code>external</code> / <code>standalone</code> / <code>all</code></li>
+<li><code>--category CATEGORY</code>: <code>extensions</code> / <code>spatial</code> / <code>tools</code> / <code>drivers</code></li>
+<li><code>--pg MAJOR|all</code>: 対応する PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>）または <code>all</code></li>
+<li><code>--arch x64|x86|all</code>: 対象アーキテクチャ</li>
+<li><code>--json</code>: スクリプトや CI 向けの JSON 形式出力</li>
+</ul>
+<p><code>standalone</code> ツールは、数値の <code>--pg MAJOR</code> を指定しない場合のみ一覧・対象に含まれます。</p>
+<h2>3. 単体パッケージのダウンロード</h2>
+<p>特定のパッケージをステージングフォルダへ取得する場合は <code>pgextwin download NAME</code> を実行します。</p>
+<pre>pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]</pre>
+<ul>
+<li>PostgreSQL バージョンに紐づく単体パッケージでは、数値の <code>--pg MAJOR</code>（例: <code>--pg 17</code>）の明示指定が必要です。</li>
+<li><code>--output DIR</code> と <code>--cache DIR</code> は排他指定です。<code>--cache DIR</code> には完全修飾パスを指定し、<code>pgextwin install --offline --cache DIR</code> 用の検証済みキャッシュを構築します。</li>
+<li>自動化スクリプトで構造化結果を受け取る場合は <code>--json</code> を併用できます。</li>
+</ul>
+<h2>4. 一括ダウンロード（<code>--all</code>）</h2>
+<p>条件に一致するパッケージをまとめて取得する場合は <code>--all</code> を使用します。</p>
+<pre>pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]</pre>
+<ul>
+<li><code>--all</code> による一括ダウンロードでは、<code>--origin</code> と <code>--arch</code>（<code>x64</code> / <code>x86</code> / <code>all</code>）の明示指定が必須です。</li>
+</ul>
+<h2>5. 出力先フォルダ（<code>--output DIR</code>）規則と整合性</h2>
+<p><code>--output DIR</code> を指定する際は、以下の条件を満たす必要があります。</p>
+<ul>
+<li>既存の親ディレクトリ配下に作成する <strong>新規フォルダ名</strong> であること。</li>
+<li>使用できる文字は半角英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）のみ。</li>
+<li>Windows の予約デバイス名（<code>CON</code>、<code>PRN</code>、<code>AUX</code>、<code>NUL</code>、<code>COM1</code>〜<code>COM9</code>、<code>LPT1</code>〜<code>LPT9</code>）は使用不可。</li>
+</ul>
+<p>各ダウンロードでは元のバイト列を転送・再検証します。受領記録（receipt）および署名付き <code>pgextwin.catalog.feed/v1</code> 証明は、<strong>指定した全対象の取得が成功した場合にのみ</strong> <code>DIR</code> 内に保存されます。</p>
+<h2>6. 次の手順および関連文書</h2>
+<ul>
+<li>対訳: <a href="../../en/docs/download.html">Download Guide (EN)</a></li>
+<li>関連ワークフローガイド: <a href="verify.html">検証（Verify）ガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a></li>
+<li>関連文書: <a href="install.html">インストールガイド</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">トラブルシューティング</a> | <a href="terms.html">利用規約</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a></li>
+</ul>
+<blockquote><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</blockquote></article>
+</div></main>
+<footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
+<p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

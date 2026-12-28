@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI Examples — pgextwin — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/examples.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/examples.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/examples.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/examples.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="CLI Examples — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/examples.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>CLI Examples — pgextwin</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/examples.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<p>Practical command examples aligned with the verified <code>pgextwin</code> CLI 1.0 contract (<code>pgextwin.catalog.feed/v1</code>, <code>1.0.0</code>). Replace <code>NAME</code> with an actual package name returned by <code>pgextwin list</code> (inspect options anytime with <code>pgextwin --version</code> and <code>pgextwin COMMAND --help</code>).</p>
+<h2>1. Filter Packages by Category, Major Version, and Architecture</h2>
+<pre>pgextwin list --category spatial --pg 17 --arch x64</pre>
+<h2>2. Export Catalog Metadata as JSON</h2>
+<pre>pgextwin list --origin central --pg 17 --arch x64 --json</pre>
+<h2>3. Download a Single PostgreSQL-Bound Package</h2>
+<p>A single PostgreSQL-bound package requires a numeric <code>--pg MAJOR</code> (<code>15</code>–<code>19</code>) and a brand-new ASCII <code>--output DIR</code> folder name inside an existing parent directory:</p>
+<pre>pgextwin download NAME --pg 17 --arch x64 --output ext_pg17_x64</pre>
+<h2>4. Bulk Download Central Extensions for PG 17 x64</h2>
+<p>Bulk <code>--all</code> downloads require explicit <code>--origin</code> and <code>--arch</code> options:</p>
+<pre>pgextwin download --all --origin central --pg 17 --arch x64 --category extensions --output bulk_pg17_x64</pre>
+<h2>5. List and Download Standalone Tools</h2>
+<p><code>standalone</code> tools are included only when no numeric <code>--pg MAJOR</code> filter is specified:</p>
+<pre>pgextwin list --origin standalone --arch x64
+pgextwin download --all --origin standalone --pg all --arch x64 --output tools_x64</pre>
+<h2>6. Verify a Downloaded Folder (Human-Readable &amp; JSON)</h2>
+<p><code>pgextwin verify DIR</code> checks the entire directory with no architecture filter:</p>
+<pre>pgextwin verify bulk_pg17_x64
+pgextwin verify bulk_pg17_x64 --json</pre>
+<h2>7. Related Documents</h2>
+<ul>
+<li>Bilingual pair: <a href="../../ja/docs/examples.html">CLI コマンド例 (JA)</a></li>
+<li>Companion practical guides: <a href="use-cases.html">Use Cases</a> | <a href="recipes.html">Operational Recipes</a></li>
+<li>Related documentation: <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="cli-quick-reference.html">CLI Quick Reference</a> | <a href="quickstart.html">Quickstart Guide</a></li>
+</ul>
+<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

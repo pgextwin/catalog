@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started with pgextwin — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/getting-started.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/getting-started.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/getting-started.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/getting-started.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Getting Started with pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/getting-started.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Getting Started with pgextwin</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/getting-started.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<p><code>pgextwin</code> helps Windows PostgreSQL administrators discover, download, and verify extension binaries and related tools from a signed catalog feed (<code>pgextwin.catalog.feed/v1</code>).</p>
+<blockquote><strong>Scope &amp; Safety Boundary:</strong> Under the verified CLI 1.0 contract (<code>list</code>, <code>download</code>, <code>verify</code>, <code>install</code>, <code>--version</code>, <code>COMMAND --help</code>), <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL files. Only opt-in <code>pgextwin install --apply [--replace]</code> deploys verified central <code>pgextwin/build</code> ZIP extensions into a stopped Windows NTFS PostgreSQL target using signed <code>--proof-dir</code> proofs; no command modifies Windows services, configuration files, Windows Registry, or databases.</blockquote>
+<h2>1. What You Need Before Starting</h2>
+<ul>
+<li><strong>Operating System</strong>: Windows (matching your PostgreSQL architecture: <code>x64</code> or <code>x86</code>)</li>
+<li><strong>PostgreSQL Major Version</strong>: Supported majors <code>15</code> through <code>19</code> (for PostgreSQL-bound packages)</li>
+<li><strong><code>pgextwin</code> CLI binary</strong>: Release <code>1.0.0</code> (download URL: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code>)</li>
+</ul>
+<h2>2. How pgextwin Organizes Packages</h2>
+<p>When browsing <code>pgextwin.catalog.feed/v1</code> with <code>pgextwin list</code>, packages are grouped by:</p>
+<ul>
+<li><strong>Origin (<code>--origin</code>)</strong>: <code>central</code>, <code>external</code>, <code>standalone</code>, or <code>all</code></li>
+<li><strong>Category (<code>--category</code>)</strong>: <code>extensions</code>, <code>spatial</code>, <code>tools</code>, or <code>drivers</code></li>
+<li><strong>PostgreSQL Major (<code>--pg</code>)</strong>: Numeric major (<code>15</code>–<code>19</code>) or <code>all</code> (<code>standalone</code> tools appear only when no numeric <code>--pg MAJOR</code> filter is selected)</li>
+<li><strong>Architecture (<code>--arch</code>)</strong>: <code>x64</code>, <code>x86</code>, or <code>all</code></li>
+</ul>
+<h2>3. Recommended Workflow</h2>
+<ul>
+<li><strong>Follow the <a href="quickstart.html">Quickstart Guide</a></strong> to run your first <code>list</code> → <code>download</code> → <code>verify</code> sequence.</li>
+<li><strong>Keep the <a href="cli-quick-reference.html">CLI Quick Reference</a></strong> handy for command syntax, <code>--output DIR</code> rules, and the first-run checklist.</li>
+<li><strong>Use the <a href="download.html">Download Guide</a> and <a href="verify.html">Verify Guide</a></strong> for single-package and bulk (<code>--all</code>) options, receipt verification, and failure recovery.</li>
+<li><strong>Install via <code>pgextwin install</code> (dry-run then <code>--apply</code> for central ZIPs) or deploy manually</strong> using the <a href="install.html">Install Guide</a>, and consult the <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> when updating or removing extensions later.</li>
+</ul>
+<h2>4. Related Documents</h2>
+<ul>
+<li>Bilingual pair: <a href="../../ja/docs/getting-started.html">はじめに (JA)</a></li>
+<li>Companion onboarding guides: <a href="quickstart.html">Quickstart Guide</a> | <a href="cli-quick-reference.html">CLI Quick Reference</a></li>
+<li>Related documentation: <a href="https://github.com/pgextwin/catalog/blob/main/README.md">README</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

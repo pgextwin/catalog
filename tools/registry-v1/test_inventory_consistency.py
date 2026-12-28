@@ -16,8 +16,10 @@ PINS = "tools/cli-fixture/source-pins.json"
 SURFACES = {
     "README.md": ("## Central extensions", "## Non-included"),
     "README_ja.md": ("## 中央ビルド収録拡張", "## 非収録"),
-    "site/en/index.html": ("## Central extensions", "## Non-included"),
-    "site/ja/index.html": ("## 中央ビルド収録拡張", "## 非収録"),
+    "site/en/index.html": ("central", None),
+    "site/ja/index.html": ("central", None),
+    "site/en/not-included.html": (None, "non-included"),
+    "site/ja/not-included.html": (None, "non-included"),
 }
 CENTRAL = re.compile(r"^- ([A-Za-z0-9_]+) · PG ([0-9]+(?:, [0-9]+)*)$")
 NON_INCLUDED = re.compile(r"^- .+ \(([A-Za-z0-9_]+)\) — .+$")
@@ -91,7 +93,20 @@ def section(text, heading, is_html):
 def verify_surface(text, path, inventory):
     names,slots,notice,excluded=inventory
     central_heading, non_heading=SURFACES[path]
-    central=section(text,central_heading,path.endswith(".html"))
+    if path.endswith(".html"):
+        # Generated website: central rows carry data-name/data-origin/data-pg on
+        # the top page; non-included rows carry data-id on their own page.
+        if central_heading:
+            rows=re.findall(r'data-name="([A-Za-z0-9_]+)" data-origin="central" data-pg="([0-9 ]*)"',text)
+            exact([r[0] for r in rows],names,63,path+" central names")
+            actual_slots=[slot(n,int(m)) for n,ms in rows for m in ms.split()]
+            exact(actual_slots,slots,296,path+" central slots")
+            require(notice.issubset(actual_slots),path+" NOTICE slot missing")
+        if non_heading:
+            ids=re.findall(r'data-id="([A-Za-z0-9_]+)"',text)
+            exact(ids,excluded,29,path+" non-included IDs")
+        return
+    central=section(text,central_heading,False)
     actual_names=[]; actual_slots=[]
     for row in central:
         match=CENTRAL.fullmatch(row)
@@ -103,7 +118,7 @@ def verify_surface(text, path, inventory):
     exact(actual_slots,slots,296,path+" central slots")
     require(notice.issubset(actual_slots),path+" NOTICE slot missing")
     actual_excluded=[]
-    for row in section(text,non_heading,path.endswith(".html")):
+    for row in section(text,non_heading,False):
         match=NON_INCLUDED.fullmatch(row)
         require(match is not None,f"{path}: malformed non-included row")
         actual_excluded.append(match.group(1))
@@ -210,7 +225,7 @@ def main():
     expect_failure(lambda:mutate_registry(lambda r:r["packages"][0]["routes"][0]["release"]["assets"].append(
         r["packages"][0]["routes"][0]["release"]["assets"][0])),"registry projection duplicate asset")
     print(json.dumps({"status":"pass","centralExtensions":63,"centralSlots":296,"noticeSlots":83,
-          "nonIncluded":29,"actualCandidateSurfaces":4,"negativeTests":negatives,"registryProjectionUnitTests":5,
+          "nonIncluded":29,"actualCandidateSurfaces":6,"negativeTests":negatives,"registryProjectionUnitTests":5,
           "registryChecked":registry_checked,"registryStatus":"checked" if registry_checked else "not-supplied",
           "productionAuthorization":False},sort_keys=True))
 

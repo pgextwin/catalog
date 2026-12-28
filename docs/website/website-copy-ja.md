@@ -16,7 +16,7 @@
 
 ## 3. セクション接続ルール
 
-本紹介コピーを `site/ja/index.html` へ組み込む際は、導入ブロックの直下にある検証済み「非収録」（29件）本文を改変せずにそのまま維持してください。
+本紹介コピーは `tools/site/build_site.py` が `registry/current.json` と `site/data/*.json` から生成して `site/ja/index.html` へ組み込みます。検証済み「非収録」（29件）は本文を改変せず専用ページ（`site/ja/not-included.html`）に掲載します。再生成は `python3 tools/site/build_site.py`、CIで再生成差分を検出します。
 
 ## 4. 関連ドキュメント
 

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pgextwin CLI 1.0.0</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/cli.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/cli.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/cli.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/cli.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="pgextwin CLI 1.0.0"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/cli.html">
+<link rel="stylesheet" href="../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../en/">pgextwin</a>
+<nav><a href="../en/">Catalog</a><a href="../en/cli.html">CLI</a><a href="../en/docs/index.html">Documentation Hub</a><a href="../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<section><h2>pgextwin CLI 1.0.0</h2><p>pgextwin is a single Windows CLI to discover, download, verify, and install PostgreSQL extensions for Windows x64 on PostgreSQL 15–19. It uses a signed central catalog of 63 extensions across 296 extension × PG-major slots, complete with provenance and license notices.</p>
+<p><a class="btn" href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">Download pgextwin.exe (CLI 1.0.0)</a></p>
+<p>SHA-256: <code class="sha">a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code></p>
+<h3>Quickstart</h3><ol><li>Download pgextwin.exe and verify its SHA-256 (below).</li><li>Discover available extensions with list.</li><li>Fetch and verify packages with download and verify.</li><li>Preview with install (dry-run by default), then write with install --apply.</li></ol>
+<pre>pgextwin --version
+pgextwin list --origin central --pg 17 --arch x64
+pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
+pgextwin verify vector_pg17
+pgextwin install vector_pg17
+pgextwin install vector_pg17 --apply</pre>
+<p><a href="docs/quickstart.html">Quickstart</a> · <a href="docs/install.html">install</a> · <a href="docs/cli-reference.html">CLI reference</a> · <a href="docs/index.html">Documentation Hub</a></p></section>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../assets/filter.js"></script>
+</body>
+</html>

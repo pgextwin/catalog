@@ -28,6 +28,7 @@ jobs:
           python3 tools/registry-v1/test_materialize_current_registry.py
           python3 tools/registry-v1/test_build_registry_candidate.py
           python3 tools/registry-v1/test_optional_parity_candidate.py
+          python3 tools/site/build_site.py --check
 
       - name: Validate public site data
         run: |
