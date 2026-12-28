@@ -14,8 +14,9 @@ DATA = "tools/registry-v1/inventory-review-baseline.json"
 TEST = "tools/registry-v1/test_inventory_consistency.py"
 PINS = "tools/cli-fixture/source-pins.json"
 SURFACES = {
-    "README.md": ("## Central extensions", "## Non-included"),
-    "README_ja.md": ("## 中央ビルド収録拡張", "## 非収録"),
+    # README files link to the generated website instead of duplicating the
+    # inventory lists; the website surfaces below are generated from the
+    # catalog source of truth and remain the checked inventory surfaces.
     "site/en/index.html": ("central", None),
     "site/ja/index.html": ("central", None),
     "site/en/not-included.html": (None, "non-included"),
@@ -167,16 +168,17 @@ def expect_failure(f,label):
         return
     raise InventoryError("negative case unexpectedly accepted: "+label)
 
-def negative_tests(doc, actual_en, inventory):
-    # Mutations operate only on copies and exact existing candidate text, never files.
-    central=section(actual_en,SURFACES["README.md"][0],False)
-    excludes=section(actual_en,SURFACES["README.md"][1],False)
+def negative_tests(doc, actual_en, actual_non, inventory):
+    # Mutations operate only on copies of generated website text, never files.
+    names=re.findall(r'data-name="([A-Za-z0-9_]+)" data-origin="central"',actual_en)
+    ids=re.findall(r'data-id="([A-Za-z0-9_]+)"',actual_non)
+    require(len(names)==63 and len(ids)==29,"negative test surface row counts")
     cases=[
-        (lambda:verify_surface(actual_en.replace(central[0],central[1],1),"README.md",inventory),"duplicate central row"),
-        (lambda:verify_surface(actual_en.replace(central[0],"",1),"README.md",inventory),"missing central row"),
-        (lambda:verify_surface(actual_en.replace(central[0],central[0].replace(CENTRAL.fullmatch(central[0]).group(1),"not_a_real_candidate",1),1),"README.md",inventory),"same-count substitution"),
-        (lambda:verify_surface(actual_en.replace(excludes[0],excludes[1],1),"README.md",inventory),"duplicate non-included ID"),
-        (lambda:verify_surface(actual_en.replace(excludes[0],"",1),"README.md",inventory),"missing non-included ID"),
+        (lambda:verify_surface(actual_en.replace(f'data-name="{names[0]}"',f'data-name="{names[1]}"',1),"site/en/index.html",inventory),"duplicate central row"),
+        (lambda:verify_surface(actual_en.replace(f'data-name="{names[0]}" data-origin="central"','data-name="removed" data-origin="other"',1),"site/en/index.html",inventory),"missing central row"),
+        (lambda:verify_surface(actual_en.replace(f'data-name="{names[0]}"','data-name="not_a_real_candidate"',1),"site/en/index.html",inventory),"same-count substitution"),
+        (lambda:verify_surface(actual_non.replace(f'data-id="{ids[0]}"',f'data-id="{ids[1]}"',1),"site/en/not-included.html",inventory),"duplicate non-included ID"),
+        (lambda:verify_surface(actual_non.replace(f'data-id="{ids[0]}"','data-id="removed"',1),"site/en/not-included.html",inventory),"missing non-included ID"),
     ]
     def altered(key, mutation):
         q=copy.deepcopy(doc);mutation(q[key]);verify_baseline(q)
@@ -208,7 +210,7 @@ def main():
         require(registry_checked,"explicit registry input absent")
     if registry_checked:
         verify_registry(strict_json(registry),inventory)
-    negatives=negative_tests(baseline,(root/"README.md").read_text(encoding="utf-8"),inventory)
+    negatives=negative_tests(baseline,(root/"site/en/index.html").read_text(encoding="utf-8"),(root/"site/en/not-included.html").read_text(encoding="utf-8"),inventory)
     # Unit-only structural projection, not a registry candidate and no asset IDs,
     # hashes, approvals or genuine feed. It exercises the optional registry reader.
     projection={"schemaVersion":"pgextwin.registry/v1",
@@ -225,7 +227,7 @@ def main():
     expect_failure(lambda:mutate_registry(lambda r:r["packages"][0]["routes"][0]["release"]["assets"].append(
         r["packages"][0]["routes"][0]["release"]["assets"][0])),"registry projection duplicate asset")
     print(json.dumps({"status":"pass","centralExtensions":63,"centralSlots":296,"noticeSlots":83,
-          "nonIncluded":29,"actualCandidateSurfaces":6,"negativeTests":negatives,"registryProjectionUnitTests":5,
+          "nonIncluded":29,"actualCandidateSurfaces":len(SURFACES),"negativeTests":negatives,"registryProjectionUnitTests":5,
           "registryChecked":registry_checked,"registryStatus":"checked" if registry_checked else "not-supplied",
           "productionAuthorization":False},sort_keys=True))
 
