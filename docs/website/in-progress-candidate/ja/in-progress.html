@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>対応中の拡張機能一覧（候補） — pgextwin</title>
+<meta name="description" content="審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧ページ候補です。">
+<link rel="stylesheet" href="../../../../site/assets/styles.css">
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../../../site/ja/">pgextwin</a>
+<nav><a href="../../../../site/ja/">カタログ</a><a href="../../../../site/ja/cli.html">CLI</a><a href="../../../../site/ja/docs/index.html">ドキュメントハブ</a><a href="../../../../site/ja/not-included.html">非収録項目</a></nav>
+<span class="spacer"></span><nav><a href="../en/in-progress.html">English</a></nav>
+</div></div></header>
+<main><div class="shell">
+<section><h1>対応中の拡張機能 (0 / 10)</h1><p>審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧ページ候補です。</p>
+<div class="card"><h2>公開前に「対応中 10 件」の分類正本マッピングが必要です</h2><p>非収録30件に対する承認済み4分類マッピング（対応中10件・対応予定7件・条件により収録不可5件・対象外8件のうち、対応中10件を特定する正本対応表）が pgextwin/catalog および pgextwin/pgextwin-build-staging のいずれにも見つかりませんでした。推測による選定・混入は行っていません。</p><p>site/data/not-included.json の 30 件から承認済みの対応中 10 件の ID を site/data/in-progress-candidate.json の inProgressIds に登録し、sourceStatus を &#x27;verified&#x27; に更新して python3 tools/site/render_in_progress_candidate.py を実行すると、既存データの表示名・理由・公式URLをそのまま引用した一覧が生成されます。</p><ul><li><code>pgextwin/catalog: site/data/not-included.json, docs/website/*, git history, PRs/Issues</code></li><li><code>pgextwin/pgextwin-build-staging: docs/*, scripts/*, metadata/*, PRs/Issues</code></li></ul></div>
+</section>
+</div></main>
+<footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p></div></footer>
+</body>
+</html>

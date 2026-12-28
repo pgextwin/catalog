@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "sourceStatus": "missing_authoritative_mapping",
+  "expectedCount": 10,
+  "actualCount": 0,
+  "sourceData": "site/data/not-included.json",
+  "checkedLocations": [
+    "pgextwin/catalog: site/data/not-included.json, docs/website/*, git history, PRs/Issues",
+    "pgextwin/pgextwin-build-staging: docs/*, scripts/*, metadata/*, PRs/Issues"
+  ],
+  "missingSource": {
+    "en": "The approved 4-category classification mapping for the 30 reviewed non-included items (specifically identifying the 10 'In progress' items) was not found in pgextwin/catalog or pgextwin/pgextwin-build-staging. No items have been guessed or added.",
+    "ja": "非収録30件に対する承認済み4分類マッピング（対応中10件・対応予定7件・条件により収録不可5件・対象外8件のうち、対応中10件を特定する正本対応表）が pgextwin/catalog および pgextwin/pgextwin-build-staging のいずれにも見つかりませんでした。推測による選定・混入は行っていません。"
+  },
+  "pageCopy": {
+    "en": {
+      "title": "Extensions in Progress (Candidate) — pgextwin",
+      "heading": "Extensions in progress",
+      "intro": "PostgreSQL extensions currently under active investigation or Windows packaging work, sourced directly from the reviewed non-included catalog records.",
+      "missingHeading": "Authoritative 10-item mapping required before publication",
+      "missingHowToApply": "Once the approved 10 extension IDs from site/data/not-included.json are recorded in site/data/in-progress-candidate.json (with sourceStatus set to 'verified'), run python3 tools/site/render_in_progress_candidate.py to populate this page directly from site/data/not-included.json.",
+      "last": "Last checked",
+      "official": "Official site",
+      "home": "Catalog",
+      "cli": "CLI",
+      "docs": "Documentation Hub",
+      "noninc": "Non-included items",
+      "other": "日本語",
+      "footer": "Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting"
+    },
+    "ja": {
+      "title": "対応中の拡張機能一覧（候補） — pgextwin",
+      "heading": "対応中の拡張機能",
+      "intro": "審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧ページ候補です。",
+      "missingHeading": "公開前に「対応中 10 件」の分類正本マッピングが必要です",
+      "missingHowToApply": "site/data/not-included.json の 30 件から承認済みの対応中 10 件の ID を site/data/in-progress-candidate.json の inProgressIds に登録し、sourceStatus を 'verified' に更新して python3 tools/site/render_in_progress_candidate.py を実行すると、既存データの表示名・理由・公式URLをそのまま引用した一覧が生成されます。",
+      "last": "最終確認日",
+      "official": "公式サイト",
+      "home": "カタログ",
+      "cli": "CLI",
+      "docs": "ドキュメントハブ",
+      "noninc": "非収録項目",
+      "other": "English",
+      "footer": "ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）"
+    }
+  },
+  "inProgressIds": []
+}
