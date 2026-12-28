@@ -63,6 +63,29 @@ class GrantTests(unittest.TestCase):
         raw = (Path(__file__).resolve().parent / "production-evidence-46.json").read_bytes()
         self.assertEqual(len(g.observed_records(raw)), 46)
 
+    def test_provenance_kind(self):
+        def bundle(der):
+            return json.dumps({"verificationMaterial": {"certificate": {
+                "rawBytes": base64.b64encode(der).decode()}}}).encode()
+        tag = "odbc_fdw/v0.5.2.3-windows.2"
+        legacy = bundle(
+            b"https://github.com/pgextwin/build/.github/workflows/"
+            b"central-extension-attested.yml@abc "
+            b"repo:pgextwin@1/build@1405931353:ref:refs/heads/main")
+        self.assertEqual(g.provenance_kind(legacy, tag), "legacy-slsa")
+        current = bundle(
+            b"https://github.com/pgextwin/build/.github/workflows/"
+            b"build-extension.yml@refs/tags/" + tag.encode() +
+            b" repo:pgextwin@1/build@1512723678:ref:refs/tags/" + tag.encode())
+        self.assertEqual(g.provenance_kind(current, tag), "current-slsa")
+        # Wrong tag, branch ref, and empty certificate all fail closed.
+        with self.assertRaises(Exception):
+            g.provenance_kind(current, "odbc_fdw/v0.5.2.3-windows.3")
+        with self.assertRaises(Exception):
+            g.provenance_kind(bundle(b"build-extension.yml@refs/heads/main"), tag)
+        with self.assertRaises(Exception):
+            g.provenance_kind(b"{}", tag)
+
     def test_pack_envelope_subject_binding(self):
         grant = {"schemaVersion": "pgextwin.install-grant/v1",
                  "catalogCommit": "a" * 40, "catalogDigest": "b" * 64,
