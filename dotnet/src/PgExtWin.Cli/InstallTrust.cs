@@ -33,6 +33,11 @@ internal static class InstallTrust
     // accepted only when the signed catalog grant binds the exact asset.
     private const long LegacyBuildRepositoryId = 1405931353;
     private const string LegacyBuildWorkflow = "central-extension-attested.yml";
+    // The legacy attestation was minted by a reusable workflow: the SAN is
+    // central-extension-attested.yml@<commit> and the BuildSignerUri extension
+    // is central-signed-main.yml@refs/heads/main. Both are frozen here.
+    private const string LegacySignerUri =
+        "https://github.com/pgextwin/build/.github/workflows/central-signed-main.yml@refs/heads/main";
     // Frozen observed-production evidence for the 46 slots without individual
     // attestation (owner decision 2026-12-28).
     private const string ObservedEvidenceSha256 =
@@ -109,7 +114,7 @@ internal static class InstallTrust
                 var proof = await LoadArtifactProof(proofDirectory, entry, token);
                 await VerifySubject(verifier, asset.AssetName, assetBytes, proof,
                     "pgextwin/build", LegacyBuildRepositoryId, LegacyBuildWorkflow,
-                    "refs/heads/main", token);
+                    "refs/heads/main", token, legacyReusableWorkflow: true);
                 break;
             }
             case "current-slsa":
@@ -281,9 +286,14 @@ internal static class InstallTrust
     }
 
     private static async Task<string> VerifySubject(SigstoreVerifier verifier, string name, byte[] subject,
-        byte[] bytes, string repo, long repoId, string workflow, string reference, CancellationToken token)
+        byte[] bytes, string repo, long repoId, string workflow, string reference, CancellationToken token,
+        bool legacyReusableWorkflow = false)
     {
         var san = "https://github.com/" + repo + "/.github/workflows/" + workflow + "@" + reference;
+        var sanPattern = legacyReusableWorkflow
+            ? new Regex(@"\Ahttps://github\.com/" + Regex.Escape(repo) +
+                        @"/\.github/workflows/" + Regex.Escape(workflow) + @"@[0-9a-f]{40}\z")
+            : null;
         try
         {
             // The existing library checks Sigstore bundle signature, transparency log and root.
@@ -295,22 +305,27 @@ internal static class InstallTrust
                     RequireTransparencyLog = true,
                     CertificateIdentity = new CertificateIdentity
                     {
-                        SubjectAlternativeName = san,
+                        SubjectAlternativeName = sanPattern is null ? san : null,
+                        SubjectAlternativeNamePattern = sanPattern?.ToString(),
                         Issuer = Issuer,
                         Extensions = new CertificateExtensionPolicy
                         {
                             SourceRepositoryUri = "https://github.com/" + repo,
                             SourceRepositoryRef = reference,
                             SourceRepositoryIdentifier = repoId.ToString(CultureInfo.InvariantCulture),
-                            RunnerEnvironment = "github-hosted"
+                            RunnerEnvironment = "github-hosted",
+                            BuildSignerUri = legacyReusableWorkflow ? LegacySignerUri : null
                         }
                     }
                 }, token);
             var raw = result.SignerIdentity?.Extensions?.SourceRepositoryDigest;
             var digest = raw is not null && raw.StartsWith("sha1:", StringComparison.Ordinal) ? raw[5..] : raw;
             var subjects = result.Statement?.Subject?.ToArray();
+            var actualSan = result.SignerIdentity?.SubjectAlternativeName;
             if (digest is null || !GitCommit.IsMatch(digest) ||
-                result.SignerIdentity?.SubjectAlternativeName != san || result.VerifiedTimestamps.Count == 0 ||
+                (sanPattern is null ? actualSan != san
+                    : actualSan is null || !sanPattern.IsMatch(actualSan)) ||
+                result.VerifiedTimestamps.Count == 0 ||
                 result.Statement?.PredicateType != Slsa || subjects is not { Length: 1 } || subjects[0].Name != name ||
                 !subjects[0].Digest.TryGetValue("sha256", out var sha) || sha != StrictJson.Sha256(subject))
                 throw new InvalidDataException("Attestation does not bind the exact trusted subject.");
