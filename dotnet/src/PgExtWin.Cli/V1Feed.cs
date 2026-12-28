@@ -3,6 +3,7 @@ using System.Net;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PgExtWin.Core;
 using PgExtWin.Releases;
@@ -173,7 +174,31 @@ internal static class V1Feed
         if (root is null)
             throw new V1Error(5, "offline_trust_root_not_configured", "This build has no separately pinned offline trust root.");
         using var reader = new StreamReader(root, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
-        return new SigstoreVerifier(new InMemoryTrustRootProvider(TrustedRoot.Deserialize(reader.ReadToEnd())));
+        // gh attestation trusted-root emits JSON Lines (Sigstore public-good
+        // root plus the GitHub root); merge their authority arrays into one
+        // TrustedRoot document for the Sigstore verifier.
+        var merged = new JsonObject
+        {
+            ["mediaType"] = "application/vnd.dev.sigstore.trustedroot+json;version=0.1",
+            ["tlogs"] = new JsonArray(),
+            ["certificateAuthorities"] = new JsonArray(),
+            ["ctlogs"] = new JsonArray(),
+            ["timestampAuthorities"] = new JsonArray()
+        };
+        foreach (var line in reader.ReadToEnd().Split('\n'))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var document = JsonNode.Parse(line) as JsonObject
+                ?? throw new InvalidDataException("Offline trust root line is not a JSON object.");
+            foreach (var field in new[] { "tlogs", "certificateAuthorities", "ctlogs", "timestampAuthorities" })
+            {
+                if (document[field] is JsonArray entries)
+                    foreach (var entry in entries)
+                        ((JsonArray)merged[field]!).Add(entry?.DeepClone());
+            }
+        }
+        return new SigstoreVerifier(new InMemoryTrustRootProvider(
+            TrustedRoot.Deserialize(merged.ToJsonString())));
     }
 
     // This receives *only* bytes that VerifyEnvelopeAsync has authenticated; never call it for CLI inputs.
