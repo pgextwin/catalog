@@ -21,6 +21,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       EXE_RUN: ${{ inputs.exe_run_id }}
+      PGEXTWIN_DEBUG: '1'
     steps:
       - name: Install hypopg/ip4r/anon/wal2json into isolated real PG18 and verify
         shell: pwsh
