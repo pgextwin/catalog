@@ -23,68 +23,89 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>トラブルシューティング — pgextwin（Windows）</h1>
-<blockquote>対訳: <a href="../../en/docs/troubleshooting.html">English (<code>site/en/docs/troubleshooting.md</code>)</a> | ドキュメントハブ: <a href="index.html">ドキュメントハブ</a>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）</blockquote>
-<h2>1. CLI ダウンロード・検証時の問題</h2>
-<h3><code>pgextwin download</code> で出力先フォルダが拒否される</h3>
+<article class="doc"><h1 id="トラブルシューティング-pgextwinwindows">トラブルシューティング — pgextwin（Windows）</h1>
+<blockquote><p>対訳: <a href="../../en/docs/troubleshooting.html">English (<code>site/en/docs/troubleshooting.md</code>)</a> | ドキュメントハブ: <a href="index.html">ドキュメントハブ</a>（<code>https://pgextwin.github.io/catalog</code>）</p></blockquote>
+<h2 id="1-cli-ダウンロード検証時の問題">1. CLI ダウンロード・検証時の問題</h2>
+<h3 id="pgextwin-download-で出力先フォルダが拒否される"><code>pgextwin download</code> で出力先フォルダが拒否される</h3>
 <ul>
-<li><code>--output DIR</code> は<strong>既存の親ディレクトリ配下の新規フォルダ名</strong>である必要があります。</li>
-<li>使用可能文字は ASCII 英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）のみで、Windows 予約デバイス名（<code>CON</code>、<code>PRN</code>、<code>AUX</code>、<code>NUL</code>、<code>COM1</code>–<code>COM9</code>、<code>LPT1</code>–<code>LPT9</code>）は使用できません。</li>
-</ul>
-<h3>パッケージが見つからない／セレクタ指定エラー（<code>--pg</code>・<code>--arch</code>・<code>--origin</code>）</h3>
+<li><code>--output DIR</code> は<strong>既存の親ディレクトリ配下の新規フォルダ名</strong>である必要があります。
+</li>
+<li>使用可能文字は ASCII 英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）のみで、Windows 予約デバイス名（<code>CON</code>、<code>PRN</code>、<code>AUX</code>、<code>NUL</code>、<code>COM1</code>–<code>COM9</code>、<code>LPT1</code>–<code>LPT9</code>）は使用できません。
+</li></ul>
+<h3 id="パッケージが見つからないセレクタ指定エラー--pg--arch--origin">パッケージが見つからない／セレクタ指定エラー（<code>--pg</code>・<code>--arch</code>・<code>--origin</code>）</h3>
 <ul>
-<li>PostgreSQL 依存の単体拡張には数値の <code>--pg MAJOR</code>（<code>15</code>–<code>19</code>）が必要です。<code>standalone</code> ツールは数値の <code>--pg MAJOR</code> を指定しない場合のみ対象に含まれます。</li>
-<li>一括取得（<code>pgextwin download --all</code>）では <code>--origin</code>（<code>central|external|standalone|all</code>）と <code>--arch</code>（<code>x64|x86|all</code>）の明示が必要です。</li>
-<li>正確なパッケージ名・origin・オプション確認には <code>pgextwin list --query &lt;name&gt; --json</code> または <code>pgextwin COMMAND --help</code> を実行してください。</li>
-</ul>
-<h3><code>pgextwin verify DIR</code> が失敗する</h3>
+<li>PostgreSQL 依存の単体拡張には数値の <code>--pg MAJOR</code>（<code>15</code>–<code>19</code>）が必要です。<code>standalone</code> ツールは数値の <code>--pg MAJOR</code> を指定しない場合のみ対象に含まれます。
+</li>
+<li>一括取得（<code>pgextwin download --all</code>）では <code>--origin</code>（<code>central|external|standalone|all</code>）と <code>--arch</code>（<code>x64|x86|all</code>）の明示が必要です。
+</li>
+<li>正確なパッケージ名・origin・オプション確認には <code>pgextwin list --query &lt;name&gt; --json</code> または <code>pgextwin COMMAND --help</code> を実行してください。
+</li></ul>
+<h3 id="pgextwin-verify-dir-が失敗する"><code>pgextwin verify DIR</code> が失敗する</h3>
 <ul>
-<li><strong>新しい</strong>出力フォルダ名を指定して <code>pgextwin download</code> をやり直してください。途中中断したダウンロードでは完了レシートや署名済み <code>pgextwin.catalog.feed/v1</code> 証跡は生成されません。</li>
-<li>ウイルス対策ソフトによる隔離や手動編集が <code>DIR</code> 内で発生していないか確認してください。</li>
-<li><code>pgextwin verify DIR</code> はアーキテクチャフィルタなしでディレクトリ全体を検証します。</li>
-</ul>
-<h2>2. CLI <code>install</code> 失敗時の切り戻し・<code>OWNERS.json</code> 確認・再実行可否</h2>
-<h3>切り戻し手順と中断トランザクションからの復旧</h3>
+<li><strong>新しい</strong>出力フォルダ名を指定して <code>pgextwin download</code> をやり直してください。途中中断したダウンロードでは完了レシートや署名済み <code>pgextwin.catalog.feed/v1</code> 証跡は生成されません。
+</li>
+<li>ウイルス対策ソフトによる隔離や手動編集が <code>DIR</code> 内で発生していないか確認してください。
+</li>
+<li><code>pgextwin verify DIR</code> はアーキテクチャフィルタなしでディレクトリ全体を検証します。
+</li></ul>
+<h2 id="2-cli-install-失敗時の切り戻しownersjson-確認再実行可否">2. CLI <code>install</code> 失敗時の切り戻し・<code>OWNERS.json</code> 確認・再実行可否</h2>
+<h3 id="切り戻し手順と中断トランザクションからの復旧">切り戻し手順と中断トランザクションからの復旧</h3>
 <ul>
-<li><strong>適用途中失敗時の自動ロールバック</strong>: <code>pgextwin install --apply</code> は <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> を記録し、ハンドル束縛 NTFS リネーム後に <code>OWNERS.json</code> を最後にコミットします。適用途中で失敗した場合は自動ロールバックにより元ファイルを復元し、切り戻し成功時は一時／バックアップファイルを整理します。</li>
-<li><strong>異常中断（<code>JOURNAL.json</code> または <code>pending</code> 残存）時の手動復旧</strong>: 電源断や強制終了等で <code>&lt;PGROOT&gt;\.pgextwin-install</code> 配下に <code>JOURNAL.json</code> または <code>pending</code> が残存した場合、以降の <code>pgextwin install --apply</code> は <code>verification_failed</code>（終了コード <code>5</code>）で停止します。次の順で復旧してください。</li>
-<li><code>postgres</code> サービス／プロセスが停止していることを確認する。</li>
-<li><code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> と <code>&lt;PGROOT&gt;\.pgextwin-install\OWNERS.json</code> を確認し、<code>lib\</code>・<code>share\extension\</code> 配下ファイルの SHA-256 と突合する。</li>
-<li>バックアップから元ファイルを復元、または未完了の配置残骸を除去し、実ファイル状態を <code>OWNERS.json</code> と一致させる。</li>
-<li>突合完了後にのみ、解消済みの <code>JOURNAL.json</code> / <code>pending</code> を削除する。</li>
-<li><code>--apply</code> を再試行する前にドライラン <code>pgextwin install ... --proof-dir DIR --json</code> を実行し、<code>&quot;status&quot;:&quot;ok&quot;</code>・<code>&quot;phase&quot;:&quot;plan&quot;</code>・<code>&quot;dryRun&quot;:true</code>（<code>--json</code> 省略時は <code>Verified plan only:</code>）を確認する。</li>
-</ul>
-<h3><code>OWNERS.json</code> 台帳の確認</h3>
+<li><strong>適用途中失敗時の自動ロールバック</strong>: <code>pgextwin install --apply</code> は <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> を記録し、ハンドル束縛 NTFS リネーム後に <code>OWNERS.json</code> を最後にコミットします。適用途中で失敗した場合は自動ロールバックにより元ファイルを復元し、切り戻し成功時は一時／バックアップファイルを整理します。
+</li>
+<li><strong>異常中断（<code>JOURNAL.json</code> または <code>pending</code> 残存）時の手動復旧</strong>: 電源断や強制終了等で <code>&lt;PGROOT&gt;\.pgextwin-install</code> 配下に <code>JOURNAL.json</code> または <code>pending</code> が残存した場合、以降の <code>pgextwin install --apply</code> は <code>verification_failed</code>（終了コード <code>5</code>）で停止します。次の順で復旧してください。
+<ol>
+<li><code>postgres</code> サービス／プロセスが停止していることを確認する。
+</li>
+<li><code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> と <code>&lt;PGROOT&gt;\.pgextwin-install\OWNERS.json</code> を確認し、<code>lib\</code>・<code>share\extension\</code> 配下ファイルの SHA-256 と突合する。
+</li>
+<li>バックアップから元ファイルを復元、または未完了の配置残骸を除去し、実ファイル状態を <code>OWNERS.json</code> と一致させる。
+</li>
+<li>突合完了後にのみ、解消済みの <code>JOURNAL.json</code> / <code>pending</code> を削除する。
+</li>
+<li><code>--apply</code> を再試行する前にドライラン <code>pgextwin install ... --proof-dir DIR --json</code> を実行し、<code>&quot;status&quot;:&quot;ok&quot;</code>・<code>&quot;phase&quot;:&quot;plan&quot;</code>・<code>&quot;dryRun&quot;:true</code>（<code>--json</code> 省略時は <code>Verified plan only:</code>）を確認する。
+</li></ol>
+</li></ul>
+<h3 id="ownersjson-台帳の確認"><code>OWNERS.json</code> 台帳の確認</h3>
 <ul>
-<li><code>&lt;PGROOT&gt;\.pgextwin-install\OWNERS.json</code>（<code>sequence</code>・<code>lastGrant</code> および <code>owners[]</code> 内の <code>path</code>・<code>extension</code>・<code>hash</code>・<code>sequence</code>・<code>assetSha256</code>）を確認し、CLI 管理対象ファイルと現在の認可シーケンス下限を把握します。</li>
-<li>既存 CLI 管理ファイルを <code>--replace</code> なしで更新しようとした場合や、CLI 未管理／外部改変ファイルと衝突した場合は、保護のため <code>verification_failed</code>（終了コード <code>5</code>）で拒否されます。</li>
-</ul>
-<h3>再実行可否の判断基準</h3>
+<li><code>&lt;PGROOT&gt;\.pgextwin-install\OWNERS.json</code>（<code>sequence</code>・<code>lastGrant</code> および <code>owners[]</code> 内の <code>path</code>・<code>extension</code>・<code>hash</code>・<code>sequence</code>・<code>assetSha256</code>）を確認し、CLI 管理対象ファイルと現在の認可シーケンス下限を把握します。
+</li>
+<li>既存 CLI 管理ファイルを <code>--replace</code> なしで更新しようとした場合や、CLI 未管理／外部改変ファイルと衝突した場合は、保護のため <code>verification_failed</code>（終了コード <code>5</code>）で拒否されます。
+</li></ul>
+<h3 id="再実行可否の判断基準">再実行可否の判断基準</h3>
 <ul>
-<li><strong>入力修正後にそのまま再実行可能</strong>: ドライラン失敗（PostgreSQL ファイル未変更）、<code>install_proofs_required</code> / <code>install_trust_not_configured</code> / <code>install_route_not_approved</code> / <code>install_asset_too_large</code> / <code>no_match</code> / <code>ambiguous_target</code> / <code>invalid_argument</code> / <code>unsupported_install_target</code>、<code>postgres</code> 稼働中（停止後に再実行）、既存 CLI 管理ファイルへの <code>--replace</code> 未指定（<code>--apply --replace</code> で再実行）。</li>
-<li><strong>運用者確認なしに <code>--apply</code> を再実行しないこと</strong>: <code>JOURNAL.json</code> / <code>pending</code> 残存、<code>local_io_error</code>（終了コード <code>6</code>、ローカル I/O・アクセス失敗）または <code>internal_error</code>（終了コード <code>1</code>、Win32 <code>LOCK</code>・ハンドル・ACL 読取失敗など）、未管理／外部改変ファイル衝突（<code>verification_failed</code>、終了コード <code>5</code>）、過去シーケンス再送または期限切れ（<code>sequence &lt; OWNERS.json.sequence</code> — <code>catalog@main</code> からの新しい署名済み <code>INSTALL-AUTHORIZATION.json</code> が必要）。</li>
-</ul>
-<h2>3. PostgreSQL 読み込み時の問題</h2>
-<h3><code>ERROR: could not load library ...</code> または DLL 不足</h3>
+<li><strong>入力修正後にそのまま再実行可能</strong>: ドライラン失敗（PostgreSQL ファイル未変更）、<code>install_proofs_required</code> / <code>install_trust_not_configured</code> / <code>install_route_not_approved</code> / <code>install_asset_too_large</code> / <code>no_match</code> / <code>ambiguous_target</code> / <code>invalid_argument</code> / <code>unsupported_install_target</code>、<code>postgres</code> 稼働中（停止後に再実行）、既存 CLI 管理ファイルへの <code>--replace</code> 未指定（<code>--apply --replace</code> で再実行）。
+</li>
+<li><strong>運用者確認なしに <code>--apply</code> を再実行しないこと</strong>: <code>JOURNAL.json</code> / <code>pending</code> 残存、<code>local_io_error</code>（終了コード <code>6</code>、ローカル I/O・アクセス失敗）または <code>internal_error</code>（終了コード <code>1</code>、Win32 <code>LOCK</code>・ハンドル・ACL 読取失敗など）、未管理／外部改変ファイル衝突（<code>verification_failed</code>、終了コード <code>5</code>）、過去シーケンス再送または期限切れ（<code>sequence &lt; OWNERS.json.sequence</code> — <code>catalog@main</code> からの新しい署名済み <code>INSTALL-AUTHORIZATION.json</code> が必要）。
+</li></ul>
+<h2 id="3-postgresql-読み込み時の問題">3. PostgreSQL 読み込み時の問題</h2>
+<h3 id="error-could-not-load-library-または-dll-不足"><code>ERROR: could not load library ...</code> または DLL 不足</h3>
 <ul>
-<li>取得パッケージが対象 PostgreSQL メジャーバージョン（<code>15</code>–<code>19</code>）およびアーキテクチャ（<code>x64</code>）と一致しているか確認してください。</li>
-<li>検証済みアーカイブに含まれる依存 DLL がすべて拡張 DLL とあわせて配置されているか確認してください。</li>
-<li>拡張機能が <code>postgresql.conf</code> の <code>shared_preload_libraries</code> 設定と PostgreSQL サービス再起動を必要とするか確認してください。</li>
-</ul>
-<h2>4. 解決しない場合の問い合わせ先集約</h2>
+<li>取得パッケージが対象 PostgreSQL メジャーバージョン（<code>15</code>–<code>19</code>）およびアーキテクチャ（<code>x64</code>）と一致しているか確認してください。
+</li>
+<li>検証済みアーカイブに含まれる依存 DLL がすべて拡張 DLL とあわせて配置されているか確認してください。
+</li>
+<li>拡張機能が <code>postgresql.conf</code> の <code>shared_preload_libraries</code> 設定と PostgreSQL サービス再起動を必要とするか確認してください。
+</li></ul>
+<h2 id="4-解決しない場合の問い合わせ先集約">4. 解決しない場合の問い合わせ先集約</h2>
 <p>Issue 起票前に、<a href="https://github.com/pgextwin/build/blob/main/SUPPORT_ja.html">SUPPORT_ja.md</a> の案内に従い <code>pgextwin --version</code>（<code>1.0.0</code>）・<code>pgextwin verify DIR --json</code>・ドライラン <code>pgextwin install ... --json</code> の終了／エラーコード・<code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> / <code>pending</code> の有無および秘密情報を含まない <code>OWNERS.json</code> 概要を控えてください。サポート・セキュリティ連絡先として個人メールアドレスは公開していません。</p>
 <ul>
-<li><strong>CLI・<code>install</code>・<code>OWNERS.json</code>・カタログ・認可 grant の不具合</strong>: <a href="https://github.com/pgextwin/catalog/issues">pgextwin/catalog Issues</a></li>
-<li><strong>ビルド・パッケージ・<code>pgextwin/build</code>（repo ID <code>1512723678</code>）・凍結 legacy（<code>1405931353</code>）・<code>production-evidence-46.json</code> 来歴の不具合</strong>: <a href="https://github.com/pgextwin/build/issues">pgextwin/build Issues</a></li>
-<li><strong>コミュニティ Q&amp;A・一般的な問い合わせ</strong>: <a href="https://github.com/pgextwin/catalog/discussions">pgextwin/catalog Discussions</a></li>
-<li><strong>セキュリティ脆弱性</strong>: 公開 Issue には投稿せず、<a href="https://github.com/pgextwin/build/blob/main/SECURITY_ja.html">SECURITY_ja.md</a> に従い GitHub Private Vulnerability Reporting から報告してください（初回応答は 7 日以内のベストエフォート）。</li>
-</ul>
-<h2>4. 関連ドキュメント</h2>
+<li><strong>CLI・<code>install</code>・<code>OWNERS.json</code>・カタログ・認可 grant の不具合</strong>: <a href="https://github.com/pgextwin/catalog/issues">pgextwin/catalog Issues</a>
+</li>
+<li><strong>ビルド・パッケージ・<code>pgextwin/build</code>（repo ID <code>1512723678</code>）・凍結 legacy（<code>1405931353</code>）・<code>production-evidence-46.json</code> 来歴の不具合</strong>: <a href="https://github.com/pgextwin/build/issues">pgextwin/build Issues</a>
+</li>
+<li><strong>コミュニティ Q&amp;A・一般的な問い合わせ</strong>: <a href="https://github.com/pgextwin/catalog/discussions">pgextwin/catalog Discussions</a>
+</li>
+<li><strong>セキュリティ脆弱性</strong>: 公開 Issue には投稿せず、<a href="https://github.com/pgextwin/build/blob/main/SECURITY_ja.html">SECURITY_ja.md</a> に従い GitHub Private Vulnerability Reporting から報告してください（初回応答は 7 日以内のベストエフォート）。
+</li></ul>
+<h2 id="4-関連ドキュメント">4. 関連ドキュメント</h2>
 <ul>
-<li><strong>インストール・検証・FAQ</strong>: <a href="install.html">インストールガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="faq.html">FAQ</a></li>
-<li><strong>ライフサイクル・ポリシー</strong>: <a href="terms.html">利用規約</a> | <a href="privacy.html">プライバシー方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a></li>
-<li><strong>ドキュメントハブ</strong>: <a href="index.html">ドキュメントハブ</a>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）</li>
-</ul></article>
+<li><strong>インストール・検証・FAQ</strong>: <a href="install.html">インストールガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="faq.html">FAQ</a>
+</li>
+<li><strong>ライフサイクル・ポリシー</strong>: <a href="terms.html">利用規約</a> | <a href="privacy.html">プライバシー方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a>
+</li>
+<li><strong>ドキュメントハブ</strong>: <a href="index.html">ドキュメントハブ</a>（<code>https://pgextwin.github.io/catalog</code>）
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

@@ -23,41 +23,60 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>Architecture Overview — pgextwin</h1>
+<article class="doc"><h1 id="architecture-overview-pgextwin">Architecture Overview — pgextwin</h1>
 <ul>
-<li>Language: English | <a href="../../ja/docs/architecture-overview.html">日本語</a></li>
-<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>Language: English | <a href="../../ja/docs/architecture-overview.html">日本語</a>
+</li>
+<li>Documentation Site: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p><code>pgextwin</code> separates binary production, catalog distribution, and local client verification into three distinct layers so administrators can audit and verify every package before touching a PostgreSQL server.</p>
-<h2>1. Three-Layer Separation</h2>
+<h2 id="1-three-layer-separation">1. Three-Layer Separation</h2>
+<ol>
+<li><strong>Build Layer</strong> (repository: <code>https://github.com/pgextwin/build</code>):
 <ul>
-<li><strong>Build Layer</strong> (repository: <code><a href="https://github.com/pgextwin/build">https://github.com/pgextwin/build</a></code>):</li>
-<li>Produces Windows binaries per supported PostgreSQL major version (<code>15</code>–<code>19</code>) and target architecture (<code>x64</code> / <code>x86</code>).</li>
-<li><strong>Catalog &amp; Signed Feed Layer</strong> (repository: <code><a href="https://github.com/pgextwin/catalog">https://github.com/pgextwin/catalog</a></code>, site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>):</li>
-<li>Publishes package metadata across origins (<code>central</code>, <code>external</code>, <code>standalone</code>) and categories (<code>extensions</code>, <code>spatial</code>, <code>tools</code>, <code>drivers</code>), backed by the signed feed contract <code>pgextwin.catalog.feed/v1</code>.</li>
-<li><strong>Local CLI Layer (<code>pgextwin</code>)</strong> (<code>1.0.0</code>):</li>
-<li>Runs locally on Windows with a minimal, auditable CLI 1.0 command surface:</li>
-<li><code>pgextwin list</code> — queries catalog metadata (<code>--query</code>, <code>--origin</code>, <code>--pg</code>, <code>--arch</code>, <code>--category</code>, <code>--json</code>)</li>
-<li><code>pgextwin download</code> — fetches a single package (<code>NAME</code>) or bulk selection (<code>--all</code>), rechecking original bytes</li>
-<li><code>pgextwin verify DIR</code> — verifies the entire output directory with no architecture filter against the saved receipt and signed feed proof</li>
-<li><code>pgextwin COMMAND --help</code> / <code>pgextwin --version</code></li>
-</ul>
-<h2>2. End-to-End Verification Flow</h2>
+<li>Produces Windows binaries per supported PostgreSQL major version (<code>15</code>–<code>19</code>) and target architecture (<code>x64</code> / <code>x86</code>).
+</li></ul>
+</li>
+<li><strong>Catalog &amp; Signed Feed Layer</strong> (repository: <code>https://github.com/pgextwin/catalog</code>, site: <code>https://pgextwin.github.io/catalog</code>):
 <ul>
-<li>Administrator queries available slots via <code>pgextwin list</code>.</li>
-<li><code>pgextwin download</code> transfers and rechecks original file bytes into a brand-new <code>--output DIR</code> folder.</li>
-<li>Only if the entire selection succeeds does <code>pgextwin</code> write the receipt and signed <code>pgextwin.catalog.feed/v1</code> proof into <code>DIR</code>.</li>
-<li><code>pgextwin verify DIR [--json]</code> can be re-run offline or in CI at any time to confirm directory integrity before deployment.</li>
-</ul>
-<h2>3. Operational Boundary (What pgextwin Does Not Touch)</h2>
+<li>Publishes package metadata across origins (<code>central</code>, <code>external</code>, <code>standalone</code>) and categories (<code>extensions</code>, <code>spatial</code>, <code>tools</code>, <code>drivers</code>), backed by the signed feed contract <code>pgextwin.catalog.feed/v1</code>.
+</li></ul>
+</li>
+<li><strong>Local CLI Layer (<code>pgextwin</code>)</strong> (<code>1.0.0</code>):
+<ul>
+<li>Runs locally on Windows with a minimal, auditable CLI 1.0 command surface:
+<ul>
+<li><code>pgextwin list</code> — queries catalog metadata (<code>--query</code>, <code>--origin</code>, <code>--pg</code>, <code>--arch</code>, <code>--category</code>, <code>--json</code>)
+</li>
+<li><code>pgextwin download</code> — fetches a single package (<code>NAME</code>) or bulk selection (<code>--all</code>), rechecking original bytes
+</li>
+<li><code>pgextwin verify DIR</code> — verifies the entire output directory with no architecture filter against the saved receipt and signed feed proof
+</li>
+<li><code>pgextwin COMMAND --help</code> / <code>pgextwin --version</code>
+</li></ul>
+</li></ul>
+</li></ol>
+<h2 id="2-end-to-end-verification-flow">2. End-to-End Verification Flow</h2>
+<ol>
+<li>Administrator queries available slots via <code>pgextwin list</code>.
+</li>
+<li><code>pgextwin download</code> transfers and rechecks original file bytes into a brand-new <code>--output DIR</code> folder.
+</li>
+<li>Only if the entire selection succeeds does <code>pgextwin</code> write the receipt and signed <code>pgextwin.catalog.feed/v1</code> proof into <code>DIR</code>.
+</li>
+<li><code>pgextwin verify DIR [--json]</code> can be re-run offline or in CI at any time to confirm directory integrity before deployment.
+</li></ol>
+<h2 id="3-operational-boundary-what-pgextwin-does-not-touch">3. Operational Boundary (What pgextwin Does Not Touch)</h2>
 <p><code>pgextwin list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) stop at a verified local directory. Only opt-in <code>pgextwin install --apply [--replace]</code> (with verified <code>--proof-dir DIR</code> proofs combining a <code>pgextwin/catalog</code> repo ID <code>1512723737</code> <code>refs/heads/main</code> <code>597896707d40dbbb8a0fa9aaf6b3a48de8753e9f</code> signed grant with the frozen 250-slot legacy pin <code>1405931353</code>/<code>central-extension-attested.yml</code>/<code>refs/heads/main</code>, the 46-slot <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> <code>observed-production</code> exception, or <code>pgextwin/build</code> repo ID <code>1512723678</code> <code>refs/tags/&lt;releaseTag&gt;</code> provenance for future updates; no feed replacement for existing 296 slots) writes central ZIP extension files and <code>.pgextwin-install\OWNERS.json</code> into a stopped Windows NTFS PostgreSQL target. No command modifies <code>postgresql.conf</code>, <code>shared_preload_libraries</code>, PostgreSQL service state, Windows Registry, external config files, or database schemas; deployment choice (<a href="install.html">Install Guide</a>) and SQL lifecycle operations (<code>CREATE EXTENSION</code> / <code>ALTER EXTENSION</code> / <code>DROP EXTENSION</code>, see <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a>) remain explicitly controlled by the database administrator.</p>
-<h2>4. Related Documents</h2>
+<h2 id="4-related-documents">4. Related Documents</h2>
 <ul>
-<li>Bilingual pair: <a href="../../ja/docs/architecture-overview.html">アーキテクチャ概要 (JA)</a></li>
-<li>Companion conceptual guides: <a href="concepts.html">Core Concepts</a> | <a href="glossary.html">Glossary</a></li>
-<li>Related documentation: <a href="https://github.com/pgextwin/catalog/blob/main/README.md">README</a> | <a href="getting-started.html">Getting Started</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> | Security Policy (<code><a href="https://github.com/pgextwin/build/blob/main/SECURITY.md">https://github.com/pgextwin/build/blob/main/SECURITY.md</a></code>)</li>
-</ul>
-<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+<li>Bilingual pair: <a href="../../ja/docs/architecture-overview.html">アーキテクチャ概要 (JA)</a>
+</li>
+<li>Companion conceptual guides: <a href="concepts.html">Core Concepts</a> | <a href="glossary.html">Glossary</a>
+</li>
+<li>Related documentation: <a href="https://github.com/pgextwin/catalog/blob/main/README.md">README</a> | <a href="getting-started.html">Getting Started</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> | Security Policy (<code>https://github.com/pgextwin/build/blob/main/SECURITY.md</code>)
+</li></ul>
+<blockquote><p><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

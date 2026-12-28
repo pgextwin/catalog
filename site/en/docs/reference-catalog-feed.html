@@ -23,44 +23,53 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>Reference: Catalog &amp; Signed Feed — pgextwin</h1>
+<article class="doc"><h1 id="reference-catalog-signed-feed-pgextwin">Reference: Catalog &amp; Signed Feed — pgextwin</h1>
 <ul>
-<li>Language: English | <a href="../../ja/docs/reference-catalog-feed.html">日本語</a></li>
-<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>Language: English | <a href="../../ja/docs/reference-catalog-feed.html">日本語</a>
+</li>
+<li>Documentation Site: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p>Technical reference for the <code>pgextwin</code> catalog classification axes, output folder artifacts, and signed feed proof contract (<code>pgextwin.catalog.feed/v1</code>, CLI <code>1.0.0</code>).</p>
-<h2>1. Catalog Classification Dimensions</h2>
-<table><tr><th>Dimension</th><th>Flag</th><th>Valid Values</th><th>Rules</th></tr>
+<h2 id="1-catalog-classification-dimensions">1. Catalog Classification Dimensions</h2>
+<table><thead><tr><th>Dimension</th><th>Flag</th><th>Valid Values</th><th>Rules</th></tr></thead><tbody>
 <tr><td>Origin</td><td><code>--origin</code></td><td><code>central</code>, <code>external</code>, <code>standalone</code>, <code>all</code></td><td>Explicit <code>--origin</code> is required for <code>pgextwin download --all</code>.</td></tr>
 <tr><td>Category</td><td><code>--category</code></td><td><code>extensions</code>, <code>spatial</code>, <code>tools</code>, <code>drivers</code></td><td>Optional filter on <code>pgextwin list</code> and <code>pgextwin download --all</code>.</td></tr>
 <tr><td>PostgreSQL Major</td><td><code>--pg</code></td><td><code>15</code>, <code>16</code>, <code>17</code>, <code>18</code>, <code>19</code>, <code>all</code></td><td>Numeric <code>--pg MAJOR</code> is required for single PG-bound <code>download NAME</code>; <code>standalone</code> tools are included only when no numeric major is selected.</td></tr>
 <tr><td>Architecture</td><td><code>--arch</code></td><td><code>x64</code>, <code>x86</code>, <code>all</code></td><td>Explicit <code>--arch</code> is required for <code>pgextwin download --all</code>.</td></tr>
-</table>
-<h2>2. Output Folder (<code>--output DIR</code>) Contract</h2>
+</tbody></table>
+<h2 id="2-output-folder---output-dir-contract">2. Output Folder (<code>--output DIR</code>) Contract</h2>
 <ul>
-<li><code>DIR</code> must be a <strong>brand-new folder name</strong> inside an existing parent directory.</li>
-<li>Permitted characters: ASCII letters (<code>A–Z</code>, <code>a–z</code>), ASCII digits (<code>0–9</code>), hyphens (<code>-</code>), and underscores (<code>_</code>).</li>
-<li>Windows reserved device names (<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>) are rejected.</li>
-</ul>
-<h2>3. Download Receipt &amp; Signed Feed Proof (<code>pgextwin.catalog.feed/v1</code>)</h2>
+<li><code>DIR</code> must be a <strong>brand-new folder name</strong> inside an existing parent directory.
+</li>
+<li>Permitted characters: ASCII letters (<code>A–Z</code>, <code>a–z</code>), ASCII digits (<code>0–9</code>), hyphens (<code>-</code>), and underscores (<code>_</code>).
+</li>
+<li>Windows reserved device names (<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>) are rejected.
+</li></ul>
+<h2 id="3-download-receipt-signed-feed-proof-pgextwincatalogfeedv1">3. Download Receipt &amp; Signed Feed Proof (<code>pgextwin.catalog.feed/v1</code>)</h2>
 <ul>
-<li>Every download transfers and rechecks original file bytes.</li>
-<li>Both the <strong>download receipt</strong> and the <strong>signed feed proof</strong> are written into <code>DIR</code> <strong>only when the entire requested selection succeeds</strong>.</li>
-<li>Verified catalog feed format identifier: <code>pgextwin.catalog.feed/v1</code> (public endpoint URL: <code><a href="https://pgextwin.github.io/catalog/feed/v1/current.json">https://pgextwin.github.io/catalog/feed/v1/current.json</a></code>).</li>
-<li><code>pgextwin verify DIR</code> verifies the entire output directory with <strong>no architecture filter</strong>.</li>
-</ul>
-<h2>4. Safety Contract, Lifecycle &amp; Support Channels</h2>
+<li>Every download transfers and rechecks original file bytes.
+</li>
+<li>Both the <strong>download receipt</strong> and the <strong>signed feed proof</strong> are written into <code>DIR</code> <strong>only when the entire requested selection succeeds</strong>.
+</li>
+<li>Verified catalog feed format identifier: <code>pgextwin.catalog.feed/v1</code> (public endpoint URL: <code>https://pgextwin.github.io/catalog/feed/v1/current.json</code>).
+</li>
+<li><code>pgextwin verify DIR</code> verifies the entire output directory with <strong>no architecture filter</strong>.
+</li></ul>
+<h2 id="4-safety-contract-lifecycle-support-channels">4. Safety Contract, Lifecycle &amp; Support Channels</h2>
 <p>Under the install-enabled CLI (<code>1.0.0</code>), <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL files. Only opt-in <code>pgextwin install --apply [--replace]</code> deploys verified central ZIP extensions into a stopped Windows NTFS PostgreSQL target after verifying <code>--proof-dir DIR</code> proofs against pinned policy metadata (<code>InstallApprovalWorkflow</code>: <code>cli-install-grant.yml</code>, <code>InstallBuildWorkflow</code>: <code>build-extension.yml</code>, <code>InstallSequenceFloor</code>: <code>1</code>). No command modifies Windows services, Windows Registry, databases, or external config files / custom <code>PGEXTWIN_*</code> environment variables.</p>
 <ul>
-<li><strong>Feed &amp; CLI deprecation policy</strong>: Any deprecation of feed fields or CLI options follows the <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> with 90-day advance notice (with exceptions for urgent security issues).</li>
-<li><strong>Support &amp; security reporting</strong>: Use GitHub Discussions for general catalog or feed questions, and report signed-feed or verification security concerns exclusively through GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort; no personal email address is published).</li>
-</ul>
-<h2>5. Related Documents</h2>
+<li><strong>Feed &amp; CLI deprecation policy</strong>: Any deprecation of feed fields or CLI options follows the <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> with 90-day advance notice (with exceptions for urgent security issues).
+</li>
+<li><strong>Support &amp; security reporting</strong>: Use GitHub Discussions for general catalog or feed questions, and report signed-feed or verification security concerns exclusively through GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort; no personal email address is published).
+</li></ul>
+<h2 id="5-related-documents">5. Related Documents</h2>
 <ul>
-<li>Bilingual pair: <a href="../../ja/docs/reference-catalog-feed.html">リファレンス: カタログ・署名付きフィード (JA)</a></li>
-<li>Companion references: <a href="api-json-automation.html">API Reference: JSON Output &amp; Automation</a> | <a href="cli-reference.html">CLI 1.0 Full Reference</a></li>
-<li>Related documentation: <a href="concepts.html">Core Concepts</a> | <a href="architecture-overview.html">Architecture Overview</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a></li>
-</ul></article>
+<li>Bilingual pair: <a href="../../ja/docs/reference-catalog-feed.html">リファレンス: カタログ・署名付きフィード (JA)</a>
+</li>
+<li>Companion references: <a href="api-json-automation.html">API Reference: JSON Output &amp; Automation</a> | <a href="cli-reference.html">CLI 1.0 Full Reference</a>
+</li>
+<li>Related documentation: <a href="concepts.html">Core Concepts</a> | <a href="architecture-overview.html">Architecture Overview</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

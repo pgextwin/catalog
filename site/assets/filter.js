@@ -7,3 +7,18 @@ document.addEventListener('DOMContentLoaded',function(){
    el.style.display=ok?'':'none';});}
  [q,o,p,cat].filter(Boolean).forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
 });
+document.addEventListener('DOMContentLoaded',function(){
+ var ja=document.documentElement.lang==='ja';
+ document.querySelectorAll('pre').forEach(function(pre){
+  var wrap=document.createElement('div');wrap.className='code-wrap';
+  pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
+  var btn=document.createElement('button');btn.type='button';btn.className='copy-btn';
+  btn.textContent=ja?'コピー':'Copy';
+  btn.addEventListener('click',function(){
+   var done=function(){btn.textContent=ja?'コピー済み':'Copied';setTimeout(function(){btn.textContent=ja?'コピー':'Copy';},1600);};
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pre.innerText).then(done);}
+   else{var ta=document.createElement('textarea');ta.value=pre.innerText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+  });
+  wrap.appendChild(btn);
+ });
+});

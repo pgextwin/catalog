@@ -23,41 +23,52 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>pgextwin はじめに（Getting Started）</h1>
+<article class="doc"><h1 id="pgextwin-はじめにgetting-started">pgextwin はじめに（Getting Started）</h1>
 <ul>
-<li>言語: <a href="../../en/docs/getting-started.html">English</a> | 日本語</li>
-<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>言語: <a href="../../en/docs/getting-started.html">English</a> | 日本語
+</li>
+<li>ドキュメントサイト: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p><code>pgextwin</code> は、Windows 版 PostgreSQL 向けの拡張機能バイナリおよび関連ツールを、署名付きカタログフィード（<code>pgextwin.catalog.feed/v1</code>）から検索・ダウンロード・検証するためのツールです。</p>
-<blockquote><strong>動作範囲と安全境界:</strong> 検証済み CLI 1.0 契約（<code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> / <code>--version</code> / <code>COMMAND --help</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更しません。明示的に <code>--apply</code>（必要に応じ <code>--replace</code>）を指定した <code>pgextwin install</code> のみが、署名付き <code>--proof-dir</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します。Windows サービス・設定ファイル・Windows レジストリ・データベースは変更しません。</blockquote>
-<h2>1. 開始前の前提条件</h2>
+<blockquote><p><strong>動作範囲と安全境界:</strong> 検証済み CLI 1.0 契約（<code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> / <code>--version</code> / <code>COMMAND --help</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更しません。明示的に <code>--apply</code>（必要に応じ <code>--replace</code>）を指定した <code>pgextwin install</code> のみが、署名付き <code>--proof-dir</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します。Windows サービス・設定ファイル・Windows レジストリ・データベースは変更しません。</p></blockquote>
+<h2 id="1-開始前の前提条件">1. 開始前の前提条件</h2>
 <ul>
-<li><strong>OS</strong>: Windows（ご利用の PostgreSQL に合わせた <code>x64</code> または <code>x86</code>）</li>
-<li><strong>PostgreSQL メジャーバージョン</strong>: 対応メジャー <code>15</code>〜<code>19</code>（PostgreSQL 紐づきパッケージの場合）</li>
-<li><strong><code>pgextwin</code> CLI バイナリ</strong>: リリース版 <code>1.0.0</code>（配布 URL: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code>）</li>
-</ul>
-<h2>2. カタログの分類軸</h2>
+<li><strong>OS</strong>: Windows（ご利用の PostgreSQL に合わせた <code>x64</code> または <code>x86</code>）
+</li>
+<li><strong>PostgreSQL メジャーバージョン</strong>: 対応メジャー <code>15</code>〜<code>19</code>（PostgreSQL 紐づきパッケージの場合）
+</li>
+<li><strong><code>pgextwin</code> CLI バイナリ</strong>: リリース版 <code>1.0.0</code>（配布 URL: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</code>）
+</li></ul>
+<h2 id="2-カタログの分類軸">2. カタログの分類軸</h2>
 <p><code>pgextwin list</code> で <code>pgextwin.catalog.feed/v1</code> を検索する際は、次の軸で絞り込みできます。</p>
 <ul>
-<li><strong>配布元（<code>--origin</code>）</strong>: <code>central</code> / <code>external</code> / <code>standalone</code> / <code>all</code></li>
-<li><strong>カテゴリ（<code>--category</code>）</strong>: <code>extensions</code> / <code>spatial</code> / <code>tools</code> / <code>drivers</code></li>
-<li><strong>PostgreSQL メジャー（<code>--pg</code>）</strong>: 数値のメジャーバージョン（<code>15</code>〜<code>19</code>）または <code>all</code>（<code>standalone</code> ツールは数値の <code>--pg MAJOR</code> を指定しない場合のみ対象）</li>
-<li><strong>アーキテクチャ（<code>--arch</code>）</strong>: <code>x64</code> / <code>x86</code> / <code>all</code></li>
-</ul>
-<h2>3. 基本的な利用フロー</h2>
+<li><strong>配布元（<code>--origin</code>）</strong>: <code>central</code> / <code>external</code> / <code>standalone</code> / <code>all</code>
+</li>
+<li><strong>カテゴリ（<code>--category</code>）</strong>: <code>extensions</code> / <code>spatial</code> / <code>tools</code> / <code>drivers</code>
+</li>
+<li><strong>PostgreSQL メジャー（<code>--pg</code>）</strong>: 数値のメジャーバージョン（<code>15</code>〜<code>19</code>）または <code>all</code>（<code>standalone</code> ツールは数値の <code>--pg MAJOR</code> を指定しない場合のみ対象）
+</li>
+<li><strong>アーキテクチャ（<code>--arch</code>）</strong>: <code>x64</code> / <code>x86</code> / <code>all</code>
+</li></ul>
+<h2 id="3-基本的な利用フロー">3. 基本的な利用フロー</h2>
+<ol>
+<li><strong><a href="quickstart.html">クイックスタートガイド</a></strong> で、最初の <code>list</code> → <code>download</code> → <code>verify</code> の一連手順を試す。
+</li>
+<li><strong><a href="cli-quick-reference.html">CLI クイックリファレンス</a></strong> でコマンド構文、<code>--output DIR</code> 規則、初回チェックリストを確認する。
+</li>
+<li><strong><a href="download.html">ダウンロードガイド</a> および <a href="verify.html">検証（Verify）ガイド</a></strong> で単体・一括（<code>--all</code>）取得オプション、受領記録検証、失敗時の対処を確認する。
+</li>
+<li><strong>pgextwin提供のZIP の <code>pgextwin install</code>（ドライラン後に <code>--apply</code>）または手動配置</strong>は <a href="install.html">インストールガイド</a> を参照し、将来の更新・削除時は <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> を参照する。
+</li></ol>
+<h2 id="4-関連文書">4. 関連文書</h2>
 <ul>
-<li><strong><a href="quickstart.html">クイックスタートガイド</a></strong> で、最初の <code>list</code> → <code>download</code> → <code>verify</code> の一連手順を試す。</li>
-<li><strong><a href="cli-quick-reference.html">CLI クイックリファレンス</a></strong> でコマンド構文、<code>--output DIR</code> 規則、初回チェックリストを確認する。</li>
-<li><strong><a href="download.html">ダウンロードガイド</a> および <a href="verify.html">検証（Verify）ガイド</a></strong> で単体・一括（<code>--all</code>）取得オプション、受領記録検証、失敗時の対処を確認する。</li>
-<li><strong>pgextwin提供のZIP の <code>pgextwin install</code>（ドライラン後に <code>--apply</code>）または手動配置</strong>は <a href="install.html">インストールガイド</a> を参照し、将来の更新・削除時は <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> を参照する。</li>
-</ul>
-<h2>4. 関連文書</h2>
-<ul>
-<li>対訳: <a href="../../en/docs/getting-started.html">Getting Started (EN)</a></li>
-<li>関連オンボーディング文書: <a href="quickstart.html">クイックスタートガイド</a> | <a href="cli-quick-reference.html">CLI クイックリファレンス</a></li>
-<li>関連文書: <a href="https://github.com/pgextwin/catalog/blob/main/README_ja.md">README</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">トラブルシューティング</a></li>
-</ul>
-<blockquote><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</blockquote></article>
+<li>対訳: <a href="../../en/docs/getting-started.html">Getting Started (EN)</a>
+</li>
+<li>関連オンボーディング文書: <a href="quickstart.html">クイックスタートガイド</a> | <a href="cli-quick-reference.html">CLI クイックリファレンス</a>
+</li>
+<li>関連文書: <a href="https://github.com/pgextwin/catalog/blob/main/README_ja.md">README</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">トラブルシューティング</a>
+</li></ul>
+<blockquote><p><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
