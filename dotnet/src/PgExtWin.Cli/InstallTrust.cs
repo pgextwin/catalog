@@ -236,10 +236,11 @@ internal static class InstallTrust
                 V1Feed.CheckFields(f, "path", "sha256");
                 var p = S(f, "path", 220);
                 var h = S(f, "sha256", 64);
-                if (!InstallCandidate.InstallPath(p) || !V1Feed.Hex64.IsMatch(h) || !names.Add(p))
+                if (!InstallCandidate.InstallPath(asset.Name,p) || !V1Feed.Hex64.IsMatch(h) || !names.Add(p))
                     throw new InvalidDataException("Invalid/duplicate signed installation member.");
                 map.Add(p, h);
             }
+            InstallCandidate.RequireStatsinfoLayout(asset.Name,map.Keys);
             match = new GrantEntry(
                 new InstallGrant(asset.Name, asset.Version, asset.PackagingRevision, asset.Sha256, sequence, map),
                 kind, proofUrl, proofSha);

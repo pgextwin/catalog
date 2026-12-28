@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -66,6 +67,7 @@ internal static class InstallCandidateTests
                 check,"expired local approval denied");
             CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item with {PgMajor=17},1,now,out _),
                 check,"authorization cannot cross PG major");
+            RunStatsinfoLayout(check,now);
             var old=Fixture(30,"old");var newer=Fixture(31,"new");
             var root=NewRoot(d,"normal");
             check(InstallTransactionCandidate.ApplyToProtectedScratch(root,old.Grant,old.Files,false,default)==2,
@@ -147,7 +149,8 @@ internal static class InstallCandidateTests
 
     // Test-only payload contract fixtures are not signed approvals and do not
     // enter the production Sigstore proof path or any real PostgreSQL prefix.
-    private static JsonDocument Manifest(V1Catalog c,V1Item i,long sequence,DateTimeOffset from,DateTimeOffset to)
+    private static JsonDocument Manifest(V1Catalog c,V1Item i,long sequence,DateTimeOffset from,DateTimeOffset to,
+        IReadOnlyDictionary<string,string>? files=null)
     {
         var x=new Dictionary<string,object?>
         {
@@ -165,14 +168,87 @@ internal static class InstallCandidateTests
                 ["provenance"]=new Dictionary<string,object?>
                 {
                     ["kind"]="legacy-slsa",
-                    ["proofUrl"]="https://github.com/pgextwin/build/releases/download/vector/1.2.3/vector.slsa.sigstore.json",
+                    ["proofUrl"]=i.DownloadUrl[..^4]+".slsa.sigstore.json",
                     ["proofSha256"]=new string('3',64)
                 },
-                ["files"]=new[] {new{path="lib/vector.dll",sha256=new string('1',64)},
-                    new{path="share/extension/vector.control",sha256=new string('2',64)}}
+                ["files"]=(files??new Dictionary<string,string> { ["lib/vector.dll"]=new string('1',64),
+                    ["share/extension/vector.control"]=new string('2',64) }).Select(f=>new {path=f.Key,sha256=f.Value}).ToArray()
             }}
         };
         return JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(x));
+    }
+    // Test-only synthetic PE members; they are never executed or signed.
+    internal static Dictionary<string,byte[]> StatsinfoPayloads(string label)
+    {
+        byte[] Pe(bool dll,bool x64=true)
+        {
+            var b=new byte[512]; b[0]=0x4d; b[1]=0x5a;
+            BinaryPrimitives.WriteInt32LittleEndian(b.AsSpan(60),64);
+            "PE\0\0"u8.CopyTo(b.AsSpan(64));
+            BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(68),x64?(ushort)0x8664:(ushort)0x14c);
+            BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(86),dll?(ushort)0x2002:(ushort)2);
+            BinaryPrimitives.WriteUInt16LittleEndian(b.AsSpan(88),x64?(ushort)0x20b:(ushort)0x10b);
+            Encoding.UTF8.GetBytes(label).CopyTo(b,256);
+            return b;
+        }
+        return new(StringComparer.Ordinal)
+        {
+            ["lib/pg_statsinfo.dll"]=Pe(true), ["bin/pg_statsinfod.exe"]=Pe(false),
+            ["bin/pg_statsinfo.exe"]=Pe(false), ["share/contrib/pg_statsinfo.sql"]=Encoding.UTF8.GetBytes(label+"1"),
+            ["share/contrib/pg_statsrepo.sql"]=Encoding.UTF8.GetBytes(label+"2"),
+            ["share/contrib/pg_statsrepo_alert.sql"]=Encoding.UTF8.GetBytes(label+"3")
+        };
+    }
+    internal static (V1Item Item,InstallGrant Grant,byte[] Zip) StatsinfoAsset(int revision,Dictionary<string,byte[]> members,
+        string name="pg_statsinfo",Dictionary<string,string>? files=null)
+    {
+        using var mem=new MemoryStream();
+        using(var zip=new ZipArchive(mem,ZipArchiveMode.Create,true))
+            foreach(var (path,data) in members) { using var stream=zip.CreateEntry(path).Open();stream.Write(data); }
+        var bytes=mem.ToArray();var sha=StrictJson.Sha256(bytes);
+        var tag=name+"/v1.2.3-windows."+revision.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var leaf=name+"-v1.2.3-pg15-windows-x64.zip";
+        var item=new V1Item(name,name,"Synthetic","extensions","central",15,"x64","zip","build",[],
+            "1.2.3",revision,tag,leaf,bytes.LongLength,sha,"https://github.com/pgextwin/build/releases/download/"+tag+"/"+leaf,
+            "PostgreSQL","standard","pgextwin/build",102,50,60);
+        return (item,new InstallGrant(name,"1.2.3",revision,sha,revision,
+            files??members.ToDictionary(kv=>kv.Key,kv=>StrictJson.Sha256(kv.Value),StringComparer.Ordinal)),bytes);
+    }
+    private static void RunStatsinfoLayout(Action<bool,string> check,DateTimeOffset now)
+    {
+        var payload=StatsinfoPayloads("first");var a=StatsinfoAsset(1,payload);
+        var plan=InstallCandidate.BuildPlan(a.Zip,a.Item,a.Grant);
+        check(plan.Length==6 && plan.All(f=>a.Grant.Files[f.RelativePath]==f.Sha256),"monitoring set exact six signed files");
+        var feed=new V1Catalog(new string('b',40),"catalog-feed-"+new string('b',40),new string('c',64),[15],[a.Item],[]);
+        using var manifest=Manifest(feed,a.Item,10,now.AddDays(-1),now.AddDays(1),a.Grant.Files);
+        check(InstallTrust.ParseGrant(manifest.RootElement,feed,a.Item,1,now,out _).Grant.Files.Count==6,
+            "monitoring grant exact package bound six SHA members");
+        foreach(var path in payload.Keys)
+        {
+            check(!InstallCandidate.InstallPath("vector",path),"other package cannot claim reserved monitoring path: "+path);
+            var foreign=StatsinfoAsset(1,new Dictionary<string,byte[]> {[path]=payload[path]},"vector");
+            CheckReject<InvalidDataException>(()=>InstallCandidate.BuildPlan(foreign.Zip,foreign.Item,foreign.Grant),check,"foreign package plan denied: "+path);
+            var foreignFeed=new V1Catalog(new string('b',40),"catalog-feed-"+new string('b',40),new string('c',64),[15],[foreign.Item],[]);
+            using var otherManifest=Manifest(foreignFeed,foreign.Item,10,now.AddDays(-1),now.AddDays(1),foreign.Grant.Files);
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(otherManifest.RootElement,foreignFeed,foreign.Item,1,now,out _),check,"foreign package grant denied: "+path);
+            var missing=payload.Where(kv=>kv.Key!=path).ToDictionary(kv=>kv.Key,kv=>kv.Value,StringComparer.Ordinal);
+            var bad=StatsinfoAsset(1,missing);
+            CheckReject<InvalidDataException>(()=>InstallCandidate.BuildPlan(bad.Zip,bad.Item,bad.Grant),check,"monitoring member missing: "+path);
+        }
+        foreach(var extra in new[]{"bin/extra.exe","share/contrib/extra.sql","lib/extra.dll","share/extension/extra.control"})
+        {
+            var more=StatsinfoPayloads("extra");more.Add(extra,new byte[1]);var bad=StatsinfoAsset(1,more);
+            CheckReject<InvalidDataException>(()=>InstallCandidate.BuildPlan(bad.Zip,bad.Item,bad.Grant),check,"monitoring grant rejects extra member: "+extra);
+            var ungranted=StatsinfoAsset(1,more,files:more.Where(kv=>kv.Key!=extra).ToDictionary(kv=>kv.Key,kv=>StrictJson.Sha256(kv.Value),StringComparer.Ordinal));
+            CheckReject<InvalidDataException>(()=>InstallCandidate.BuildPlan(ungranted.Zip,ungranted.Item,ungranted.Grant),check,"monitoring ZIP rejects ungranted install member: "+extra);
+        }
+        var x86=StatsinfoPayloads("x86");var pe=x86["bin/pg_statsinfod.exe"];
+        BinaryPrimitives.WriteUInt16LittleEndian(pe.AsSpan(68),0x14c);BinaryPrimitives.WriteUInt16LittleEndian(pe.AsSpan(88),0x10b);
+        var wrong=StatsinfoAsset(1,x86);
+        CheckReject<InvalidDataException>(()=>InstallCandidate.BuildPlan(wrong.Zip,wrong.Item,wrong.Grant),check,"monitoring executable architecture denied");
+        x86=StatsinfoPayloads("dll");BinaryPrimitives.WriteUInt16LittleEndian(x86["bin/pg_statsinfod.exe"].AsSpan(86),0x2002);
+        wrong=StatsinfoAsset(1,x86);
+        CheckReject<InvalidDataException>(()=>InstallCandidate.BuildPlan(wrong.Zip,wrong.Item,wrong.Grant),check,"DLL masquerading as monitoring executable denied");
     }
     private static (InstallGrant Grant,InstallFile[] Files) Fixture(long n,string label)
     {

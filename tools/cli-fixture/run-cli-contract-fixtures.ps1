@@ -317,7 +317,7 @@ function Invoke-ContractMode([string] $Mode, [string] $Source, [string] $HomeDir
 try {
     if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_OS -cne 'Windows' -or
         $env:RUNNER_ARCH -cne 'X64' -or $env:GITHUB_EVENT_NAME -cne 'workflow_dispatch' -or
-        $env:GITHUB_REPOSITORY -cne 'pgextwin/catalog-clean-candidate' -or
+        $env:GITHUB_REPOSITORY -cne 'pgextwin/catalog' -or
         $env:GITHUB_REPOSITORY_ID -cne '1512723737' -or $env:GITHUB_RUN_ATTEMPT -cne '1' -or
         $env:EXPECTED_COMMIT -cnotmatch '^[0-9a-f]{40}$' -or
         $env:GITHUB_SHA -cne $env:EXPECTED_COMMIT) { throw 'Invalid manual fixture target.' }

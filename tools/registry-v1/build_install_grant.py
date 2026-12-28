@@ -49,9 +49,23 @@ def safe_part(s: str) -> bool:
     return PART.fullmatch(s) is not None and not s.endswith(".") and DEVICE.fullmatch(s.split(".")[0]) is None
 
 
-def install_path(p: str) -> bool:
+# Approved monitoring set only. Other package placement policies are unchanged.
+STATSINFO_NAME = "pg_statsinfo"
+STATSINFO_PATHS = frozenset({
+    "lib/pg_statsinfo.dll", "bin/pg_statsinfod.exe", "bin/pg_statsinfo.exe",
+    "share/contrib/pg_statsinfo.sql", "share/contrib/pg_statsrepo.sql",
+    "share/contrib/pg_statsrepo_alert.sql",
+})
+STATSINFO_RESERVED = frozenset(p.casefold() for p in STATSINFO_PATHS)
+
+
+def install_path(p: str, name=None) -> bool:
     c = p.split("/")
     if len(p) > 220 or not all(safe_part(x) for x in c):
+        return False
+    if name == STATSINFO_NAME:
+        return p in STATSINFO_PATHS
+    if p.casefold() in STATSINFO_RESERVED:
         return False
     return (len(c) == 2 and c[0] == "lib" and c[-1].endswith(".dll")) or (
         len(c) == 3 and c[:2] == ["share", "extension"] and c[-1].endswith((".sql", ".control"))) or (
@@ -61,6 +75,7 @@ def install_path(p: str) -> bool:
 def placement_files(raw: bytes, asset: dict) -> list[dict]:
     demand(len(raw) == asset["bytes"] and sha(raw) == asset["sha256"],
            "ZIP differs from exact registry pin: " + asset["assetName"])
+    name = asset.get("name")
     files = {}
     seen = set()
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -75,12 +90,16 @@ def placement_files(raw: bytes, asset: dict) -> list[dict]:
             seen.add(p.casefold())
             if p.endswith("/"):
                 continue
-            if install_path(p):
+            if install_path(p, name):
                 demand(item.file_size <= 96 * 1024 * 1024, "placement member too large: " + p)
                 files[p] = sha(z.read(item))
             else:
-                demand(not p.lower().startswith(("lib/", "share/")),
+                demand(p.casefold() not in STATSINFO_RESERVED and
+                       not p.lower().startswith(("lib/", "share/")) and
+                       (name != STATSINFO_NAME or not p.lower().startswith("bin/")),
                        "unapproved file under install directory: " + p)
+    if name == STATSINFO_NAME:
+        demand(set(files) == STATSINFO_PATHS, "pg_statsinfo requires exactly six monitoring-set paths")
     demand(1 <= len(files) <= 768, "placement file count outside approved profile: " + asset["assetName"])
     return [{"path": p, "sha256": files[p]} for p in sorted(files)]
 

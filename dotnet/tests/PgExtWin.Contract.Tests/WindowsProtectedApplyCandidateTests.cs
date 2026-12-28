@@ -1,5 +1,7 @@
 #if PGEXTWIN_INSTALL_PLAN
 using System.Text;
+using System.Diagnostics;
+using System.Text.Json;
 using System.IO.Compression;
 using System.Reflection;
 using PgExtWin.Releases;
@@ -53,6 +55,7 @@ internal static class WindowsProtectedApplyCandidateTests
         }
         RunWindows(check);
         RunNativeExecute(check);
+        RunNativeStatsinfo(check);
     }
     private static void Reject(Action f,Action<bool,string> check,string name)
     {
@@ -231,6 +234,128 @@ internal static class WindowsProtectedApplyCandidateTests
         {
             AtomicStageGuard.RestoreWritablePermissions(root,writableFiles:true);
             Directory.Delete(root,recursive:true);
+        }
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RunNativeStatsinfo(Action<bool,string> check)
+    {
+        var scratch=Directory.CreateTempSubdirectory("pgextwin-native-execute-fixture-").FullName;
+        var targets=new List<string>();
+        try
+        {
+            AtomicStageGuard.InitializeStageDirectory(scratch);
+            var apphost=Path.ChangeExtension(Assembly.GetExecutingAssembly().Location,".exe")
+                ?? throw new InvalidDataException("Missing test apphost.");
+            TargetIdentity MakeTarget(string leaf)
+            {
+                var root=Directory.CreateTempSubdirectory("pgextwin-native-execute-fixture-"+leaf+"-").FullName;
+                targets.Add(root);AtomicStageGuard.InitializeStageDirectory(root);var bin=Path.Combine(root,"bin");
+                Directory.CreateDirectory(bin);Directory.CreateDirectory(Path.Combine(root,"lib"));
+                Directory.CreateDirectory(Path.Combine(root,"share","extension"));
+                var config=Path.Combine(bin,"pg_config.exe");File.Copy(apphost,config);
+                File.Copy(apphost,Path.Combine(bin,"postgres.exe"));
+                return InstallCandidate.ReadWindowsTarget(config);
+            }
+            VerifiedWindowsApplyInput Make(TargetIdentity target,int revision,string label)
+            {
+                var a=InstallCandidateTests.StatsinfoAsset(revision,InstallCandidateTests.StatsinfoPayloads(label));
+                return new VerifiedWindowsApplyInput(target,a.Grant,InstallCandidate.BuildPlan(a.Zip,a.Item,a.Grant));
+            }
+            static string PathFor(TargetIdentity target,string relative)=>Path.Combine(target.Root,relative.Replace('/',Path.DirectorySeparatorChar));
+            static string Ledger(TargetIdentity target)=>Path.Combine(target.Root,".pgextwin-install","OWNERS.json");
+            static bool Matches(VerifiedWindowsApplyInput input)=>input.Files.All(f=>File.Exists(PathFor(input.Target,f.RelativePath))&&
+                StrictJson.Sha256(File.ReadAllBytes(PathFor(input.Target,f.RelativePath)))==f.Sha256);
+            static bool LedgerMatches(VerifiedWindowsApplyInput input)
+            {
+                var ledger=ProtectedApplyLedger.Parse(File.ReadAllBytes(Ledger(input.Target)));
+                return ledger.Owners.Count==6 && ledger.Sequence==input.Grant.Sequence &&
+                    ledger.LastGrant==ProtectedApplyLedger.GrantKey(input.Grant) && input.Files.All(f=>
+                    ledger.Owners.TryGetValue(f.RelativePath,out var owner) && owner.Extension=="pg_statsinfo" &&
+                    owner.Sequence==input.Grant.Sequence && owner.Asset==input.Grant.AssetSha256 && owner.Hash==f.Sha256);
+            }
+            var target=MakeTarget("normal");var contrib=PathFor(target,"share/contrib");var first=Make(target,1,"first");
+            check(!Directory.Exists(contrib),"monitoring initially lacks share/contrib");
+            check(WindowsProtectedApplyCandidate.Execute(first,false)==6 && Matches(first) && Directory.Exists(contrib),
+                "native monitoring apply creates six signed files and missing contrib");
+            check(LedgerMatches(first),"native monitoring OWNERS exact name/path/hash six records");
+            var previous=File.ReadAllBytes(Ledger(target));
+            check(WindowsProtectedApplyCandidate.Execute(first,false)==0 && File.ReadAllBytes(Ledger(target)).SequenceEqual(previous),
+                "native monitoring apply is idempotent");
+            var next=Make(target,2,"second");
+            Reject(()=>WindowsProtectedApplyCandidate.Execute(next,false),check,"native monitoring refuses implicit replacement");
+            check(Matches(first)&&File.ReadAllBytes(Ledger(target)).SequenceEqual(previous),"monitoring refusal preserves prior bytes/ledger");
+            check(WindowsProtectedApplyCandidate.Execute(next,true)==6 && Matches(next)&&LedgerMatches(next),"native monitoring explicit replace six");
+            previous=File.ReadAllBytes(Ledger(target));var broken=Make(target,3,"interrupted");
+            bool Interrupt(VerifiedWindowsApplyInput input,bool replace)
+            {
+                bool hit=false;
+                try { WindowsProtectedApplyCandidate.ExecuteFixtureOnly(input,replace,n=>{if(n==4){hit=true;throw new IOException("monitoring synthetic interruption");}}); }
+                catch(IOException e) when(e.Message=="monitoring synthetic interruption") { }
+                return hit;
+            }
+            check(Interrupt(broken,true)&&Matches(next)&&!Matches(broken)&&LedgerMatches(next)&&
+                File.ReadAllBytes(Ledger(target)).SequenceEqual(previous)&&Directory.Exists(contrib),
+                "monitoring rollback restores all prior bytes and ledger; existing contrib retained");
+            foreach(bool priorDirectory in new[]{false,true})
+            {
+                var fresh=MakeTarget(priorDirectory?"existing":"absent");var freshContrib=PathFor(fresh,"share/contrib");
+                if(priorDirectory)Directory.CreateDirectory(freshContrib);
+                var plan=Make(fresh,1,"fresh");
+                check(Interrupt(plan,false)&&plan.Files.All(f=>!File.Exists(PathFor(fresh,f.RelativePath)))&&
+                    !File.Exists(Ledger(fresh))&&Directory.Exists(freshContrib)==priorDirectory,
+                    "monitoring initial rollback removes only newly created empty contrib: "+priorDirectory);
+            }
+            var dirty=MakeTarget("dirty");var dirtyPath=PathFor(dirty,"bin/pg_statsinfo.exe");
+            File.WriteAllText(dirtyPath,"unowned fixture");
+            Reject(()=>WindowsProtectedApplyCandidate.Execute(Make(dirty,1,"dirty"),true),check,"unowned monitoring EXE collision denied");
+            check(File.ReadAllText(dirtyPath)=="unowned fixture"&&!Directory.Exists(PathFor(dirty,"share/contrib"))&&!File.Exists(Ledger(dirty)),
+                "monitoring collision preserves unowned file and removes only newly created contrib");
+            var occupied=MakeTarget("occupied");File.WriteAllText(PathFor(occupied,"share/contrib"),"unowned file");
+            Reject(()=>WindowsProtectedApplyCandidate.Execute(Make(occupied,1,"file"),false),check,"monitoring rejects existing contrib file");
+            check(File.ReadAllText(PathFor(occupied,"share/contrib"))=="unowned file","monitoring preserves occupied contrib file");
+            var linked=MakeTarget("linked");var outside=Path.Combine(scratch,"unrelated");Directory.CreateDirectory(outside);
+            var linkPath=PathFor(linked,"share/contrib");Directory.CreateSymbolicLink(linkPath,outside);
+            try
+            {
+                Reject(()=>WindowsProtectedApplyCandidate.Execute(Make(linked,1,"link"),false),check,"monitoring rejects contrib reparse point");
+                check(!Directory.EnumerateFileSystemEntries(outside).Any(),"monitoring reparse target untouched");
+            }
+            finally { Directory.Delete(linkPath); }
+            var daemonTarget=MakeTarget("running-daemon");
+            var daemonPath=Path.Combine(scratch,"pg_statsinfod.exe");
+            File.Copy(Path.Combine(Environment.SystemDirectory,"cmd.exe"),daemonPath);
+            using(var daemon=Process.Start(new ProcessStartInfo(daemonPath){UseShellExecute=false,RedirectStandardInput=true,
+                RedirectStandardOutput=true,CreateNoWindow=true,Arguments="/d /c pause"})??throw new InvalidDataException("Daemon fixture launch failed."))
+            {
+                try
+                {
+                    check(!daemon.HasExited,"isolated process with monitoring daemon filename running");
+                    Reject(()=>WindowsProtectedApplyCandidate.Execute(Make(daemonTarget,1,"running"),false),check,"running pg_statsinfod process rejected");
+                    check(!Directory.Exists(PathFor(daemonTarget,"share/contrib")),"running daemon refusal creates no contrib");
+                }
+                finally { if(!daemon.HasExited){daemon.Kill();daemon.WaitForExit();} }
+            }
+            // Ledger parser and serializer enforce the same bound paths, independently of BuildPlan.
+            foreach(var file in first.Files)
+            {
+                var alien=first.Grant with {Name="vector"};
+                Reject(()=>ProtectedApplyLedger.BuildNextBytes(ProtectedApplyLedger.Empty,alien,[file]),check,
+                    "OWNERS serialization rejects other package on reserved path: "+file.RelativePath);
+                var forged=JsonSerializer.SerializeToUtf8Bytes(new {sequence=1,lastGrant="vector:"+first.Grant.AssetSha256,
+                    owners=new[]{new {path=file.RelativePath,extension="vector",hash=file.Sha256,sequence=1,assetSha256=first.Grant.AssetSha256}}});
+                Reject(()=>ProtectedApplyLedger.Parse(forged),check,"OWNERS parse rejects other package on reserved path: "+file.RelativePath);
+            }
+        }
+        finally
+        {
+            foreach(var root in targets)
+            {
+                AtomicStageGuard.RestoreWritablePermissions(root,writableFiles:true);
+                Directory.Delete(root,recursive:true);
+            }
+            AtomicStageGuard.RestoreWritablePermissions(scratch,writableFiles:true);
+            Directory.Delete(scratch,recursive:true);
         }
     }
 

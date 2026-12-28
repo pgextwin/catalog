@@ -36,13 +36,13 @@
     "global.json": "6a3d981e1b7093ddcf10633b1f07866efa4fc66806108331f28d9212e9c4e4f6",
     "dotnet/PgExtWin.slnx": "553e89de9e6772101a2ffab3e53ec307ea82d74234fa819d84f84fabe69bdb89",
     "dotnet/global.json": "6a3d981e1b7093ddcf10633b1f07866efa4fc66806108331f28d9212e9c4e4f6",
-    "dotnet/src/PgExtWin.Cli/InstallCandidate.cs": "084e4204930d554b4f4c8be07ea37d53e72d964a6b3e886226227216dfddcb4a",
+    "dotnet/src/PgExtWin.Cli/InstallCandidate.cs": "7dfabf7277cbda3fe45d1a5fbada7452c0706aabefc074a25743f3670e75613b",
     "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "1a8ca10ec524cbf88ea48349d53e81e5e73fb97cefa06431ef0fc7d9705386ff",
     "dotnet/src/PgExtWin.Cli/InstallPlanResult.cs": "60335cdb8c36c846b459ebbdbf6278ed8936773fad93a958563d4831642d42da",
-    "dotnet/src/PgExtWin.Cli/InstallTrust.cs": "cbc068e769a626097b1276cf2d7af0519d998199a9f978a611d81e7b0a3e3b7e",
+    "dotnet/src/PgExtWin.Cli/InstallTrust.cs": "56be45d176e257d5b91b1513a804b77c1171cbb1465258843f417a7a8492ac6f",
     "dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj": "1fd6fef95b34d9bc00808914c49d936925e97fa3070bed776432f070ab8c8e0a",
     "dotnet/src/PgExtWin.Cli/Program.cs": "b20f146825613adf243a0a1ace82f370b745a3475aae9e82cbdf29f639fbdbed",
-    "dotnet/src/PgExtWin.Cli/V1Feed.cs": "880017a49ad4a3143291ee75514b9f0a697686eff4f50fdf5bad24d7170c117b",
+    "dotnet/src/PgExtWin.Cli/V1Feed.cs": "24641bfe3e776480906643e1b1249a320f39d64d4a3ec7847134319e77c30aca",
     "dotnet/src/PgExtWin.Cli/V1Parity.cs": "73f9ec8dbaf312c2f15d2ed15baecf6fd5b7b6afe9ef41fd05c76090bb1d9c11",
     "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "d12ea7323e2a23f15bcaaf7cadd0754c5b1555d20601e64bf0756a6690f5cf38",
     "dotnet/src/PgExtWin.Core/PgExtWin.Core.csproj": "ab455f1ad4432ea9123b6522c1d1e92516d7e57694f0a437a9806b665f0714b8",
@@ -68,13 +68,13 @@
     "dotnet/tests/PgExtWin.Contract.Tests/FullRosterNativeBridgeTests.cs": "32651a40b6b2ffdb7800ad3fb0686f7df12992ff029a0a1f9cff3bdd5e953861"
   },
   "privateCleanRecordedOverrides": {
-    "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "b1b5937bebb69e2b6e6941cac2a3cebec2aa840139254893b3e6dadf3c1a3695",
+    "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "2f41cb2cd05e8983e2349f1e63e72a469845f3e3ccc4adac41d87dda16e21144",
     "dotnet/src/PgExtWin.Cli/InstallPlanResult.cs": "3c2a923402b00c0ba69d00f1a91369761009b3da87a76115866241d66aae1bff",
     "dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj": "a0ed848f78023b7dcafd90038f31c7e74ff29990b745dedea0fef75e08eec289",
-    "dotnet/src/PgExtWin.Cli/Program.cs": "5ef555e8d58e27347464854ba200fe7cee0aaa49cd04577215f2f70a43c78132",
-    "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "8285427dbf6e2cd9abf645235dad86f0b9778362519c31c88a15dfa36bb10694",
-    "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "47e12c4083132a08e44dfe96c3da96a156ddb67eff57aec1db86866bd16cf1c2",
-    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "b49c0e5fa30fe3838521d7b1b86a114e4d7cc94b03714424b86e8af2b2c66826"
+    "dotnet/src/PgExtWin.Cli/Program.cs": "39bb95e833525659f84d583351cd323ae66568e21f2d316e401995f16d6003a9",
+    "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "8a7b338e14ea698ba50640a163168e1844b261885cbe284f58f1e5287584d6bd",
+    "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "ea2cf38b6feb6a30476cf60856b978254a39f25677a1d8b054aa24a14c09e440",
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "b6225b4d8e212b14c1a7bf48e562a3419c98f12289009cceeacaee37017f98d4"
   },
   "sdkVersion": "11.0.100",
   "source": "https://api.nuget.org/v3/index.json",
@@ -125,7 +125,7 @@
       "pycparser": "3.0"
     },
     "dependencySource": "https://pypi.org/simple",
-    "runnerSha256": "458caf030bd7c061b31c424eb7940295ebf9fe181ad67d07ed29dcebc05292a3",
+    "runnerSha256": "896b01e36947317cc97ff1fea8b3b6ab5f0a62dd925d38624fc42b7680046663",
     "fixtureOnly": true
   },
   "fullRosterNativeBridgeFiles": {

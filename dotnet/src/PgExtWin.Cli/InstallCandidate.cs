@@ -139,27 +139,54 @@ internal static class InstallCandidate
         };
     }
 
-    internal static string ReadDllArchitecture(ReadOnlySpan<byte> payload)
+    internal static string ReadDllArchitecture(ReadOnlySpan<byte> payload) => ReadNativeArchitecture(payload,true);
+
+    internal static string ReadExeArchitecture(ReadOnlySpan<byte> payload) => ReadNativeArchitecture(payload,false);
+
+    private static string ReadNativeArchitecture(ReadOnlySpan<byte> payload,bool mustBeDll)
     {
         if(payload.Length<512 || payload[0]!=0x4d || payload[1]!=0x5a)
             throw new InvalidDataException("Invalid native extension.");
         var offset=BinaryPrimitives.ReadInt32LittleEndian(payload[60..]);
         if(offset<64 || offset>payload.Length-26) throw new InvalidDataException("Invalid native extension header.");
-        return ReadPeHeader(payload[offset..],mustBeDll:true);
+        return ReadPeHeader(payload[offset..],mustBeDll);
     }
 
     internal static bool SafePart(string s) => Component.IsMatch(s) &&
         !s.EndsWith('.') && !Device.IsMatch(s.Split('.')[0]);
 
-    internal static bool InstallPath(string p)
+    private static readonly HashSet<string> StatsinfoPaths = new(StringComparer.Ordinal)
+    {
+        "lib/pg_statsinfo.dll", "bin/pg_statsinfod.exe", "bin/pg_statsinfo.exe",
+        "share/contrib/pg_statsinfo.sql", "share/contrib/pg_statsrepo.sql",
+        "share/contrib/pg_statsrepo_alert.sql"
+    };
+    internal static bool IsStatsinfo(string name) => name == "pg_statsinfo";
+    internal static bool IsStatsinfoReservedPath(string p) => StatsinfoPaths.Contains(p,StringComparer.OrdinalIgnoreCase);
+
+    // Retain the existing general layout policy. The monitoring set has no
+    // extension control/extension SQL install route, only these six exact paths.
+    internal static bool InstallPath(string p) => InstallPath("",p);
+
+    internal static bool InstallPath(string name,string p)
     {
         if(p.Length>220) return false;
         var c=p.Split('/');
         if(c.Any(s=>!SafePart(s))) return false;
+        if(IsStatsinfo(name)) return StatsinfoPaths.Contains(p);
+        if(IsStatsinfoReservedPath(p)) return false;
         return c is ["lib",_] && c[^1].EndsWith(".dll",StringComparison.Ordinal) ||
             c is ["share","extension",_] &&
             (c[^1].EndsWith(".control",StringComparison.Ordinal)||c[^1].EndsWith(".sql",StringComparison.Ordinal)) ||
             c is ["share","extension",_,_] && c[^1].EndsWith(".csv",StringComparison.Ordinal);
+    }
+
+    internal static void RequireStatsinfoLayout(string name,IEnumerable<string> paths)
+    {
+        if(!IsStatsinfo(name)) return;
+        var actual=paths.ToArray();
+        if(actual.Length!=StatsinfoPaths.Count || !StatsinfoPaths.SetEquals(actual))
+            throw new InvalidDataException("pg_statsinfo requires exactly six monitoring-set paths.");
     }
 
     public static V1Item Choose(InstallArguments a,TargetIdentity target,IEnumerable<V1Item> entries)
@@ -188,6 +215,7 @@ internal static class InstallCandidate
         // itself is the placement authority.
         if(grant.Files.Count is <1 or >768)
             throw new InvalidDataException("Signed installation manifest size is outside the approved profile.");
+        RequireStatsinfoLayout(grant.Name,grant.Files.Keys);
         using var z=new ZipArchive(new MemoryStream(bytes,false),ZipArchiveMode.Read);
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var result=new List<InstallFile>();
@@ -202,12 +230,15 @@ internal static class InstallCandidate
             {
                 // Existing integrity verifier still checks the complete original ZIP.
                 // Do not place excluded documentation, metadata or vendor binaries.
-                if(InstallPath(p) || p.StartsWith("lib/",StringComparison.OrdinalIgnoreCase) ||
-                    p.StartsWith("share/extension/",StringComparison.OrdinalIgnoreCase) && !p.EndsWith('/'))
+                if(IsStatsinfoReservedPath(p) || InstallPath(grant.Name,p) ||
+                    p.StartsWith("lib/",StringComparison.OrdinalIgnoreCase) ||
+                    p.StartsWith("share/extension/",StringComparison.OrdinalIgnoreCase) && !p.EndsWith('/') ||
+                    IsStatsinfo(grant.Name) && !p.EndsWith('/') &&
+                    (p.StartsWith("bin/",StringComparison.OrdinalIgnoreCase) || p.StartsWith("share/",StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidDataException("Unexpected file under a target install directory.");
                 continue;
             }
-            if(!InstallPath(p) || e.Length is <0 or >MaxSingleFile ||
+            if(!InstallPath(grant.Name,p) || e.Length is <0 or >MaxSingleFile ||
                 (expanded+=e.Length)>MaxExpandedInstall || !V1Feed.Hex64.IsMatch(pin))
                 throw new InvalidDataException("File is outside the approved installation layout or bounds.");
             using var s=e.Open();var data=new byte[checked((int)e.Length)];s.ReadExactly(data);
@@ -215,10 +246,14 @@ internal static class InstallCandidate
                 throw new InvalidDataException("Installed member does not match signed SHA-256.");
             if(p.StartsWith("lib/",StringComparison.Ordinal) && ReadDllArchitecture(data)!=target.Architecture)
                 throw new InvalidDataException("Native extension architecture does not match the PostgreSQL server.");
+            if(IsStatsinfo(grant.Name) && p.StartsWith("bin/",StringComparison.Ordinal) &&
+                ReadExeArchitecture(data)!=target.Architecture)
+                throw new InvalidDataException("Monitoring executable architecture does not match the PostgreSQL server.");
             result.Add(new(p,pin,data));
         }
         if(result.Count!=grant.Files.Count || !seen.All(x=>!x.Contains('\\') && !x.StartsWith('/')))
             throw new InvalidDataException("Incomplete manifest or unsupported archive structure.");
+        RequireStatsinfoLayout(grant.Name,result.Select(x=>x.RelativePath));
         return [.. result.OrderBy(x=>x.RelativePath,StringComparer.Ordinal)];
     }
 

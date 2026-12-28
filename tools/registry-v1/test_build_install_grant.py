@@ -57,6 +57,29 @@ class GrantTests(unittest.TestCase):
         with self.assertRaises(Exception):
             g.placement_files(raw, {**asset, "sha256": "0" * 64})
 
+    def test_statsinfo_exact_monitoring_set(self):
+        members = {path: path.encode() for path in g.STATSINFO_PATHS}
+        def placement(rows, name):
+            raw = make_zip(rows)
+            return g.placement_files(raw, {"assetName": "fixture.zip", "name": name,
+                "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+        actual = placement({**members, "README.md": b"fixture"}, g.STATSINFO_NAME)
+        self.assertEqual({f["path"]: f["sha256"] for f in actual},
+                         {p: hashlib.sha256(b).hexdigest() for p,b in members.items()})
+        for path in members:
+            with self.subTest(path=path):
+                self.assertFalse(g.install_path(path, "vector"))
+                with self.assertRaises(Exception):
+                    placement({path: members[path], "lib/vector.dll": b"dll"}, "vector")
+                with self.assertRaises(Exception):
+                    placement({p: b for p,b in members.items() if p != path}, g.STATSINFO_NAME)
+        for extra in ("bin/extra.exe", "share/contrib/extra.sql", "lib/extra.dll", "share/extension/x.control"):
+            with self.subTest(extra=extra), self.assertRaises(Exception):
+                placement({**members, extra: b"fixture"}, g.STATSINFO_NAME)
+        for extra in ("bin/PG_STATSINFO.EXE", "share/contrib/PG_STATSINFO.SQL", "lib/PG_STATSINFO.DLL"):
+            self.assertFalse(g.install_path(extra, "vector"))
+            self.assertFalse(g.install_path(extra, g.STATSINFO_NAME))
+
     def test_observed_pin(self):
         with self.assertRaises(Exception):
             g.observed_records(b"{}")

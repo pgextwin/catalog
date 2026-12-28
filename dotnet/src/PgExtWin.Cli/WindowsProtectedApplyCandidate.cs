@@ -51,12 +51,14 @@ internal static class ProtectedApplyLedger
             string path = V1Feed.ReadString(x, "path", 220), extension = V1Feed.ReadString(x, "extension", 64),
                 hash = V1Feed.ReadString(x, "hash", 64), asset = V1Feed.ReadString(x, "assetSha256", 64);
             long generation = V1Feed.ReadLong(x, "sequence");
-            if (!InstallCandidate.InstallPath(path) || !V1Feed.NamePattern.IsMatch(extension) ||
+            if (!InstallCandidate.InstallPath(extension,path) || !V1Feed.NamePattern.IsMatch(extension) ||
                 !V1Feed.Hex64.IsMatch(hash) || !V1Feed.Hex64.IsMatch(asset) || generation < 1 || generation > sequence ||
                 !owners.TryAdd(path, new(extension, hash, generation, asset)))
                 throw new InvalidDataException("Invalid existing ownership record.");
         }
         if (sequence < 1) throw new InvalidDataException("Invalid authorization watermark.");
+        var monitoring = owners.Where(kv=>InstallCandidate.IsStatsinfo(kv.Value.Extension)).Select(kv=>kv.Key).ToArray();
+        if(monitoring.Length!=0) InstallCandidate.RequireStatsinfoLayout("pg_statsinfo",monitoring);
         return new(sequence, V1Feed.ReadString(row, "lastGrant", 130), owners);
     }
 
@@ -65,9 +67,17 @@ internal static class ProtectedApplyLedger
         if (grant.Sequence < prior.Sequence ||
             prior.Owners.Values.Any(x => x.Extension == grant.Name && x.Sequence == grant.Sequence && x.Asset != grant.AssetSha256))
             throw new InvalidDataException("Previous authorization watermark cannot be replayed.");
+        InstallCandidate.RequireStatsinfoLayout(grant.Name,grant.Files.Keys);
+        InstallCandidate.RequireStatsinfoLayout(grant.Name,files.Select(f=>f.RelativePath));
         var next = new Dictionary<string, Owned>(prior.Owners, StringComparer.OrdinalIgnoreCase);
         foreach (var f in files)
+        {
+            if(!InstallCandidate.InstallPath(grant.Name,f.RelativePath) ||
+                !grant.Files.TryGetValue(f.RelativePath,out var pin) || pin!=f.Sha256 ||
+                (next.TryGetValue(f.RelativePath,out var owner) && owner.Extension!=grant.Name))
+                throw new InvalidDataException("Ownership record is outside the grant's package/path binding.");
             next[f.RelativePath] = new(grant.Name, f.Sha256, grant.Sequence, grant.AssetSha256);
+        }
         using var memory = new MemoryStream();
         using (var w = new Utf8JsonWriter(memory))
         {
@@ -138,6 +148,19 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
         finally { foreach (var p in processes) p.Dispose(); }
     }
 
+    private static void RequireInstallServicesStopped(string name)
+    {
+        RequirePostgresStopped();
+        if(!InstallCandidate.IsStatsinfo(name)) return;
+        var daemons=Process.GetProcessesByName("pg_statsinfod");
+        try
+        {
+            if(daemons.Length!=0)
+                throw new InvalidDataException("pg_statsinfod must be stopped by the operator.");
+        }
+        finally { foreach(var daemon in daemons) daemon.Dispose(); }
+    }
+
     // Read-only candidate connection after the EXISTING signed grant + ZIP BuildPlan.
     // No ledger mutation, state provisioning, PG shutdown, write, rename or deletion.
     internal static WindowsProtectedApplyCandidate Prepare(VerifiedWindowsApplyInput input, bool replace)
@@ -145,7 +168,9 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
         var result = new WindowsProtectedApplyCandidate();
         try
         {
-            RequirePostgresStopped();
+            RequireInstallServicesStopped(input.Grant.Name);
+            InstallCandidate.RequireStatsinfoLayout(input.Grant.Name,input.Grant.Files.Keys);
+            InstallCandidate.RequireStatsinfoLayout(input.Grant.Name,input.Files.Select(f=>f.RelativePath));
             var target = input.Target;
             var root = result.PinDirectory(target.Root);
             var bin = result.PinDirectory(System.IO.Path.Combine(target.Root, "bin"));
@@ -163,6 +188,8 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
                 throw new InvalidDataException("PostgreSQL identity changed after signed planning.");
             result.PinDirectory(System.IO.Path.Combine(target.Root, "lib"));
             result.PinDirectory(System.IO.Path.Combine(target.Root, "share", "extension"));
+            if(InstallCandidate.IsStatsinfo(input.Grant.Name))
+                result.PinDirectory(System.IO.Path.Combine(target.Root,"share","contrib"));
             var state = System.IO.Path.Combine(target.Root, ".pgextwin-install");
             var ownership = ProtectedApplyLedger.Empty;
             if (EntryExists(state))
@@ -184,15 +211,21 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var f in input.Files)
             {
-                if (!InstallCandidate.InstallPath(f.RelativePath) || !seen.Add(f.RelativePath) ||
+                if (!InstallCandidate.InstallPath(input.Grant.Name,f.RelativePath) || !seen.Add(f.RelativePath) ||
                     !input.Grant.Files.TryGetValue(f.RelativePath, out var pin) || pin != f.Sha256 ||
                     StrictJson.Sha256(f.Bytes) != pin)
                     throw new InvalidDataException("Pinned input changed after signed planning.");
+                if(InstallCandidate.IsStatsinfo(input.Grant.Name) &&
+                    f.RelativePath.StartsWith("bin/",StringComparison.Ordinal) &&
+                    InstallCandidate.ReadExeArchitecture(f.Bytes)!=target.Architecture)
+                    throw new InvalidDataException("Monitoring executable architecture changed after signed planning.");
                 var path = System.IO.Path.Combine(target.Root, f.RelativePath.Replace('/', System.IO.Path.DirectorySeparatorChar));
                 var parent = result.PinDirectory(System.IO.Path.GetDirectoryName(path)!);
                 if (parent.Id.Volume != root.Id.Volume)
                     throw new InvalidDataException("Installation directory crossed NTFS volume.");
-                if (f.RelativePath.EndsWith(".dll", StringComparison.Ordinal) && File.Exists(path))
+                if ((f.RelativePath.EndsWith(".dll", StringComparison.Ordinal) ||
+                    InstallCandidate.IsStatsinfo(input.Grant.Name) && f.RelativePath.StartsWith("bin/",StringComparison.Ordinal)) &&
+                    File.Exists(path))
                     RequireNoRegisteredUsers(path);
                 var destination = result.PinFile(path, optional: true);
                 if (destination is not null && destination.Id.Volume != root.Id.Volume)
@@ -207,7 +240,7 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
                 throw new InvalidDataException("Retired layout is not silently removed.");
             if (seen.Count != input.Grant.Files.Count)
                 throw new InvalidDataException("Incomplete verified input.");
-            RequirePostgresStopped();
+            RequireInstallServicesStopped(input.Grant.Name);
             result.CheckRetained();
             return result;
         }
@@ -251,6 +284,29 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
         var cleanupPaths = new List<string>();
         bool ledgerCommitted = false;
         int appliedCount;
+        bool monitoring = InstallCandidate.IsStatsinfo(input.Grant.Name);
+        WindowsProtectedApplyCandidate? contribGuard = null;
+        Held? createdContrib = null;
+        try
+        {
+        // Validate the name/path roster before directory creation.
+        InstallCandidate.RequireStatsinfoLayout(input.Grant.Name,input.Grant.Files.Keys);
+        InstallCandidate.RequireStatsinfoLayout(input.Grant.Name,input.Files.Select(f=>f.RelativePath));
+        if(input.Files.Any(f=>!InstallCandidate.InstallPath(input.Grant.Name,f.RelativePath)))
+            throw new InvalidDataException("Placement is outside the package-specific grant.");
+        if(monitoring)
+        {
+            RequireInstallServicesStopped(input.Grant.Name);
+            var sharePath=System.IO.Path.Combine(input.Target.Root,"share");
+            AtomicStageGuard.RequireNoReparsePointsInAncestors(sharePath);
+            contribGuard=new WindowsProtectedApplyCandidate();
+            var share=contribGuard.PinDirectory(sharePath);
+            var contrib=System.IO.Path.Combine(share.Path,"contrib");
+            if(EntryExists(contrib))
+                contribGuard.PinDirectory(contrib); // reject a file or reparse point, never adopt
+            else
+                createdContrib=CreateContribDirectory(share);
+        }
 
         // Signed placement may include one data subdirectory under
         // share/extension (anon CSV). Create exactly those directories;
@@ -344,7 +400,7 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
                 var journalBytes = SerializeApplyJournal(token, input.Grant, stagedRows, tx.ledgerHandle, ledgerStaged, ledgerStageLeaf, ledgerBackupLeaf);
                 journalHandle = tx.CreateFixtureStaged(tx.stateDirectory, "JOURNAL.json", journalBytes, StrictJson.Sha256(journalBytes));
 
-                RequirePostgresStopped();
+                RequireInstallServicesStopped(input.Grant.Name);
                 tx.CheckRetained();
 
                 int payloadCount = 0;
@@ -418,13 +474,95 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
             }
         }
 
-        // Handles are disposed; delete only verified temporary/backup/journal files.
-        foreach (var path in cleanupPaths)
+        }
+        finally
         {
-            try { if (File.Exists(path)) File.Delete(path); }
-            catch { /* Best-effort cleanup of temp/backup files after committed or rolled-back transaction. */ }
+            // Handles are disposed; only the transaction's verified temporary
+            // files are eligible. For the monitoring set the same cleanup must
+            // run after verified rollback before an empty new contrib may be removed.
+            if(ledgerCommitted || monitoring)
+                foreach (var path in cleanupPaths)
+                {
+                    try { if (File.Exists(path)) File.Delete(path); }
+                    catch { /* Best-effort cleanup of verified temporary files. */ }
+                }
+            try
+            {
+                if(createdContrib is not null)
+                {
+                    if(!ledgerCommitted) RemoveCreatedEmptyContrib(createdContrib);
+                    else createdContrib.Dispose();
+                }
+            }
+            finally { contribGuard?.Dispose(); }
         }
         return appliedCount;
+    }
+
+    private static Held CreateContribDirectory(Held share)
+    {
+        CheckPath(share.Handle,share.Path);
+        if(!share.Directory || GetIdentity(share.Handle,true)!=share.Id)
+            throw new InvalidDataException("The retained share directory changed.");
+        const string leaf="contrib";
+        string path=System.IO.Path.Combine(share.Path,leaf);
+        var text=Marshal.StringToHGlobalUni(leaf);
+        var namePtr=Marshal.AllocHGlobal(Marshal.SizeOf<NativeUnicodeString>());
+        try
+        {
+            var name=new NativeUnicodeString { Length=(ushort)(leaf.Length*2),
+                MaximumLength=(ushort)((leaf.Length+1)*2), Buffer=text };
+            Marshal.StructureToPtr(name,namePtr,false);
+            var attributes=new NativeObjectAttributes
+            {
+                Length=(uint)Marshal.SizeOf<NativeObjectAttributes>(),
+                RootDirectory=share.Handle.DangerousGetHandle(),ObjectName=namePtr,
+                Attributes=0x1000, // OBJ_DONT_REPARSE; never resolve an existing junction
+                SecurityDescriptor=IntPtr.Zero,SecurityQualityOfService=IntPtr.Zero
+            };
+            // FILE_CREATE (2), FILE_DIRECTORY_FILE | FILE_SYNCHRONOUS_IO_NONALERT.
+            // The returned identity proves the directory was created by this call.
+            int status=NtCreateFile(out var h,ReadControl|ReadAttributes|0x00100000u,
+                ref attributes,out var io,IntPtr.Zero,0,ShareRead|ShareWrite,2,0x21,IntPtr.Zero,0);
+            if(status!=0 || h.IsInvalid)
+            {
+                h?.Dispose();
+                throw new Win32Exception(unchecked((int)RtlNtStatusToDosError(status)),"Protected contrib CREATE_NEW failed.");
+            }
+            try
+            {
+                if(io.Information.ToUInt64()!=2) throw new InvalidDataException("Contrib was not newly created.");
+                CheckPath(h,path);
+                var id=GetIdentity(h,true);
+                if(id.Volume!=share.Id.Volume) throw new InvalidDataException("Contrib crossed volume.");
+                return new Held(h,path,id,ReadOwnerDacl(h),true);
+            }
+            catch { h.Dispose(); throw; }
+        }
+        finally { Marshal.FreeHGlobal(namePtr); Marshal.FreeHGlobal(text); }
+    }
+
+    private static void RemoveCreatedEmptyContrib(Held created)
+    {
+        var path=created.Path;var id=created.Id;var acl=created.OwnerDacl;
+        created.Dispose(); // all payload/transaction handles have already closed
+        try
+        {
+            // Reopen the exact object with DELETE, never a reparse target. Only
+            // native empty-directory disposition can remove it; no recursive deletion.
+            using var h=CreateFileW(path,DeleteAccess|ReadControl|ReadAttributes,ShareRead|ShareWrite,
+                IntPtr.Zero,OpenExisting,OpenReparsePoint|BackupSemantics,IntPtr.Zero);
+            if(h.IsInvalid) return;
+            CheckPath(h,path);
+            if(GetIdentity(h,true)!=id || ReadOwnerDacl(h)!=acl) return;
+            int delete=1;
+            // The kernel refuses nonempty directory disposition even if another
+            // process creates a child between the rollback and this call.
+            _=SetFileInformationByHandle(h,4,ref delete,sizeof(int));
+        }
+        catch(InvalidDataException) { /* retain an unverified directory */ }
+        catch(IOException) { /* retain an unavailable or changed directory */ }
+        catch(Win32Exception) { /* retain an unavailable directory */ }
     }
 
     private static byte[] SerializeApplyJournal(string token, InstallGrant grant, List<StagedEntry> rows,
@@ -781,6 +919,21 @@ internal sealed class WindowsProtectedApplyCandidate : IDisposable
     [DllImport("kernel32.dll", SetLastError=true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetFileInformationByHandleEx(SafeFileHandle h, int cls, [Out] byte[] data, uint len);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeUnicodeString { public ushort Length,MaximumLength; public IntPtr Buffer; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeObjectAttributes
+    {
+        public uint Length; public IntPtr RootDirectory,ObjectName; public uint Attributes;
+        public IntPtr SecurityDescriptor,SecurityQualityOfService;
+    }
+    [DllImport("ntdll.dll",ExactSpelling=true)]
+    private static extern int NtCreateFile(out SafeFileHandle h,uint access,ref NativeObjectAttributes attributes,
+        out IoStatusBlock ioStatus,IntPtr allocationSize,uint fileAttributes,uint share,uint disposition,
+        uint options,IntPtr eaBuffer,uint eaLength);
+    [DllImport("kernel32.dll",SetLastError=true)]
+    [return:MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetFileInformationByHandle(SafeFileHandle h,int cls,ref int data,uint size);
     [StructLayout(LayoutKind.Sequential)]
     private struct IoStatusBlock { public IntPtr Status; public UIntPtr Information; }
     [DllImport("ntdll.dll", ExactSpelling=true)]
