@@ -1,3 +1,4 @@
+import html
 import json
 import pathlib
 import re
@@ -58,6 +59,36 @@ class TestCatalogSummariesAndCategoriesV2(unittest.TestCase):
         reg_ids = {p["name"] for p in reg["packages"]}
         summary_ids = {x["id"] for x in self.summaries["items"]}
         self.assertTrue(reg_ids.issubset(summary_ids), f"Missing registry IDs: {sorted(reg_ids - summary_ids)}")
+
+    def test_generated_html_has_20_canonical_categories_and_70_summaries_en_ja(self):
+        reg = json.loads((ROOT / "registry" / "current.json").read_text(encoding="utf-8"))
+        reg_ids = sorted(p["name"] for p in reg["packages"])
+        sum_map = {x["id"]: x for x in self.summaries["items"]}
+        canonical = self.categories["canonical"]
+        js_text = (ROOT / "site" / "assets" / "filter.js").read_text(encoding="utf-8")
+        self.assertIn("pkg-count", js_text)
+        self.assertIn("pkg-empty", js_text)
+
+        for lang in ("en", "ja"):
+            page = (ROOT / "site" / lang / "index.html").read_text(encoding="utf-8")
+            sel = re.search(r'<select id="pkg-category"[^>]*>(.*?)</select>', page, re.S)
+            self.assertIsNotNone(sel, f"Missing #pkg-category in {lang}")
+            opt_vals = re.findall(r'<option value="([^"]*)"', sel.group(1))
+            non_empty_opts = [v for v in opt_vals if v]
+            self.assertEqual(len(non_empty_opts), 20, f"Expected 20 category options in {lang}, got {len(non_empty_opts)}")
+            self.assertEqual(non_empty_opts, [c["id"] for c in canonical])
+            for c in canonical:
+                self.assertIn(html.escape(c[f"label_{lang}"], quote=True), sel.group(1))
+
+            self.assertIn('id="pkg-count"', page)
+            self.assertIn('id="pkg-empty"', page)
+            rendered_pkgs = 0
+            for pkg_id in reg_ids:
+                self.assertIn(f'id="pkg-{pkg_id}"', page)
+                expected_summary = html.escape(sum_map[pkg_id][f"summary_{lang}"], quote=True)
+                self.assertIn(f"<p>{expected_summary}</p>", page, f"Missing {lang} summary for {pkg_id}")
+                rendered_pkgs += 1
+            self.assertEqual(rendered_pkgs, 70)
 
 
 if __name__ == "__main__":

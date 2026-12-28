@@ -114,13 +114,16 @@ main h1{font-size:29px;border-bottom:2px solid #d9e2ec;padding-bottom:6px}
 """
 
 JS = """document.addEventListener('DOMContentLoaded',function(){
- var q=document.getElementById('pkg-search'),o=document.getElementById('pkg-origin'),p=document.getElementById('pkg-pg'),cat=document.getElementById('pkg-category');
+ var q=document.getElementById('pkg-search'),o=document.getElementById('pkg-origin'),p=document.getElementById('pkg-pg'),cat=document.getElementById('pkg-category'),cnt=document.getElementById('pkg-count'),emp=document.getElementById('pkg-empty');
  if(!q)return;
- function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value,cv=cat?cat.value:'';
+ function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value,cv=cat?cat.value:'',shown=0;
   document.querySelectorAll('.pkg').forEach(function(el){
    var ok=(!s||el.dataset.search.indexOf(s)>=0)&&(!ov||el.dataset.origin===ov)&&(!pv||(' '+el.dataset.pg+' ').indexOf(' '+pv+' ')>=0)&&(!cv||(' '+el.dataset.categories+' ').indexOf(' '+cv+' ')>=0);
-   el.style.display=ok?'':'none';});}
+   el.style.display=ok?'':'none';if(ok)shown++;});
+  if(cnt&&cnt.dataset.template){cnt.textContent=cnt.dataset.template.replace('{count}',String(shown));}
+  if(emp){emp.style.display=shown===0?'':'none';}}
  [q,o,p,cat].filter(Boolean).forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
+ apply();
 });
 document.addEventListener('DOMContentLoaded',function(){
  var ja=document.documentElement.lang==='ja';
@@ -190,7 +193,7 @@ def chrome(lang,depth,body,hero=""):
 </html>
 """
 
-def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labels=None,limitations=None):
+def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labels=None,limitations=None,summaries_v2=None):
     c=COPY[lang]
     majors=sorted({m for r in p["routes"] for m in (r["pgMajors"] or [])})
     versions=sorted({(r.get("release") or {}).get("version","") for r in p["routes"]})
@@ -201,10 +204,14 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
         for a in rel.get("assets",[]):
             rows.append(f'<tr><td>{esc(a.get("pgMajor","-"))}</td><td><a href="{esc(a["downloadUrl"])}">{esc(a["assetName"])}</a></td><td class="sha">{esc(a.get("sha256",""))}</td></tr>')
     table=f"<table><tr><th>PG</th><th>{c['downloads']}</th><th>SHA-256</th></tr>{''.join(rows)}</table>" if rows else ""
-    summary=p.get("summary","")
-    if isinstance(summary,dict): summary=summary.get(lang,"")
-    if lang=="ja":
-        summary=(ja_summaries or {})[p["name"]]
+    v2_entry=(summaries_v2 or {}).get(p["name"])
+    if v2_entry and v2_entry.get(f"summary_{lang}"):
+        summary=v2_entry[f"summary_{lang}"]
+    else:
+        summary=p.get("summary","")
+        if isinstance(summary,dict): summary=summary.get(lang,"")
+        if lang=="ja":
+            summary=(ja_summaries or {})[p["name"]]
     cats=(categories or {})[p["name"]]
     cat_text=" ".join((cat_labels or {}).get(x,{}).get(lang,x) for x in cats)
     search=esc((p["name"]+" "+p.get("displayName","")+" "+str(summary)+" "+cat_text).lower())
@@ -258,7 +265,19 @@ def build():
     watch=json.loads((ROOT/"site/data/official-watch.json").read_text(encoding="utf-8"))["items"]
     ja_summaries=json.loads((ROOT/"site/data/package-summaries-ja.json").read_text(encoding="utf-8"))["summaries"]
     cat_data=json.loads((ROOT/"site/data/package-categories.json").read_text(encoding="utf-8"))
-    categories=cat_data["packages"]; cat_labels={x["id"]:x["label"] for x in cat_data["categories"]}
+    legacy_categories=cat_data["packages"]; legacy_cat_labels={x["id"]:x["label"] for x in cat_data["categories"]}
+    summaries_v2_path=ROOT/"site/data/catalog-summaries.json"
+    cat_v2_path=ROOT/"site/data/catalog-categories-v2.json"
+    ui_copy_path=ROOT/"site/data/catalog-ui-copy.json"
+    summaries_v2={x["id"]:x for x in json.loads(summaries_v2_path.read_text(encoding="utf-8"))["items"]} if summaries_v2_path.is_file() else {}
+    ui_copy=json.loads(ui_copy_path.read_text(encoding="utf-8")) if ui_copy_path.is_file() else None
+    if cat_v2_path.is_file() and summaries_v2:
+        cat_v2=json.loads(cat_v2_path.read_text(encoding="utf-8"))
+        cat_options=[{"id":x["id"],"label":{"en":x["label_en"],"ja":x["label_ja"]},"description":{"en":x["description_en"],"ja":x["description_ja"]}} for x in cat_v2["canonical"]]
+        cat_labels={**legacy_cat_labels,**{x["id"]:x["label"] for x in cat_options}}
+        categories={p["name"]:([summaries_v2[p["name"]]["category"]] if p["name"] in summaries_v2 else legacy_categories[p["name"]]) for p in reg["packages"]}
+    else:
+        cat_options=cat_data["categories"]; cat_labels=legacy_cat_labels; categories=legacy_categories
     pkg_meta=json.loads((ROOT/"site/data/package-meta.json").read_text(encoding="utf-8"))["packages"]
     limitations=json.loads((ROOT/"site/data/package-limitations.json").read_text(encoding="utf-8"))["packages"]
     names={p["name"] for p in reg["packages"]}
@@ -285,6 +304,12 @@ def build():
     urls=["en/","ja/"]
     for lang in ("en","ja"):
         c=COPY[lang]
+        flt=(ui_copy or {}).get("filter",{})
+        f_search=flt.get(f"search_placeholder_{lang}",c["search"])
+        f_cat_label=flt.get(f"label_{lang}",c["filter_category"])
+        f_all_cat=flt.get(f"all_{lang}",c["all_categories"])
+        f_count_tpl=flt.get(f"count_{lang}","{count} extensions" if lang=="en" else "{count} 件の拡張機能")
+        f_empty=flt.get(f"empty_{lang}","No matching extensions found." if lang=="en" else "条件に一致する拡張機能が見つかりませんでした。")
         hero=f"""<div class="hero"><h1>{esc(c['headline'])}</h1><p class="lead">{esc(c['lead'])}</p>
 <a class="btn" href="{url}">{c['dl']} (CLI {ver})</a><a class="btn alt" href="docs/quickstart.html">{c['quick']}</a><a class="btn alt" href="docs/index.html">{c['docs']}</a></div>"""
         cards="".join(f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t,d in c["features"])
@@ -303,14 +328,16 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
 <p>{c['sha']}: <code class="sha">{sha}</code></p></section>
 <section><h2>{c['central']}</h2><p>{esc(c['central_intro'])}</p>
 <p>{esc(c['dates_note'])}</p>
-<div class="filters"><input id="pkg-search" type="search" placeholder="{c['search']}" aria-label="{c['search']}">
-<select id="pkg-category" aria-label="{c['filter_category']}"><option value="">{c['all_categories']}</option>{''.join(f'<option value="{x["id"]}">{esc(x["label"][lang])}</option>' for x in cat_data["categories"])}</select>
+<div class="filters"><input id="pkg-search" type="search" placeholder="{esc(f_search)}" aria-label="{esc(f_search)}">
+<select id="pkg-category" aria-label="{esc(f_cat_label)}"><option value="">{esc(f_all_cat)}</option>{''.join(f'<option value="{x["id"]}" title="{esc(x.get("description",{}).get(lang,""))}">{esc(x["label"][lang])}</option>' for x in cat_options)}</select>
 <select id="pkg-origin" aria-label="{c['all_origins']}"><option value="">{c['all_origins']}</option><option value="central">{c['origin_central']}</option><option value="external">{c['origin_external']}</option></select>
 <select id="pkg-pg" aria-label="{c['all_pg']}"><option value="">{c['all_pg']}</option>{''.join(f'<option value="{m}">PostgreSQL {m}</option>' for m in reg['supportedPgMajors'])}</select></div>
-{''.join(pkg_block(lang,p,'central',ja_summaries,pkg_meta,categories,cat_labels,limitations) for p in central)}
+<p id="pkg-count" class="meta" data-template="{esc(f_count_tpl)}">{esc(f_count_tpl.replace('{count}',str(len(central)+len(external))))}</p>
+<p id="pkg-empty" style="display:none">{esc(f_empty)}</p>
+{''.join(pkg_block(lang,p,'central',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2) for p in central)}
 </section>
 <section><h2>{c['external']}</h2><p>{esc(c['external_intro'])}</p>
-{''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations) for p in external)}
+{''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2) for p in external)}
 </section>
 <section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (30)</a></p></section>
 """
