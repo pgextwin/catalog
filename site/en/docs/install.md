@@ -6,7 +6,7 @@
 
 - **OS**: Windows (`x64` for central PostgreSQL extension builds; CLI also supports `--arch x86|all` filtering)
 - **PostgreSQL**: Installed PostgreSQL `15`, `16`, `17`, `18`, or `19`
-- **CLI**: `pgextwin.exe` (`cli-v1.0.0`) obtained from `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe` and verified against SHA-256 `c83dbc86efda9b4ec965127f636fbdaff1ee578eec33d05376ac1736d17f8233`. Confirm locally with `pgextwin --version`.
+- **CLI**: `pgextwin.exe` (`cli-v1.0.0`) obtained from `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe` and verified against SHA-256 `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe`. Confirm locally with `pgextwin --version`.
 
 ## 2. Step 1: Discover Matching Packages
 

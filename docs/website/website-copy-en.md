@@ -12,7 +12,7 @@
 - **Transparent provenance**: Separates `central` builds, `external` packages, and `standalone` tools, with completion receipts, signed feed proofs, and third-party license notices.
 - **Non-invasive staging**: Downloads into a brand-new `--output DIR` without modifying PostgreSQL installations, Windows services, the Windows Registry, external config files, or custom `PGEXTWIN_*` environment variables.
 - **Separate non-included list**: 29 reviewed items not included in the catalog are documented separately with factual status and official upstream links.
-- **CLI release metadata**: Release `cli-v1.0.0` (`https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`, SHA-256 `c83dbc86efda9b4ec965127f636fbdaff1ee578eec33d05376ac1736d17f8233`).
+- **CLI release metadata**: Release `cli-v1.0.0` (`https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`, SHA-256 `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe`).
 
 ## 3. Section Transition Rule
 
