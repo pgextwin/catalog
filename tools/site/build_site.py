@@ -254,7 +254,8 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
 
 def build():
     reg=json.loads((ROOT/"registry/current.json").read_text(encoding="utf-8"))
-    non=json.loads((ROOT/"site/data/not-included.json").read_text(encoding="utf-8"))["items"]
+    non_data=json.loads((ROOT/"site/data/not-included.json").read_text(encoding="utf-8"))
+    non=non_data["items"]; non_cats=non_data.get("categories") or []
     watch=json.loads((ROOT/"site/data/official-watch.json").read_text(encoding="utf-8"))["items"]
     ja_summaries=json.loads((ROOT/"site/data/package-summaries-ja.json").read_text(encoding="utf-8"))["summaries"]
     cat_data=json.loads((ROOT/"site/data/package-categories.json").read_text(encoding="utf-8"))
@@ -279,6 +280,9 @@ def build():
     central.sort(key=lambda p:p["name"]); external.sort(key=lambda p:p["name"])
     slots=sum(len(r["pgMajors"] or []) for p in central for r in p["routes"] if providers[r["providerId"]]["origin"]=="central")
     assert len(central)==63 and slots==296 and len(non)==30, (len(central),slots,len(non))
+    if non_cats:
+        non_cat_ids={x["id"] for x in non_cats}
+        assert all(i.get("category") in non_cat_ids for i in non), "unknown/missing non-included category"
     ver,url,sha=cli_info()
     out={}
     out["site/assets/styles.css"]=CSS; out["site/assets/filter.js"]=JS
@@ -330,13 +334,26 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
         out[f"site/{lang}/cli.html"]=head(lang,f"pgextwin CLI {ver}",c["desc"],f"{lang}/cli.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/cli.html")
         # non-included + watch
-        items="".join(f"""<details class="pkg" id="non-{esc(i['id'])}" data-id="{esc(i['id'])}">
+        def non_card(i):
+            cat_attr=f' data-category="{esc(i["category"])}"' if i.get("category") else ""
+            return f"""<details class="pkg" id="non-{esc(i['id'])}" data-id="{esc(i['id'])}"{cat_attr}>
 <summary>{esc(i['displayName'][lang])} <span class="meta">{esc(i['id'])} · {c['last']}: {esc(i['lastReviewedOn'])}</span></summary>
-<p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{c['official']}</a></p></details>""" for i in non)
+<p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{c['official']}</a></p></details>"""
         witems="".join(f"""<details class="pkg" id="watch-{esc(i['id'])}">
 <summary>{esc(i['displayName'][lang])} <span class="meta">{esc(i['id'])}</span></summary>
 <p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{esc(i['officialLabel'][lang])}</a></p></details>""" for i in watch)
-        body=f"""<section><h1>{c['noninc']} (30)</h1><p>{esc(c['noninc_intro'])}</p>{items}</section>
+        if non_cats:
+            groups=[]
+            for nc in non_cats:
+                grp=[i for i in non if i.get("category")==nc["id"]]
+                gitems="".join(non_card(i) for i in grp)
+                groups.append(f"""<section id="cat-{esc(nc['id'])}" data-noninc-category="{esc(nc['id'])}"><h2>{esc(nc['label'][lang])} ({len(grp)})</h2><p>{esc(nc['description'][lang])}</p>{gitems}</section>""")
+            body=f"""<section><h1>{c['noninc']} ({len(non)})</h1><p>{esc(c['noninc_intro'])}</p></section>
+{''.join(groups)}
+<section><h2>{c['watch']}</h2>{witems}</section>"""
+        else:
+            items="".join(non_card(i) for i in non)
+            body=f"""<section><h1>{c['noninc']} ({len(non)})</h1><p>{esc(c['noninc_intro'])}</p>{items}</section>
 <section><h2>{c['watch']}</h2>{witems}</section>"""
         out[f"site/{lang}/not-included.html"]=head(lang,f"{c['noninc']} — pgextwin",c["noninc_intro"],f"{lang}/not-included.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/not-included.html")
