@@ -41,7 +41,7 @@ pgextwin verify C:\pgextwin-staging\pg17
 
 Browse the **Included extensions** catalog on the [pgextwin website](https://pgextwin.github.io/catalog/en/) to search and filter across all 63 extensions and 296 PostgreSQL 15–19 slots. Each entry lists supported PostgreSQL versions, extension versions, licences, ZIP packages, SHA-256 digests, and download commands.
 
-Looking for an extension that is not listed? See [Non-included](#non-included) for the website page documenting the 29 excluded items and their reasons.
+Looking for an extension that is not listed? See [Non-included](#non-included) for the website page documenting the 30 excluded items and their reasons.
 
 ### Documentation
 
@@ -84,7 +84,7 @@ If you maintain an upstream extension and want its listing changed or removed, p
 
 ## Non-included
 
-The 29 extensions currently not included in the catalog—with reasons, last-checked dates, and links to official upstream pages—are published on the website:
+The 30 extensions currently not included in the catalog—with reasons, last-checked dates, and links to official upstream pages—are published on the website:
 
 - <https://pgextwin.github.io/catalog/en/not-included.html>
 

@@ -3,7 +3,7 @@
 
 Inputs (canonical, hand-maintained elsewhere):
   registry/current.json        packages / routes / releases / assets
-  site/data/not-included.json  29 non-included items (EN/JA)
+  site/data/not-included.json  30 non-included items (EN/JA)
   site/data/official-watch.json official-build watch items (EN/JA)
   site/data/package-summaries-ja.json Japanese package summaries (all packages)
   site/data/package-categories.json use-case categories (all packages)
@@ -45,7 +45,7 @@ COPY = {
   badge_upstream="Upstream source", badge_patches="Compatibility patches", badge_external="Upstream / community build", badge_limit="Feature limitations",
   cmd_central="CLI commands (install runs as a dry-run by default; add --apply to write)", cmd_external="CLI commands (download & verify; install manually)",
   all_origins="All origins", origin_central="Provided by pgextwin", origin_external="External / standalone", all_pg="All PostgreSQL majors",
-  noninc="Non-included items", noninc_intro="29 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
+  noninc="Non-included items", noninc_intro="30 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
   watch="Official builds under observation",
   docs="Documentation Hub", cli="CLI", home="Catalog", other="日本語",
   version="Version", license="License", pg="PostgreSQL", downloads="Downloads", last="Last checked", official="Official site",
@@ -71,7 +71,7 @@ COPY = {
   badge_upstream="上流ソース準拠", badge_patches="互換パッチあり", badge_external="公式・コミュニティビルド", badge_limit="一部機能制限あり",
   cmd_central="CLI コマンド例（install は既定でドライラン・書き込みは --apply を追加）", cmd_external="CLI コマンド例（取得・検証まで／配置は手動）",
   all_origins="すべての提供元", origin_central="pgextwin提供", origin_external="外部・スタンドアロン", all_pg="すべての PostgreSQL メジャー",
-  noninc="非収録項目", noninc_intro="カタログに収録していない検討済み 29 項目について、理由・最終確認日・公式リンクを公開しています。",
+  noninc="非収録項目", noninc_intro="カタログに収録していない検討済み 30 項目について、理由・最終確認日・公式リンクを公開しています。",
   watch="公式ビルド監視中",
   docs="ドキュメントハブ", cli="CLI", home="カタログ", other="English",
   version="バージョン", license="ライセンス", pg="PostgreSQL", downloads="ダウンロード", last="最終確認日", official="公式サイト",
@@ -255,7 +255,7 @@ def build():
         (central if "central" in origins else external).append(p)
     central.sort(key=lambda p:p["name"]); external.sort(key=lambda p:p["name"])
     slots=sum(len(r["pgMajors"] or []) for p in central for r in p["routes"] if providers[r["providerId"]]["origin"]=="central")
-    assert len(central)==63 and slots==296 and len(non)==29, (len(central),slots,len(non))
+    assert len(central)==63 and slots==296 and len(non)==30, (len(central),slots,len(non))
     ver,url,sha=cli_info()
     out={}
     out["site/assets/styles.css"]=CSS; out["site/assets/filter.js"]=JS
@@ -289,7 +289,7 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
 <section><h2>{c['external']}</h2><p>{esc(c['external_intro'])}</p>
 {''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations) for p in external)}
 </section>
-<section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (29)</a></p></section>
+<section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (30)</a></p></section>
 """
         out[f"site/{lang}/index.html"]=head(lang,c["title"],c["desc"],f"{lang}/",1)+chrome(lang,1,body,hero)
         # CLI page
@@ -313,7 +313,7 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
         witems="".join(f"""<details class="pkg" id="watch-{esc(i['id'])}">
 <summary>{esc(i['displayName'][lang])} <span class="meta">{esc(i['id'])}</span></summary>
 <p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{esc(i['officialLabel'][lang])}</a></p></details>""" for i in watch)
-        body=f"""<section><h2>{c['noninc']} (29)</h2><p>{esc(c['noninc_intro'])}</p>{items}</section>
+        body=f"""<section><h2>{c['noninc']} (30)</h2><p>{esc(c['noninc_intro'])}</p>{items}</section>
 <section><h2>{c['watch']}</h2>{witems}</section>"""
         out[f"site/{lang}/not-included.html"]=head(lang,f"{c['noninc']} — pgextwin",c["noninc_intro"],f"{lang}/not-included.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/not-included.html")

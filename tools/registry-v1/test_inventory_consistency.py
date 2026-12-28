@@ -77,7 +77,7 @@ def verify_baseline(doc):
     exact(cohort,notice,83,"NOTICE cohort uniqueness")
     excludes=doc["nonIncludedIds"]
     require(all(isinstance(x,str) and NAME.fullmatch(x) for x in excludes) and
-            len(excludes)==29 and len(set(excludes))==29, "non-included canonical IDs")
+            len(excludes)==30 and len(set(excludes))==30, "non-included canonical IDs")
     require(not set(excludes).intersection(names), "non-included overlaps central inventory")
     return (set(names),set(build_slots),set(notice),set(excludes))
 
@@ -105,7 +105,7 @@ def verify_surface(text, path, inventory):
             require(notice.issubset(actual_slots),path+" NOTICE slot missing")
         if non_heading:
             ids=re.findall(r'data-id="([A-Za-z0-9_]+)"',text)
-            exact(ids,excluded,29,path+" non-included IDs")
+            exact(ids,excluded,30,path+" non-included IDs")
         return
     central=section(text,central_heading,False)
     actual_names=[]; actual_slots=[]
@@ -123,7 +123,7 @@ def verify_surface(text, path, inventory):
         match=NON_INCLUDED.fullmatch(row)
         require(match is not None,f"{path}: malformed non-included row")
         actual_excluded.append(match.group(1))
-    exact(actual_excluded,excluded,29,path+" non-included IDs")
+    exact(actual_excluded,excluded,30,path+" non-included IDs")
 
 def verify_registry(doc, inventory):
     """Inventory only; existing compiler/verifier still owns genuine authorization."""
@@ -172,7 +172,7 @@ def negative_tests(doc, actual_en, actual_non, inventory):
     # Mutations operate only on copies of generated website text, never files.
     names=re.findall(r'data-name="([A-Za-z0-9_]+)" data-origin="central"',actual_en)
     ids=re.findall(r'data-id="([A-Za-z0-9_]+)"',actual_non)
-    require(len(names)==63 and len(ids)==29,"negative test surface row counts")
+    require(len(names)==63 and len(ids)==30,"negative test surface row counts")
     cases=[
         (lambda:verify_surface(actual_en.replace(f'data-name="{names[0]}"',f'data-name="{names[1]}"',1),"site/en/index.html",inventory),"duplicate central row"),
         (lambda:verify_surface(actual_en.replace(f'data-name="{names[0]}" data-origin="central"','data-name="removed" data-origin="other"',1),"site/en/index.html",inventory),"missing central row"),
@@ -227,7 +227,7 @@ def main():
     expect_failure(lambda:mutate_registry(lambda r:r["packages"][0]["routes"][0]["release"]["assets"].append(
         r["packages"][0]["routes"][0]["release"]["assets"][0])),"registry projection duplicate asset")
     print(json.dumps({"status":"pass","centralExtensions":63,"centralSlots":296,"noticeSlots":83,
-          "nonIncluded":29,"actualCandidateSurfaces":len(SURFACES),"negativeTests":negatives,"registryProjectionUnitTests":5,
+          "nonIncluded":30,"actualCandidateSurfaces":len(SURFACES),"negativeTests":negatives,"registryProjectionUnitTests":5,
           "registryChecked":registry_checked,"registryStatus":"checked" if registry_checked else "not-supplied",
           "productionAuthorization":False},sort_keys=True))
 
