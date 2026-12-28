@@ -107,7 +107,7 @@ jobs:
           $assets = @($names + 'SHA256SUMS.txt') | ForEach-Object { Join-Path $dir $_ }
           gh release view cli-v1.0.0 --repo pgextwin/catalog *> $null
           if ($LASTEXITCODE -eq 0) { throw 'cli-v1.0.0 release already exists; refusing to overwrite.' }
-          gh release create cli-v1.0.0 --repo pgextwin/catalog --draft --target $env:GITHUB_SHA --title 'pgextwin CLI v1.0.0' --notes 'pgextwin CLI 1.0.0 for Windows x64. See https://pgextwin.github.io/catalog/ for documentation.' @assets
+          gh release create cli-v1.0.0 --repo pgextwin/catalog --draft --target $env:GITHUB_SHA --title 'pgextwin CLI v1.0.0' --notes-file docs/releases/cli-v1.0.0.md @assets
           if ($LASTEXITCODE -ne 0) { throw 'release create failed.' }
           gh release edit cli-v1.0.0 --repo pgextwin/catalog --draft=false --latest=true
           if ($LASTEXITCODE -ne 0) { throw 'release publish failed.' }
