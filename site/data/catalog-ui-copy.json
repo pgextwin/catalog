@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "section": {
+    "heading_en": "Extension Catalog",
+    "heading_ja": "拡張機能カタログ",
+    "intro_en": "Browse PostgreSQL extensions and related tools by category or search by name and description.",
+    "intro_ja": "カテゴリでの絞り込みや、名前・概要からの検索で PostgreSQL 拡張機能および関連ツールを探せます。"
+  },
+  "filter": {
+    "label_en": "Category",
+    "label_ja": "カテゴリ",
+    "all_en": "All categories",
+    "all_ja": "すべてのカテゴリ",
+    "search_placeholder_en": "Search by name or description...",
+    "search_placeholder_ja": "名前や概要で検索...",
+    "empty_en": "No matching extensions found.",
+    "empty_ja": "条件に一致する拡張機能が見つかりませんでした。",
+    "count_en": "{count} extensions",
+    "count_ja": "{count} 件の拡張機能"
+  },
+  "categories": [
+    {
+      "id": "monitoring",
+      "label_en": "Monitoring & Statistics",
+      "label_ja": "監視・統計",
+      "description_en": "Extensions for collecting and inspecting query statistics, wait events, session activity, and host-level metrics.",
+      "description_ja": "クエリ統計・待機イベント・セッション活動・OS レベルのメトリクスなどを収集・参照する拡張機能です。"
+    },
+    {
+      "id": "fdw",
+      "label_en": "Foreign Data Wrappers",
+      "label_ja": "外部データラッパー",
+      "description_en": "Foreign data wrappers for querying and working with external databases, files, and services as PostgreSQL tables.",
+      "description_ja": "外部のデータベース・ファイル・サービスを PostgreSQL のテーブルのように参照・操作する外部データラッパー（FDW）です。"
+    },
+    {
+      "id": "utilities",
+      "label_en": "Utilities & Testing",
+      "label_ja": "ユーティリティ・テスト",
+      "description_en": "General-purpose helper extensions, queueing tools, debugging aids, and SQL unit testing frameworks.",
+      "description_ja": "汎用的な補助機能、キュー管理、デバッグ支援、SQL ユニットテストなどのユーティリティ系拡張機能です。"
+    },
+    {
+      "id": "security",
+      "label_en": "Security & Auditing",
+      "label_ja": "セキュリティ・監査",
+      "description_en": "Extensions for audit logging, access control, password policies, data masking, and cryptographic operations.",
+      "description_ja": "監査ログ、アクセス制御、パスワードポリシー、データマスキング、暗号処理などを担うセキュリティ関連の拡張機能です。"
+    },
+    {
+      "id": "text-search",
+      "label_en": "Full-Text Search & Similarity",
+      "label_ja": "全文検索・類似度",
+      "description_en": "Extensions for full-text search, language tokenizers, string similarity matching, and faceted search.",
+      "description_ja": "全文検索、多言語トークナイザ、文字列の類似度判定、ファセット検索などを行う拡張機能です。"
+    },
+    {
+      "id": "analytics",
+      "label_en": "Analytics & Time Series",
+      "label_ja": "分析・時系列",
+      "description_en": "Extensions for time-series workloads, approximate aggregations, percentile estimation, and analytical queries.",
+      "description_ja": "時系列データ管理、近似集計、パーセンタイル推定などの分析ワークロードを支援する拡張機能です。"
+    },
+    {
+      "id": "automation",
+      "label_en": "Automation & Scheduling",
+      "label_ja": "自動化・スケジューリング",
+      "description_en": "Extensions and tools for scheduling recurring SQL jobs and running background tasks inside PostgreSQL.",
+      "description_ja": "定期的な SQL ジョブのスケジュール実行やバックグラウンド処理の自動化を行う拡張機能・ツールです。"
+    },
+    {
+      "id": "data-types",
+      "label_en": "Data Types",
+      "label_ja": "データ型",
+      "description_en": "Extensions that add specialized data types such as unsigned integers, IP ranges, semantic versions, bitmaps, and UUIDv7.",
+      "description_ja": "符号なし整数、IP 範囲、セマンティックバージョン、ビットマップ、UUIDv7 などの専用データ型を追加する拡張機能です。"
+    },
+    {
+      "id": "vector",
+      "label_en": "Vector Search",
+      "label_ja": "ベクトル検索",
+      "description_en": "Extensions for storing vector embeddings and performing nearest-neighbor similarity search.",
+      "description_ja": "ベクトル埋め込みの格納や近傍類似度検索を行うための拡張機能です。"
+    },
+    {
+      "id": "performance",
+      "label_en": "Performance & Tuning",
+      "label_ja": "性能・チューニング",
+      "description_en": "Extensions for query plan control, hypothetical index testing, index recommendations, and incremental view maintenance.",
+      "description_ja": "実行計画の制御、仮想インデックス検証、インデックス提案、マテリアライズドビューの増分更新などを行う拡張機能です。"
+    },
+    {
+      "id": "procedural-languages",
+      "label_en": "Procedural Languages",
+      "label_ja": "手続き言語",
+      "description_en": "Procedural language extensions for writing database functions and triggers in languages such as Java, JavaScript, Lua, R, and .NET.",
+      "description_ja": "Java・JavaScript・Lua・R・.NET などの言語でデータベース関数やトリガーを記述できる手続き言語拡張機能です。"
+    },
+    {
+      "id": "replication",
+      "label_en": "Replication & High Availability",
+      "label_ja": "レプリケーション・高可用性",
+      "description_en": "Extensions and plugins for logical replication, change data capture, and failover slot management.",
+      "description_ja": "ロジカルレプリケーション、変更データキャプチャ（CDC）、フェイルオーバー時のスロット管理などを支援する拡張機能です。"
+    },
+    {
+      "id": "indexing",
+      "label_en": "Indexing",
+      "label_ja": "インデックス",
+      "description_en": "Index access methods and specialized indexing structures for spherical coordinates and enriched full-text search.",
+      "description_ja": "球面座標検索や付加情報付き全文検索など、用途特化型のインデックスアクセスメソッドを提供する拡張機能です。"
+    },
+    {
+      "id": "administration",
+      "label_en": "Administration & Maintenance",
+      "label_ja": "管理・保守",
+      "description_en": "Extensions for safe query guardrails, partition lifecycle management, and online table bloat removal.",
+      "description_ja": "誤操作防止ガード、パーティション管理、オンラインでのテーブル肥大化解消など日常運用・保守を支える拡張機能です。"
+    },
+    {
+      "id": "geospatial",
+      "label_en": "Geospatial",
+      "label_ja": "地理空間",
+      "description_en": "Extensions providing spatial data types, hexagonal spatial indexes, and geographic query functions.",
+      "description_ja": "空間データ型、六角形階層空間インデックス、地理情報演算関数などを提供する地理空間向け拡張機能です。"
+    },
+    {
+      "id": "compatibility",
+      "label_en": "Compatibility & Migration",
+      "label_ja": "互換性・移行",
+      "description_en": "Extensions that add functions, data types, or query interfaces compatible with other database systems.",
+      "description_ja": "他のデータベース製品と互換性のある関数・データ型・クエリ機能を提供し、移行や併用を支援する拡張機能です。"
+    },
+    {
+      "id": "networking",
+      "label_en": "Networking & APIs",
+      "label_ja": "ネットワーク・API",
+      "description_en": "Extensions for making HTTP/HTTPS requests from SQL and exposing GraphQL APIs directly from PostgreSQL.",
+      "description_ja": "SQL からの HTTP/HTTPS 通信や PostgreSQL スキーマに基づく GraphQL API 提供を行う拡張機能です。"
+    },
+    {
+      "id": "data-loading",
+      "label_en": "Data Loading & Exchange",
+      "label_ja": "データ入出力・ロード",
+      "description_en": "Extensions and utilities for high-speed bulk loading and reading or writing interchange formats such as Parquet.",
+      "description_ja": "大量データの一括ロードや Parquet などのデータ交換形式の読み書きを行う拡張機能・ユーティリティです。"
+    },
+    {
+      "id": "distributed",
+      "label_en": "Distributed Databases",
+      "label_ja": "分散データベース",
+      "description_en": "Extensions that add horizontal sharding and distributed query execution to PostgreSQL.",
+      "description_ja": "テーブルのシャーディングや分散クエリ実行により水平スケールを実現する拡張機能です。"
+    },
+    {
+      "id": "drivers",
+      "label_en": "Drivers & Clients",
+      "label_ja": "ドライバー・クライアント",
+      "description_en": "Client connectivity drivers such as ODBC for connecting applications and tools to PostgreSQL.",
+      "description_ja": "ODBC ドライバーなど、外部アプリケーションやツールから PostgreSQL へ接続するためのドライバー・クライアント部品です。"
+    }
+  ]
+}
