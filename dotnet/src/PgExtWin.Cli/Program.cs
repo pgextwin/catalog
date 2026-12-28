@@ -14,7 +14,7 @@ internal sealed class V1Error(int exit, string code, string message) : Exception
 internal sealed record V1Args(string Verb, string? Target = null, bool Bulk = false, bool Json = false,
     bool Verbose = false, string? Origin = null, int? Major = null, bool AllMajors = false,
     string? Arch = null,
-    string? Category = null, string? Query = null, string? Output = null
+    string? Category = null, string? Query = null, string? Output = null, string[]? ParityFilter = null
 #if PGEXTWIN_INSTALL_PLAN
     , string? Cache = null
 #endif
@@ -169,6 +169,11 @@ internal static partial class V1Program
                         result = result with { Major = major };
                     else throw Usage("Use a supported PostgreSQL major, or all for list/bulk download.");
                     break;
+                case "--parity" when result.Verb is "list" or "download":
+                    if (!V1Parity.TryParseSelector(ReadValue(), out var parity))
+                        throw Usage("Use --parity all or distinct comma-separated values: upstream, noted, custom-port, limited.");
+                    result = result with { ParityFilter = parity };
+                    break;
                 case "--category" when result.Verb != "verify":
                     var category = ReadValue();
                     if (!V1Feed.Categories.Contains(category))
@@ -235,11 +240,19 @@ internal static partial class V1Program
             result = result.Where(x => IsNamed(x, id));
         if (options.Major is int pg)
             result = result.Where(x => x.PgMajor == pg);
+        if (options.Verb == "download" && !options.Bulk && options.Major is null &&
+            result.Any(x => x.PgMajor is not null))
+            throw Usage("A PostgreSQL package requires --pg MAJOR.");
+        if (options.ParityFilter is { Length: > 0 } parity)
+        {
+            var eligible = result.ToArray();
+            if (eligible.Any(x => x.Compatibility is null))
+                throw new V1Error(5, "parity_not_available", "The signed Catalog has unclassified matching slots; no compatibility value was inferred.");
+            result = eligible.Where(x => parity.Contains(x.Compatibility!.Parity, StringComparer.Ordinal));
+        }
         var rows = result.ToArray();
         if (options.Verb == "download" && !options.Bulk)
         {
-            if (options.Major is null && rows.Any(x => x.PgMajor is not null))
-                throw Usage("A PostgreSQL package requires --pg MAJOR.");
             if (rows.Length > 1)
                 throw new V1Error(2, "ambiguous_target", "Choose --origin and/or --arch for one of: " +
                     string.Join(", ", rows.Select(row => row.Origin + "/" + row.Architecture)
@@ -334,9 +347,7 @@ internal static partial class V1Program
         {
             var relative = V1Feed.ReadString(received, "relativePath", 256);
             var pinned = FindReceiptAsset(relative, expected, manifest);
-            using var reference = StrictJson.Parse(Object(writer => WriteItem(writer, pinned, true)));
-            if (!JsonElement.DeepEquals(reference.RootElement, received))
-                throw new InvalidDataException("Receipt asset fields do not match the signed Catalog.");
+            VerifyReceiptRow(received, pinned);
             var folder = Path.Combine(dir, pinned.Slot, pinned.Architecture, pinned.Name);
             RequireDirectoryPath(folder);
             await CheckAssetAsync(Path.Combine(folder, pinned.AssetName), pinned, token);
@@ -358,6 +369,13 @@ internal static partial class V1Program
             .ThenBy(row => row.Origin, StringComparer.Ordinal).ThenBy(row => row.PgMajor ?? int.MaxValue)
             .ThenBy(row => row.Architecture, StringComparer.Ordinal)
             .ThenBy(row => row.AssetName, StringComparer.Ordinal).ToArray());
+    }
+
+    internal static void VerifyReceiptRow(JsonElement received, V1Item pinned)
+    {
+        using var reference = StrictJson.Parse(Object(writer => WriteItem(writer, pinned, true)));
+        if (!JsonElement.DeepEquals(reference.RootElement, received))
+            throw new InvalidDataException("Receipt asset fields do not match the signed Catalog.");
     }
 
     internal static V1Item FindReceiptAsset(string relative,
@@ -439,7 +457,7 @@ internal static partial class V1Program
             throw new V1Error(6, "output_exists", "Output already exists; pgextwin never overwrites a download.");
     }
 
-    private static byte[] WriteReceipt(V1Catalog catalog, V1Item[] rows, string? requested) => Object(writer =>
+    internal static byte[] WriteReceipt(V1Catalog catalog, V1Item[] rows, string? requested) => Object(writer =>
     {
         writer.WriteStartObject();
         writer.WriteString("schemaVersion", ReceiptSchema);
@@ -467,6 +485,7 @@ internal static partial class V1Program
         writer.WriteString("name", row.Name);
         writer.WriteString("origin", row.Origin);
         writer.WriteString("category", row.Category);
+        row.Compatibility?.Write(writer);
         if (row.PgMajor is int major) writer.WriteNumber("pgMajor", major);
         else writer.WriteNull("pgMajor");
         writer.WriteString("architecture", row.Architecture);
@@ -504,7 +523,15 @@ internal static partial class V1Program
         if (!a.Json)
         {
             if (directory is not null)
+            {
                 Console.WriteLine($"{a.Verb}: {rows.Length} original file(s), checked against the signed Catalog. {directory}");
+                if (a.Verb == "download" && !a.Bulk && rows.Length == 1)
+                {
+                    var c = rows[0].Compatibility;
+                    if (c is not null && c.Parity != "upstream")
+                        Console.WriteLine($"Compatibility: {c.Parity} ({string.Join(", ", c.Reasons)}). See the extension's Catalog notes.");
+                }
+            }
             else if (rows.Length == 0)
                 Console.WriteLine("No matching packages.");
             else foreach (var row in rows)
@@ -577,15 +604,15 @@ internal static partial class V1Program
     private static void Help(string? command)
     {
         if (command is null or "list")
-            Console.WriteLine("pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]");
+            Console.WriteLine("pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--parity PARITY] [--json]");
         if (command is null or "download")
         {
 #if PGEXTWIN_INSTALL_PLAN
-            Console.WriteLine("pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]");
-            Console.WriteLine("pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR | --cache DIR] [--json]");
+            Console.WriteLine("pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--parity PARITY] [--json]");
+            Console.WriteLine("pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR | --cache DIR] [--parity PARITY] [--json]");
 #else
-            Console.WriteLine("pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--json]");
-            Console.WriteLine("pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]");
+            Console.WriteLine("pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--parity PARITY] [--json]");
+            Console.WriteLine("pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--parity PARITY] [--json]");
 #endif
         }
         if (command is null or "verify")
@@ -593,9 +620,9 @@ internal static partial class V1Program
 #if PGEXTWIN_INSTALL_PLAN
         if (command is null or "install")
         {
-            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--json]");
-            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--json]");
-            Console.WriteLine("Install plan only. No PostgreSQL files or database are modified; --apply is unavailable.");
+            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]");
+            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]");
+            Console.WriteLine("Default is dry-run plan only. --apply writes verified files via protected NTFS journal when PostgreSQL is stopped.");
         }
 #endif
         if (command is null)

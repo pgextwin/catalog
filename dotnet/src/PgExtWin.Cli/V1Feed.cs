@@ -17,7 +17,7 @@ internal sealed record V1Catalog(string Commit, string Tag, string Sha256, int[]
 internal sealed record V1Item(string Name, string DisplayName, string Summary, string Category,
     string Origin, int? PgMajor, string Architecture, string AssetKind, string ProviderId, V1Alias[] Aliases, string Version, int PackagingRevision, string ReleaseTag,
     string AssetName, long Bytes, string Sha256, string DownloadUrl, string License,
-    string? ZipProfile, string? Repository, long? RepositoryId, long? ReleaseId, long? AssetId)
+    string? ZipProfile, string? Repository, long? RepositoryId, long? ReleaseId, long? AssetId, V1Parity? Compatibility = null)
 {
     public string Slot => PgMajor is int major ? "pg" + major.ToString(CultureInfo.InvariantCulture) : "standalone";
     public string RelativePath => Slot + "/" + Architecture + "/" + Name + "/" + AssetName;
@@ -235,9 +235,11 @@ internal static class V1Feed
 
     private static V1Item ParseItem(JsonElement row, int[] majors, long buildId)
     {
-        CheckFields(row, "name", "displayName", "summary", "origin", "providerId", "category", "pgMajor", "architecture", "assetKind", "aliases",
+        string[] fields = ["name", "displayName", "summary", "origin", "providerId", "category", "pgMajor", "architecture", "assetKind", "aliases",
             "version", "packagingRevision", "releaseTag", "assetName", "bytes", "sha256", "downloadUrl", "license",
-            "zipProfile", "githubRepository", "repositoryId", "releaseId", "assetId", "evidenceRefs");
+            "zipProfile", "githubRepository", "repositoryId", "releaseId", "assetId", "evidenceRefs"];
+        var compatibility = V1Parity.Read(row);
+        CheckFields(row, compatibility is null ? fields : [.. fields, "parity", "sourcePatch", "parityReasons"]);
         var name = ReadString(row, "name", 64);
         var assetName = ReadString(row, "assetName", 164);
         var version = ReadString(row, "version", 128);
@@ -331,7 +333,7 @@ internal static class V1Feed
             throw new InvalidDataException("Duplicate component alias.");
         return new V1Item(name, ReadString(row, "displayName", 256), ReadString(row, "summary", 1024),
             category, origin, (int?)pg, arch, kind, ReadString(row, "providerId", 64), aliases, version, (int)revision, tag, assetName, bytes, digest, url,
-            ReadString(row, "license", 256), profile, repo, repoId, releaseId, assetId);
+            ReadString(row, "license", 256), profile, repo, repoId, releaseId, assetId, compatibility);
     }
 
     internal static void CheckFields(JsonElement node, params string[] fields)

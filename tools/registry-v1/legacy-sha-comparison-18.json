@@ -1,0 +1,1453 @@
+{
+  "schema": "pgextwin.legacy-sha-comparison-input/v1",
+  "source": {
+    "reconciliationPr": 1606,
+    "reconciliationHead": "d0769f740790338824223946d2e1df133ffd9c6b",
+    "legacyManifestHead": "854efcd52d2b10c0478fd1290a7a6b87874f744a",
+    "legacyManifestSha256": "f3b84c5ae4476f8feca3a30c564dad34925f658363164c3b75f7cca3b5f7c6a9",
+    "typedResolutionPr": 1612,
+    "typedResolutionHead": "3378ff900119d797c0316b96e03b6a0935600177"
+  },
+  "records": [
+    {
+      "slot": "pg_cron|15",
+      "runId": 52054832172,
+      "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+      "artifact": {
+        "id": 17953927684,
+        "name": "pg_cron-pg15-windows-x64",
+        "bytes": 108867,
+        "sha256": "4c619a1f1b250326f3a6399a18d5384381abca4fdaf6b0b3785a37e0debcc3fe"
+      },
+      "t2Sha256": "411e0734001897038b4707376787bd9e6f9c0c9222848c9aea09e72d2d3a5a8d",
+      "t2Bytes": 3015,
+      "cliSha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317",
+      "cliBytes": 106882,
+      "legacyReleaseSha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317",
+      "legacyReleaseBytes": 106882,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_cron|15",
+        "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+        "runId": 52054832172,
+        "runAttempt": 1,
+        "artifactId": 17953927684,
+        "outerSha256": "4c619a1f1b250326f3a6399a18d5384381abca4fdaf6b0b3785a37e0debcc3fe",
+        "outerBytes": 108867,
+        "packageZipName": "pg_cron-v1.6.8-pg15-windows-x64.zip",
+        "finalPackageBytes": 108566,
+        "finalPackageSha256": "a3a5e69a14d7ab0c76fcf01ae516e9e633c32a6a894c4a93c8d4a493677df8f8",
+        "sidecarSha256": "9cfa6194c9b9850ad38985b94331edacde204acbdf74e8af0ec4f725dfdf8f34",
+        "spdxSha256": "62d815d1ea31b6e17554f424e51cc4e8fea183365288253829c5f777569414f8",
+        "packageInfoJsonSha256": "d6cb7a74c95fef3a56147171de2c6ac161994a7d41266a4b911b842712ce8f58",
+        "packageInfoTextSha256": "b633483047bb90446ab2d299b7aae58c7d42c91d9718d69f8d329671ad777409",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_cron|15",
+        "runId": 47122160635,
+        "artifactId": 15730992401,
+        "outerBytes": 122723,
+        "outerSha256": "2a8ba9f4ecdb22edd36788a67561ee0cd24a096d66c753e04ae342634e563f4e",
+        "zipName": "pg_cron-v1.6.8-pg15-windows-x64.zip",
+        "zipBytes": 106882,
+        "zipSha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317",
+        "spdxName": "pg_cron-v1.6.8-pg15-windows-x64.spdx.json",
+        "spdxBytes": 3015,
+        "spdxSha256": "411e0734001897038b4707376787bd9e6f9c0c9222848c9aea09e72d2d3a5a8d",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_cron-v1.6.8-pg15-windows-x64.zip",
+          "sha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317",
+          "bytes": 106882,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_cron-v1.6.8-pg15-windows-x64.zip",
+          "sha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317",
+          "bytes": 106882,
+          "previousSha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317"
+        },
+        "T2": {
+          "fileName": "pg_cron-v1.6.8-pg15-windows-x64.spdx.json",
+          "sha256": "411e0734001897038b4707376787bd9e6f9c0c9222848c9aea09e72d2d3a5a8d",
+          "bytes": 3015,
+          "previousSha256": "b273220de7f744218900124b7f851caefd7cc792eec2f9fe080dd8d8a194c317"
+        }
+      }
+    },
+    {
+      "slot": "pg_cron|16",
+      "runId": 52055438251,
+      "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+      "artifact": {
+        "id": 17954915005,
+        "name": "pg_cron-pg16-windows-x64",
+        "bytes": 109054,
+        "sha256": "e5aedcbc05d84cb2672019246d679945992bcaea6f555151800762375a0990fe"
+      },
+      "t2Sha256": "56cce8e22e86d1e7ab9b01d827af2e89677dd21fd2e57a8aed1ed3e6f1ef8b80",
+      "t2Bytes": 3015,
+      "cliSha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d",
+      "cliBytes": 107070,
+      "legacyReleaseSha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d",
+      "legacyReleaseBytes": 107070,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_cron|16",
+        "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+        "runId": 52055438251,
+        "runAttempt": 1,
+        "artifactId": 17954915005,
+        "outerSha256": "e5aedcbc05d84cb2672019246d679945992bcaea6f555151800762375a0990fe",
+        "outerBytes": 109054,
+        "packageZipName": "pg_cron-v1.6.8-pg16-windows-x64.zip",
+        "finalPackageBytes": 108754,
+        "finalPackageSha256": "2059f7b14438fcd9b13a9eadeb11fdd3d7500feca8accaea76b2196a9bdce8aa",
+        "sidecarSha256": "0999048e036f5924f8615d4bb42ea0728321a4df461bc9fceeb1abb6add3905b",
+        "spdxSha256": "88d0500139f163db0acd0720dc20f14a19f940c8cb51c7d59258ae660cc392f5",
+        "packageInfoJsonSha256": "0ae47927eedd86d74090718d0b8d2144d35f62976c308e76f65a5c751b026bd7",
+        "packageInfoTextSha256": "b5238eee149d4149e8a6bfaa29ca838275d1b87f81204abf350e72600f188962",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_cron|16",
+        "runId": 47122160635,
+        "artifactId": 15729068383,
+        "outerBytes": 122797,
+        "outerSha256": "c4930df2473cd04ffbd85dca08ee59a50e3549dad3a338395c2b9d84d2ad1e6b",
+        "zipName": "pg_cron-v1.6.8-pg16-windows-x64.zip",
+        "zipBytes": 107070,
+        "zipSha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d",
+        "spdxName": "pg_cron-v1.6.8-pg16-windows-x64.spdx.json",
+        "spdxBytes": 3015,
+        "spdxSha256": "56cce8e22e86d1e7ab9b01d827af2e89677dd21fd2e57a8aed1ed3e6f1ef8b80",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_cron-v1.6.8-pg16-windows-x64.zip",
+          "sha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d",
+          "bytes": 107070,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_cron-v1.6.8-pg16-windows-x64.zip",
+          "sha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d",
+          "bytes": 107070,
+          "previousSha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d"
+        },
+        "T2": {
+          "fileName": "pg_cron-v1.6.8-pg16-windows-x64.spdx.json",
+          "sha256": "56cce8e22e86d1e7ab9b01d827af2e89677dd21fd2e57a8aed1ed3e6f1ef8b80",
+          "bytes": 3015,
+          "previousSha256": "88d66d7341c5c1fe842284735e06745d2bd7b15b846a09e3b5b679fb3bb8041d"
+        }
+      }
+    },
+    {
+      "slot": "pg_cron|17",
+      "runId": 52056142499,
+      "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+      "artifact": {
+        "id": 17954257731,
+        "name": "pg_cron-pg17-windows-x64",
+        "bytes": 109059,
+        "sha256": "21c53aafa57d26a73b6fd938009c04c077c2ec59eaeae67fa8a378cbc06fec21"
+      },
+      "t2Sha256": "a71c88af42cf16839a44a4f4653bcdef328430b2ef33cad1d4a957dc1815f79a",
+      "t2Bytes": 3015,
+      "cliSha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c",
+      "cliBytes": 107058,
+      "legacyReleaseSha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c",
+      "legacyReleaseBytes": 107058,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_cron|17",
+        "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+        "runId": 52056142499,
+        "runAttempt": 1,
+        "artifactId": 17954257731,
+        "outerSha256": "21c53aafa57d26a73b6fd938009c04c077c2ec59eaeae67fa8a378cbc06fec21",
+        "outerBytes": 109059,
+        "packageZipName": "pg_cron-v1.6.8-pg17-windows-x64.zip",
+        "finalPackageBytes": 108763,
+        "finalPackageSha256": "851815e4c377d25ed9ea6499f3261796302601d8bb6bb48e07f60597ddd45a7f",
+        "sidecarSha256": "9e2bc44a7a17f46d0c375ecbf716bf655b7d9e4516767cc389eca633bc4bee62",
+        "spdxSha256": "75ac699906075eaa1a2d1a75d79a7700bc44b3a72a0dd96086893b78450fddad",
+        "packageInfoJsonSha256": "ad8d981d1c5b4ce1df1bb69bed0ebda14a448f1db495c5e1ae83393e8d062bc4",
+        "packageInfoTextSha256": "1456f53021cd769ad7c4b43c7451fc181bf42eaabebb262e4ae847fceb6194d5",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_cron|17",
+        "runId": 47122160635,
+        "artifactId": 15731302558,
+        "outerBytes": 122540,
+        "outerSha256": "9f792734f16fdbd71a7da12a59a27f492fd33e000fba06c323c623c2b5ecfe3b",
+        "zipName": "pg_cron-v1.6.8-pg17-windows-x64.zip",
+        "zipBytes": 107058,
+        "zipSha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c",
+        "spdxName": "pg_cron-v1.6.8-pg17-windows-x64.spdx.json",
+        "spdxBytes": 3015,
+        "spdxSha256": "a71c88af42cf16839a44a4f4653bcdef328430b2ef33cad1d4a957dc1815f79a",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_cron-v1.6.8-pg17-windows-x64.zip",
+          "sha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c",
+          "bytes": 107058,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_cron-v1.6.8-pg17-windows-x64.zip",
+          "sha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c",
+          "bytes": 107058,
+          "previousSha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c"
+        },
+        "T2": {
+          "fileName": "pg_cron-v1.6.8-pg17-windows-x64.spdx.json",
+          "sha256": "a71c88af42cf16839a44a4f4653bcdef328430b2ef33cad1d4a957dc1815f79a",
+          "bytes": 3015,
+          "previousSha256": "378f7386de458efcdc4cf5f8bef2dfe119c89aeea43f4cefda1adfd3bada4c9c"
+        }
+      }
+    },
+    {
+      "slot": "pg_cron|18",
+      "runId": 52056864834,
+      "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+      "artifact": {
+        "id": 17954472666,
+        "name": "pg_cron-pg18-windows-x64",
+        "bytes": 109063,
+        "sha256": "fae7a6a5ad934e4943aa7d403e5ad67d18dfd4f62cf33285f68e8d44fe44dc46"
+      },
+      "t2Sha256": "e43675cebcccfd346e892821281e45d82d98483462ec13e1a88f170bbc86091e",
+      "t2Bytes": 3015,
+      "cliSha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912",
+      "cliBytes": 107088,
+      "legacyReleaseSha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912",
+      "legacyReleaseBytes": 107088,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_cron|18",
+        "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+        "runId": 52056864834,
+        "runAttempt": 1,
+        "artifactId": 17954472666,
+        "outerSha256": "fae7a6a5ad934e4943aa7d403e5ad67d18dfd4f62cf33285f68e8d44fe44dc46",
+        "outerBytes": 109063,
+        "packageZipName": "pg_cron-v1.6.8-pg18-windows-x64.zip",
+        "finalPackageBytes": 108772,
+        "finalPackageSha256": "c47b19b27672b310e0b10907d1031a11b1f97cb44cc30b7db488b7da15ddfd7e",
+        "sidecarSha256": "605e4e3158a1ecd3690345083d23284d7d6341c2653d69bcdd2f21c6a13ffdbd",
+        "spdxSha256": "34e1aac3907c88d4e5f5025e399bf3dcb2220bf0a1d8e5218f0143d949c6445b",
+        "packageInfoJsonSha256": "c51e03e3cd5123703d953350dd8ed2596afaf1769027475229ba88b9c8e82280",
+        "packageInfoTextSha256": "9162f8fc70fca9342ed2d85f5dfb9df2a4fdc33441e322b4f0c780db9f6b3d5d",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_cron|18",
+        "runId": 47122160635,
+        "artifactId": 15729393199,
+        "outerBytes": 122665,
+        "outerSha256": "8de0c2a0834371f6a0b1d2a21945562b1c3cb3d726c4b2207f59fa0aac5a3be9",
+        "zipName": "pg_cron-v1.6.8-pg18-windows-x64.zip",
+        "zipBytes": 107088,
+        "zipSha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912",
+        "spdxName": "pg_cron-v1.6.8-pg18-windows-x64.spdx.json",
+        "spdxBytes": 3015,
+        "spdxSha256": "e43675cebcccfd346e892821281e45d82d98483462ec13e1a88f170bbc86091e",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_cron-v1.6.8-pg18-windows-x64.zip",
+          "sha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912",
+          "bytes": 107088,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_cron-v1.6.8-pg18-windows-x64.zip",
+          "sha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912",
+          "bytes": 107088,
+          "previousSha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912"
+        },
+        "T2": {
+          "fileName": "pg_cron-v1.6.8-pg18-windows-x64.spdx.json",
+          "sha256": "e43675cebcccfd346e892821281e45d82d98483462ec13e1a88f170bbc86091e",
+          "bytes": 3015,
+          "previousSha256": "7dbfd609175efe0dfeeefdc84c3b5d16b492ae583e535a4e323a77c02ba6c912"
+        }
+      }
+    },
+    {
+      "slot": "pg_cron|19",
+      "runId": 52056871409,
+      "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+      "artifact": {
+        "id": 17955380273,
+        "name": "pg_cron-pg19-windows-x64",
+        "bytes": 108963,
+        "sha256": "c514d915fe9202bf043177daf30554b39c24f998df88b0eabf0162e3955fb3fa"
+      },
+      "t2Sha256": "567715d412d4e556ccf4395313b98fddb0f42563189af373b1c204cc1292d951",
+      "t2Bytes": 3015,
+      "cliSha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5",
+      "cliBytes": 106980,
+      "legacyReleaseSha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5",
+      "legacyReleaseBytes": 106980,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_cron|19",
+        "buildHead": "8ce2b5d943996cf4008f69a4dd7144426b5ef084",
+        "runId": 52056871409,
+        "runAttempt": 1,
+        "artifactId": 17955380273,
+        "outerSha256": "c514d915fe9202bf043177daf30554b39c24f998df88b0eabf0162e3955fb3fa",
+        "outerBytes": 108963,
+        "packageZipName": "pg_cron-v1.6.8-pg19-windows-x64.zip",
+        "finalPackageBytes": 108666,
+        "finalPackageSha256": "ceb745d24df93f4cf5f6a2411b62903600337ccff70fdb73533458588b30e2e0",
+        "sidecarSha256": "596b53742013b4815337fcb1cdba16bb2ba675ea409a39e78da87fc3e36c6ef6",
+        "spdxSha256": "c7751e4ee35cffc4ae31d71e233f7cd7066a961a0f28b4bed6f80a469c47664e",
+        "packageInfoJsonSha256": "69e486dba33001814958d64eb391cfe52593765a68f4d20eda38708ab4fcd594",
+        "packageInfoTextSha256": "28c4bcf347927bc206718707d3599b143e211b2855b09505667ec3d01a7f6c07",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_cron|19",
+        "runId": 47122160635,
+        "artifactId": 15731648487,
+        "outerBytes": 122382,
+        "outerSha256": "52063a8d1b738f1feb041fd95d3982c30c3cdb0e4619982c6fe8369b3f7004c0",
+        "zipName": "pg_cron-v1.6.8-pg19-windows-x64.zip",
+        "zipBytes": 106980,
+        "zipSha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5",
+        "spdxName": "pg_cron-v1.6.8-pg19-windows-x64.spdx.json",
+        "spdxBytes": 3015,
+        "spdxSha256": "567715d412d4e556ccf4395313b98fddb0f42563189af373b1c204cc1292d951",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_cron-v1.6.8-pg19-windows-x64.zip",
+          "sha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5",
+          "bytes": 106980,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_cron-v1.6.8-pg19-windows-x64.zip",
+          "sha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5",
+          "bytes": 106980,
+          "previousSha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5"
+        },
+        "T2": {
+          "fileName": "pg_cron-v1.6.8-pg19-windows-x64.spdx.json",
+          "sha256": "567715d412d4e556ccf4395313b98fddb0f42563189af373b1c204cc1292d951",
+          "bytes": 3015,
+          "previousSha256": "c716795213e2b19d66d1094fca4069abb7ae4b2381e8c96a30eed9c7a5bd36f5"
+        }
+      }
+    },
+    {
+      "slot": "pg_ivm|15",
+      "runId": 52044256756,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "artifact": {
+        "id": 17948849123,
+        "name": "pg_ivm-pg15-windows-x64",
+        "bytes": 58341,
+        "sha256": "497b6f1d59d55860a7149077ab9fb3c1778bfe4349ddcbe651a7189e520e482d"
+      },
+      "t2Sha256": "6e4fca427e645497445c2abe90d7201aeb02fcdfe4229b5b2af449f6cdaa3fa8",
+      "t2Bytes": 2984,
+      "cliSha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f",
+      "cliBytes": 59852,
+      "legacyReleaseSha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f",
+      "legacyReleaseBytes": 59852,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_ivm|15",
+        "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+        "runId": 52044256756,
+        "runAttempt": 1,
+        "artifactId": 17948849123,
+        "outerSha256": "497b6f1d59d55860a7149077ab9fb3c1778bfe4349ddcbe651a7189e520e482d",
+        "outerBytes": 58341,
+        "packageZipName": "pg_ivm-v1.17-pg15-windows-x64.zip",
+        "finalPackageBytes": 59229,
+        "finalPackageSha256": "c22b7786085c36c31762d60760c08c23b8f466a11b50d15dbb058f9f2e25f70b",
+        "sidecarSha256": "0d0856da09ae370ac0da5eca31895e8557db0ba017ab683eb4bc74f0b99256ff",
+        "spdxSha256": "92bec3a87e0e3a026c22ecf4c285420092581dd599654143d897cdb399bbb618",
+        "packageInfoJsonSha256": "818ec47f9782ab07dc6b76f849c66ca56e425724a4de15b620e9c59ac03f7744",
+        "packageInfoTextSha256": "7eec5df807787da4745ec0c73b203b9f4a388c5d448d66265f832d86b269d197",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_ivm|15",
+        "runId": 47204560181,
+        "artifactId": 15772149668,
+        "outerBytes": 74056,
+        "outerSha256": "c76f31317beec622c05c9c75e533cc2b62219aa86f1e9e2fda41267e830f5607",
+        "zipName": "pg_ivm-v1.17-pg15-windows-x64.zip",
+        "zipBytes": 59852,
+        "zipSha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f",
+        "spdxName": "pg_ivm-v1.17-pg15-windows-x64.spdx.json",
+        "spdxBytes": 2984,
+        "spdxSha256": "6e4fca427e645497445c2abe90d7201aeb02fcdfe4229b5b2af449f6cdaa3fa8",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_ivm-v1.17-pg15-windows-x64.zip",
+          "sha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f",
+          "bytes": 59852,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_ivm-v1.17-pg15-windows-x64.zip",
+          "sha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f",
+          "bytes": 59852,
+          "previousSha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f"
+        },
+        "T2": {
+          "fileName": "pg_ivm-v1.17-pg15-windows-x64.spdx.json",
+          "sha256": "6e4fca427e645497445c2abe90d7201aeb02fcdfe4229b5b2af449f6cdaa3fa8",
+          "bytes": 2984,
+          "previousSha256": "792e56838fe5a23528c32f4a2285024d745a9d1c89b7cc6b1d5c21a15b80a21f"
+        }
+      }
+    },
+    {
+      "slot": "pg_ivm|16",
+      "runId": 52044256756,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "artifact": {
+        "id": 17949722203,
+        "name": "pg_ivm-pg16-windows-x64",
+        "bytes": 58755,
+        "sha256": "4ef48ef12e749b13bf48621b257ca27b8659ba2b2bdd3ff45f8f323ba16f677c"
+      },
+      "t2Sha256": "6a8ba71e80900b069e8f526f0a3709f61ad76b9d4f677f894e46b0828e20f251",
+      "t2Bytes": 2984,
+      "cliSha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608",
+      "cliBytes": 60271,
+      "legacyReleaseSha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608",
+      "legacyReleaseBytes": 60271,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_ivm|16",
+        "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+        "runId": 52044256756,
+        "runAttempt": 1,
+        "artifactId": 17949722203,
+        "outerSha256": "4ef48ef12e749b13bf48621b257ca27b8659ba2b2bdd3ff45f8f323ba16f677c",
+        "outerBytes": 58755,
+        "packageZipName": "pg_ivm-v1.17-pg16-windows-x64.zip",
+        "finalPackageBytes": 59645,
+        "finalPackageSha256": "ea35632785dbc3d2016dfcd80b7442fbb6cb1e40794b9f18ce73e0ff774ee56a",
+        "sidecarSha256": "f63e6ac1edb1b7c573f4ebbf5a39a9770d531c618bff65e101a15987711f01e7",
+        "spdxSha256": "aa4f12e87398417a1684782634d4a0ac0b86d605b56412b46767478d9b3bd21e",
+        "packageInfoJsonSha256": "6bb8198d1b22aa7ee7d99e93dfb3532b5de2b2eca9d90126849e95af397a9fba",
+        "packageInfoTextSha256": "269e7015f4ffd115bda7238103755f78b7cfb0a80ce50a1058fc0041feaec411",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_ivm|16",
+        "runId": 47204560181,
+        "artifactId": 15774522405,
+        "outerBytes": 74423,
+        "outerSha256": "a887a1ea8f314190b9fbed47a177c84e812bf83b6cb326025ce816e5dbf36384",
+        "zipName": "pg_ivm-v1.17-pg16-windows-x64.zip",
+        "zipBytes": 60271,
+        "zipSha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608",
+        "spdxName": "pg_ivm-v1.17-pg16-windows-x64.spdx.json",
+        "spdxBytes": 2984,
+        "spdxSha256": "6a8ba71e80900b069e8f526f0a3709f61ad76b9d4f677f894e46b0828e20f251",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_ivm-v1.17-pg16-windows-x64.zip",
+          "sha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608",
+          "bytes": 60271,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_ivm-v1.17-pg16-windows-x64.zip",
+          "sha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608",
+          "bytes": 60271,
+          "previousSha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608"
+        },
+        "T2": {
+          "fileName": "pg_ivm-v1.17-pg16-windows-x64.spdx.json",
+          "sha256": "6a8ba71e80900b069e8f526f0a3709f61ad76b9d4f677f894e46b0828e20f251",
+          "bytes": 2984,
+          "previousSha256": "a46c271985b3d2c3bc1ee59fcdc5c8e262f8efeaf1aafba779ef58c8b764a608"
+        }
+      }
+    },
+    {
+      "slot": "pg_ivm|17",
+      "runId": 52044256756,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "artifact": {
+        "id": 17950040743,
+        "name": "pg_ivm-pg17-windows-x64",
+        "bytes": 58654,
+        "sha256": "36efb5ac7e15dc7a663c032a25cb67197450aba221a8df8da9b8a2990b0cd7e3"
+      },
+      "t2Sha256": "077e5977660d24acb65be2a90e698fc4bfd049fba886ec96f90df585f6e31c54",
+      "t2Bytes": 2984,
+      "cliSha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662",
+      "cliBytes": 60177,
+      "legacyReleaseSha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662",
+      "legacyReleaseBytes": 60177,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_ivm|17",
+        "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+        "runId": 52044256756,
+        "runAttempt": 1,
+        "artifactId": 17950040743,
+        "outerSha256": "36efb5ac7e15dc7a663c032a25cb67197450aba221a8df8da9b8a2990b0cd7e3",
+        "outerBytes": 58654,
+        "packageZipName": "pg_ivm-v1.17-pg17-windows-x64.zip",
+        "finalPackageBytes": 59553,
+        "finalPackageSha256": "6df73f1aca7068756974d2374e9eab758475a2b624f12649c745cbbc285c6cad",
+        "sidecarSha256": "5de1f12ff19a4daaf297224b2bce7fceb0b2a4b12cfff569e8d3446c63f08859",
+        "spdxSha256": "292ae19acbcaeeff0429b35f95c09f0bb6b71e24e46cb37aed5dd007bf40ffe5",
+        "packageInfoJsonSha256": "677635665ad1ef1265bd791739b86a2cd682359ace0025d976a62c2aefe651b0",
+        "packageInfoTextSha256": "f1855f0607982aa9bc0d992d477103ba9bbc6f3ef23ccc5d8fcaab88c9269e78",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_ivm|17",
+        "runId": 47204560181,
+        "artifactId": 15775221063,
+        "outerBytes": 74583,
+        "outerSha256": "c54cd34abe3414a7f4937a791252e1a1f066018db7e6aba39daf7efa255265e2",
+        "zipName": "pg_ivm-v1.17-pg17-windows-x64.zip",
+        "zipBytes": 60177,
+        "zipSha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662",
+        "spdxName": "pg_ivm-v1.17-pg17-windows-x64.spdx.json",
+        "spdxBytes": 2984,
+        "spdxSha256": "077e5977660d24acb65be2a90e698fc4bfd049fba886ec96f90df585f6e31c54",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_ivm-v1.17-pg17-windows-x64.zip",
+          "sha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662",
+          "bytes": 60177,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_ivm-v1.17-pg17-windows-x64.zip",
+          "sha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662",
+          "bytes": 60177,
+          "previousSha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662"
+        },
+        "T2": {
+          "fileName": "pg_ivm-v1.17-pg17-windows-x64.spdx.json",
+          "sha256": "077e5977660d24acb65be2a90e698fc4bfd049fba886ec96f90df585f6e31c54",
+          "bytes": 2984,
+          "previousSha256": "cda29f2de76bf1235141936522bf84a03192ee09103e27761baac10afb02c662"
+        }
+      }
+    },
+    {
+      "slot": "pg_ivm|18",
+      "runId": 52044256756,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "artifact": {
+        "id": 17949459387,
+        "name": "pg_ivm-pg18-windows-x64",
+        "bytes": 58835,
+        "sha256": "41fcabd54671cc3ed269b0d38c5cef2fcc72bebf440c4514514aa625b9639f0b"
+      },
+      "t2Sha256": "490a6d220b9ccb2bb68e4727c19e19e05ee1d261a548e9008b8a748905dd3da8",
+      "t2Bytes": 2984,
+      "cliSha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6",
+      "cliBytes": 60363,
+      "legacyReleaseSha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6",
+      "legacyReleaseBytes": 60363,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_ivm|18",
+        "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+        "runId": 52044256756,
+        "runAttempt": 1,
+        "artifactId": 17949459387,
+        "outerSha256": "41fcabd54671cc3ed269b0d38c5cef2fcc72bebf440c4514514aa625b9639f0b",
+        "outerBytes": 58835,
+        "packageZipName": "pg_ivm-v1.17-pg18-windows-x64.zip",
+        "finalPackageBytes": 59736,
+        "finalPackageSha256": "c378ee97c523ce46d258c9d43a5a05cf660c5f16bb78266f17a92da80ce38b04",
+        "sidecarSha256": "f479f769f81f6991e18194f3f2e81c700301d6f073cb6ad36761a8e9c75e2082",
+        "spdxSha256": "52ff06a269fb8e4a7dab2e3348365d625aea9fd06654230c397fd1b8a24dd7d2",
+        "packageInfoJsonSha256": "fee78c0fd96dfa7d7ad9f584d5f233c2646c78081888d926bfdd309260cbb018",
+        "packageInfoTextSha256": "a8917f227d179c7679364385225dc1a7f8ad64639e39d0f6d060b21b7deab539",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_ivm|18",
+        "runId": 47204560181,
+        "artifactId": 15774238270,
+        "outerBytes": 74581,
+        "outerSha256": "c7fb6990e0a0c7d0f16c03f7656b60f5324df31882c79bac64a63bda1fc442d5",
+        "zipName": "pg_ivm-v1.17-pg18-windows-x64.zip",
+        "zipBytes": 60363,
+        "zipSha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6",
+        "spdxName": "pg_ivm-v1.17-pg18-windows-x64.spdx.json",
+        "spdxBytes": 2984,
+        "spdxSha256": "490a6d220b9ccb2bb68e4727c19e19e05ee1d261a548e9008b8a748905dd3da8",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_ivm-v1.17-pg18-windows-x64.zip",
+          "sha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6",
+          "bytes": 60363,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_ivm-v1.17-pg18-windows-x64.zip",
+          "sha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6",
+          "bytes": 60363,
+          "previousSha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6"
+        },
+        "T2": {
+          "fileName": "pg_ivm-v1.17-pg18-windows-x64.spdx.json",
+          "sha256": "490a6d220b9ccb2bb68e4727c19e19e05ee1d261a548e9008b8a748905dd3da8",
+          "bytes": 2984,
+          "previousSha256": "555e20d7cae43783f66ea3206f7cb0d1d69981edb5829f273e04a10bd9ed06d6"
+        }
+      }
+    },
+    {
+      "slot": "pg_ivm|19",
+      "runId": 52044256756,
+      "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+      "artifact": {
+        "id": 17948869300,
+        "name": "pg_ivm-pg19-windows-x64",
+        "bytes": 58799,
+        "sha256": "67138c49dc3146ce1e399774676f7f3d912eb4e587d3b5e79bad43817c2123c5"
+      },
+      "t2Sha256": "0df809c9cd6eb6d2ea43082803f840a5b1b4ca9b1abf9731cd2b41c6cb437f7a",
+      "t2Bytes": 2984,
+      "cliSha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6",
+      "cliBytes": 60313,
+      "legacyReleaseSha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6",
+      "legacyReleaseBytes": 60313,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_ivm|19",
+        "buildHead": "f285ef1c57b9bc5035a545d015216cee22e2f301",
+        "runId": 52044256756,
+        "runAttempt": 1,
+        "artifactId": 17948869300,
+        "outerSha256": "67138c49dc3146ce1e399774676f7f3d912eb4e587d3b5e79bad43817c2123c5",
+        "outerBytes": 58799,
+        "packageZipName": "pg_ivm-v1.17-pg19-windows-x64.zip",
+        "finalPackageBytes": 59692,
+        "finalPackageSha256": "d06a32734172b7501d72a8a435c575935b7f1ed98d6dab4b4a178866e93ab97e",
+        "sidecarSha256": "5f8e0d9cb46911a517e42c9502f2d6d319d8b3e2dbc411ae029320f4ef67f54a",
+        "spdxSha256": "dfeb771a8a6b95e9534f0af35e8bf767ba61004a7b914c0221f34c23f4f034ed",
+        "packageInfoJsonSha256": "17bc16495f2bd7f0104800203df5ae4c092e49fe2d6d34e54db04318c6eaa5b4",
+        "packageInfoTextSha256": "576d83c66a3c74458b6b8a20402491942b41d82de7e4a662db24783c95aaa403",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_ivm|19",
+        "runId": 47204560181,
+        "artifactId": 15773633869,
+        "outerBytes": 74442,
+        "outerSha256": "e99207e2b89246b3a5a3b38e09ab470cd0e1be115135056bba01b785235e5c9a",
+        "zipName": "pg_ivm-v1.17-pg19-windows-x64.zip",
+        "zipBytes": 60313,
+        "zipSha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6",
+        "spdxName": "pg_ivm-v1.17-pg19-windows-x64.spdx.json",
+        "spdxBytes": 2984,
+        "spdxSha256": "0df809c9cd6eb6d2ea43082803f840a5b1b4ca9b1abf9731cd2b41c6cb437f7a",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_ivm-v1.17-pg19-windows-x64.zip",
+          "sha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6",
+          "bytes": 60313,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_ivm-v1.17-pg19-windows-x64.zip",
+          "sha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6",
+          "bytes": 60313,
+          "previousSha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6"
+        },
+        "T2": {
+          "fileName": "pg_ivm-v1.17-pg19-windows-x64.spdx.json",
+          "sha256": "0df809c9cd6eb6d2ea43082803f840a5b1b4ca9b1abf9731cd2b41c6cb437f7a",
+          "bytes": 2984,
+          "previousSha256": "5280be13ac8f8fa09c707c858f103b8f492f3dc3370dbcdeb42086206c6db1d6"
+        }
+      }
+    },
+    {
+      "slot": "pg_store_plans|15",
+      "runId": 52046106611,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17950203474,
+        "name": "pg_store_plans-pg15-windows-x64",
+        "bytes": 37169,
+        "sha256": "0313f10055e9211a8972c722c60a9f336728de462149d2a8b78a1305787764f3"
+      },
+      "t2Sha256": "e52d7a46407de6856acd5fb584b2dcb9a313e6cae65607d30012527790972894",
+      "t2Bytes": 3698,
+      "cliSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+      "cliBytes": 39150,
+      "legacyReleaseSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+      "legacyReleaseBytes": 39150,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_store_plans|15",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046106611,
+        "runAttempt": 1,
+        "artifactId": 17950203474,
+        "outerSha256": "0313f10055e9211a8972c722c60a9f336728de462149d2a8b78a1305787764f3",
+        "outerBytes": 37169,
+        "packageZipName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+        "finalPackageBytes": 35787,
+        "finalPackageSha256": "da9826bc940589eedb22d542a8739525d7967e40001c7011bf10ae6954cb196b",
+        "sidecarSha256": "d309e8980a6dbc091dadd48278983ac490dd24a581160512bb139f1591d63627",
+        "spdxSha256": "e0b102892765113771f272fe75c08c7b8f4f456de065a6f212c0464748f2d264",
+        "packageInfoJsonSha256": "7330892c22e6702b0969ba97fa367fa1920a7fa8d4fa4ae0bc048bae09957ee1",
+        "packageInfoTextSha256": "d0afd9ba3c9b45362e53698099b8ef19e4cf5dfaec7f122b2a21d1acd084cc60",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_store_plans|15",
+        "runId": 47084743957,
+        "artifactId": 15708445921,
+        "outerBytes": 55528,
+        "outerSha256": "cdfc55981f014e1a9d2076a5860647c3b0b48dec6d3b46b26d9c6f56b01716fd",
+        "zipName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+        "zipBytes": 39150,
+        "zipSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+        "spdxName": "pg_store_plans-1.10-pg15-windows-x64.spdx.json",
+        "spdxBytes": 3698,
+        "spdxSha256": "e52d7a46407de6856acd5fb584b2dcb9a313e6cae65607d30012527790972894",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+          "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+          "bytes": 39150,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_store_plans-1.10-pg15-windows-x64.zip",
+          "sha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21",
+          "bytes": 39150,
+          "previousSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21"
+        },
+        "T2": {
+          "fileName": "pg_store_plans-1.10-pg15-windows-x64.spdx.json",
+          "sha256": "e52d7a46407de6856acd5fb584b2dcb9a313e6cae65607d30012527790972894",
+          "bytes": 3698,
+          "previousSha256": "4fc8604bd75eb636c317dcc552333876360348eb47d7c26e3be863b3dcb35b21"
+        }
+      }
+    },
+    {
+      "slot": "pg_store_plans|16",
+      "runId": 52046106611,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17950344246,
+        "name": "pg_store_plans-pg16-windows-x64",
+        "bytes": 37404,
+        "sha256": "d557dfc9530e02606827aa92da494b891fa8074deada83807164f1e1eca8e304"
+      },
+      "t2Sha256": "9172c05d0446e22cc1d00ae1ea2fc8056753051de5141d7f6b50881b8de51dd0",
+      "t2Bytes": 3698,
+      "cliSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+      "cliBytes": 39387,
+      "legacyReleaseSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+      "legacyReleaseBytes": 39387,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_store_plans|16",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046106611,
+        "runAttempt": 1,
+        "artifactId": 17950344246,
+        "outerSha256": "d557dfc9530e02606827aa92da494b891fa8074deada83807164f1e1eca8e304",
+        "outerBytes": 37404,
+        "packageZipName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+        "finalPackageBytes": 36024,
+        "finalPackageSha256": "a5c4f0798fe6b9dfbc710754550f7f6758486000e6cf3882e46ca4b50b6b2ed0",
+        "sidecarSha256": "fed21fc64cf371890f1887abe22315812ffaca5e6bb7cbe81c71b76729fd2c62",
+        "spdxSha256": "5ff8e7c071ece30de4145d501d6f5b8a2f483fc7ed5ea926c7aa76897c6e037c",
+        "packageInfoJsonSha256": "54972e6ef65a7d1727e5e94f48fa2e709999e15c08d95eac2a690dd7b8d87d5e",
+        "packageInfoTextSha256": "f3a2d9764e85c2af5129fbfa93efb561fb2145e2316b5975f8c810fc298938b8",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_store_plans|16",
+        "runId": 47084743957,
+        "artifactId": 15709285449,
+        "outerBytes": 55929,
+        "outerSha256": "c16614726101f4d14b350c7d4066e858f97c9209678c5ef3e0f83eac5b59cfe4",
+        "zipName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+        "zipBytes": 39387,
+        "zipSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+        "spdxName": "pg_store_plans-1.10-pg16-windows-x64.spdx.json",
+        "spdxBytes": 3698,
+        "spdxSha256": "9172c05d0446e22cc1d00ae1ea2fc8056753051de5141d7f6b50881b8de51dd0",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+          "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+          "bytes": 39387,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_store_plans-1.10-pg16-windows-x64.zip",
+          "sha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a",
+          "bytes": 39387,
+          "previousSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a"
+        },
+        "T2": {
+          "fileName": "pg_store_plans-1.10-pg16-windows-x64.spdx.json",
+          "sha256": "9172c05d0446e22cc1d00ae1ea2fc8056753051de5141d7f6b50881b8de51dd0",
+          "bytes": 3698,
+          "previousSha256": "a7f895ab49bac837dbbdbf7bbaeea984801e7fab51340cd6e032392635018c3a"
+        }
+      }
+    },
+    {
+      "slot": "pg_store_plans|17",
+      "runId": 52046106611,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17950871806,
+        "name": "pg_store_plans-pg17-windows-x64",
+        "bytes": 37414,
+        "sha256": "be8a6cd76432ce8042a91d26e8e4eff8a04f7ad7308c89d80c29218c8df0f18b"
+      },
+      "t2Sha256": "b4c88810f682952b2fd4c8123af903259712be18e77cc061d19620e37fb81c8e",
+      "t2Bytes": 3698,
+      "cliSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+      "cliBytes": 39400,
+      "legacyReleaseSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+      "legacyReleaseBytes": 39400,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_store_plans|17",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046106611,
+        "runAttempt": 1,
+        "artifactId": 17950871806,
+        "outerSha256": "be8a6cd76432ce8042a91d26e8e4eff8a04f7ad7308c89d80c29218c8df0f18b",
+        "outerBytes": 37414,
+        "packageZipName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+        "finalPackageBytes": 36033,
+        "finalPackageSha256": "db2d45c0589ceb396961f32e1319deb364c03f14f9d37bf34ea59067e58f8637",
+        "sidecarSha256": "02ded90aac405f13941bb83144cc43eb3d48738d301300a8a4ee0d3123817557",
+        "spdxSha256": "483a2adae0c62bb60ea14b9cc439fddfe251533a07180e957b10caa8a1fbb854",
+        "packageInfoJsonSha256": "8b83c7299d2b966940b1ce5ce8eb3309181ad9252705bcd61420e02c4d699686",
+        "packageInfoTextSha256": "723ed04120795c71f23e5820a3673f00e63cbe5698f405c88fd6742db2091130",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_store_plans|17",
+        "runId": 47084743957,
+        "artifactId": 15707438775,
+        "outerBytes": 55404,
+        "outerSha256": "277d5ffccbccb2893d54f5d576bb4d7dfea508f49f57114cd235e9d73fe9a312",
+        "zipName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+        "zipBytes": 39400,
+        "zipSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+        "spdxName": "pg_store_plans-1.10-pg17-windows-x64.spdx.json",
+        "spdxBytes": 3698,
+        "spdxSha256": "b4c88810f682952b2fd4c8123af903259712be18e77cc061d19620e37fb81c8e",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+          "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+          "bytes": 39400,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_store_plans-1.10-pg17-windows-x64.zip",
+          "sha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91",
+          "bytes": 39400,
+          "previousSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91"
+        },
+        "T2": {
+          "fileName": "pg_store_plans-1.10-pg17-windows-x64.spdx.json",
+          "sha256": "b4c88810f682952b2fd4c8123af903259712be18e77cc061d19620e37fb81c8e",
+          "bytes": 3698,
+          "previousSha256": "d36c90d753cd4007d4843798a6da93af9e0ac36976076acbd93a2faa9958ad91"
+        }
+      }
+    },
+    {
+      "slot": "pg_store_plans|18",
+      "runId": 52046106611,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17950384238,
+        "name": "pg_store_plans-pg18-windows-x64",
+        "bytes": 37350,
+        "sha256": "e429f47931bd92cb1f5a5bc77dd9b2e875a698bb070682f67b715ae8bc1f60f0"
+      },
+      "t2Sha256": "05a0af5a5bdd072cf708fd1ecc6c45ffcae630cb312be9b510a347db1736fcff",
+      "t2Bytes": 3698,
+      "cliSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+      "cliBytes": 39342,
+      "legacyReleaseSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+      "legacyReleaseBytes": 39342,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_store_plans|18",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046106611,
+        "runAttempt": 1,
+        "artifactId": 17950384238,
+        "outerSha256": "e429f47931bd92cb1f5a5bc77dd9b2e875a698bb070682f67b715ae8bc1f60f0",
+        "outerBytes": 37350,
+        "packageZipName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+        "finalPackageBytes": 35967,
+        "finalPackageSha256": "dadf28d4da946edc98a10f6e4fb21ef033b130dd859ac1bffd49752165b2e92b",
+        "sidecarSha256": "f12be0461b6c83f0dfb18e62d087a6e036421e481fe57f4a900d20f1424df439",
+        "spdxSha256": "b6b35fafb8501cb8497198ce1875ddb3c842b2fd0a188647a16c35902b147da0",
+        "packageInfoJsonSha256": "93e54edbeecf44be1b0db5f65f3c676e07d2167f1f82e5ba6853bc8251bb7330",
+        "packageInfoTextSha256": "e238e6aadd8e246337adc23f9a20379726d20b8ab99ea9e71fef1ba996f3d16e",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_store_plans|18",
+        "runId": 47084743957,
+        "artifactId": 15707999644,
+        "outerBytes": 55632,
+        "outerSha256": "2c067b65a390c4551c8eaf278b8cf19fda9adda6a97d2a576e1131a6e8a5b9b4",
+        "zipName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+        "zipBytes": 39342,
+        "zipSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+        "spdxName": "pg_store_plans-1.10-pg18-windows-x64.spdx.json",
+        "spdxBytes": 3698,
+        "spdxSha256": "05a0af5a5bdd072cf708fd1ecc6c45ffcae630cb312be9b510a347db1736fcff",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+          "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+          "bytes": 39342,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_store_plans-1.10-pg18-windows-x64.zip",
+          "sha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3",
+          "bytes": 39342,
+          "previousSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3"
+        },
+        "T2": {
+          "fileName": "pg_store_plans-1.10-pg18-windows-x64.spdx.json",
+          "sha256": "05a0af5a5bdd072cf708fd1ecc6c45ffcae630cb312be9b510a347db1736fcff",
+          "bytes": 3698,
+          "previousSha256": "83e8a28f03b07c4603c82b4fb4d6f081e08017ee68a6b3bfa5f03fb7a67a7db3"
+        }
+      }
+    },
+    {
+      "slot": "pg_variables|15",
+      "runId": 52046502700,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17950559090,
+        "name": "pg_variables-pg15-windows-x64",
+        "bytes": 28631,
+        "sha256": "12c9ec25cf0752e0edbbaae40184740b1a3ba2dad2aa78d64d98783d0e00a686"
+      },
+      "t2Sha256": "d7eec410dd3287b36fbd8142bcee69892785efbce4da087e65c878e4eda84b36",
+      "t2Bytes": 3135,
+      "cliSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+      "cliBytes": 31210,
+      "legacyReleaseSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+      "legacyReleaseBytes": 31210,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_variables|15",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046502700,
+        "runAttempt": 1,
+        "artifactId": 17950559090,
+        "outerSha256": "12c9ec25cf0752e0edbbaae40184740b1a3ba2dad2aa78d64d98783d0e00a686",
+        "outerBytes": 28631,
+        "packageZipName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+        "finalPackageBytes": 27483,
+        "finalPackageSha256": "7ed7f5fc920c1b039c357c7ca772d2a7e5f9c050b0032de17a0bd01740cffd8e",
+        "sidecarSha256": "4afacc5ef642c6ddf1aa80ffaffcafe911563556a1b029253452d6c1ca2fe402",
+        "spdxSha256": "045748fc349bb9c636089c0ae1ac313bd3dd624c9e97fafb2adaeb578ee64b94",
+        "packageInfoJsonSha256": "a498859faddfe37c2a338a8c9ad21dbe4362176ab93e08af8db194b79038e21a",
+        "packageInfoTextSha256": "28105fd67bc4be0558358e593f692b479517933af6f721e3589f40bc367ab11a",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_variables|15",
+        "runId": 47072077280,
+        "artifactId": 15703425881,
+        "outerBytes": 47246,
+        "outerSha256": "c3215a15d22cd1878d5a95b93433faa5cf291e13b7be9ff54850b6ad3660a843",
+        "zipName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+        "zipBytes": 31210,
+        "zipSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+        "spdxName": "pg_variables-v1.2.1-pg15-windows-x64.spdx.json",
+        "spdxBytes": 3135,
+        "spdxSha256": "d7eec410dd3287b36fbd8142bcee69892785efbce4da087e65c878e4eda84b36",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+          "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+          "bytes": 31210,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_variables-v1.2.1-pg15-windows-x64.zip",
+          "sha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff",
+          "bytes": 31210,
+          "previousSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff"
+        },
+        "T2": {
+          "fileName": "pg_variables-v1.2.1-pg15-windows-x64.spdx.json",
+          "sha256": "d7eec410dd3287b36fbd8142bcee69892785efbce4da087e65c878e4eda84b36",
+          "bytes": 3135,
+          "previousSha256": "3b6fbfae87965d16c89bcafb8079eece7918c3932704a13529a95a46472d5dff"
+        }
+      }
+    },
+    {
+      "slot": "pg_variables|16",
+      "runId": 52046502700,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17950149684,
+        "name": "pg_variables-pg16-windows-x64",
+        "bytes": 28785,
+        "sha256": "0572f984dcb91ff41f69cf81ea7b1a204b620719783b7ea5a0585b0c7500550b"
+      },
+      "t2Sha256": "0a62cde00062c802f18160976c347cfc110a4b5af4e9cfeed1626f715c2bf95f",
+      "t2Bytes": 3135,
+      "cliSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+      "cliBytes": 31366,
+      "legacyReleaseSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+      "legacyReleaseBytes": 31366,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_variables|16",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046502700,
+        "runAttempt": 1,
+        "artifactId": 17950149684,
+        "outerSha256": "0572f984dcb91ff41f69cf81ea7b1a204b620719783b7ea5a0585b0c7500550b",
+        "outerBytes": 28785,
+        "packageZipName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+        "finalPackageBytes": 27643,
+        "finalPackageSha256": "d0229f395fd56e7c47e18126db2902c19fa1995ed3dc4c9f625e2491418e83eb",
+        "sidecarSha256": "285ec2b52cd6b97f9273eb3809139b31dc2457f105d73dfc8ccd2f9c106b18c7",
+        "spdxSha256": "37219c584b30603a09da71a7d0bf5bde14ac5f7a6b7654da2800d55d22ddbc50",
+        "packageInfoJsonSha256": "077051d1614bf0709f0b1854fc73de42f20349f6e29914265028a75a546da3c3",
+        "packageInfoTextSha256": "32d2e625cd307dc1f50f591ab3d906bb2a657f3fda9056332deb11045972e503",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_variables|16",
+        "runId": 47072077280,
+        "artifactId": 15702172032,
+        "outerBytes": 47224,
+        "outerSha256": "4a7239a9c6d303da411f7243a60786d1eb094d85efc56ebea3da0db05d1e7bda",
+        "zipName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+        "zipBytes": 31366,
+        "zipSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+        "spdxName": "pg_variables-v1.2.1-pg16-windows-x64.spdx.json",
+        "spdxBytes": 3135,
+        "spdxSha256": "0a62cde00062c802f18160976c347cfc110a4b5af4e9cfeed1626f715c2bf95f",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+          "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+          "bytes": 31366,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_variables-v1.2.1-pg16-windows-x64.zip",
+          "sha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241",
+          "bytes": 31366,
+          "previousSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241"
+        },
+        "T2": {
+          "fileName": "pg_variables-v1.2.1-pg16-windows-x64.spdx.json",
+          "sha256": "0a62cde00062c802f18160976c347cfc110a4b5af4e9cfeed1626f715c2bf95f",
+          "bytes": 3135,
+          "previousSha256": "2c471bd97ff650d0523989711bad2cbed4d9dc896edd60c7a02d039d79ac2241"
+        }
+      }
+    },
+    {
+      "slot": "pg_variables|17",
+      "runId": 52046502700,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17949709713,
+        "name": "pg_variables-pg17-windows-x64",
+        "bytes": 28783,
+        "sha256": "3b055bf240c21f20dd68ef7bb6a96ed8a93444de99da1bf63789254ba3086ccc"
+      },
+      "t2Sha256": "141902fe6f87f9d17edabb06408537326eb33ec1741ff417e1eeec3b3ae9bab2",
+      "t2Bytes": 3135,
+      "cliSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+      "cliBytes": 31367,
+      "legacyReleaseSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+      "legacyReleaseBytes": 31367,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_variables|17",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046502700,
+        "runAttempt": 1,
+        "artifactId": 17949709713,
+        "outerSha256": "3b055bf240c21f20dd68ef7bb6a96ed8a93444de99da1bf63789254ba3086ccc",
+        "outerBytes": 28783,
+        "packageZipName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+        "finalPackageBytes": 27650,
+        "finalPackageSha256": "a5bb90d9b9973ceaeb047d5a38252d4de038334eb07e19735825135f96e0a3a1",
+        "sidecarSha256": "9926218008e5a3c7b81e0496bd6597a8c971ae14715e30b1100afed357051553",
+        "spdxSha256": "710b0c0a37311dbc6d900b46251a483a3134630fac294186c57740d3804963ed",
+        "packageInfoJsonSha256": "d8c628baee213906e64b79637269ca703050893d4d526e5506051ca19c8b4eae",
+        "packageInfoTextSha256": "a74f023f6ff26c6e8889648c1c7e155ee27f607b3a80e3bf0520f72534a3f186",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_variables|17",
+        "runId": 47072077280,
+        "artifactId": 15701553813,
+        "outerBytes": 47369,
+        "outerSha256": "4916b91eebc290eccffa92d72bf30096854085b04a7fef5fff64c286a0f09b53",
+        "zipName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+        "zipBytes": 31367,
+        "zipSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+        "spdxName": "pg_variables-v1.2.1-pg17-windows-x64.spdx.json",
+        "spdxBytes": 3135,
+        "spdxSha256": "141902fe6f87f9d17edabb06408537326eb33ec1741ff417e1eeec3b3ae9bab2",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+          "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+          "bytes": 31367,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_variables-v1.2.1-pg17-windows-x64.zip",
+          "sha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738",
+          "bytes": 31367,
+          "previousSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738"
+        },
+        "T2": {
+          "fileName": "pg_variables-v1.2.1-pg17-windows-x64.spdx.json",
+          "sha256": "141902fe6f87f9d17edabb06408537326eb33ec1741ff417e1eeec3b3ae9bab2",
+          "bytes": 3135,
+          "previousSha256": "aff53d5e4b80db8094c627cc9a265bfb65b331d3dbbabbdc438ddd9a681ea738"
+        }
+      }
+    },
+    {
+      "slot": "pg_variables|18",
+      "runId": 52046502700,
+      "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+      "artifact": {
+        "id": 17951185615,
+        "name": "pg_variables-pg18-windows-x64",
+        "bytes": 28806,
+        "sha256": "d8a3e57c4e9bd9c7fa6e88978f9299808e0c7b2b1395298ba8d92204e89d7ec5"
+      },
+      "t2Sha256": "05564b7bd7b18e649833bb9a950bc6af00bdab20ddf4b71661df96b899904a99",
+      "t2Bytes": 3135,
+      "cliSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+      "cliBytes": 31394,
+      "legacyReleaseSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+      "legacyReleaseBytes": 31394,
+      "packageReceipt": {
+        "kind": "actions_inner_zip_sidecar_observed",
+        "slot": "pg_variables|18",
+        "buildHead": "01b8be6266b5054ec5f5f695828309f8c1e22beb",
+        "runId": 52046502700,
+        "runAttempt": 1,
+        "artifactId": 17951185615,
+        "outerSha256": "d8a3e57c4e9bd9c7fa6e88978f9299808e0c7b2b1395298ba8d92204e89d7ec5",
+        "outerBytes": 28806,
+        "packageZipName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+        "finalPackageBytes": 27671,
+        "finalPackageSha256": "ee72774a6c57633ed7bc7fe46f0303e213ff4e30786b710842ad79f1d920797c",
+        "sidecarSha256": "a2a2d189120a9e19085e4c6539e9060e9fb1d4c5d0a0b5d84473879a33f792c8",
+        "spdxSha256": "44cb17ff701d8ad263f84fb1a7bd3a3bea8cab58fa9dee8ef393cb0271b25cef",
+        "packageInfoJsonSha256": "6b83dd37c729c3cc7e0b47cf4701e10ce066f2a46cafc7760aaddd2dc4de8791",
+        "packageInfoTextSha256": "765defd0aad3569556bcf7d4702e696134c8bdc031d2bee63d68370335de3a4b",
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "sidecarMatched": true,
+        "packageIdentityMatched": true,
+        "spdxVersion": "SPDX-2.3"
+      },
+      "legacyTypedArtifact": {
+        "kind": "legacy_typed_zip_and_spdx_observed",
+        "slot": "pg_variables|18",
+        "runId": 47072077280,
+        "artifactId": 15700734712,
+        "outerBytes": 47300,
+        "outerSha256": "d9295a0f3e7ca777ef5c0371af9f09e578c7cbbc483dde4654669996d6144216",
+        "zipName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+        "zipBytes": 31394,
+        "zipSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+        "spdxName": "pg_variables-v1.2.1-pg18-windows-x64.spdx.json",
+        "spdxBytes": 3135,
+        "spdxSha256": "05564b7bd7b18e649833bb9a950bc6af00bdab20ddf4b71661df96b899904a99",
+        "zipMatchesT0T1CliRelease": true,
+        "spdxMatchesT2": true,
+        "outerCrcOk": true,
+        "innerCrcOk": true,
+        "typedMemberEvidenceComplete": true,
+        "literalT2EqualsCli": false,
+        "signatureVerified": false
+      },
+      "legacyHandoffs": {
+        "T0": {
+          "fileName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+          "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+          "bytes": 31394,
+          "previousSha256": null
+        },
+        "T1": {
+          "fileName": "pg_variables-v1.2.1-pg18-windows-x64.zip",
+          "sha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f",
+          "bytes": 31394,
+          "previousSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f"
+        },
+        "T2": {
+          "fileName": "pg_variables-v1.2.1-pg18-windows-x64.spdx.json",
+          "sha256": "05564b7bd7b18e649833bb9a950bc6af00bdab20ddf4b71661df96b899904a99",
+          "bytes": 3135,
+          "previousSha256": "8f89666b2914892ddac5881b1ac5c509d298062cb8e57b8ff4fc2d2c9b78045f"
+        }
+      }
+    }
+  ]
+}

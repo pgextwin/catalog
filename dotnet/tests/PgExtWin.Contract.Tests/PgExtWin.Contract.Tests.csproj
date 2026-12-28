@@ -4,6 +4,8 @@
     <EnablePgExtWinInstallPlan Condition="'$(EnablePgExtWinInstallPlan)' == ''">false</EnablePgExtWinInstallPlan>
     <DefineConstants Condition="'$(EnablePgExtWinInstallPlan)' == 'true'">$(DefineConstants);PGEXTWIN_INSTALL_PLAN</DefineConstants>
     <TargetFramework>net11.0</TargetFramework>
+    <!-- Test apphost resource for synthetic PG target; never execute the copied PE files. -->
+    <FileVersion Condition="'$(EnablePgExtWinInstallPlan)' == 'true'">15.0.0.0</FileVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

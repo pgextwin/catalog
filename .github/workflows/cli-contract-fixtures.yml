@@ -1,19 +1,19 @@
-name: CLI v1 contract fixtures (private Windows only)
+name: CLI v1 contract fixtures (Windows only)
 on:
   workflow_dispatch:
     inputs:
       expected_commit:
-        description: Full SHA of the reviewed integrated private Catalog fixture candidate
+        description: Full SHA of the reviewed integrated Catalog fixture candidate
         required: true
         type: string
 permissions:
   contents: read
 concurrency:
-  group: cli-v1-contract-fixtures-private
+  group: cli-v1-contract-fixtures
   cancel-in-progress: false
 jobs:
   fixture:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.event.repository.private && github.repository == 'pgextwin/catalog-clean-candidate' && github.repository_id == '1512723737' && github.run_attempt == 1 && github.sha == inputs.expected_commit }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'pgextwin/catalog-clean-candidate' && github.repository_id == '1512723737' && github.run_attempt == 1 && github.sha == inputs.expected_commit }}
     runs-on: windows-2022
     timeout-minutes: 35
     env:
@@ -38,9 +38,22 @@ jobs:
         with:
           dotnet-version: '11.0.100'
           cache: false
+      - name: Verify actual candidate inventory and pinned Build/NOTICE roster
+        shell: pwsh
+        run: |
+          python -B tools/registry-v1/test_inventory_consistency.py --root .
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate inventory consistency test failed.' }
+          python -B tools/registry-v1/test_materialize_current_registry.py
+          if ($LASTEXITCODE -ne 0) { throw 'Registry preparation test failed.' }
       - name: Restore existing public build dependencies and run both isolated fixtures
         shell: pwsh
         run: ./tools/cli-fixture/run-cli-contract-fixtures.ps1
+      - name: Test signature-to-asset connection with isolated Python fixture
+        shell: pwsh
+        run: ./tools/cli-fixture/run-signed-feed-connection.ps1
+      - name: Run full-roster native bridge for PG15 and PG16
+        shell: pwsh
+        run: ./tools/cli-fixture/run-signed-feed-connection.ps1 -FullRosterNativeBridge
       - name: Upload only the sanitized test result
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

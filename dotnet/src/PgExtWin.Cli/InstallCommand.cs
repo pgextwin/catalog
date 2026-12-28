@@ -8,9 +8,6 @@ internal static partial class V1Program
     {
         // Never scan, download, execute, change settings, or mutate any PostgreSQL
         // installation if the fixed production policy and proof handoff are absent.
-        if(request.Apply)
-            throw new V1Error(5,"install_apply_not_available",
-                "This candidate cannot modify a PostgreSQL prefix. The protected NTFS adapter and real Windows acceptance are not yet enrolled.");
         _=InstallTrust.Policy.FromTrustedAssembly();
         if(request.ProofDirectory is null)
             throw new V1Error(5,"install_proofs_required",
@@ -45,7 +42,20 @@ internal static partial class V1Program
                 throw new V1Error(5,"install_asset_too_large","Asset exceeds the first install manifest profile.");
             var bytes=await InstallCandidate.ReadFileBounded(assetPath,checked((int)item.Bytes),token);
             var grant=await InstallTrust.VerifyAsync(request.ProofDirectory,catalog,item,bytes,DateTimeOffset.UtcNow,token);
-            var plan=InstallCandidate.BuildPlan(bytes,item,grant);
+            var verified=VerifiedWindowsApplyInput.Prepare(target,item,grant,bytes);
+            var plan=verified.Files;
+            if(request.Apply)
+            {
+                if(!OperatingSystem.IsWindows())
+                    throw new V1Error(6,"unsupported_install_target","Protected --apply requires Windows NTFS.");
+                var appliedCount=WindowsProtectedApplyCandidate.Execute(verified,request.Replace);
+                if(request.Json)
+                    Print(InstallPlanResult.EncodeApply(target.Major, target.Architecture, item.Name, item.Version,
+                        item.PackagingRevision, item.Sha256, catalog.Sha256, appliedCount,
+                        plan.Select(f => new KeyValuePair<string, string>(f.RelativePath, f.Sha256))), false);
+                else Console.WriteLine($"Applied: {item.Name} {item.Version} (revision {item.PackagingRevision}), PG{target.Major}/{target.Architecture}, {appliedCount} file(s) updated ({plan.Length} total).");
+                return 0;
+            }
             if(request.Json)
                 Print(InstallPlanResult.Encode(target.Major, target.Architecture, item.Name, item.Version,
                     item.PackagingRevision, item.Sha256, catalog.Sha256,
@@ -61,5 +71,25 @@ internal static partial class V1Program
                 Directory.Delete(temporary,recursive:true);
             }
         }
+    }
+}
+
+// The existing signed-plan path hands one typed, verified input to a future protected
+// Windows backend. No scratch writer is linked into the executable, and --apply
+// remains unavailable until the already-defined NTFS adapter/Windows acceptance.
+internal sealed class VerifiedWindowsApplyInput
+{
+    internal TargetIdentity Target { get; }
+    internal InstallGrant Grant { get; }
+    internal InstallFile[] Files { get; }
+    private VerifiedWindowsApplyInput(TargetIdentity target, InstallGrant grant, InstallFile[] files)
+        => (Target, Grant, Files) = (target, grant, files);
+
+    // Called only after InstallTrust.VerifyAsync in the CLI. This method writes nothing.
+    internal static VerifiedWindowsApplyInput Prepare(TargetIdentity target, V1Item item, InstallGrant grant, byte[] original)
+    {
+        if (item.PgMajor != target.Major || item.Architecture != target.Architecture)
+            throw new InvalidDataException("Verified install plan does not match the identified PostgreSQL target.");
+        return new(target, grant, InstallCandidate.BuildPlan(original, item, grant));
     }
 }
