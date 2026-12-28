@@ -106,7 +106,7 @@
     "tools/registry-v1/production-evidence-46.json": "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
     "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
     "tools/registry-v1/materialize_current_registry.py": "f334560bc67dbc5fa6f35e1312361180842a33fa81a44ff5f775c738c4ee3b6f",
-    "tools/registry-v1/test_materialize_current_registry.py": "5acdd65d72e74722585e25c0c1be89ad9deea728a47c1677d3c8a7f1aef20181",
+    "tools/registry-v1/test_materialize_current_registry.py": "e6e0d8074cd4f78646eed2fac501a970bb92c2f6da790510a72259dade524bc4",
     "registry/current.pending.json": "26835a40ef0032521bd6592ca65a7dcb0568f75a740d0c7b7e81e60e6b19e5b0"
   },
   "signedFeedConnectionFixtureFiles": {
