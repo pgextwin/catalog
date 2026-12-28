@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download Guide — pgextwin — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/download.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/download.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/download.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/download.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Download Guide — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/download.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Download Guide — pgextwin</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/download.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<blockquote><strong>Non-Invasive Guarantee (<code>download</code>):</strong> <code>pgextwin download</code> only downloads and verifies files from <code>pgextwin.catalog.feed/v1</code>; it never modifies PostgreSQL installations, databases, Windows services, Windows Registry entries, or external configuration files. For opt-in protected Windows NTFS installation (<code>pgextwin install --apply</code>), see the <a href="install.html">Install Guide</a>.</blockquote>
+<h2>1. Prerequisites &amp; CLI Version Check</h2>
+<ul>
+<li><code>pgextwin</code> CLI binary (release version: <code>1.0.0</code>, download URL: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code>)</li>
+<li>Verify your CLI version and inspect command help at any time:</li>
+</ul>
+<pre>pgextwin --version
+pgextwin download --help</pre>
+<h2>2. Discover Available Packages (<code>pgextwin list</code>)</h2>
+<p>Before downloading, inspect available packages, supported PostgreSQL major versions (<code>15</code>–<code>19</code>), architectures (<code>x64</code> / <code>x86</code>), origins, and categories:</p>
+<pre>pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]</pre>
+<ul>
+<li><code>--origin ORIGIN</code>: <code>central</code>, <code>external</code>, <code>standalone</code>, or <code>all</code></li>
+<li><code>--category CATEGORY</code>: <code>extensions</code>, <code>spatial</code>, <code>tools</code>, or <code>drivers</code></li>
+<li><code>--pg MAJOR|all</code>: Supported PostgreSQL major versions (<code>15</code>–<code>19</code>) or <code>all</code></li>
+<li><code>--arch x64|x86|all</code>: Target architecture</li>
+<li><code>--json</code>: Machine-readable JSON output for scripts and CI pipelines</li>
+</ul>
+<p><code>standalone</code> tools are included only when no numeric <code>--pg MAJOR</code> filter is specified.</p>
+<h2>3. Download a Single Package</h2>
+<p>Use <code>pgextwin download NAME</code> to fetch a single package into a staging folder:</p>
+<pre>pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]</pre>
+<ul>
+<li>A single PostgreSQL-bound package requires an explicit numeric <code>--pg MAJOR</code> (for example, <code>--pg 17</code>).</li>
+<li><code>--output DIR</code> and <code>--cache DIR</code> are mutually exclusive; <code>--cache DIR</code> requires a fully qualified path and prepares a verified cache for <code>pgextwin install --offline --cache DIR</code>.</li>
+<li>Add <code>--json</code> when capturing structured download results in automation.</li>
+</ul>
+<h2>4. Bulk Download (<code>--all</code>)</h2>
+<p>To download all packages matching a filter in one run:</p>
+<pre>pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]</pre>
+<ul>
+<li>Bulk <code>--all</code> downloads require explicit <code>--origin</code> and <code>--arch</code> values (<code>x64</code>, <code>x86</code>, or <code>all</code>).</li>
+</ul>
+<h2>5. Output Folder (<code>--output DIR</code>) Rules &amp; Integrity</h2>
+<p>When specifying <code>--output DIR</code>:</p>
+<ul>
+<li><code>DIR</code> must be a <strong>brand-new folder name</strong> inside an existing parent directory.</li>
+<li>Allowed characters are ASCII letters and digits, hyphens (<code>-</code>), and underscores (<code>_</code>).</li>
+<li>Windows reserved device names (<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>) are prohibited.</li>
+</ul>
+<p>Every download transfers and rechecks original file bytes. The download receipt and signed <code>pgextwin.catalog.feed/v1</code> proof are written into <code>DIR</code> <strong>only when the entire requested selection succeeds</strong>.</p>
+<h2>6. Next Steps &amp; Related Documents</h2>
+<ul>
+<li>Bilingual pair: <a href="../../ja/docs/download.html">ダウンロードガイド (JA)</a></li>
+<li>Companion workflow guides: <a href="verify.html">Verify Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a></li>
+<li>Related documentation: <a href="install.html">Install Guide</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">Troubleshooting</a> | <a href="terms.html">Terms of Use</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a></li>
+</ul>
+<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pgextwin Documentation Hub — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/index.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/index.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/index.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/index.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="pgextwin Documentation Hub — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/index.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>pgextwin Documentation Hub</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/index.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code> | CLI Release: <code>cli-v1.0.0</code> | Last Reviewed: <code>2026-12-28</code></li>
+</ul>
+<h2>1. Welcome to pgextwin Documentation</h2>
+<p><code>pgextwin</code> (<code>1.0.0</code>) is a Windows CLI for listing, downloading, verifying, and optionally installing PostgreSQL extension packages from the signed <code>pgextwin.catalog.feed/v1</code> catalog. <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) are non-invasive; opt-in <code>pgextwin install --apply</code> verifies <code>pgextwin/catalog</code> (repo ID <code>1512723737</code>, <code>refs/heads/main</code>) signed <code>INSTALL-AUTHORIZATION</code> proofs paired with frozen legacy provenance (<code>1405931353</code> / <code>central-extension-attested.yml</code> / <code>refs/heads/main</code>, 250 slots), the pinned <code>production-evidence-46.json</code> <code>observed-production</code> exception (46 slots / 11 extensions), or <code>pgextwin/build</code> (<code>1512723678</code>, <code>refs/tags/&lt;releaseTag&gt;</code>) provenance for future updates from <code>--proof-dir DIR</code> before applying verified central ZIP files into a stopped Windows NTFS PostgreSQL target without modifying Windows services, the Windows Registry, databases, external configuration files, or custom <code>PGEXTWIN_*</code> environment variables.</p>
+<p>This Documentation Hub is the canonical entry point and master table of contents for all <strong>34 required public documentation themes</strong> (English and Japanese, 68 documents total), published together on the unified single-shot cutover date (<code>2026-12-28</code>).</p>
+<h2>2. Quick Command Orientation (CLI 1.0)</h2>
+<pre>pgextwin --version
+pgextwin list --origin central --pg 17 --arch x64
+pgextwin download vector --origin central --pg 17 --arch x64 --output C:\pgextwin-staging\pg17_x64_run01
+pgextwin verify C:\pgextwin-staging\pg17_x64_run01
+pgextwin download --help</pre>
+<p>Supported origins: <code>central</code>, <code>external</code>, <code>standalone</code>, <code>all</code>. Supported categories: <code>extensions</code>, <code>spatial</code>, <code>tools</code>, <code>drivers</code>. Supported PostgreSQL majors: <code>15</code>–<code>19</code> (or <code>all</code>; <code>standalone</code> tools appear only when no numeric <code>--pg MAJOR</code> is selected). Supported architectures: <code>x64</code>, <code>x86</code> (<code>--all</code> requires explicit <code>--origin</code> and <code>--arch</code>). For complete command syntax, see <a href="cli-reference.html">CLI 1.0 Full Reference</a>; for compact day-to-day commands, see <a href="cli-quick-reference.html">CLI Quick Reference</a>.</p>
+<h2>3. Start Here &amp; Core Setup (Themes 1–10)</h2>
+<table><tr><th>#</th><th>Theme</th><th>Location / Document</th></tr>
+<tr><td>1</td><td>Documentation Hub (This Page)</td><td><a href="index.html">Documentation Hub</a></td></tr>
+<tr><td>2</td><td>Website Overview</td><td><a href="../index.html">Website Home</a> (<code>docs/website/website-copy-en.md</code>)</td></tr>
+<tr><td>3</td><td>Getting Started</td><td><a href="getting-started.html">Getting Started</a></td></tr>
+<tr><td>4</td><td>Quickstart</td><td><a href="quickstart.html">Quickstart Guide</a></td></tr>
+<tr><td>5</td><td>Install Guide</td><td><a href="install.html">Install Guide</a></td></tr>
+<tr><td>6</td><td>Download Guide</td><td><a href="download.html">Download Guide</a></td></tr>
+<tr><td>7</td><td>Offline Verification Guide</td><td><a href="verify.html">Verify Guide</a></td></tr>
+<tr><td>8</td><td>Upgrade &amp; Uninstall Guide</td><td><a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a></td></tr>
+<tr><td>9</td><td>Frequently Asked Questions (FAQ)</td><td><a href="faq.html">FAQ</a></td></tr>
+<tr><td>10</td><td>Troubleshooting</td><td><a href="troubleshooting.html">Troubleshooting</a></td></tr>
+</table>
+<h2>4. Concepts, Reference &amp; Practical Guides (Themes 11–20)</h2>
+<table><tr><th>#</th><th>Theme</th><th>Location / Document</th></tr>
+<tr><td>11</td><td>CLI Quick Reference</td><td><a href="cli-quick-reference.html">CLI Quick Reference</a></td></tr>
+<tr><td>12</td><td>CLI 1.0 Full Reference</td><td><a href="cli-reference.html">CLI 1.0 Full Reference</a></td></tr>
+<tr><td>13</td><td>Catalog Feed Reference (<code>pgextwin.catalog.feed/v1</code>)</td><td><a href="reference-catalog-feed.html">Reference: Catalog &amp; Signed Feed</a></td></tr>
+<tr><td>14</td><td>JSON Output &amp; Automation Reference</td><td><a href="api-json-automation.html">API Reference: JSON Output &amp; Automation</a></td></tr>
+<tr><td>15</td><td>Core Concepts</td><td><a href="concepts.html">Core Concepts</a></td></tr>
+<tr><td>16</td><td>Architecture Overview</td><td><a href="architecture-overview.html">Architecture Overview</a></td></tr>
+<tr><td>17</td><td>Glossary</td><td><a href="glossary.html">Glossary</a></td></tr>
+<tr><td>18</td><td>Use Cases</td><td><a href="use-cases.html">Use Cases</a></td></tr>
+<tr><td>19</td><td>CLI Examples</td><td><a href="examples.html">CLI Examples</a></td></tr>
+<tr><td>20</td><td>Operational Recipes</td><td><a href="recipes.html">Operational Recipes</a></td></tr>
+</table>
+<h2>5. Releases, Lifecycle &amp; Repository Standards (Themes 21–31)</h2>
+<table><tr><th>#</th><th>Theme</th><th>Location / Document</th></tr>
+<tr><td>21</td><td>Repository README</td><td><a href="https://github.com/pgextwin/catalog/blob/main/README.md">README</a></td></tr>
+<tr><td>22</td><td>Release Notes</td><td>Release Notes (<code>docs/releases/release-notes-en.md</code> in build repository)</td></tr>
+<tr><td>23</td><td>Changelog</td><td><a href="https://github.com/pgextwin/catalog/blob/main/CHANGELOG.md">CHANGELOG</a></td></tr>
+<tr><td>24</td><td>Versioning Policy</td><td><a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a></td></tr>
+<tr><td>25</td><td>Deprecation Policy</td><td><a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a></td></tr>
+<tr><td>26</td><td>Contributing Guide</td><td>Contributing Guide (<code>CONTRIBUTING.md</code> in build repository)</td></tr>
+<tr><td>27</td><td>Security Policy</td><td>Security Policy (<code>SECURITY.md</code> in build repository)</td></tr>
+<tr><td>28</td><td>Support Policy</td><td>Support Policy (<code>SUPPORT.md</code> in build repository)</td></tr>
+<tr><td>29</td><td>Code of Conduct</td><td><a href="https://github.com/pgextwin/catalog/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a></td></tr>
+<tr><td>30</td><td>Issue Templates (Bug Report / Feature Request)</td><td><code>.github/ISSUE_TEMPLATE/bug_report_en.md</code>, <code>.github/ISSUE_TEMPLATE/feature_request_en.md</code></td></tr>
+<tr><td>31</td><td>Pull Request Template</td><td><code>.github/PULL_REQUEST_TEMPLATE.md</code></td></tr>
+</table>
+<h2>6. Legal, Privacy, Accessibility &amp; Operational Policies (Themes 32–34)</h2>
+<table><tr><th>#</th><th>Theme</th><th>Location / Document</th></tr>
+<tr><td>32</td><td>Privacy Notice</td><td><a href="privacy.html">Privacy Policy</a></td></tr>
+<tr><td>33</td><td>Terms of Use</td><td><a href="terms.html">Terms of Use</a></td></tr>
+<tr><td>34</td><td>Accessibility Statement</td><td><a href="accessibility.html">Accessibility Statement</a></td></tr>
+</table>
+<ul>
+<li><strong>Bilingual Edition</strong>: Switch to <a href="../../ja/docs/index.html">日本語ドキュメントハブ (JA)</a> for the Japanese Documentation Hub covering the same 34 required themes.</li>
+<li><strong>Additional Operational Guides</strong>: Specialized operational guides (covering migration, CI/CD, air-gapped transfers, Windows permissions, and audit workflows) are published under <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code> separately from the 34 core themes.</li>
+<li><strong>Policy &amp; Channel Summary</strong>: Deprecation announcements provide 90-day advance notice (with exceptions for urgent security issues). No personal email address is published: community questions go to GitHub Discussions, and security vulnerabilities are reported via GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort). Website analytics use Google Analytics 4 (GA4) as documented in the <a href="privacy.html">Privacy Policy</a>.</li>
+<li><strong>Offline Help</strong>: Run <code>pgextwin COMMAND --help</code> at any time on Windows to confirm supported flags locally.</li>
+</ul></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

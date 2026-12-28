@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — pgextwin Catalog Website &amp; CLI — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/privacy.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/privacy.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/privacy.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/privacy.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Privacy Policy — pgextwin Catalog Website &amp; CLI — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/privacy.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Privacy Policy — pgextwin Catalog Website &amp; CLI</h1>
+<blockquote>Bilingual pair: <a href="../../ja/docs/privacy.html">日本語 (<code>site/ja/docs/privacy.md</code>)</a> | Docs Hub: <a href="index.html">Documentation Hub</a> (<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>) | Effective Date: <code>2026-12-28</code></blockquote>
+<h2>1. Static Website &amp; Minimal Data Collection</h2>
+<p>The pgextwin Catalog Website (<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>) is a static documentation and catalog site hosted on GitHub Pages. It does not offer user accounts, sign-in sessions, or interactive comment forms, and it does not request or store personal profile data.</p>
+<h2>2. Hosting Provider Access Logs</h2>
+<p>Because the static website is served through GitHub Pages, standard web server access logs (such as IP address, browser user agent, referrer, and requested path) are processed by GitHub under GitHub&#x27;s own Privacy Statement. pgextwin maintainers do not operate a separate application server or store raw visitor IP logs.</p>
+<h2>3. Website Analytics (Google Analytics 4)</h2>
+<p>The Catalog Website uses <strong>Google Analytics 4 (GA4)</strong> (Measurement ID: <code>G-L47JPK7V99</code>) solely to collect aggregate usage metrics (such as <code>page_view</code> counts) to understand documentation usage and improve site navigation.</p>
+<ul>
+<li>pgextwin static pages do not intentionally transmit personally identifiable information (PII).</li>
+<li>Visitors can restrict or disable analytics tracking through browser privacy controls, content blockers, or the Google Analytics Opt-out Browser Add-on.</li>
+</ul>
+<h2>4. <code>pgextwin</code> CLI Privacy &amp; Non-Invasive Scope</h2>
+<p>The <code>pgextwin</code> CLI (1.0.0) provides a minimal command set (<code>list</code>, <code>download</code>, <code>verify</code>, <code>install</code>, <code>--version</code>, and <code>COMMAND --help</code>) designed to operate without collecting user data or making unexpected system changes.</p>
+<ul>
+<li><strong>No telemetry or data collection</strong>: The CLI does not send usage telemetry, crash reports, host inventories, or database contents.</li>
+<li><strong>Public HTTPS retrieval and offline verification</strong>: Online retrieval uses public HTTPS only to fetch the signed catalog feed, the install grant, and extension archives from GitHub Releases. Offline verification is also supported.</li>
+<li><strong>Non-invasive system boundaries</strong>: The CLI does not modify Windows services or the Windows Registry, and it does not rely on external configuration files or custom <code>PGEXTWIN_*</code> environment variables.</li>
+<li><strong>Explicit, verified installation</strong>: The CLI modifies the user&#x27;s PostgreSQL installation directory only when the user explicitly runs <code>install</code>. Before placing any files, <code>install</code> verifies both a Sigstore-signed install grant from <code>pgextwin/catalog</code> and per-asset provenance. Verified extension files are placed into <code>lib</code> and <code>share/extension</code> within the PostgreSQL installation directory; <code>install</code> maintains an <code>OWNERS</code> ledger and supports rollback.</li>
+</ul>
+<h2>5. External Links &amp; Third-Party Policies</h2>
+<p>Links from the catalog or documentation to upstream extension repositories, third-party download mirrors, or external project sites are governed by each third party&#x27;s own privacy policy. pgextwin does not control external websites or their data collection practices.</p>
+<h2>6. Contact Channels &amp; Related Documents</h2>
+<p><code>pgextwin</code> does not publish a personal email address. Please use the official GitHub channels below depending on the nature of your inquiry:</p>
+<ul>
+<li><strong>General and privacy questions</strong>: Use <a href="https://github.com/pgextwin/catalog/discussions">GitHub Discussions</a> in <code>pgextwin/catalog</code> only (GitHub Discussions are disabled in <code>pgextwin/build</code>). Because discussions are public, please avoid sharing sensitive or confidential information there.</li>
+<li><strong>Security reports</strong>: Report security vulnerabilities privately through GitHub Private Vulnerability Reporting, as documented in <code>SECURITY.md</code> in <a href="https://github.com/pgextwin/build"><code>pgextwin/build</code></a>. Initial responses are provided within 7 days on a best-effort basis.</li>
+<li><strong>Companion policy documents</strong>: <a href="terms.html">Terms of Use</a> | <a href="accessibility.html">Accessibility Statement</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a></li>
+<li><strong>Related documentation</strong>: <a href="index.html">Documentation Hub</a> | <a href="faq.html">FAQ</a> | <a href="install.html">Install Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a></li>
+</ul></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

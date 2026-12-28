@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting — pgextwin (Windows) — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/troubleshooting.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/troubleshooting.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/troubleshooting.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/troubleshooting.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Troubleshooting — pgextwin (Windows) — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/troubleshooting.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Troubleshooting — pgextwin (Windows)</h1>
+<blockquote>Bilingual pair: <a href="../../ja/docs/troubleshooting.html">日本語 (<code>site/ja/docs/troubleshooting.md</code>)</a> | Docs Hub: <a href="index.html">Documentation Hub</a> (<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>)</blockquote>
+<h2>1. CLI Download and Verification Issues</h2>
+<h3>Output folder rejected by <code>pgextwin download</code></h3>
+<ul>
+<li><code>--output DIR</code> must point to a <strong>brand-new folder name</strong> inside an <strong>existing parent directory</strong>.</li>
+<li>Use only ASCII letters, digits, hyphens (<code>-</code>), and underscores (<code>_</code>), and avoid Windows reserved device names (<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>).</li>
+</ul>
+<h3>Package not found or selector error (<code>--pg</code>, <code>--arch</code>, <code>--origin</code>)</h3>
+<ul>
+<li>A single PostgreSQL-bound extension requires a numeric <code>--pg MAJOR</code> (<code>15</code>–<code>19</code>); <code>standalone</code> tools are included only when no numeric <code>--pg MAJOR</code> is selected.</li>
+<li>Bulk downloads (<code>pgextwin download --all</code>) require explicit <code>--origin</code> (<code>central|external|standalone|all</code>) and <code>--arch</code> (<code>x64|x86|all</code>).</li>
+<li>Run <code>pgextwin list --query &lt;name&gt; --json</code> or <code>pgextwin COMMAND --help</code> to confirm exact package names, origins, and flags.</li>
+</ul>
+<h3><code>pgextwin verify DIR</code> fails</h3>
+<ul>
+<li>Re-run <code>pgextwin download</code> into a <strong>brand-new</strong> output directory; aborted or partial downloads do not write the completion receipt or signed <code>pgextwin.catalog.feed/v1</code> proof.</li>
+<li>Confirm that antivirus software or manual edits did not quarantine or modify files inside <code>DIR</code>.</li>
+<li>Remember <code>pgextwin verify DIR</code> checks the entire directory with no architecture filter.</li>
+</ul>
+<h2>2. CLI Install Failure, Rollback, <code>OWNERS.json</code> &amp; Re-Run Recovery</h2>
+<h3>Rollback and Interrupted-Transaction Recovery</h3>
+<ul>
+<li><strong>Automatic rollback on mid-apply failure</strong>: <code>pgextwin install --apply</code> writes <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code>, renames files via handle-bound NTFS operations, commits <code>OWNERS.json</code> last, and automatically rolls back original files and cleans temporary/backup files if a write fails mid-transaction.</li>
+<li><strong>Interrupted transaction (<code>JOURNAL.json</code> or <code>pending</code> leftover)</strong>: If power loss or abrupt process termination leaves <code>JOURNAL.json</code> or <code>pending</code> under <code>&lt;PGROOT&gt;\.pgextwin-install</code>, subsequent <code>pgextwin install --apply</code> runs refuse to proceed (<code>verification_failed</code>, exit <code>5</code>). Recover in order:</li>
+<li>Confirm the <code>postgres</code> service/process is stopped.</li>
+<li>Inspect <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> and <code>&lt;PGROOT&gt;\.pgextwin-install\OWNERS.json</code> and compare SHA-256 hashes of target files under <code>lib\</code> and <code>share\extension\</code>.</li>
+<li>Restore any original files from backup entries or remove incomplete staged files so the filesystem matches <code>OWNERS.json</code>.</li>
+<li>Remove the resolved <code>JOURNAL.json</code> / <code>pending</code> state only after target file hashes match <code>OWNERS.json</code>.</li>
+<li>Run a dry-run <code>pgextwin install ... --proof-dir DIR --json</code> and confirm <code>&quot;status&quot;:&quot;ok&quot;</code>, <code>&quot;phase&quot;:&quot;plan&quot;</code>, and <code>&quot;dryRun&quot;:true</code> (or omit <code>--json</code> to confirm <code>Verified plan only:</code>) before retrying <code>--apply</code>.</li>
+</ul>
+<h3>Checking the <code>OWNERS.json</code> Ownership Ledger</h3>
+<ul>
+<li>Inspect <code>&lt;PGROOT&gt;\.pgextwin-install\OWNERS.json</code> (<code>sequence</code>, <code>lastGrant</code>, and <code>owners[]</code> entries containing <code>path</code>, <code>extension</code>, <code>hash</code>, <code>sequence</code>, and <code>assetSha256</code>) to confirm which files are CLI-owned and what authorization sequence watermark is active.</li>
+<li>Updating already CLI-owned files without <code>--replace</code>, or colliding with unowned or externally modified files, is rejected (<code>verification_failed</code>, exit <code>5</code>) to protect operator-managed files.</li>
+</ul>
+<h3>Re-Run Eligibility</h3>
+<ul>
+<li><strong>Safe to re-run after fixing inputs</strong>: Any dry-run failure (no PostgreSQL file changed); <code>install_proofs_required</code>, <code>install_trust_not_configured</code>, <code>install_route_not_approved</code>, <code>install_asset_too_large</code>, <code>no_match</code>, <code>ambiguous_target</code>, <code>invalid_argument</code>, or <code>unsupported_install_target</code>; running <code>postgres</code> process (stop PostgreSQL first); or missing <code>--replace</code> on CLI-owned files (re-run with <code>--apply --replace</code>).</li>
+<li><strong>Do NOT re-run <code>--apply</code> before operator review</strong>: Leftover <code>JOURNAL.json</code> or <code>pending</code> state; <code>local_io_error</code> (exit <code>6</code>, local I/O or access failure) or <code>internal_error</code> (exit <code>1</code>, e.g., Win32 <code>LOCK</code>/handle/ACL read failure); unowned or externally modified destination conflict (<code>verification_failed</code>, exit <code>5</code>); or a replayed/expired sequence watermark (<code>sequence &lt; OWNERS.json.sequence</code>, which requires a newer signed <code>INSTALL-AUTHORIZATION.json</code> from <code>catalog@main</code>).</li>
+</ul>
+<h2>3. PostgreSQL Loading Issues</h2>
+<h3><code>ERROR: could not load library ...</code> or missing DLL</h3>
+<ul>
+<li>Confirm the downloaded package matches your exact PostgreSQL major version (<code>15</code>–<code>19</code>) and architecture (<code>x64</code>).</li>
+<li>Confirm all bundled dependency DLLs from the verified archive were copied alongside the extension DLL.</li>
+<li>Check whether the extension requires adding its library name to <code>shared_preload_libraries</code> in <code>postgresql.conf</code> followed by a PostgreSQL service restart.</li>
+</ul>
+<h2>4. Escalation and Support Channels</h2>
+<p>Before opening an issue, collect <code>pgextwin --version</code> (<code>1.0.0</code>), <code>pgextwin verify DIR --json</code>, dry-run <code>pgextwin install ... --json</code> exit/error code output, and whether <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> / <code>pending</code> exists (plus non-secret <code>OWNERS.json</code> summary) as described in <a href="https://github.com/pgextwin/build/blob/main/SUPPORT.html">SUPPORT.md</a>. No personal email address is published for support or security contact:</p>
+<ul>
+<li><strong>CLI / <code>install</code> / <code>OWNERS.json</code> / Catalog / Grant issues</strong>: <a href="https://github.com/pgextwin/catalog/issues">pgextwin/catalog Issues</a></li>
+<li><strong>Build / Packaging / <code>pgextwin/build</code> (repo ID <code>1512723678</code>) &amp; frozen legacy (<code>1405931353</code>) / <code>production-evidence-46.json</code> Provenance issues</strong>: <a href="https://github.com/pgextwin/build/issues">pgextwin/build Issues</a></li>
+<li><strong>Community Q&amp;A &amp; general support</strong>: <a href="https://github.com/pgextwin/catalog/discussions">pgextwin/catalog Discussions</a></li>
+<li><strong>Security vulnerabilities</strong>: Never post in public issues; report via GitHub Private Vulnerability Reporting as described in <a href="https://github.com/pgextwin/build/blob/main/SECURITY.html">SECURITY.md</a> (initial response within 7 days, best-effort).</li>
+</ul>
+<h2>4. Related Documentation</h2>
+<ul>
+<li><strong>Installation, Verify &amp; FAQ</strong>: <a href="install.html">Install Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="faq.html">FAQ</a></li>
+<li><strong>Lifecycle &amp; Policies</strong>: <a href="terms.html">Terms of Use</a> | <a href="privacy.html">Privacy Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a></li>
+<li><strong>Documentation Hub</strong>: <a href="index.html">Documentation Hub</a> (<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>)</li>
+</ul></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

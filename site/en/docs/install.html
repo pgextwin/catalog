@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation Guide — pgextwin (Windows) — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/install.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/install.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/install.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/install.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Installation Guide — pgextwin (Windows) — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/install.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Installation Guide — pgextwin (Windows)</h1>
+<blockquote>Bilingual pair: <a href="../../ja/docs/install.html">日本語 (<code>site/ja/docs/install.md</code>)</a> | Docs Hub: <code>site/en/docs/index.md</code> (<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>)</blockquote>
+<h2>1. Prerequisites</h2>
+<ul>
+<li><strong>OS</strong>: Windows (<code>x64</code> for central PostgreSQL extension builds; CLI also supports <code>--arch x86|all</code> filtering)</li>
+<li><strong>PostgreSQL</strong>: Installed PostgreSQL <code>15</code>, <code>16</code>, <code>17</code>, <code>18</code>, or <code>19</code></li>
+<li><strong>CLI</strong>: <code>pgextwin.exe</code> (<code>cli-v1.0.0</code>) obtained from <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code> and verified against SHA-256 <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code>. Confirm locally with <code>pgextwin --version</code> and <code>pgextwin install --help</code>.</li>
+</ul>
+<h2>2. Step 1: Discover Matching Packages</h2>
+<p>List extensions for your PostgreSQL major version (for example, PostgreSQL <code>17</code>):</p>
+<pre>pgextwin list --pg 17 --arch x64</pre>
+<p>You can filter by <code>--query TEXT</code>, <code>--origin central|external|standalone|all</code>, <code>--category extensions|spatial|tools|drivers</code>, or output JSON with <code>--json</code>. Run <code>pgextwin list --help</code> to confirm all supported flags.</p>
+<h2>3. Step 2: Download Verified Archives</h2>
+<p>Download a single PostgreSQL-bound extension into a <strong>brand-new folder name</strong> inside an existing parent directory (ASCII letters, digits, <code>-</code>, <code>_</code> only; avoid Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>):</p>
+<pre>pgextwin download postgis --pg 17 --arch x64 --output .\pgextwin_pg17</pre>
+<p>Or download a bulk selection (bulk <code>--all</code> requires explicit <code>--origin</code> and <code>--arch</code>; <code>standalone</code> tools are included only when no numeric <code>--pg MAJOR</code> is selected):</p>
+<pre>pgextwin download --all --origin central --pg 17 --arch x64 --output .\pgextwin_central_pg17</pre>
+<p><code>pgextwin list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run plan) are non-invasive: they never modify your PostgreSQL installation, Windows services, the Windows Registry, external configuration files, or custom <code>PGEXTWIN_*</code> environment variables. <code>pgextwin download</code> writes the completion receipt and signed <code>pgextwin.catalog.feed/v1</code> proof into <code>--output DIR</code> only when the entire selection succeeds (use <code>--cache DIR</code> with an absolute path when preparing an offline cache for <code>pgextwin install --offline --cache DIR</code>).</p>
+<h2>4. Step 3: Verify the Staged Directory Offline</h2>
+<p>Verify all downloaded files, receipts, and signed feed proofs before deploying into PostgreSQL:</p>
+<pre>pgextwin verify .\pgextwin_pg17 --json</pre>
+<p><code>pgextwin verify DIR</code> validates the entire directory with no architecture filter and requires no network connection.</p>
+<h2>5. Step 4: Deploy to PostgreSQL and Enable</h2>
+<h3>Option A: Protected CLI Install (<code>pgextwin install</code>, Central <code>pgextwin/build</code> ZIP Extensions on Windows NTFS)</h3>
+<p><code>pgextwin install</code> supports <code>origin == &quot;central&quot;</code> ZIP extension packages built by <code>pgextwin/build</code> (size <code>&lt;= 128 MiB</code>) targeting a local Windows NTFS PostgreSQL installation. It <strong>defaults to a dry-run plan</strong> and modifies no PostgreSQL file unless <code>--apply</code> is explicitly passed.</p>
+<ul>
+<li><strong>Prepare <code>--proof-dir DIR</code></strong> (must be an absolute local directory separate from the bundle/cache) containing all three signed proof files:</li>
+<li><code>INSTALL-AUTHORIZATION.json</code> (<code>schemaVersion</code>: <code>pgextwin.install-authorization/v1</code>, validity window <code>&lt;= 30 days</code>, authorization sequence <code>&gt;= 1</code>, signed on <code>pgextwin/catalog</code> repo ID <code>1512723737</code> <code>refs/heads/main</code> without replacing the existing signed feed)</li>
+<li><code>INSTALL-AUTHORIZATION.sigstore.json</code> (verified offline against <code>pgextwin/catalog</code> repo ID <code>1512723737</code> <code>refs/heads/main</code> and pinned <code>InstallApprovalWorkflow</code> <code>cli-install-grant.yml</code>)</li>
+<li><code>ARTIFACT-PROVENANCE.sigstore.json</code> (for the existing 250 central slots, verified offline against the frozen legacy allowlist on repo ID <code>1405931353</code> <code>central-extension-attested.yml</code> <code>refs/heads/main</code> only when matched by a real <code>pgextwin/catalog</code> repo ID <code>1512723737</code> signed grant; for the 46 slots across 11 extensions without individual attestations, authorized under the frozen <code>observed-production</code> exception pinned to <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> plus matching signed grant; no rebuild, re-Release, or feed replacement is performed for existing 296 slots, and future update builds transition to <code>pgextwin/build</code> repo ID <code>1512723678</code> <code>refs/tags/&lt;releaseTag&gt;</code> with <code>build-extension.yml</code>)</li>
+<li><strong>Run a dry-run verification plan first</strong> (no PostgreSQL file changed; baseline example: <code>hypopg</code> on PostgreSQL <code>18</code>):</li>
+</ul>
+<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18</pre>
+<p>For air-gapped or pre-cached installations, pass <code>--offline</code> with either <code>--cache DIR</code> or <code>--bundle DIR</code>:</p>
+<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --offline --cache C:\pgextwin-cache --proof-dir C:\pgextwin-proofs\hypopg-pg18</pre>
+<ul>
+<li><strong>Stop the PostgreSQL service</strong>, then run with <code>--apply</code> to execute the protected NTFS transaction (add <code>--replace</code> only when intentionally updating files already owned by <code>pgextwin</code>):</li>
+</ul>
+<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</pre>
+<ul>
+<li><strong>Start PostgreSQL</strong>, connect with <code>psql</code>, run <code>CREATE EXTENSION hypopg;</code> (configure <code>shared_preload_libraries</code> first if required by the extension), and confirm <code>.pgextwin-install\OWNERS.json</code> records the installed files.</li>
+</ul>
+<h4>CLI Output, Error Handling, Ownership Protection, and Rollback</h4>
+<ul>
+<li><strong>Success output (text mode)</strong>:</li>
+<li>Dry-run: <code>Verified plan only: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;COUNT&gt; file(s). No PostgreSQL file changed.</code></li>
+<li><code>--apply</code>: <code>Applied: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;APPLIED&gt; file(s) updated (&lt;TOTAL&gt; total).</code></li>
+<li><strong>Direct <code>V1Error</code> codes (printed verbatim in text and <code>--json</code>)</strong>:</li>
+<li><code>install_trust_not_configured</code> (exit <code>5</code>): No independently pinned approval/build policy is enrolled in the binary; bundle files cannot grant trust.</li>
+<li><code>install_proofs_required</code> (exit <code>5</code>): <code>--proof-dir DIR</code> is missing.</li>
+<li><code>install_route_not_approved</code> (exit <code>5</code>): Selected package is not an approved central <code>pgextwin/build</code> extension ZIP (<code>external</code>, <code>standalone</code>, and MSI routes remain download-only).</li>
+<li><code>install_asset_too_large</code> (exit <code>5</code>): Archive exceeds <code>128 MiB</code>.</li>
+<li><code>unsupported_install_target</code> (exit <code>6</code>): Protected <code>--apply</code> requires a supported local Windows NTFS PostgreSQL target.</li>
+<li><code>no_match</code> (exit <code>3</code>) / <code>ambiguous_target</code> (exit <code>2</code>) / <code>invalid_argument</code> (exit <code>2</code>): Package/version/revision selection or flag syntax mismatch.</li>
+<li><strong>Verification, running-server, ownership, and rollback guards (<code>verification_failed</code>, exit <code>5</code>)</strong>:</li>
+<li>In the current CLI error handler, all <code>InvalidDataException</code> guards surface to users as exit <code>5</code> with code <code>verification_failed</code> and message <code>The Catalog, receipt or asset failed verification.</code> (or exit <code>6</code> <code>local_io_error</code> on filesystem/ACL I/O failures). This includes invalid/expired/replayed proofs, a running <code>postgres</code> process, unowned or externally modified destination files, updating CLI-owned bytes without <code>--replace</code>, and leftover <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> or <code>pending</code> state from an interrupted transaction.</li>
+<li><strong>Journaled rollback &amp; recovery</strong>: <code>--apply</code> writes <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code>, renames files via handle-bound NTFS operations, commits <code>OWNERS.json</code> last, and automatically rolls back on mid-apply failure (cleaning up temp/backup files when rollback succeeds). If an abrupt interruption leaves <code>JOURNAL.json</code> or <code>pending</code>, subsequent runs refuse to proceed (<code>verification_failed</code>, exit <code>5</code>) until an operator inspects and resolves the leftover state.</li>
+</ul>
+<h3>Option B: Manual Deployment (<code>external</code> / <code>standalone</code> Packages or Manual Workflows)</h3>
+<ul>
+<li>Review the package&#x27;s README, license files, and third-party notices inside the verified archive.</li>
+<li>Copy the extension files (<code>lib\</code>, <code>share\extension\</code>, etc.) into your matching PostgreSQL installation directory (restart PostgreSQL if the extension requires <code>shared_preload_libraries</code>).</li>
+<li>Connect with <code>psql</code> and run <code>CREATE EXTENSION &lt;extension_name&gt;;</code>.</li>
+</ul>
+<h2>6. Related Documentation</h2>
+<ul>
+<li><strong>FAQ &amp; Troubleshooting</strong>: <a href="faq.html">faq.md</a>, <a href="troubleshooting.html">troubleshooting.md</a></li>
+<li><strong>Detailed CLI Guides</strong>: <a href="download.html">download.md</a>, <a href="verify.html">verify.md</a>, <a href="upgrade-uninstall.html">upgrade-uninstall.md</a>, <a href="quickstart.html">quickstart.md</a>, <a href="cli-reference.html">cli-reference.md</a></li>
+<li><strong>Repository &amp; Support</strong>: <a href="https://github.com/pgextwin/catalog/blob/main/README.md">README.md</a>, <a href="https://github.com/pgextwin/build/blob/main/SUPPORT.html">SUPPORT.md</a>, <a href="index.html">index.md</a></li>
+</ul></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

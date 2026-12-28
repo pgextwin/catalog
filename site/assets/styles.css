@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#17202a;background:#f7f9fb;line-height:1.6}
+a{color:#0b5cad}header{background:#102a43;color:#fff}header .shell,main .shell,footer .shell{max-width:1080px;margin:0 auto;padding:0 20px}
+.topbar{display:flex;gap:20px;align-items:center;padding:14px 0;flex-wrap:wrap}.brand{color:#fff;font-weight:800;font-size:22px;text-decoration:none}
+nav a{color:#cfe3f5;margin-right:16px;text-decoration:none}nav a:hover{text-decoration:underline}.spacer{flex:1}
+.hero{padding:44px 0 30px}.hero h1{font-size:34px;line-height:1.25;margin:0 0 14px}.lead{font-size:18px;color:#dbe7f3;max-width:820px}
+.btn{display:inline-block;background:#2f80ed;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700;margin:8px 10px 0 0}
+.btn.alt{background:transparent;border:1px solid #9fb3c8;color:#fff}main{padding:28px 0 48px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:8px 0 30px}
+.card{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:18px}.card h3{margin:0 0 8px}
+section{margin:34px 0}h2{font-size:25px;border-bottom:2px solid #d9e2ec;padding-bottom:6px}
+code,pre{font-family:ui-monospace,Consolas,monospace}pre{background:#102a43;color:#e6f0fa;padding:14px;border-radius:10px;overflow-x:auto}
+.pkg{background:#fff;border:1px solid #d9e2ec;border-radius:10px;margin:8px 0;padding:10px 16px}
+.pkg summary{cursor:pointer;font-weight:700}.pkg .meta{color:#52606d;font-weight:400}
+.pkg table{border-collapse:collapse;margin:10px 0}.pkg td,.pkg th{border:1px solid #d9e2ec;padding:4px 10px;text-align:left;font-size:14px}
+.sha{word-break:break-all;font-size:12px;color:#52606d}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.filters input,.filters select{padding:8px 10px;border:1px solid #bcccdc;border-radius:8px;font-size:15px}
+footer{background:#102a43;color:#cfe3f5;padding:22px 0}footer a{color:#fff}
+.doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px}.doc table{border-collapse:collapse}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px}

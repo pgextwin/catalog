@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLI Quick Reference &amp; First-Run Checklist — pgextwin — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/cli-quick-reference.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/cli-quick-reference.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/cli-quick-reference.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/cli-quick-reference.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="CLI Quick Reference &amp; First-Run Checklist — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/cli-quick-reference.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>CLI Quick Reference &amp; First-Run Checklist — pgextwin</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/cli-quick-reference.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<p>Compact reference for the verified <code>pgextwin</code> CLI 1.0 contract (<code>pgextwin.catalog.feed/v1</code>) and pre-deployment checks.</p>
+<h2>1. Command Synopsis</h2>
+<pre>pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] [--json]
+pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--json]
+pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]
+pgextwin verify DIR [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
+pgextwin COMMAND --help
+pgextwin --version</pre>
+<h2>2. Option Reference</h2>
+<table><tr><th>Option</th><th>Allowed Values</th><th>Notes</th></tr>
+<tr><td><code>--origin</code></td><td><code>central</code>, <code>external</code>, <code>standalone</code>, <code>all</code></td><td>Required explicitly for <code>download --all</code>.</td></tr>
+<tr><td><code>--category</code></td><td><code>extensions</code>, <code>spatial</code>, <code>tools</code>, <code>drivers</code></td><td>Optional filter for <code>list</code> and <code>download --all</code>.</td></tr>
+<tr><td><code>--pg</code></td><td><code>15</code>–<code>19</code>, <code>all</code></td><td>Numeric <code>--pg MAJOR</code> required for single PG-bound <code>download NAME</code>; <code>standalone</code> tools included only when no numeric major is selected.</td></tr>
+<tr><td><code>--arch</code></td><td><code>x64</code>, <code>x86</code>, <code>all</code></td><td>Required explicitly for <code>download --all</code>.</td></tr>
+<tr><td><code>--output DIR</code></td><td>Brand-new folder name</td><td>ASCII letters/digits, <code>-</code>, <code>_</code> only inside an existing parent directory; no Windows reserved device names (<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>).</td></tr>
+<tr><td><code>--proof-dir DIR</code></td><td>Local absolute path</td><td>Required directory for <code>pgextwin install</code> proofs (<code>INSTALL-AUTHORIZATION.json</code>, <code>INSTALL-AUTHORIZATION.sigstore.json</code>, <code>ARTIFACT-PROVENANCE.sigstore.json</code>).</td></tr>
+<tr><td><code>--apply</code> / <code>--replace</code></td><td>Flags</td><td>Opt-in protected Windows NTFS apply for stopped PostgreSQL (<code>--replace</code> requires <code>--apply</code> to update CLI-owned files tracked in <code>OWNERS.json</code>).</td></tr>
+<tr><td><code>--json</code></td><td>Flag</td><td>Machine-readable JSON output for automation.</td></tr>
+</table>
+<h2>3. First-Run Checklist</h2>
+<ul>
+<li>[ ] Confirmed <code>pgextwin --version</code> matches expected install-enabled release (<code>1.0.0</code>).</li>
+<li>[ ] Confirmed target PostgreSQL major version (<code>15</code>–<code>19</code>) and architecture (<code>x64</code> / <code>x86</code>) before running <code>pgextwin download</code> or <code>pgextwin install</code>.</li>
+<li>[ ] Used a brand-new <code>--output DIR</code> folder name obeying ASCII naming rules (or <code>--cache DIR</code> for offline <code>install</code>).</li>
+<li>[ ] Ran <code>pgextwin verify DIR</code> (checks entire directory with no architecture filter) and <code>pgextwin install</code> dry-run and confirmed verification succeeded.</li>
+<li>[ ] Reviewed <a href="install.html">Install Guide</a> before running <code>pgextwin install --apply</code> (with PostgreSQL stopped; <code>hypopg</code> PG18 real E2E baseline through <code>CREATE EXTENSION</code> and <code>OWNERS.json</code>) or manually copying files.</li>
+</ul>
+<h2>4. Related Documents</h2>
+<ul>
+<li>Bilingual pair: <a href="../../ja/docs/cli-quick-reference.html">CLI クイックリファレンス (JA)</a></li>
+<li>Companion onboarding guides: <a href="getting-started.html">Getting Started</a> | <a href="quickstart.html">Quickstart Guide</a></li>
+<li>Related documentation: <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a></li>
+</ul>
+<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

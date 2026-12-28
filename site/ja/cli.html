@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pgextwin CLI 1.0.0</title>
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/ja/cli.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/cli.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/cli.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/cli.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="pgextwin CLI 1.0.0"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/ja/cli.html">
+<link rel="stylesheet" href="../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../ja/">pgextwin</a>
+<nav><a href="../ja/">カタログ</a><a href="../ja/cli.html">CLI</a><a href="../ja/docs/index.html">ドキュメントハブ</a><a href="../ja/not-included.html">非収録項目</a></nav>
+<span class="spacer"></span><nav><a href="../en/">English</a></nav>
+</div></div></header>
+<main><div class="shell">
+<section><h2>pgextwin CLI 1.0.0</h2><p>pgextwin は、Windows x64 上の PostgreSQL 15–19 向け拡張機能を検索・ダウンロード・検証・インストールするための単一 Windows CLI です。署名付きセントラルカタログにより 63 拡張機能・296 枠（拡張機能 × PG メジャーバージョン）を提供し、出所情報とライセンス表記を併記しています。</p>
+<p><a class="btn" href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">pgextwin.exe をダウンロード (CLI 1.0.0)</a></p>
+<p>SHA-256: <code class="sha">a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code></p>
+<h3>クイックスタート</h3><ol><li>pgextwin.exe をダウンロードし、SHA-256（下記）を確認します。</li><li>list で利用可能な拡張機能を検索します。</li><li>download と verify でパッケージを取得・検証します。</li><li>既定ドライランの install で内容を確認し、install --apply で書き込みを実行します。</li></ol>
+<pre>pgextwin --version
+pgextwin list --origin central --pg 17 --arch x64
+pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
+pgextwin verify vector_pg17
+pgextwin install vector_pg17
+pgextwin install vector_pg17 --apply</pre>
+<p><a href="docs/quickstart.html">クイックスタート</a> · <a href="docs/install.html">install</a> · <a href="docs/cli-reference.html">CLI reference</a> · <a href="docs/index.html">ドキュメントハブ</a></p></section>
+</div></main>
+<footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
+<p><a href="../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../assets/filter.js"></script>
+</body>
+</html>

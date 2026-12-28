@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade &amp; Uninstall Guide — pgextwin — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/upgrade-uninstall.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/upgrade-uninstall.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/upgrade-uninstall.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/upgrade-uninstall.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Upgrade &amp; Uninstall Guide — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/upgrade-uninstall.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Upgrade &amp; Uninstall Guide — pgextwin</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/upgrade-uninstall.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<blockquote><strong>Important:</strong> Under the install-enabled CLI (<code>1.0.0</code>), <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL. For eligible central <code>pgextwin/build</code> ZIP extensions with verified <code>--proof-dir DIR</code> proofs, opt-in <code>pgextwin install --apply --replace</code> can replace previously CLI-owned files tracked in <code>.pgextwin-install\OWNERS.json</code> while PostgreSQL is stopped. SQL upgrades (<code>ALTER EXTENSION ... UPDATE</code>), <code>DROP EXTENSION</code>, and file removal remain administrator-controlled.</blockquote>
+<h2>1. Upgrading an Extension (Same PostgreSQL Major Version)</h2>
+<ul>
+<li><strong>Back up your databases</strong> and record currently installed extension versions:</li>
+</ul>
+<p>```sql</p>
+<p>SELECT extname, extversion FROM pg_extension ORDER BY extname;</p>
+<p>```</p>
+<ul>
+<li><strong>Download and verify</strong> the updated package into a brand-new output folder (see <a href="download.html">Download Guide</a> and <a href="verify.html">Verify Guide</a>):</li>
+</ul>
+<p>```powershell</p>
+<p>pgextwin download NAME --pg MAJOR --arch x64 --output NEW_DIR</p>
+<p>pgextwin verify NEW_DIR</p>
+<p>```</p>
+<ul>
+<li><strong>Stop PostgreSQL if DLL files are locked</strong>, replace the extension&#x27;s DLL, <code>.control</code>, and <code>.sql</code> files in your PostgreSQL installation directory with the verified files from <code>NEW_DIR</code>, and restart the PostgreSQL service.</li>
+<li><strong>Apply the SQL upgrade</strong> in each database where the extension is installed:</li>
+</ul>
+<p>```sql</p>
+<p>ALTER EXTENSION &lt;extension_name&gt; UPDATE;</p>
+<p>```</p>
+<p>(Use <code>ALTER EXTENSION &lt;extension_name&gt; UPDATE TO &#x27;&lt;target_version&gt;&#x27;;</code> when an explicit target version is required by the extension.)</p>
+<ul>
+<li><strong>Confirm the upgraded version</strong> with <code>SELECT extname, extversion FROM pg_extension;</code>.</li>
+</ul>
+<h2>2. Upgrading Across PostgreSQL Major Versions (PG 15–19)</h2>
+<p>Extension binaries are built per PostgreSQL major version (<code>15</code>–<code>19</code>; see <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> and <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a>). When migrating to a newer PostgreSQL major version:</p>
+<ul>
+<li>Download packages matching the <strong>target</strong> <code>--pg MAJOR</code> and verify the folder with <code>pgextwin verify DIR</code>.</li>
+<li>Deploy the verified target-version binaries into the new PostgreSQL major version directory before running <code>pg_upgrade</code> or restoring a logical backup (<code>pg_dump</code> / <code>pg_restore</code>).</li>
+</ul>
+<h2>3. Uninstalling an Extension</h2>
+<ul>
+<li><strong>Drop the extension</strong> in every database where it is installed:</li>
+</ul>
+<p>```sql</p>
+<p>DROP EXTENSION &lt;extension_name&gt;;</p>
+<p>```</p>
+<p>Inspect dependent database objects carefully before considering <code>CASCADE</code>.</p>
+<ul>
+<li><strong>Clean up <code>postgresql.conf</code> if needed</strong>: If the extension was listed in <code>shared_preload_libraries</code>, remove its entry and restart the PostgreSQL service so the DLL is no longer loaded.</li>
+<li><strong>Remove deployed files</strong>: Manually delete the extension&#x27;s DLL, <code>.control</code>, and <code>.sql</code> files from your PostgreSQL installation directory (<code>lib</code> and <code>share\extension</code>), along with any local staging folders you no longer need.</li>
+</ul>
+<h2>4. Related Documents</h2>
+<ul>
+<li>Bilingual pair: <a href="../../ja/docs/upgrade-uninstall.html">アップグレード・アンインストールガイド (JA)</a></li>
+<li>Companion workflow guides: <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a></li>
+<li>Related documentation: <a href="install.html">Install Guide</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">Troubleshooting</a> | <a href="terms.html">Terms of Use</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a></li>
+</ul></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

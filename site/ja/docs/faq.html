@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>よくある質問（FAQ）— pgextwin — pgextwin</title>
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/faq.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/faq.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/faq.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/faq.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="よくある質問（FAQ）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/faq.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../ja/">pgextwin</a>
+<nav><a href="../../ja/">カタログ</a><a href="../../ja/cli.html">CLI</a><a href="../../ja/docs/index.html">ドキュメントハブ</a><a href="../../ja/not-included.html">非収録項目</a></nav>
+<span class="spacer"></span><nav><a href="../../en/">English</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>よくある質問（FAQ）— pgextwin</h1>
+<blockquote>対訳: <a href="../../en/docs/faq.html">English (<code>site/en/docs/faq.md</code>)</a> | ドキュメントハブ: <code>site/ja/docs/index.md</code>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）</blockquote>
+<h2>1. 全般</h2>
+<h3>pgextwin とは何ですか？</h3>
+<p><code>pgextwin</code> は、署名済みカタログ（<code>pgextwin.catalog.feed/v1</code>）を基盤とする非公式の Windows 版 PostgreSQL 拡張機能カタログ、ビルドパイプライン（<code>pgextwin/build</code>、repo ID <code>1512723678</code>）、および単体 CLI（<code>1.0.0</code>: <code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> / <code>--version</code> / <code>COMMAND --help</code>）です。</p>
+<h3>対応している PostgreSQL バージョンは？</h3>
+<p>Windows 版 PostgreSQL <strong>15・16・17・18・19</strong> です（中央ビルドは <code>x64</code>。CLI のカタログフィルタは <code>--arch x86|all</code> および <code>standalone</code> ツールにも対応）。拡張機能バイナリは PostgreSQL メジャーバージョンごとに異なるため、必ずサーバーに合わせて <code>--pg MAJOR</code> を指定してください。</p>
+<h3><code>pgextwin</code> は PostgreSQL 本体やデータベースを書き換えますか？</h3>
+<p>既定動作では書き換えません（<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code> ドライランは PostgreSQL ディレクトリに一切触れません）。明示的に <code>pgextwin install --apply [--replace]</code> を指定した場合のみ、<code>--proof-dir DIR</code> 内の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠（11 拡張）の <code>production-evidence-46.json</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（<code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド拡張と <code>.pgextwin-install</code>（<code>JOURNAL.json</code> / <code>OWNERS.json</code>）を適用します。いずれのコマンドも Windows サービス変更、Windows レジストリ変更、外部設定ファイルや独自の <code>PGEXTWIN_*</code> 環境変数の参照、データベース変更は一切行いません。</p>
+<h2>2. パッケージと origin 区分</h2>
+<h3><code>central</code>・<code>external</code>・<code>standalone</code> の違いは何ですか？</h3>
+<ul>
+<li><strong><code>central</code></strong>: <code>pgextwin/build</code> でビルド・スモークテストされた Windows <code>x64</code> 拡張機能パッケージ。</li>
+<li><strong><code>external</code></strong>: 外部提供元のオリジナルアーカイブを <code>pgextwin.catalog.feed/v1</code> で索引化・整合性検証対象としたもの。</li>
+<li><strong><code>standalone</code></strong>: 特定の PostgreSQL メジャーバージョンに紐づかない単体ツール（数値の <code>--pg MAJOR</code> を指定しない場合のみ対象）。</li>
+</ul>
+<h3>なぜ 29 件の拡張機能が「非収録」として別掲されているのですか？</h3>
+<p>再配布ライセンス、同梱依存物の通知、または Windows バイナリ条件を明確に確定できない 29 件については、事実に基づく確認状況と公式リンクを「非収録」欄に別掲しています（詳細は <code>docs/website/website-copy-ja.md</code>）。</p>
+<h2>3. ライセンスと整合性検証</h2>
+<h3>ライセンスはどのように扱われますか？</h3>
+<p><code>pgextwin</code> 独自のツールおよび文書には PostgreSQL License（<code>LICENSE</code>）を適用します。収録拡張機能・同梱ライブラリ・上流由来パッチは各自のライセンスと第三者通知をアーカイブ内に保持します（<code>THIRD-PARTY-NOTICES.md</code>）。</p>
+<h3>ステージング済みディレクトリが改ざんされていないか確認するには？</h3>
+<p><code>pgextwin verify DIR --json</code> を実行します。アーキテクチャフィルタなしでディレクトリ全体をオフライン検証し、完了レシートと署名済み <code>pgextwin.catalog.feed/v1</code> 証跡との一致を確認します。</p>
+<h2>4. 関連ドキュメント</h2>
+<ul>
+<li><strong>インストール・トラブルシューティング</strong>: <a href="install.html">install.md</a>、<a href="troubleshooting.html">troubleshooting.md</a></li>
+<li><strong>概要・セキュリティ・サポート</strong>: <code>README_ja.md</code>、<code>docs/website/website-copy-ja.md</code>、<code><a href="https://github.com/pgextwin/build/blob/main/SECURITY_ja.md">https://github.com/pgextwin/build/blob/main/SECURITY_ja.md</a></code>、<code><a href="https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md">https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md</a></code></li>
+<li><strong>ドキュメントハブ</strong>: <code>site/ja/docs/index.md</code>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）</li>
+</ul></article>
+</div></main>
+<footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
+<p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

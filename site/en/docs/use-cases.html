@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use Cases — pgextwin — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/use-cases.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/use-cases.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/use-cases.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/use-cases.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Use Cases — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/use-cases.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Use Cases — pgextwin</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/use-cases.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<p>Common operational scenarios where teams use <code>pgextwin</code> (<code>1.0.0</code>) and <code>pgextwin.catalog.feed/v1</code> to acquire and verify Windows PostgreSQL extension packages.</p>
+<blockquote><strong>Operational Boundary:</strong> Across all scenarios below, <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL directories. Only explicit opt-in <code>pgextwin install --apply [--replace]</code> deploys verified central ZIP extensions into a stopped Windows NTFS PostgreSQL target using <code>--proof-dir DIR</code> proofs (never altering Windows services, Windows Registry, or databases).</blockquote>
+<h2>1. Offline &amp; Air-Gapped Server Staging</h2>
+<p>Database servers in restricted networks often have no direct internet access. Teams run <code>pgextwin download</code> and <code>pgextwin verify DIR</code> on a connected staging workstation, transfer the verified folder to the target Windows server, and re-run <code>pgextwin verify DIR</code> offline before manual deployment (<a href="install.html">Install Guide</a>).</p>
+<h2>2. CI/CD Artifact Pre-Verification</h2>
+<p>Infrastructure pipelines use <code>pgextwin list --json</code>, <code>pgextwin download ... --json</code>, and <code>pgextwin verify DIR --json</code> to record machine-readable manifests and verification results before bundling verified binaries into internal server images or release artifacts.</p>
+<h2>3. Multi-Version PostgreSQL Fleet Preparation (PG 15–19)</h2>
+<p>Organizations operating multiple PostgreSQL major versions (<code>15</code>–<code>19</code>) stage separate verified output directories per major version and architecture (<code>x64</code> / <code>x86</code>) so administrators can prepare major-version migrations (<a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a>) without altering running instances.</p>
+<h2>4. Standalone Windows Tool Acquisition</h2>
+<p>When teams need standalone utilities (<code>--origin standalone</code>) that are not bound to a single PostgreSQL major version, they query and download them without specifying a numeric <code>--pg MAJOR</code> filter.</p>
+<h2>5. Related Documents</h2>
+<ul>
+<li>Bilingual pair: <a href="../../ja/docs/use-cases.html">ユースケース (JA)</a></li>
+<li>Companion practical guides: <a href="examples.html">CLI Examples</a> | <a href="recipes.html">Operational Recipes</a></li>
+<li>Related documentation: <a href="getting-started.html">Getting Started</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> | <a href="architecture-overview.html">Architecture Overview</a></li>
+</ul>
+<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>

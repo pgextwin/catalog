@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary — pgextwin — pgextwin</title>
+<meta name="description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<link rel="canonical" href="https://pgextwin.github.io/catalog/en/docs/glossary.html">
+<link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/glossary.html">
+<link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/glossary.html">
+<link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/glossary.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
+<meta property="og:title" content="Glossary — pgextwin — pgextwin"><meta property="og:description" content="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 central extensions (296 slots) plus external and standalone packages.">
+<meta property="og:url" content="https://pgextwin.github.io/catalog/en/docs/glossary.html">
+<link rel="stylesheet" href="../../assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-L47JPK7V99');</script>
+</head>
+<body>
+<header><div class="shell"><div class="topbar">
+<a class="brand" href="../../en/">pgextwin</a>
+<nav><a href="../../en/">Catalog</a><a href="../../en/cli.html">CLI</a><a href="../../en/docs/index.html">Documentation Hub</a><a href="../../en/not-included.html">Non-included items</a></nav>
+<span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
+</div></div></header>
+<main><div class="shell">
+<article class="doc"><h1>Glossary — pgextwin</h1>
+<ul>
+<li>Language: English | <a href="../../ja/docs/glossary.html">日本語</a></li>
+<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
+</ul>
+<p>Definitions of core terms used across the <code>pgextwin</code> documentation, <code>pgextwin.catalog.feed/v1</code>, and CLI 1.0 (<code>1.0.0</code>).</p>
+<h2>1. Core Terms</h2>
+<ul>
+<li><strong>Catalog</strong>: The structured package index (<code>pgextwin.catalog.feed/v1</code>) queried by <code>pgextwin list</code> and <code>pgextwin download</code>.</li>
+<li><strong>Category (<code>--category</code>)</strong>: Functional grouping of packages in the catalog: <code>extensions</code>, <code>spatial</code>, <code>tools</code>, or <code>drivers</code>.</li>
+<li><strong>CLI (<code>pgextwin</code>)</strong>: The local Windows command-line client (<code>1.0.0</code>) providing <code>list</code>, <code>download</code>, <code>verify</code>, <code>install</code>, <code>COMMAND --help</code>, and <code>--version</code>.</li>
+<li><strong>Non-Invasive / Protected Apply Boundary</strong>: The design guarantee that <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL files, and only opt-in <code>pgextwin install --apply [--replace]</code> writes verified central ZIP files into a stopped Windows NTFS PostgreSQL target using <code>--proof-dir DIR</code> proofs and <code>.pgextwin-install\OWNERS.json</code> tracking (never altering Windows services, Registry, external config files, or databases).</li>
+<li><strong>Origin (<code>--origin</code>)</strong>: Package distribution channel classification: <code>central</code>, <code>external</code>, <code>standalone</code>, or <code>all</code>.</li>
+<li><strong>Output Folder (<code>--output DIR</code>)</strong>: A brand-new destination folder created inside an existing parent directory using only ASCII letters/digits, hyphens (<code>-</code>), and underscores (<code>_</code>), excluding Windows reserved device names (<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>).</li>
+<li><strong>PostgreSQL Major Version (<code>--pg MAJOR</code>)</strong>: Supported PostgreSQL major release line (<code>15</code>–<code>19</code>) required when downloading a single PostgreSQL-bound package.</li>
+<li><strong>Receipt</strong>: The completion record written into <code>DIR</code> alongside the signed feed proof only when the entire <code>pgextwin download</code> selection succeeds.</li>
+<li><strong>Signed Feed Proof</strong>: The cryptographic feed proof (<code>pgextwin.catalog.feed/v1</code>) saved into <code>DIR</code> on a completed download and rechecked by <code>pgextwin verify DIR</code>.</li>
+<li><strong>Slot</strong>: A specific build/distribution unit defined by package name, PostgreSQL major version (<code>15</code>–<code>19</code>), and target architecture (<code>x64</code> or <code>x86</code>).</li>
+<li><strong>Standalone Tool</strong>: A utility package not tied to a numeric PostgreSQL major version; included only when no numeric <code>--pg MAJOR</code> filter is specified.</li>
+<li><strong>Verification (<code>pgextwin verify DIR</code>)</strong>: Read-only validation of an entire downloaded output folder (with no architecture filter) against its receipt, signed feed proof, and original file bytes.</li>
+</ul>
+<h2>2. Related Documents</h2>
+<ul>
+<li>Bilingual pair: <a href="../../ja/docs/glossary.html">用語集 (JA)</a></li>
+<li>Companion conceptual guides: <a href="concepts.html">Core Concepts</a> | <a href="architecture-overview.html">Architecture Overview</a></li>
+<li>Related documentation: <a href="getting-started.html">Getting Started</a> | <a href="cli-quick-reference.html">CLI Quick Reference</a> | <a href="faq.html">FAQ</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a></li>
+</ul>
+<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+</div></main>
+<footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
+<p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
+</div></footer>
+<script src="../../assets/filter.js"></script>
+</body>
+</html>
