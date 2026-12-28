@@ -125,7 +125,17 @@
       "pycparser": "3.0"
     },
     "dependencySource": "https://pypi.org/simple",
-    "runnerSha256": "310c8e65999deccfb6d31b4272a77584d4069aaeaa5fef90458041d6eccd4745",
+    "runnerSha256": "458caf030bd7c061b31c424eb7940295ebf9fe181ad67d07ed29dcebc05292a3",
     "fixtureOnly": true
+  },
+  "fullRosterNativeBridgeFiles": {
+    "tools/registry-v1/build_registry_candidate.py": "d58f62c96d0328c1bd0488f25ef951f04be98743afc581c7e7f2de568d8b83da",
+    "tools/registry-v1/compile_feed.py": "6d7e457fe3f1337b6bf532dfbdc0ba6871f2ea9ca092ab1ec687dc192930eb20",
+    "tools/registry-v1/test_inventory_consistency.py": "f766749bf9b636f426b4417284fe4ec30d39057aa61efbb9a69ee69d2e36968a",
+    "tools/registry-v1/inventory-review-baseline.json": "bb8fffca4efb7241e96181f8701e6348aadea23fd59e7799e28bb2c509e6714b",
+    "tools/registry-v1/materialize_current_registry.py": "f334560bc67dbc5fa6f35e1312361180842a33fa81a44ff5f775c738c4ee3b6f",
+    "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
+    "tools/registry-v1/test_full_roster_offline.py": "aae9f31f929f8c272389dba563db50f3250b64daedfdf2c44ebb9b2e7bcdeb59",
+    "tools/registry-v1/test_full_roster_native_bridge.py": "954783ed2317f550a2dbbca715cc2cafa2140b5767c1efa651a1e394907fa46f"
   }
 }
