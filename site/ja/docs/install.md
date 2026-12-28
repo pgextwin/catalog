@@ -1,12 +1,12 @@
 # インストールガイド — pgextwin（Windows）
 
-> 対訳: [English (`site/en/docs/install.md`)](../../en/docs/install.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`site/en/docs/install.md`)](../../en/docs/install.md) | ドキュメントハブ: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 前提条件
 
 - **OS**: Windows（中央ビルド拡張機能は `x64`。CLI のフィルタは `--arch x86|all` にも対応）
 - **PostgreSQL**: 導入済みの PostgreSQL `15` / `16` / `17` / `18` / `19`
-- **CLI**: `{{CLI_EXE_URL}}` から取得し、候補ビルド SHA-256 `ff25d23ee9c50babd55fe0d0e7708d4ae5368eaf77bb98711e65914764dd0863`（HEAD `9db2ef3` / Run `52164260529` — 候補値であり正式 Release 値ではありません。正式 CLI 1.0 公開時にタグ・URL・正式署名済み SHA-256 へ差し替えます）を確認した `pgextwin.exe`（`{{CLI_RELEASE_TAG}}`）。ローカルで `pgextwin --version` を確認します。
+- **CLI**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe` から取得し、SHA-256 `{{CLI_SHA256}}` を確認した `pgextwin.exe`（`cli-v1.0.0`）。ローカルで `pgextwin --version` を確認します。
 
 ## 2. ステップ 1: 適合パッケージの確認
 
@@ -53,5 +53,5 @@ pgextwin verify .\pgextwin_pg17 --json
 ## 6. 関連ドキュメント
 
 - **FAQ・トラブルシューティング**: [faq.md](faq.md)、[troubleshooting.md](troubleshooting.md)
-- **詳細 CLI ガイド**: `download-ja.md`、`verify-ja.md`、`upgrade-uninstall-ja.md`、`quickstart-ja.md`、`cli-reference-ja.md`
-- **リポジトリ・サポート**: `README_ja.md`、`website-copy-ja.md`、`SUPPORT_ja.md`、`docs-hub-ja.md`
+- **詳細 CLI ガイド**: `site/ja/docs/download.md`、`site/ja/docs/verify.md`、`site/ja/docs/upgrade-uninstall.md`、`site/ja/docs/quickstart.md`、`site/ja/docs/cli-reference.md`
+- **リポジトリ・サポート**: `README_ja.md`、`docs/website/website-copy-ja.md`、`https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md`、`site/ja/docs/index.md`

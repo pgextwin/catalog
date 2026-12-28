@@ -1,6 +1,6 @@
 # アクセシビリティ声明 — pgextwin カタログ Web サイトおよび CLI
 
-> 対訳: [English (`site/en/docs/accessibility.md`)](../../en/docs/accessibility.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`site/en/docs/accessibility.md`)](../../en/docs/accessibility.md) | ドキュメントハブ: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 基本方針
 
@@ -25,4 +25,4 @@ pgextwin は、日英バイリンガルのカタログ Web サイトおよびコ
 本プロジェクトでは個人のメールアドレスを公開していません。`https://pgextwin.github.io/catalog` 上または CLI 出力においてアクセシビリティ上の課題を発見された場合は、該当ページパスまたは実行コマンド、ご利用環境（ブラウザ・端末・支援技術）を添えて `https://github.com/pgextwin/catalog/issues`（`.github/ISSUE_TEMPLATE/bug_report_ja.md` を利用可能）または GitHub Discussions までお知らせください。
 
 - **関連ポリシー文書**: [privacy.md](privacy.md) | [terms.md](terms.md)
-- **関連ドキュメント**: `docs-hub-ja.md` | `SUPPORT_ja.md` | `CODE_OF_CONDUCT_ja.md` | `website-copy-ja.md`
+- **関連ドキュメント**: `site/ja/docs/index.md` | `https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md` | `CODE_OF_CONDUCT_ja.md` | `docs/website/website-copy-ja.md`

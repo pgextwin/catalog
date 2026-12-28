@@ -1,7 +1,7 @@
 # Bug Report — pgextwin
 
-> Bilingual pair: [日本語 (`bug_report_ja.md`)](bug_report_ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)  
-> **Security notice**: Do NOT report security vulnerabilities here. Use GitHub Private Vulnerability Reporting per `SECURITY.md` (no personal email is published; best-effort initial response within 7 days). Before filing, review `troubleshooting-en.md`, `SUPPORT.md`, and GitHub Discussions.
+> Bilingual pair: [日本語 (`bug_report_ja.md`)](bug_report_ja.md) | Docs Hub: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)  
+> **Security notice**: Do NOT report security vulnerabilities here. Use GitHub Private Vulnerability Reporting per `https://github.com/pgextwin/build/blob/main/SECURITY.md` (no personal email is published; best-effort initial response within 7 days). Before filing, review `site/en/docs/troubleshooting.md`, `https://github.com/pgextwin/build/blob/main/SUPPORT.md`, and GitHub Discussions.
 
 ## 1. Summary
 
@@ -24,4 +24,4 @@ Concise description of the build, packaging, CLI, or `pgextwin.catalog.feed/v1` 
 ## 4. Related Documentation
 
 - **Feature Request & PR Template**: [feature_request_en.md](feature_request_en.md), [../PULL_REQUEST_TEMPLATE.md](../PULL_REQUEST_TEMPLATE.md)
-- **Code of Conduct & Support**: [../../CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md), `SUPPORT.md`, `SECURITY.md`
+- **Code of Conduct & Support**: [../../CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md), `https://github.com/pgextwin/build/blob/main/SUPPORT.md`, `https://github.com/pgextwin/build/blob/main/SECURITY.md`

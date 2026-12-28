@@ -1,6 +1,6 @@
 # よくある質問（FAQ）— pgextwin
 
-> 対訳: [English (`site/en/docs/faq.md`)](../../en/docs/faq.md) | ドキュメントハブ: `docs-hub-ja.md`（公開 URL 未確定: `https://pgextwin.github.io/catalog`）
+> 対訳: [English (`site/en/docs/faq.md`)](../../en/docs/faq.md) | ドキュメントハブ: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 全般
 
@@ -21,7 +21,7 @@ Windows 向け PostgreSQL **15 / 16 / 17 / 18 / 19** です（中央ビルドは
 - **`standalone`**: 特定の PostgreSQL メジャーバージョンに紐づかない単体ツール（数値の `--pg MAJOR` を指定しない場合のみ対象）。
 
 ### なぜ 29 件の拡張機能が「非収録」として別掲されているのですか？
-再配布ライセンス、同梱依存物の通知、または Windows バイナリ条件を明確に確定できない 29 件については、事実に基づく確認状況と公式リンクを「非収録」欄に別掲しています（詳細は `website-copy-ja.md`）。
+再配布ライセンス、同梱依存物の通知、または Windows バイナリ条件を明確に確定できない 29 件については、事実に基づく確認状況と公式リンクを「非収録」欄に別掲しています（詳細は `docs/website/website-copy-ja.md`）。
 
 ## 3. ライセンスと整合性検証
 
@@ -34,5 +34,5 @@ Windows 向け PostgreSQL **15 / 16 / 17 / 18 / 19** です（中央ビルドは
 ## 4. 関連ドキュメント
 
 - **インストール・トラブルシューティング**: [install.md](install.md)、[troubleshooting.md](troubleshooting.md)
-- **概要・セキュリティ・サポート**: `README_ja.md`、`website-copy-ja.md`、`SECURITY_ja.md`、`SUPPORT_ja.md`
-- **ドキュメントハブ**: `docs-hub-ja.md`（公開 URL 未確定: `https://pgextwin.github.io/catalog`）
+- **概要・セキュリティ・サポート**: `README_ja.md`、`docs/website/website-copy-ja.md`、`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md`、`https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md`
+- **ドキュメントハブ**: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）

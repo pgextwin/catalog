@@ -33,6 +33,6 @@
 
 - Bilingual pair: [アーキテクチャ概要 (JA)](../../ja/docs/architecture-overview.md)
 - Companion conceptual guides: [Core Concepts](concepts.md) | [Glossary](glossary.md)
-- Related documentation: [README](../../../README.md) | [Getting Started](getting-started.md) | [Download Guide](download.md) | [Verify Guide](verify.md) | [Install Guide](install.md) | [Upgrade & Uninstall Guide](upgrade-uninstall.md) | Security Policy (`SECURITY.md`)
+- Related documentation: [README](../../../README.md) | [Getting Started](getting-started.md) | [Download Guide](download.md) | [Verify Guide](verify.md) | [Install Guide](install.md) | [Upgrade & Uninstall Guide](upgrade-uninstall.md) | Security Policy (`https://github.com/pgextwin/build/blob/main/SECURITY.md`)
 
 > **Support & Policy Note**: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see `docs/DEPRECATION.md` for the 90-day deprecation notice policy (with urgent security exceptions).

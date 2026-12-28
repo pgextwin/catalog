@@ -1,4 +1,4 @@
-# pgextwin · 非公開プレビュー
+# pgextwin
 
 ## 非収録
 

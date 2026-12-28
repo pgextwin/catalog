@@ -1,6 +1,6 @@
 # Accessibility Statement — pgextwin Catalog Website & CLI
 
-> Bilingual pair: [日本語 (`site/ja/docs/accessibility.md`)](../../ja/docs/accessibility.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`site/ja/docs/accessibility.md`)](../../ja/docs/accessibility.md) | Docs Hub: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Our Commitment
 
@@ -25,4 +25,4 @@ The static website is designed with widely recognized web accessibility guidelin
 The project does not publish a personal email address. If you encounter an accessibility barrier on `https://pgextwin.github.io/catalog` or in CLI output, please report it via `https://github.com/pgextwin/catalog/issues` (using `.github/ISSUE_TEMPLATE/bug_report_en.md`) or GitHub Discussions, including the page path or CLI command and your browser, terminal, or assistive-technology details.
 
 - **Companion policy documents**: [privacy.md](privacy.md) | [terms.md](terms.md)
-- **Related documentation**: `docs-hub-en.md` | `SUPPORT.md` | `CODE_OF_CONDUCT.md` | `website-copy-en.md`
+- **Related documentation**: `site/en/docs/index.md` | `https://github.com/pgextwin/build/blob/main/SUPPORT.md` | `CODE_OF_CONDUCT.md` | `docs/website/website-copy-en.md`

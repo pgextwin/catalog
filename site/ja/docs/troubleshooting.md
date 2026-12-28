@@ -27,12 +27,12 @@
 
 ## 3. 解決しない場合の問い合わせ先
 
-Issue 起票前に、ビルド側リポジトリの `SUPPORT_ja.md` の案内に従い `pgextwin --version` および `pgextwin verify DIR --json` の出力を控えてください。サポート・セキュリティ連絡先として個人メールアドレスは公開していません。
+Issue 起票前に、ビルド側リポジトリの `https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md` の案内に従い `pgextwin --version` および `pgextwin verify DIR --json` の出力を控えてください。サポート・セキュリティ連絡先として個人メールアドレスは公開していません。
 
 - **CLI・カタログの不具合**: `https://github.com/pgextwin/catalog/issues`
 - **ビルド・パッケージの不具合**: `https://github.com/pgextwin/build/issues`
 - **コミュニティ Q&A・一般的な問い合わせ**: GitHub Discussions（`https://github.com/pgextwin/catalog/discussions`、正式切替時に有効化）
-- **セキュリティ脆弱性**: 公開 Issue には投稿せず、ビルド側リポジトリの `SECURITY_ja.md` に従い GitHub Private Vulnerability Reporting から報告してください（初回応答は 7 日以内のベストエフォート）。
+- **セキュリティ脆弱性**: 公開 Issue には投稿せず、ビルド側リポジトリの `https://github.com/pgextwin/build/blob/main/SECURITY_ja.md` に従い GitHub Private Vulnerability Reporting から報告してください（初回応答は 7 日以内のベストエフォート）。
 
 ## 4. 関連ドキュメント
 

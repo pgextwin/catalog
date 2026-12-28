@@ -27,12 +27,12 @@
 
 ## 3. Escalation and Support Channels
 
-Before opening an issue, collect `pgextwin --version` and `pgextwin verify DIR --json` output as described in `SUPPORT.md` (in the build repository). No personal email address is published for support or security contact:
+Before opening an issue, collect `pgextwin --version` and `pgextwin verify DIR --json` output as described in `https://github.com/pgextwin/build/blob/main/SUPPORT.md` (in the build repository). No personal email address is published for support or security contact:
 
 - **CLI / Catalog bugs**: `https://github.com/pgextwin/catalog/issues`
 - **Build / Packaging bugs**: `https://github.com/pgextwin/build/issues`
 - **Community Q&A & general support**: GitHub Discussions (`https://github.com/pgextwin/catalog/discussions`, enabled at official cutover)
-- **Security vulnerabilities**: Never post in public issues; report via GitHub Private Vulnerability Reporting as described in `SECURITY.md` (initial response within 7 days, best-effort).
+- **Security vulnerabilities**: Never post in public issues; report via GitHub Private Vulnerability Reporting as described in `https://github.com/pgextwin/build/blob/main/SECURITY.md` (initial response within 7 days, best-effort).
 
 ## 4. Related Documentation
 

@@ -1,6 +1,6 @@
 # pgextwin Website Overview Copy (English)
 
-> Bilingual pair: [日本語 (`website-copy-ja.md`)](website-copy-ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`website-copy-ja.md`)](website-copy-ja.md) | Docs Hub: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Hero and Introduction
 
@@ -12,7 +12,7 @@
 - **Transparent provenance**: Separates `central` builds, `external` packages, and `standalone` tools, with completion receipts, signed feed proofs, and third-party license notices.
 - **Non-invasive staging**: Downloads into a brand-new `--output DIR` without modifying PostgreSQL installations, Windows services, the Windows Registry, external config files, or custom `PGEXTWIN_*` environment variables.
 - **Separate non-included list**: 29 reviewed items not included in the catalog are documented separately with factual status and official upstream links.
-- **CLI release metadata (candidate SHA-256 pre-applied; replace at official release)**: Release `{{CLI_RELEASE_TAG}}` (`{{CLI_EXE_URL}}`, candidate build SHA-256 `ff25d23ee9c50babd55fe0d0e7708d4ae5368eaf77bb98711e65914764dd0863` from HEAD `9db2ef3` / Run `52164260529` — candidate value only, NOT the official Release SHA-256; replace with official CLI 1.0 release metadata and signed SHA-256 at release time).
+- **CLI release metadata**: Release `cli-v1.0.0` (`https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`, SHA-256 `{{CLI_SHA256}}`).
 
 ## 3. Section Transition Rule
 
@@ -20,6 +20,6 @@ When integrating this overview copy into `site/en/index.html`, preserve the veri
 
 ## 4. Related Documentation
 
-- **Documentation Hub**: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
-- **Repository README & Release Notes**: `README.md`, `release-notes-en.md`
-- **Contributing, Security & Support**: `CONTRIBUTING.md`, `SECURITY.md` (GitHub Private Vulnerability Reporting; 7-day best-effort initial response), `SUPPORT.md` (GitHub Discussions; no personal email published)
+- **Documentation Hub**: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
+- **Repository README & Release Notes**: `README.md`, `https://github.com/pgextwin/build/blob/main/docs/releases/release-notes-en.md`
+- **Contributing, Security & Support**: `https://github.com/pgextwin/build/blob/main/CONTRIBUTING.md`, `https://github.com/pgextwin/build/blob/main/SECURITY.md` (GitHub Private Vulnerability Reporting; 7-day best-effort initial response), `https://github.com/pgextwin/build/blob/main/SUPPORT.md` (GitHub Discussions; no personal email published)

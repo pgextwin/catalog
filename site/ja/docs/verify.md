@@ -37,4 +37,4 @@ pgextwin verify DIR [--json]
 
 - 対訳: [Verify Guide (EN)](../../en/docs/verify.md)
 - 関連ワークフローガイド: [ダウンロードガイド](download.md) | [アップグレード・アンインストールガイド](upgrade-uninstall.md)
-- 関連文書: [インストールガイド](install.md) | [FAQ](faq.md) | [トラブルシューティング](troubleshooting.md) | [利用規約](terms.md) | セキュリティポリシー（`SECURITY_ja.md`）
+- 関連文書: [インストールガイド](install.md) | [FAQ](faq.md) | [トラブルシューティング](troubleshooting.md) | [利用規約](terms.md) | セキュリティポリシー（`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md`）

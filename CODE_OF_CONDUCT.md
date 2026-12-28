@@ -1,6 +1,6 @@
 # Code of Conduct — pgextwin
 
-> Bilingual pair: [日本語 (`CODE_OF_CONDUCT_ja.md`)](CODE_OF_CONDUCT_ja.md) | Docs Hub: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+> Bilingual pair: [日本語 (`CODE_OF_CONDUCT_ja.md`)](CODE_OF_CONDUCT_ja.md) | Docs Hub: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)
 
 ## 1. Our Pledge
 
@@ -16,7 +16,7 @@ We are committed to providing a respectful, welcoming, and harassment-free exper
 
 - Harassment, personal attacks, discriminatory language, or intimidation.
 - Publishing others' private information without explicit permission.
-- Disclosing unpatched security vulnerabilities in public issues or pull requests (use `SECURITY.md` instead).
+- Disclosing unpatched security vulnerabilities in public issues or pull requests (use `https://github.com/pgextwin/build/blob/main/SECURITY.md` instead).
 
 ## 4. Enforcement and Reporting
 
@@ -25,5 +25,5 @@ The project does not publish a personal email address. Instances of abusive or u
 ## 5. Related Documentation
 
 - **Issue & Pull Request Templates**: [.github/ISSUE_TEMPLATE/bug_report_en.md](.github/ISSUE_TEMPLATE/bug_report_en.md), [.github/ISSUE_TEMPLATE/feature_request_en.md](.github/ISSUE_TEMPLATE/feature_request_en.md), [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md)
-- **Contributing, Security & Support**: `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`
-- **Documentation Hub**: `docs-hub-en.md` (`https://pgextwin.github.io/catalog`)
+- **Contributing, Security & Support**: `https://github.com/pgextwin/build/blob/main/CONTRIBUTING.md`, `https://github.com/pgextwin/build/blob/main/SECURITY.md`, `https://github.com/pgextwin/build/blob/main/SUPPORT.md`
+- **Documentation Hub**: `site/en/docs/index.md` (`https://pgextwin.github.io/catalog`)

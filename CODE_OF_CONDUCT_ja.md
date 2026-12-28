@@ -1,6 +1,6 @@
 # 行動規範（Code of Conduct）— pgextwin
 
-> 対訳: [English (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md) | ドキュメントハブ: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+> 対訳: [English (`CODE_OF_CONDUCT.md`)](CODE_OF_CONDUCT.md) | ドキュメントハブ: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）
 
 ## 1. 基本方針
 
@@ -16,7 +16,7 @@
 
 - ハラスメント、個人攻撃、差別的表現、威圧行為。
 - 明示的な許可なく他者の個人情報を公開する行為。
-- 未修正のセキュリティ脆弱性を公開 Issue やプルリクエストへ投稿する行為（`SECURITY_ja.md` に従ってください）。
+- 未修正のセキュリティ脆弱性を公開 Issue やプルリクエストへ投稿する行為（`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md` に従ってください）。
 
 ## 4. 報告と対応
 
@@ -25,5 +25,5 @@
 ## 5. 関連ドキュメント
 
 - **Issue・Pull Request テンプレート**: [.github/ISSUE_TEMPLATE/bug_report_ja.md](.github/ISSUE_TEMPLATE/bug_report_ja.md)、[.github/ISSUE_TEMPLATE/feature_request_ja.md](.github/ISSUE_TEMPLATE/feature_request_ja.md)、[.github/PULL_REQUEST_TEMPLATE_ja.md](.github/PULL_REQUEST_TEMPLATE_ja.md)
-- **貢献・セキュリティ・サポート**: `CONTRIBUTING_ja.md`、`SECURITY_ja.md`、`SUPPORT_ja.md`
-- **ドキュメントハブ**: `docs-hub-ja.md`（`https://pgextwin.github.io/catalog`）
+- **貢献・セキュリティ・サポート**: `https://github.com/pgextwin/build/blob/main/CONTRIBUTING_ja.md`、`https://github.com/pgextwin/build/blob/main/SECURITY_ja.md`、`https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md`
+- **ドキュメントハブ**: `site/ja/docs/index.md`（`https://pgextwin.github.io/catalog`）

@@ -1,0 +1,48 @@
+name: CLI production E2E (fixed feed)
+
+on:
+  workflow_dispatch:
+    inputs:
+      download_all:
+        description: Also run download --all (322 assets)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  production-e2e:
+    if: ${{ github.repository == 'pgextwin/catalog' && github.repository_id == '1512723737' }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download published CLI and run production checks
+        shell: pwsh
+        env:
+          DOWNLOAD_ALL: ${{ inputs.download_all }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'pgextwin-e2e'
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          Invoke-WebRequest 'https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe' -OutFile (Join-Path $dir 'pgextwin.exe')
+          $exe = Join-Path $dir 'pgextwin.exe'
+          $ver = (& $exe --version).Trim()
+          if ($ver -cne '1.0.0') { throw "version $ver" }
+          & $exe list --json | Set-Content (Join-Path $dir 'list.json') -Encoding utf8NoBOM
+          if ($LASTEXITCODE -ne 0) { throw 'list failed' }
+          $dl = Join-Path $dir 'download'
+          & $exe download hypopg --pg 18 --output $dl --json
+          if ($LASTEXITCODE -ne 0) { throw 'download failed' }
+          & $exe verify $dl --json
+          if ($LASTEXITCODE -ne 0) { throw 'verify failed' }
+          if ($env:DOWNLOAD_ALL -eq 'true') {
+            $all = Join-Path $dir 'download-all'
+            & $exe download --all --origin all --pg all --arch all --output $all --json
+            if ($LASTEXITCODE -ne 0) { throw 'download --all failed' }
+            & $exe verify $all --json
+            if ($LASTEXITCODE -ne 0) { throw 'verify download-all failed' }
+          }
+          Write-Output 'CLI_PRODUCTION_E2E=PASS'
