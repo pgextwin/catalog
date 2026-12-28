@@ -2,7 +2,7 @@
 
 ## English
 
-`pgextwin` CLI `1.0.0` (`cli-v1.0.0`) is a standalone, non-invasive Windows x64 command-line tool (`pgextwin.exe`) for discovering, downloading, and verifying PostgreSQL extension archives and tools published through the signed `pgextwin.catalog.feed/v1` catalog.
+`pgextwin` CLI `1.0.0` (`cli-v1.0.0`) is a standalone Windows x64 command-line tool (`pgextwin.exe`) for discovering, downloading, verifying, and installing PostgreSQL extension archives and tools published through the signed `pgextwin.catalog.feed/v1` catalog.
 
 ### Commands (CLI 1.0 contract)
 
@@ -11,6 +11,8 @@ pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|
 pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--json]
 pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]
 pgextwin verify DIR [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--proof-dir DIR] [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
 pgextwin COMMAND --help
 pgextwin --version
 ```
@@ -24,9 +26,11 @@ pgextwin --version
 - **Atomic staging**: `pgextwin download` transfers and rechecks original file bytes into a brand-new `--output DIR` (ASCII letters, digits, `-`, `_` only; no Windows reserved device names) inside an existing parent directory. A completion receipt and the signed `pgextwin.catalog.feed/v1` proof are written into `DIR` only when the full selection succeeds.
 - **Offline verification**: `pgextwin verify DIR [--json]` validates the entire directory offline with no architecture filter using the saved feed proof, a trusted root embedded at build time, the receipt, and original file SHA-256 bytes. `verify` confirms the signed catalog claim and local file integrity; it does not claim that an external publisher's own signature was verified, that an artifact remains currently offered, or that it is authorized for installation.
 
-### Non-Invasive Scope (No `install` Command)
+### Verified Installation (`pgextwin install`)
 
-`pgextwin` CLI `1.0.0` provides `list`, `download`, and `verify` only. No `pgextwin` command installs, upgrades, or uninstalls software, modifies PostgreSQL installations, `postgresql.conf`, Windows services, the Windows Registry, or databases. Manual file placement and SQL activation (`CREATE EXTENSION`) remain under administrator control.
+- **Dry-run default & journaled `--apply`**: By default, `pgextwin install` outputs a dry-run plan only without writing files. Passing `--apply` writes verified files into the PostgreSQL prefix via a protected NTFS journal with an `OWNERS.json` ownership ledger under `.pgextwin-install`, automatically rolls back on interruption, and requires PostgreSQL to be stopped. Passing `--replace` with `--apply` replaces only files owned by the ledger.
+- **Install grant & SLSA provenance verification**: Online `install` automatically fetches the signed install grant (296 central slots) from `https://pgextwin.github.io/catalog/grant/v1/current.json` and the per-asset SLSA provenance bundle, verifying both offline against the embedded Sigstore trust root and pinned workflow identities before placement. Tampered proofs are rejected. `--proof-dir DIR` supplies the same proofs locally for offline use (with `--offline` and `--cache DIR` or `--bundle DIR`).
+- **Placement scope & boundaries**: `pgextwin install` places `lib/*.dll`, `share/extension/*.control/*.sql`, and data subdirectories into the PostgreSQL prefix. Running `CREATE EXTENSION` remains an explicit administrator SQL step. `pgextwin` does not modify Windows services, the Windows Registry, `postgresql.conf`, or databases.
 
 ### Getting Started
 
@@ -37,12 +41,13 @@ pgextwin --version
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output .\pgextwin_pg17
 pgextwin verify .\pgextwin_pg17 --json
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH
 ```
 
 ### Documentation, Support, and Licensing
 
 - **Catalog Website & Docs Hub**: <https://pgextwin.github.io/catalog>
-- **CLI Reference**: [CLI 1.0 Full Reference](https://github.com/pgextwin/catalog/blob/main/site/en/docs/cli-reference.md) | [Verify Guide](https://github.com/pgextwin/catalog/blob/main/site/en/docs/verify.md) | [Install Guide (Manual Deployment)](https://github.com/pgextwin/catalog/blob/main/site/en/docs/install.md)
+- **CLI Reference**: [CLI 1.0 Full Reference](https://github.com/pgextwin/catalog/blob/main/site/en/docs/cli-reference.md) | [Verify Guide](https://github.com/pgextwin/catalog/blob/main/site/en/docs/verify.md) | [Install Guide](https://github.com/pgextwin/catalog/blob/main/site/en/docs/install.md)
 - **Policies**: [Versioning](https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md) | [Deprecation](https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md) | [Security Policy](https://github.com/pgextwin/build/blob/main/SECURITY.md)
 - **Central Extension Builds**: [`pgextwin/build`](https://github.com/pgextwin/build)
 - **Support**: Use GitHub Discussions for general questions and GitHub Private Vulnerability Reporting for security issues.
@@ -52,7 +57,7 @@ pgextwin verify .\pgextwin_pg17 --json
 
 ## 日本語
 
-`pgextwin` CLI `1.0.0`（`cli-v1.0.0`）は、署名済みカタログ（`pgextwin.catalog.feed/v1`）を通じて公開される Windows 向け PostgreSQL 拡張機能アーカイブ・ツールの一覧取得・ダウンロード・検証を行う、自己完結型の非侵襲 Windows x64 単体 CLI（`pgextwin.exe`）です。
+`pgextwin` CLI `1.0.0`（`cli-v1.0.0`）は、署名済みカタログ（`pgextwin.catalog.feed/v1`）を通じて公開される Windows 向け PostgreSQL 拡張機能アーカイブ・ツールの一覧取得・ダウンロード・検証・インストールを行う、自己完結型の Windows x64 単体 CLI（`pgextwin.exe`）です。
 
 ### 提供コマンド（CLI 1.0 契約）
 
@@ -61,6 +66,8 @@ pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|
 pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--json]
 pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--json]
 pgextwin verify DIR [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--proof-dir DIR] [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
 pgextwin COMMAND --help
 pgextwin --version
 ```
@@ -74,9 +81,11 @@ pgextwin --version
 - **安全なステージング出力**: `pgextwin download` は取得した元ファイルのバイト列を再検証し、既存の親ディレクトリ配下に作成した新規の `--output DIR`（ASCII 英数字・`-`・`_` のみ。Windows 予約デバイス名不可）へ保存します。完了レシート（receipt）および署名付き `pgextwin.catalog.feed/v1` 証明は、指定した全対象の取得が成功した場合にのみ `DIR` に書き出されます。
 - **オフライン検証**: `pgextwin verify DIR [--json]` はネットワーク接続なしで、保存済みフィード証明、ビルド時に組み込まれた信頼ルート（trusted root）、完了レシート、および元ファイルの SHA-256 バイト列を、アーキテクチャフィルタなしでフォルダ全体に対して検証します。`verify` は署名済みカタログの主張とローカルファイルの整合性を確認するものであり、外部配布元独自の署名検証、継続配布の保証、またはインストール認可を主張するものではありません。
 
-### 非侵襲の責務範囲（`install` コマンドは含みません）
+### 検証済みインストール（`pgextwin install`）
 
-`pgextwin` CLI `1.0.0` が提供するのは `list`、`download`、`verify` のみです。いずれの `pgextwin` コマンドもインストール・アップグレード・アンインストールを行わず、PostgreSQL 本体、`postgresql.conf`、Windows サービス、Windows レジストリ、データベースを変更しません。PostgreSQL への手動配置および SQL による有効化（`CREATE EXTENSION`）は管理者が明示的に実施します。
+- **デフォルトのドライランとジャーナル付き `--apply`**: 既定では `pgextwin install` はファイルを書き込まずドライラン計画のみを出力します。`--apply` を指定すると、`.pgextwin-install` 配下の `OWNERS.json` 所有台帳と保護された NTFS ジャーナルを用いて検証済みファイルを PostgreSQL プレフィックスへ書き込みます。中断時は自動的にロールバックされ、実行時は PostgreSQL が停止している必要があります。`--apply` と併用する `--replace` は、所有台帳が管理するファイルのみを置き換えます。
+- **インストールグラントと SLSA プロベナンス検証**: オンライン `install` は、署名付きインストールグラント（中央ビルド 296 スロット）を `https://pgextwin.github.io/catalog/grant/v1/current.json` から自動取得し、アセットごとの SLSA プロベナンスバンドルも取得して、配置前に組み込み Sigstore 信頼ルートおよび固定されたワークフロー ID に対してオフライン検証します。改ざんされた証明は拒否されます。オフライン利用時（`--offline` と `--cache DIR` または `--bundle DIR` の併用時）は、`--proof-dir DIR` で同じ証明をローカルから指定します。
+- **配置範囲と責務境界**: `pgextwin install` は PostgreSQL プレフィックスへ `lib/*.dll`、`share/extension/*.control/*.sql`、およびデータサブディレクトリを配置します。`CREATE EXTENSION` の実行は管理者が明示的に行う SQL 手順のままです。`pgextwin` は Windows サービス、Windows レジストリ、`postgresql.conf`、データベースを変更しません。
 
 ### 使い始め方
 
@@ -87,12 +96,13 @@ pgextwin --version
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output .\pgextwin_pg17
 pgextwin verify .\pgextwin_pg17 --json
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH
 ```
 
 ### ドキュメント・サポート・ライセンス
 
 - **カタログ Web サイト・ドキュメントハブ**: <https://pgextwin.github.io/catalog>
-- **CLI リファレンス**: [CLI 1.0 完全リファレンス](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/cli-reference.md) | [検証（Verify）ガイド](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/verify.md) | [インストールガイド（手動配置）](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/install.md)
+- **CLI リファレンス**: [CLI 1.0 完全リファレンス](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/cli-reference.md) | [検証（Verify）ガイド](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/verify.md) | [インストールガイド](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/install.md)
 - **運用方針**: [バージョニング方針](https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md) | [非推奨化方針](https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md) | [セキュリティポリシー](https://github.com/pgextwin/build/blob/main/SECURITY_ja.md)
 - **中央ビルド配布リポジトリ**: [`pgextwin/build`](https://github.com/pgextwin/build)
 - **サポート**: 一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting をご利用ください。
