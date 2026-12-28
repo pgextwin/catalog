@@ -40,6 +40,8 @@ COPY = {
   watch="Official builds under observation",
   docs="Documentation Hub", cli="CLI", home="Catalog", other="日本語",
   version="Version", license="License", pg="PostgreSQL", downloads="Downloads", last="Last checked", official="Official site",
+  users="For PostgreSQL users", users_d="Get the CLI, install extensions, browse the catalog, and find help.",
+  devs="For extension developers", devs_d="Build recipes, signing and provenance, catalog feed format, compatibility notes, and how to contact us.",
   footer="Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting",
  ),
  "ja": dict(
@@ -59,6 +61,8 @@ COPY = {
   watch="公式ビルド監視中",
   docs="ドキュメントハブ", cli="CLI", home="カタログ", other="English",
   version="バージョン", license="ライセンス", pg="PostgreSQL", downloads="ダウンロード", last="最終確認日", official="公式サイト",
+  users="PostgreSQL 利用者向け", users_d="CLI の入手、拡張機能のインストール、カタログ閲覧、困ったときの窓口はこちら。",
+  devs="拡張機能開発者向け", devs_d="ビルドレシピ、署名・来歴、カタログフィード仕様、互換性メモ、連絡方法はこちら。",
   footer="ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）",
  ),
 }
@@ -188,7 +192,11 @@ def build():
 <a class="btn" href="{url}">{c['dl']} (CLI {ver})</a><a class="btn alt" href="docs/quickstart.html">{c['quick']}</a><a class="btn alt" href="docs/index.html">{c['docs']}</a></div>"""
         cards="".join(f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t,d in c["features"])
         steps="".join(f"<li>{esc(s)}</li>" for s in c["steps"])
-        body=f"""<div class="cards">{cards}</div>
+        audience=f"""<div class="cards">
+<div class="card"><h3>{c['users']}</h3><p>{esc(c['users_d'])}</p><p><a href="cli.html">CLI</a> · <a href="docs/quickstart.html">{c['quick']}</a> · <a href="docs/install.html">install</a> · <a href="not-included.html">{c['noninc']}</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p></div>
+<div class="card"><h3>{c['devs']}</h3><p>{esc(c['devs_d'])}</p><p><a href="https://github.com/pgextwin/build">build</a> · <a href="docs/architecture-overview.html">architecture</a> · <a href="docs/reference-catalog-feed.html">catalog feed</a> · <a href="docs/recipes.html">recipes</a> · <a href="docs/api-json-automation.html">API / JSON</a></p></div>
+</div>"""
+        body=f"""{audience}<div class="cards">{cards}</div>
 <section><h2>{c['quick']} (CLI {ver})</h2><ol>{steps}</ol>
 <pre>pgextwin --version
 pgextwin list --origin central --pg 17 --arch x64
