@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>基本概念（Concepts）— pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/concepts.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/concepts.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/concepts.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/concepts.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="基本概念（Concepts）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="基本概念（Concepts）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/concepts.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -41,7 +41,7 @@
 <p>カタログ内の各項目は 2 つの軸で分類されます。</p>
 <ul>
 <li><strong>配布元（<code>--origin</code>）</strong>:</li>
-<li><code>central</code>: <code>pgextwin</code> の中央配布経路で提供されるパッケージ</li>
+<li><code>central</code>: <code>pgextwin</code> のpgextwinの配布経路で提供されるパッケージ</li>
 <li><code>external</code>: カタログ上で外部配布元として管理されるパッケージ</li>
 <li><code>standalone</code>: 数値の PostgreSQL メジャーバージョンに依存しない単体ツール</li>
 <li><code>all</code>: 全配布元を対象とする指定</li>
@@ -58,7 +58,7 @@
 <li>後から <code>pgextwin verify DIR</code> を実行すると、<strong>アーキテクチャフィルタなしでフォルダ全体</strong> を検証できます。</li>
 </ul>
 <h2>5. 安全境界および関連文書</h2>
-<p><code>pgextwin</code> はバイナリ取得・検証とサーバー運用を意図的に分離しています。<code>install</code> 有効化済み CLI（<code>1.0.0</code>、リリース <code>cli-v1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更せず、明示指定の <code>pgextwin install --apply [--replace]</code> のみが <code>--proof-dir DIR</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を配置します（Windows サービス・Windows レジストリ・外部設定ファイル・データベースは変更しません）。</p>
+<p><code>pgextwin</code> はバイナリ取得・検証とサーバー運用を意図的に分離しています。<code>install</code> 有効化済み CLI（<code>1.0.0</code>、リリース <code>cli-v1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更せず、明示指定の <code>pgextwin install --apply [--replace]</code> のみが <code>--proof-dir DIR</code> 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します（Windows サービス・Windows レジストリ・外部設定ファイル・データベースは変更しません）。</p>
 <ul>
 <li>対訳: <a href="../../en/docs/concepts.html">Core Concepts (EN)</a></li>
 <li>関連概念ガイド: <a href="architecture-overview.html">アーキテクチャ概要</a> | <a href="glossary.html">用語集</a></li>

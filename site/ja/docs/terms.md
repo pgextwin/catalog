@@ -16,7 +16,7 @@ pgextwin は、PostgreSQL 15〜19 拡張機能向けの Windows ビルド、署�
 
 すべてのアーカイブ、スクリプト、CLI バイナリ、およびカタログ情報は明示・黙示を問わずいかなる保証もなく**現状有姿（AS IS）**で提供されます。
 
-- `pgextwin list`、`pgextwin download`、`pgextwin verify` および既定の `pgextwin install`（ドライラン）は PostgreSQL 本体やデータベースを変更しません。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド ZIP ファイルを適用します。
+- `pgextwin list`、`pgextwin download`、`pgextwin verify` および既定の `pgextwin install`（ドライラン）は PostgreSQL 本体やデータベースを変更しません。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供のZIPファイルを適用します。
 - `pgextwin install --apply` の実行または検証済みファイルの手動配置の前に、利用者は `pgextwin verify DIR` / `pgextwin install` ドライランを実行し、非本番環境で互換性・`OWNERS.json` 台帳状態・ライセンスを確認してください。
 
 ## 4. 非収録項目と外部リンク

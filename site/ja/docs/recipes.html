@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>運用レシピ（Recipes）— pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/recipes.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/recipes.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/recipes.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/recipes.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="運用レシピ（Recipes）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="運用レシピ（Recipes）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/recipes.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -40,7 +40,7 @@
 <ul>
 <li><code>bundle_pg17_x64</code> フォルダ全体（受領記録および署名付き <code>pgextwin.catalog.feed/v1</code> 証明を含む）をオフラインの Windows サーバーへコピーします。</li>
 <li>持ち込み先サーバー上で <code>pgextwin verify bundle_pg17_x64</code> を再実行し、転送中の破損がないことを確認します。</li>
-<li>対象の中央ビルド ZIP 拡張では PostgreSQL 停止状態でオフライン <code>pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--bundle DIR | --cache DIR) --proof-dir PROOF_DIR --apply</code> を実行するか、または <a href="install.html">インストールガイド</a> に従って手動配置します。</li>
+<li>対象のpgextwin提供のZIP拡張では PostgreSQL 停止状態でオフライン <code>pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--bundle DIR | --cache DIR) --proof-dir PROOF_DIR --apply</code> を実行するか、または <a href="install.html">インストールガイド</a> に従って手動配置します。</li>
 </ul>
 <h2>2. レシピ 2: PostgreSQL メジャーバージョン更新（PG 15〜19）前の事前準備</h2>
 <ul>

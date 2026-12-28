@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>インストールガイド — pgextwin（Windows） — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/install.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/install.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/install.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/install.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="インストールガイド — pgextwin（Windows） — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="インストールガイド — pgextwin（Windows） — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/install.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -27,7 +27,7 @@
 <blockquote>対訳: <a href="../../en/docs/install.html">English (<code>site/en/docs/install.md</code>)</a> | ドキュメントハブ: <code>site/ja/docs/index.md</code>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）</blockquote>
 <h2>1. 前提条件</h2>
 <ul>
-<li><strong>OS</strong>: Windows（中央ビルド拡張機能は <code>x64</code>。CLI のフィルタは <code>--arch x86|all</code> にも対応）</li>
+<li><strong>OS</strong>: Windows（pgextwin提供の拡張機能は <code>x64</code>。CLI のフィルタは <code>--arch x86|all</code> にも対応）</li>
 <li><strong>PostgreSQL</strong>: 導入済みの PostgreSQL <code>15</code> / <code>16</code> / <code>17</code> / <code>18</code> / <code>19</code></li>
 <li><strong>CLI</strong>: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code> から取得し、SHA-256 <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code> を確認した <code>pgextwin.exe</code>（<code>cli-v1.0.0</code>）。ローカルで <code>pgextwin --version</code> および <code>pgextwin install --help</code> を確認します。</li>
 </ul>
@@ -46,7 +46,7 @@
 <pre>pgextwin verify .\pgextwin_pg17 --json</pre>
 <p><code>pgextwin verify DIR</code> はアーキテクチャフィルタなしでディレクトリ全体をオフライン検証します。</p>
 <h2>5. ステップ 4: PostgreSQL への配置と有効化</h2>
-<h3>方法 A: 保護付き CLI インストール（<code>pgextwin install</code>、Windows NTFS 上の <code>pgextwin/build</code> 中央ビルド ZIP 拡張向け）</h3>
+<h3>方法 A: 保護付き CLI インストール（<code>pgextwin install</code>、Windows NTFS 上の <code>pgextwin/build</code> pgextwin提供のZIP拡張向け）</h3>
 <p><code>pgextwin install</code> は、ローカルの Windows NTFS 上の PostgreSQL を対象に、<code>pgextwin/build</code> が配布する <code>origin == &quot;central&quot;</code> の ZIP 拡張パッケージ（サイズ <code>&lt;= 128 MiB</code>）に対応します。<strong>既定動作はドライラン計画のみ</strong>であり、<code>--apply</code> を明示指定しない限り PostgreSQL 側のファイルは一切変更しません。</p>
 <ul>
 <li><strong>独立したローカル絶対パスに <code>--proof-dir DIR</code> を準備</strong>し、以下の署名付き証跡 3 ファイルを配置します。</li>
@@ -73,7 +73,7 @@
 <li><strong>そのまま出力される <code>V1Error</code> コード（テキスト・<code>--json</code> 共通）</strong>:</li>
 <li><code>install_trust_not_configured</code>（終了コード <code>5</code>）: バイナリ内に独立固定された承認／ビルドポリシーが未登録（バンドル内ファイルから信頼付与不可）。</li>
 <li><code>install_proofs_required</code>（終了コード <code>5</code>）: <code>--proof-dir DIR</code> 未指定。</li>
-<li><code>install_route_not_approved</code>（終了コード <code>5</code>）: 対象が承認済み中央ビルド <code>pgextwin/build</code> 拡張 ZIP ではない（<code>external</code>・<code>standalone</code>・MSI 経路はダウンロード専用）。</li>
+<li><code>install_route_not_approved</code>（終了コード <code>5</code>）: 対象が承認済みpgextwin提供ビルド <code>pgextwin/build</code> 拡張 ZIP ではない（<code>external</code>・<code>standalone</code>・MSI 経路はダウンロード専用）。</li>
 <li><code>install_asset_too_large</code>（終了コード <code>5</code>）: アーカイブが <code>128 MiB</code> 超過。</li>
 <li><code>unsupported_install_target</code>（終了コード <code>6</code>）: 保護付き <code>--apply</code> は対応するローカル Windows NTFS 上の PostgreSQL が必須。</li>
 <li><code>no_match</code>（終了コード <code>3</code>）・<code>ambiguous_target</code>（終了コード <code>2</code>）・<code>invalid_argument</code>（終了コード <code>2</code>）: パッケージ／版／リビジョン不一致または引数不正。</li>

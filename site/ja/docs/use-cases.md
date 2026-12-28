@@ -5,7 +5,7 @@
 
 Windows 環境の PostgreSQL 運用チームが `pgextwin`（`1.0.0`）と `pgextwin.catalog.feed/v1` を使って拡張機能パッケージを取得・検証する代表的な利用シーンです。
 
-> **運用境界:** いずれの利用シーンでも、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ディレクトリを変更しません。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へ中央ビルド ZIP 拡張を配置します（Windows サービス・Windows レジストリ・データベースは変更しません）。
+> **運用境界:** いずれの利用シーンでも、`list`・`download`・`verify` および既定の `install`（ドライラン）は PostgreSQL ディレクトリを変更しません。明示的に `pgextwin install --apply [--replace]` を指定した場合のみ、`--proof-dir DIR` 証跡を検証した上で停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します（Windows サービス・Windows レジストリ・データベースは変更しません）。
 
 ## 1. オフライン・閉域網サーバーへの事前ステージング
 

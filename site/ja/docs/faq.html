@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>よくある質問（FAQ）— pgextwin — pgextwin</title>
-<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta name="description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <link rel="canonical" href="https://pgextwin.github.io/catalog/ja/docs/faq.html">
 <link rel="alternate" hreflang="en" href="https://pgextwin.github.io/catalog/en/docs/faq.html">
 <link rel="alternate" hreflang="ja" href="https://pgextwin.github.io/catalog/ja/docs/faq.html">
 <link rel="alternate" hreflang="x-default" href="https://pgextwin.github.io/catalog/en/docs/faq.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="pgextwin">
-<meta property="og:title" content="よくある質問（FAQ）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログに中央収録63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
+<meta property="og:title" content="よくある質問（FAQ）— pgextwin — pgextwin"><meta property="og:description" content="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。">
 <meta property="og:url" content="https://pgextwin.github.io/catalog/ja/docs/faq.html">
 <link rel="stylesheet" href="../../assets/styles.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
@@ -29,9 +29,9 @@
 <h3>pgextwin とは何ですか？</h3>
 <p><code>pgextwin</code> は、署名済みカタログ（<code>pgextwin.catalog.feed/v1</code>）を基盤とする非公式の Windows 版 PostgreSQL 拡張機能カタログ、ビルドパイプライン（<code>pgextwin/build</code>、repo ID <code>1512723678</code>）、および単体 CLI（<code>1.0.0</code>: <code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> / <code>--version</code> / <code>COMMAND --help</code>）です。</p>
 <h3>対応している PostgreSQL バージョンは？</h3>
-<p>Windows 版 PostgreSQL <strong>15・16・17・18・19</strong> です（中央ビルドは <code>x64</code>。CLI のカタログフィルタは <code>--arch x86|all</code> および <code>standalone</code> ツールにも対応）。拡張機能バイナリは PostgreSQL メジャーバージョンごとに異なるため、必ずサーバーに合わせて <code>--pg MAJOR</code> を指定してください。</p>
+<p>Windows 版 PostgreSQL <strong>15・16・17・18・19</strong> です（pgextwin提供ビルドは <code>x64</code>。CLI のカタログフィルタは <code>--arch x86|all</code> および <code>standalone</code> ツールにも対応）。拡張機能バイナリは PostgreSQL メジャーバージョンごとに異なるため、必ずサーバーに合わせて <code>--pg MAJOR</code> を指定してください。</p>
 <h3><code>pgextwin</code> は PostgreSQL 本体やデータベースを書き換えますか？</h3>
-<p>既定動作では書き換えません（<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code> ドライランは PostgreSQL ディレクトリに一切触れません）。明示的に <code>pgextwin install --apply [--replace]</code> を指定した場合のみ、<code>--proof-dir DIR</code> 内の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠（11 拡張）の <code>production-evidence-46.json</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（<code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ検証済み中央ビルド拡張と <code>.pgextwin-install</code>（<code>JOURNAL.json</code> / <code>OWNERS.json</code>）を適用します。いずれのコマンドも Windows サービス変更、Windows レジストリ変更、外部設定ファイルや独自の <code>PGEXTWIN_*</code> 環境変数の参照、データベース変更は一切行いません。</p>
+<p>既定動作では書き換えません（<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code> ドライランは PostgreSQL ディレクトリに一切触れません）。明示的に <code>pgextwin install --apply [--replace]</code> を指定した場合のみ、<code>--proof-dir DIR</code> 内の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠（11 拡張）の <code>production-evidence-46.json</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（<code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供の拡張と <code>.pgextwin-install</code>（<code>JOURNAL.json</code> / <code>OWNERS.json</code>）を適用します。いずれのコマンドも Windows サービス変更、Windows レジストリ変更、外部設定ファイルや独自の <code>PGEXTWIN_*</code> 環境変数の参照、データベース変更は一切行いません。</p>
 <h2>2. パッケージと origin 区分</h2>
 <h3><code>central</code>・<code>external</code>・<code>standalone</code> の違いは何ですか？</h3>
 <ul>

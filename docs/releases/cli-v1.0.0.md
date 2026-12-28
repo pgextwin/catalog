@@ -84,7 +84,7 @@ pgextwin --version
 ### 検証済みインストール（`pgextwin install`）
 
 - **デフォルトのドライランとジャーナル付き `--apply`**: 既定では `pgextwin install` はファイルを書き込まずドライラン計画のみを出力します。`--apply` を指定すると、`.pgextwin-install` 配下の `OWNERS.json` 所有台帳と保護された NTFS ジャーナルを用いて検証済みファイルを PostgreSQL プレフィックスへ書き込みます。中断時は自動的にロールバックされ、実行時は PostgreSQL が停止している必要があります。`--apply` と併用する `--replace` は、所有台帳が管理するファイルのみを置き換えます。
-- **インストールグラントと SLSA プロベナンス検証**: オンライン `install` は、署名付きインストールグラント（中央ビルド 296 スロット）を `https://pgextwin.github.io/catalog/grant/v1/current.json` から自動取得し、アセットごとの SLSA プロベナンスバンドルも取得して、配置前に組み込み Sigstore 信頼ルートおよび固定されたワークフロー ID に対してオフライン検証します。改ざんされた証明は拒否されます。オフライン利用時（`--offline` と `--cache DIR` または `--bundle DIR` の併用時）は、`--proof-dir DIR` で同じ証明をローカルから指定します。
+- **インストールグラントと SLSA プロベナンス検証**: オンライン `install` は、署名付きインストールグラント（pgextwin提供ビルド 296 スロット）を `https://pgextwin.github.io/catalog/grant/v1/current.json` から自動取得し、アセットごとの SLSA プロベナンスバンドルも取得して、配置前に組み込み Sigstore 信頼ルートおよび固定されたワークフロー ID に対してオフライン検証します。改ざんされた証明は拒否されます。オフライン利用時（`--offline` と `--cache DIR` または `--bundle DIR` の併用時）は、`--proof-dir DIR` で同じ証明をローカルから指定します。
 - **配置範囲と責務境界**: `pgextwin install` は PostgreSQL プレフィックスへ `lib/*.dll`、`share/extension/*.control/*.sql`、およびデータサブディレクトリを配置します。`CREATE EXTENSION` の実行は管理者が明示的に行う SQL 手順のままです。`pgextwin` は Windows サービス、Windows レジストリ、`postgresql.conf`、データベースを変更しません。
 
 ### 使い始め方
@@ -104,6 +104,6 @@ pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_P
 - **カタログ Web サイト・ドキュメントハブ**: <https://pgextwin.github.io/catalog>
 - **CLI リファレンス**: [CLI 1.0 完全リファレンス](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/cli-reference.md) | [検証（Verify）ガイド](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/verify.md) | [インストールガイド](https://github.com/pgextwin/catalog/blob/main/site/ja/docs/install.md)
 - **運用方針**: [バージョニング方針](https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md) | [非推奨化方針](https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md) | [セキュリティポリシー](https://github.com/pgextwin/build/blob/main/SECURITY_ja.md)
-- **中央ビルド配布リポジトリ**: [`pgextwin/build`](https://github.com/pgextwin/build)
+- **pgextwin提供ビルド配布リポジトリ**: [`pgextwin/build`](https://github.com/pgextwin/build)
 - **サポート**: 一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting をご利用ください。
 - **ライセンス**: `pgextwin` 独自の CLI および文書には [PostgreSQL License](https://github.com/pgextwin/catalog/blob/main/LICENSE) を適用します。同梱依存物の通知は [THIRD-PARTY-NOTICES.md](https://github.com/pgextwin/catalog/blob/main/THIRD-PARTY-NOTICES.md) を参照してください。配布される各拡張機能にはそれぞれのライセンスと通知が適用されます。
