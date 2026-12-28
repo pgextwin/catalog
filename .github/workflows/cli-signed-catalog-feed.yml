@@ -23,6 +23,9 @@ on:
       - 'registry/current.json'
       - 'tools/registry-v1/compile_feed.py'
       - 'tools/registry-v1/pack_envelope.py'
+      - 'tools/registry-v1/build_install_grant.py'
+      - 'tools/registry-v1/pack_grant_envelope.py'
+      - '.github/workflows/cli-install-grant.yml'
 
 permissions:
   contents: read

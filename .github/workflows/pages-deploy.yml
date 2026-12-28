@@ -56,6 +56,17 @@ jobs:
           else
             echo 'no signed catalog-feed release yet; deploying site without feed'
           fi
+          grant_tag=$(gh api 'repos/pgextwin/catalog/releases?per_page=100' --jq '[.[] | select(.draft == false and (.tag_name | startswith("install-grant-")))] | sort_by(.published_at) | last | .tag_name // empty')
+          if [ -n "$grant_tag" ]; then
+            mkdir -p "$RUNNER_TEMP/grant" build/pages-output/grant/v1
+            gh release download "$grant_tag" --repo pgextwin/catalog --dir "$RUNNER_TEMP/grant" --pattern 'install-grant.json' --pattern 'install-grant.sigstore.json' --pattern 'current.json'
+            gh attestation verify "$RUNNER_TEMP/grant/install-grant.json" --repo pgextwin/catalog --bundle "$RUNNER_TEMP/grant/install-grant.sigstore.json" --signer-workflow pgextwin/catalog/.github/workflows/cli-install-grant.yml --source-ref refs/heads/main --deny-self-hosted-runners --format json > "$RUNNER_TEMP/grant/verified.json"
+            jq -e 'length >= 1' "$RUNNER_TEMP/grant/verified.json" >/dev/null
+            cp "$RUNNER_TEMP/grant/current.json" build/pages-output/grant/v1/current.json
+            echo "included signed install grant $grant_tag"
+          else
+            echo 'no signed install-grant release yet; deploying site without grant'
+          fi
 
       - name: Package Pages artifact
         run: tar --dereference --hard-dereference --directory build/pages-output -cvf artifact.tar .
