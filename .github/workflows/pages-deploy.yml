@@ -40,7 +40,16 @@ jobs:
           mkdir -p build/pages-output
           cp -R site/. build/pages-output/
           cat > build/pages-output/index.html <<'HTML'
-          <!doctype html><html lang="en"><meta charset="utf-8"><title>pgextwin</title><meta http-equiv="refresh" content="0; url=en/"><a href="en/">pgextwin</a></html>
+          <!doctype html><html lang="en"><meta charset="utf-8"><title>pgextwin</title>
+          <!-- Google tag (gtag.js) -->
+          <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
+          <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-L47JPK7V99');
+          </script>
+          <meta http-equiv="refresh" content="0; url=en/"><a href="en/">pgextwin</a></html>
           HTML
           test -f build/pages-output/en/index.html
           test -f build/pages-output/ja/index.html
