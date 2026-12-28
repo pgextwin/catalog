@@ -16,7 +16,7 @@
 
 ## 3. Section Transition Rule
 
-This copy is integrated into `site/en/index.html` by `tools/site/build_site.py`, generated from `registry/current.json` and `site/data/*.json`. The verified non-included (29 items) list lives on its own page (`site/en/not-included.html`) without altering reviewed entries. Regenerate with `python3 tools/site/build_site.py`; CI fails on regeneration diff.
+This copy is integrated into `site/en/index.html` by `tools/site/build_site.py`, generated from `registry/current.json` and `site/data/*.json`. The verified non-included (30 items) list lives on its own page (`site/en/not-included.html`) without altering reviewed entries. Regenerate with `python3 tools/site/build_site.py`; CI fails on regeneration diff.
 
 ## 4. Related Documentation
 

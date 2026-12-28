@@ -40,8 +40,8 @@ jobs:
           non_included = json.loads(Path('site/data/not-included.json').read_text())
           assert len(central['matrix']) == 63, len(central['matrix'])
           assert sum(len(v) for v in central['matrix'].values()) == 296
-          assert len(non_included['items']) == 29, len(non_included['items'])
+          assert len(non_included['items']) == 30, len(non_included['items'])
           for lang in ('en', 'ja'):
               assert Path(f'site/{lang}/index.html').is_file()
-          print('site-data=PASS central=63/296 non-included=29')
+          print('site-data=PASS central=63/296 non-included=30')
           PY

@@ -98,10 +98,10 @@
         "en": "EDB commercial tools"
       },
       "reason": {
-        "ja": "審査対象としたPEMやMigration Toolkitは、利用者登録等を前提とする商用品のため扱いません。",
-        "en": "The evaluated PEM and Migration Toolkit offerings are outside scope because they are commercial tools that require provider registration or access."
+        "ja": "PEM や Migration Toolkit などは PostgreSQL の拡張機能ではなく、利用に提供元への登録やアクセス手続きなどを前提とする商用ツール群です。pgextwin では配布・収録せず、公式の製品ページやサポート窓口への案内のみを行います。",
+        "en": "EDB offerings such as PEM and Migration Toolkit are commercial tools rather than PostgreSQL extensions, and their use presupposes registration with the provider, access procedures, or similar steps. pgextwin does not distribute or include them and only directs users to the official product pages and support channels."
       },
-      "lastReviewedOn": "2026-12-21",
+      "lastReviewedOn": "2026-12-28",
       "officialUrl": "https://www.enterprisedb.com/docs/pem/latest/"
     },
     {
@@ -293,10 +293,10 @@
         "en": "DocumentDB"
       },
       "reason": {
-        "ja": "ベンダー現行パッケージはLinux PG17/18向けで、Windowsでの評価手段はDockerです。標準Windows PostgreSQLに追加する独立DLLの依存とABIは未実証です。",
-        "en": "Vendor packages target Linux PG17/18; Docker is the Windows evaluation route. A native Community PostgreSQL ABI and dependency set have not been demonstrated."
+        "ja": "MongoDB 互換のドキュメントデータベースですが、最新リリース v1.3-0 は pg_documentdb_core、pg_documentdb、pg_documentdb_gw（ゲートウェイ）という3つのコンポーネントで構成されており、単一の拡張機能として収録できる形ではないため、収録していません。今後、単一の拡張機能として利用できる形になれば、収録をあらためて検討します。",
+        "en": "This MongoDB-compatible document database (latest release v1.3-0) is a multi-component stack consisting of pg_documentdb_core, pg_documentdb, and pg_documentdb_gw (the gateway), rather than a single extension that can be included, so pgextwin does not include it. If it becomes available as a single extension in the future, pgextwin will reconsider including it."
       },
-      "lastReviewedOn": "2026-12-21",
+      "lastReviewedOn": "2026-12-28",
       "officialUrl": "https://github.com/documentdb/documentdb"
     },
     {
@@ -306,10 +306,10 @@
         "en": "Citus"
       },
       "reason": {
-        "ja": "公式のCitus 15配布手順はPG19のLinuxパッケージまたはDockerであり、標準Windowsの分散構成は実証できていません。",
-        "en": "The current Citus distribution instructions use PG19 Linux packages or Docker. Native Windows coordinator/worker support has not been demonstrated."
+        "ja": "分散 PostgreSQL 拡張機能ですが、最新リリース v15.0.0 は AGPL-3.0 ライセンスで提供されており、pgextwin の現在の収録方針とは異なるため、収録していません。ライセンス条件が変わるなど、方針に合うようになれば、収録をあらためて検討します。",
+        "en": "This distributed PostgreSQL extension is provided under the AGPL-3.0 license (latest release v15.0.0), which differs from pgextwin's current inclusion policy, so pgextwin does not include it. If the licensing terms change to align with the policy, pgextwin will reconsider including it."
       },
-      "lastReviewedOn": "2026-12-21",
+      "lastReviewedOn": "2026-12-28",
       "officialUrl": "https://github.com/citusdata/citus"
     },
     {
@@ -349,7 +349,7 @@
         "en": "The v3.1.11 ZIP contains source. A standard Windows module and libsodium ABI are not verified. Supabase flags it for deprecation on its platform."
       },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/michelp/pgsodium/blob/v3.1.11/LICENSE"
+      "officialUrl": "https://github.com/michelp/pgsodium"
     },
     {
       "id": "vectors",
@@ -358,10 +358,10 @@
         "en": "pgvecto.rs (vectors)"
       },
       "reason": {
-        "ja": "v0.4.0はLinux・macOS・FreeBSD以外でコンパイルを明示的に拒否し、プロセス間通信もUnixソケットに依存するため、ネイティブWindows非対応です。上流は後継のVectorChordを案内しています。",
-        "en": "Version 0.4.0 explicitly rejects compilation outside Linux, macOS, and FreeBSD and uses Unix sockets for process communication. It does not support native Windows. Upstream points to VectorChord as its successor."
+        "ja": "最新版の v0.4.0（2024年11月公開）は Windows にネイティブ対応していません。Linux・macOS・FreeBSD 以外の環境ではビルドを停止する仕様になっており、プロセス間通信にも Unix ドメインソケットを使用しているため、Windows 環境では利用できません。Windows 対応が進み、標準的な PostgreSQL 環境で利用できるようになった場合に、収録を再検討します。",
+        "en": "The latest release, v0.4.0 (November 2024), does not support native Windows. It is designed to block compilation on platforms other than Linux, macOS, and FreeBSD, and it uses Unix domain sockets for inter-process communication, so it cannot be used on Windows. Inclusion will be reconsidered if Windows support progresses and it becomes usable in a standard PostgreSQL environment."
       },
-      "lastReviewedOn": "2026-12-21",
+      "lastReviewedOn": "2026-12-28",
       "officialUrl": "https://github.com/tensorchord/pgvecto.rs"
     },
     {
@@ -371,11 +371,24 @@
         "en": "pg_net"
       },
       "reason": {
-        "ja": "v0.20.5はLinux、macOS、一部BSD向けのイベント処理のみを実装し、ネイティブWindowsではコンパイルが停止します。",
-        "en": "Version 0.20.5 implements event loops for Linux, macOS, and some BSD systems only. Native Windows compilation stops."
+        "ja": "非同期 HTTP/HTTPS リクエスト用の拡張機能ですが、最新リリース v0.20.5 では、イベントの待機に Linux の epoll（macOS・BSD 系では kqueue）を使用しており、ネイティブ Windows には対応していません。そのため収録していません。今後 Windows 対応が追加されれば、収録をあらためて検討します。",
+        "en": "This extension provides asynchronous HTTP/HTTPS requests, but its latest release (v0.20.5) relies on Linux epoll for event waiting (kqueue on macOS and BSD) and does not support native Windows, so pgextwin does not include it. If Windows support is added in the future, pgextwin will reconsider including it."
       },
-      "lastReviewedOn": "2026-12-21",
+      "lastReviewedOn": "2026-12-28",
       "officialUrl": "https://github.com/supabase/pg_net"
+    },
+    {
+      "id": "zombodb",
+      "displayName": {
+        "ja": "ZomboDB",
+        "en": "ZomboDB"
+      },
+      "reason": {
+        "ja": "公式リポジトリはアーカイブ済み（最新リリース v3000.2.8、2025-03-01）です。上流は PostgreSQL 12〜15（PostgreSQL 15 を含む）に対応していますが、pgextwin では PostgreSQL 15 限定での収録を行っていないため、現時点では収録していません。開発の再開や PostgreSQL 16 以降への対応が加わった場合は、収録を再検討します。",
+        "en": "The official repository is archived (latest release v3000.2.8, 2025-03-01). Upstream supports PostgreSQL 12–15 (including PostgreSQL 15), but because pgextwin does not include extensions solely for PostgreSQL 15, it is not included at this time. Inclusion will be reconsidered if development resumes or support for PostgreSQL 16 and later is added."
+      },
+      "lastReviewedOn": "2026-12-28",
+      "officialUrl": "https://github.com/zombodb/zombodb"
     }
   ]
 }
