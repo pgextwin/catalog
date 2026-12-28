@@ -1,0 +1,59 @@
+name: Deploy Catalog Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'docs/website/**'
+      - '.github/workflows/pages-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    if: ${{ github.repository == 'pgextwin/catalog' && github.repository_id == '1512723737' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out catalog
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Assemble static site
+        run: |
+          set -euo pipefail
+          mkdir -p build/pages-output
+          cp -R site/. build/pages-output/
+          cat > build/pages-output/index.html <<'HTML'
+          <!doctype html><html lang="en"><meta charset="utf-8"><title>pgextwin</title><meta http-equiv="refresh" content="0; url=en/"><a href="en/">pgextwin</a></html>
+          HTML
+          test -f build/pages-output/en/index.html
+          test -f build/pages-output/ja/index.html
+          test -f build/pages-output/data/not-included.json
+
+      - name: Package Pages artifact
+        run: tar --dereference --hard-dereference --directory build/pages-output -cvf artifact.tar .
+
+      - name: Upload Pages artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: github-pages
+          path: artifact.tar
+          if-no-files-found: error
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
