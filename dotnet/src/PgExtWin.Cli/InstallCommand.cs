@@ -7,11 +7,13 @@ internal static partial class V1Program
     private static async Task<int> RunInstallAsync(InstallArguments request,CancellationToken token)
     {
         // Never scan, download, execute, change settings, or mutate any PostgreSQL
-        // installation if the fixed production policy and proof handoff are absent.
+        // installation if the fixed production policy is absent. Online installs
+        // fetch the signed grant and provenance automatically; offline installs
+        // require the same proofs in a local --proof-dir.
         _=InstallTrust.Policy.FromTrustedAssembly();
-        if(request.ProofDirectory is null)
+        if(request.ProofDirectory is null && (request.Offline || request.Bundle is not null || request.Cache is not null))
             throw new V1Error(5,"install_proofs_required",
-                "The exact artifact provenance and install authorization must be in a separate local --proof-dir.");
+                "Offline install requires the signed grant and artifact provenance in a local --proof-dir.");
         var target=InstallCandidate.ReadWindowsTarget(request.PgConfig);
         string? temporary=null;
         try
