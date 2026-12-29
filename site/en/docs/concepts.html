@@ -23,47 +23,61 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>Core Concepts — pgextwin</h1>
+<article class="doc"><h1 id="core-concepts-pgextwin">Core Concepts — pgextwin</h1>
 <ul>
-<li>Language: English | <a href="../../ja/docs/concepts.html">日本語</a></li>
-<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>Language: English | <a href="../../ja/docs/concepts.html">日本語</a>
+</li>
+<li>Documentation Site: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p>This page explains the core concepts behind <code>pgextwin</code> so you can browse <code>pgextwin.catalog.feed/v1</code>, download packages, and verify artifacts accurately.</p>
-<h2>1. Packages and Slots</h2>
+<h2 id="1-packages-and-slots">1. Packages and Slots</h2>
 <p>PostgreSQL extensions on Windows are compiled against a specific PostgreSQL major version and CPU architecture. In <code>pgextwin</code>, a <strong>slot</strong> represents a concrete combination of:</p>
 <ul>
-<li><strong>Package name</strong> (for example, an extension or driver)</li>
-<li><strong>PostgreSQL major version</strong> (<code>--pg MAJOR</code>: supported majors <code>15</code> through <code>19</code> for PostgreSQL-bound packages)</li>
-<li><strong>Architecture</strong> (<code>--arch</code>: <code>x64</code> or <code>x86</code>)</li>
-</ul>
+<li><strong>Package name</strong> (for example, an extension or driver)
+</li>
+<li><strong>PostgreSQL major version</strong> (<code>--pg MAJOR</code>: supported majors <code>15</code> through <code>19</code> for PostgreSQL-bound packages)
+</li>
+<li><strong>Architecture</strong> (<code>--arch</code>: <code>x64</code> or <code>x86</code>)
+</li></ul>
 <p>By contrast, <strong>standalone</strong> tools are not bound to a single PostgreSQL major version and are included in <code>pgextwin list</code> / <code>pgextwin download</code> only when no numeric <code>--pg MAJOR</code> filter is specified.</p>
-<h2>2. Origins and Categories</h2>
+<h2 id="2-origins-and-categories">2. Origins and Categories</h2>
 <p>Every catalog entry is classified along two axes:</p>
 <ul>
-<li><strong>Origin (<code>--origin</code>)</strong>:</li>
-<li><code>central</code>: Packages distributed through the central <code>pgextwin</code> distribution pipeline</li>
-<li><code>external</code>: Packages referencing external upstream distribution entries tracked in the catalog</li>
-<li><code>standalone</code>: Standalone utilities not tied to a numeric PostgreSQL major version</li>
-<li><code>all</code>: Wildcard selector across origins</li>
-<li><strong>Category (<code>--category</code>)</strong>: <code>extensions</code>, <code>spatial</code>, <code>tools</code>, or <code>drivers</code></li>
-</ul>
-<h2>3. Catalog and Signed Feed (<code>pgextwin.catalog.feed/v1</code>)</h2>
+<li><strong>Origin (<code>--origin</code>)</strong>:
+<ul>
+<li><code>central</code>: Packages distributed through the central <code>pgextwin</code> distribution pipeline
+</li>
+<li><code>external</code>: Packages referencing external upstream distribution entries tracked in the catalog
+</li>
+<li><code>standalone</code>: Standalone utilities not tied to a numeric PostgreSQL major version
+</li>
+<li><code>all</code>: Wildcard selector across origins
+</li></ul>
+</li>
+<li><strong>Category (<code>--category</code>)</strong>: <code>extensions</code>, <code>spatial</code>, <code>tools</code>, or <code>drivers</code>
+</li></ul>
+<h2 id="3-catalog-and-signed-feed-pgextwincatalogfeedv1">3. Catalog and Signed Feed (<code>pgextwin.catalog.feed/v1</code>)</h2>
 <p>The <strong>catalog</strong> is the structured index queried by <code>pgextwin list</code> and <code>pgextwin download</code>. Integrity is anchored by the signed feed contract <code>pgextwin.catalog.feed/v1</code>.</p>
-<h2>4. Output Folder, Receipt, and Signed Feed Proof</h2>
+<h2 id="4-output-folder-receipt-and-signed-feed-proof">4. Output Folder, Receipt, and Signed Feed Proof</h2>
 <p>When you run <code>pgextwin download</code> with <code>--output DIR</code>:</p>
 <ul>
-<li><code>DIR</code> must be a <strong>brand-new folder name</strong> inside an existing parent directory using only ASCII letters/digits, hyphens (<code>-</code>), and underscores (<code>_</code>) (no Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>).</li>
-<li>Every download transfers and rechecks original file bytes.</li>
-<li>The <strong>receipt</strong> and <strong>signed feed proof</strong> are written into <code>DIR</code> <strong>only when the entire requested selection succeeds</strong>.</li>
-<li>Running <code>pgextwin verify DIR</code> later validates the entire directory with <strong>no architecture filter</strong>.</li>
-</ul>
-<h2>5. Safety Boundary &amp; Related Documents</h2>
+<li><code>DIR</code> must be a <strong>brand-new folder name</strong> inside an existing parent directory using only ASCII letters/digits, hyphens (<code>-</code>), and underscores (<code>_</code>) (no Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>).
+</li>
+<li>Every download transfers and rechecks original file bytes.
+</li>
+<li>The <strong>receipt</strong> and <strong>signed feed proof</strong> are written into <code>DIR</code> <strong>only when the entire requested selection succeeds</strong>.
+</li>
+<li>Running <code>pgextwin verify DIR</code> later validates the entire directory with <strong>no architecture filter</strong>.
+</li></ul>
+<h2 id="5-safety-boundary-related-documents">5. Safety Boundary &amp; Related Documents</h2>
 <p><code>pgextwin</code> intentionally separates artifact acquisition from server administration. Under the install-enabled CLI (<code>1.0.0</code>, release <code>cli-v1.0.0</code>), <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL files; only opt-in <code>pgextwin install --apply [--replace]</code> deploys verified central ZIP extensions into a stopped Windows NTFS PostgreSQL target using <code>--proof-dir DIR</code> proofs, while still never modifying Windows services, the Windows Registry, external config files, or databases.</p>
 <ul>
-<li>Bilingual pair: <a href="../../ja/docs/concepts.html">基本概念 (JA)</a></li>
-<li>Companion conceptual guides: <a href="architecture-overview.html">Architecture Overview</a> | <a href="glossary.html">Glossary</a></li>
-<li>Related documentation: <a href="getting-started.html">Getting Started</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a></li>
-</ul></article>
+<li>Bilingual pair: <a href="../../ja/docs/concepts.html">基本概念 (JA)</a>
+</li>
+<li>Companion conceptual guides: <a href="architecture-overview.html">Architecture Overview</a> | <a href="glossary.html">Glossary</a>
+</li>
+<li>Related documentation: <a href="getting-started.html">Getting Started</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

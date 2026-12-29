@@ -23,45 +23,49 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>クイックスタートガイド — pgextwin</h1>
+<article class="doc"><h1 id="クイックスタートガイド-pgextwin">クイックスタートガイド — pgextwin</h1>
 <ul>
-<li>言語: <a href="../../en/docs/quickstart.html">English</a> | 日本語</li>
-<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>言語: <a href="../../en/docs/quickstart.html">English</a> | 日本語
+</li>
+<li>ドキュメントサイト: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p><code>pgextwin</code> CLI と <code>pgextwin.catalog.feed/v1</code> を使い、4 ステップで検証済みのローカルパッケージフォルダを作成する最短手順です。</p>
-<blockquote><strong>注意:</strong> <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。明示的に <code>--apply</code> を指定した <code>pgextwin install</code> のみが停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供の拡張を適用します（Windows サービス・Windows レジストリ・データベースは変更しません）。</blockquote>
-<h2>1. CLI バイナリの動作確認</h2>
-<p><code>cli-v1.0.0</code> の配布資産を差し替えた <code>install</code> 有効化済み <code>pgextwin</code> 実行ファイル（<code>1.0.0</code>、配布 URL: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code>、SHA-256: <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code>）を <code>PATH</code> の通ったフォルダへ配置（または直接実行）し、応答を確認します。</p>
-<pre>pgextwin --version
-pgextwin list --help</pre>
-<h2>2. 利用中の PostgreSQL メジャー向けパッケージを検索</h2>
+<blockquote><p><strong>注意:</strong> <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。明示的に <code>--apply</code> を指定した <code>pgextwin install</code> のみが停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供の拡張を適用します（Windows サービス・Windows レジストリ・データベースは変更しません）。</p></blockquote>
+<h2 id="1-cli-バイナリの動作確認">1. CLI バイナリの動作確認</h2>
+<p><code>cli-v1.0.0</code> の配布資産を差し替えた <code>install</code> 有効化済み <code>pgextwin</code> 実行ファイル（<code>1.0.0</code>、配布 URL: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</code>、SHA-256: <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code>）を <code>PATH</code> の通ったフォルダへ配置（または直接実行）し、応答を確認します。</p>
+<pre><code class="language-powershell">pgextwin --version
+pgextwin list --help</code></pre>
+<h2 id="2-利用中の-postgresql-メジャー向けパッケージを検索">2. 利用中の PostgreSQL メジャー向けパッケージを検索</h2>
 <p>ご利用の PostgreSQL メジャーバージョン（例: <code>17</code>）とアーキテクチャ（<code>x64</code>）に一致するパッケージを一覧表示します。</p>
-<pre>pgextwin list --pg 17 --arch x64</pre>
+<pre><code class="language-powershell">pgextwin list --pg 17 --arch x64</code></pre>
 <p>必要に応じて <code>--query TEXT</code>、<code>--origin central|external|standalone|all</code>、<code>--category extensions|spatial|tools|drivers</code> で絞り込めます。</p>
-<h2>3. 新規出力フォルダへダウンロード</h2>
+<h2 id="3-新規出力フォルダへダウンロード">3. 新規出力フォルダへダウンロード</h2>
 <p>単体の PostgreSQL 紐づきパッケージを取得する場合は、パッケージ名・数値の <code>--pg MAJOR</code>・既存の親ディレクトリ配下の <strong>新規フォルダ名</strong>（<code>--output DIR</code>）を指定します。</p>
-<pre>pgextwin download NAME --pg 17 --arch x64 --output my_ext_pg17</pre>
+<pre><code class="language-powershell">pgextwin download NAME --pg 17 --arch x64 --output my_ext_pg17</code></pre>
 <ul>
-<li><code>my_ext_pg17</code> は未作成のフォルダ名である必要があり、半角英数字・ハイフン（<code>-</code>）・アンダースコア（<code>_</code>）のみ使用できます（Windows 予約デバイス名 <code>CON</code> / <code>PRN</code> / <code>AUX</code> / <code>NUL</code> / <code>COM1</code>〜<code>COM9</code> / <code>LPT1</code>〜<code>LPT9</code> は不可）。</li>
-<li>ダウンロード時に元バイト列を転送・再検証し、指定した全対象の取得が成功した場合にのみ受領記録（receipt）と署名付き <code>pgextwin.catalog.feed/v1</code> 証明が <code>my_ext_pg17</code> 内に保存されます。</li>
-</ul>
-<h2>4. 出力フォルダの検証</h2>
+<li><code>my_ext_pg17</code> は未作成のフォルダ名である必要があり、半角英数字・ハイフン（<code>-</code>）・アンダースコア（<code>_</code>）のみ使用できます（Windows 予約デバイス名 <code>CON</code> / <code>PRN</code> / <code>AUX</code> / <code>NUL</code> / <code>COM1</code>〜<code>COM9</code> / <code>LPT1</code>〜<code>LPT9</code> は不可）。
+</li>
+<li>ダウンロード時に元バイト列を転送・再検証し、指定した全対象の取得が成功した場合にのみ受領記録（receipt）と署名付き <code>pgextwin.catalog.feed/v1</code> 証明が <code>my_ext_pg17</code> 内に保存されます。
+</li></ul>
+<h2 id="4-出力フォルダの検証">4. 出力フォルダの検証</h2>
 <p>ファイルを配置する前に、出力フォルダ全体（アーキテクチャフィルタなし）を検証します。</p>
-<pre>pgextwin verify my_ext_pg17</pre>
+<pre><code class="language-powershell">pgextwin verify my_ext_pg17</code></pre>
 <p><code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> はいずれも <code>--json</code> を付けることで、スクリプトや CI パイプライン向けの JSON 出力を取得できます。</p>
-<h2>5. 任意: pgextwin提供の拡張の保護付きインストール（<code>pgextwin install</code>）</h2>
-<p><code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）の真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>）・46 枠の <code>production-evidence-46.json</code> <code>observed-production</code> 例外・今後の更新ビルドの <code>1512723678</code> タグ来歴が揃ったpgextwin提供のZIP拡張（既存 296 枠は再ビルド・feed 差し替えなし）では、ローカルの <code>--proof-dir DIR</code> に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）、PostgreSQL を停止してから <code>--apply</code> を実行します。</p>
-<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18
+<h2 id="5-任意-pgextwin提供の拡張の保護付きインストールpgextwin-install">5. 任意: pgextwin提供の拡張の保護付きインストール（<code>pgextwin install</code>）</h2>
+<p>署名済み install grant とパッケージ来歴の検証対象となるpgextwin提供のZIP拡張（検証の詳細は<a href="install.html">インストールガイド</a>を参照）では、ローカルの <code>--proof-dir DIR</code> に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）、PostgreSQL を停止してから <code>--apply</code> を実行します。</p>
+<pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18
 # PostgreSQL 停止後に適用:
-pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</pre>
+pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</code></pre>
 <p>PostgreSQL を起動して <code>CREATE EXTENSION hypopg;</code> を実行し、<code>.pgextwin-install\OWNERS.json</code> 台帳を確認します。<code>--offline</code>、<code>--replace</code>、ポリシー固定値、ロールバック詳細は <a href="install.html">インストールガイド</a> を参照してください。</p>
-<h2>6. 次のステップおよび関連文書</h2>
+<h2 id="6-次のステップおよび関連文書">6. 次のステップおよび関連文書</h2>
 <ul>
-<li>対訳: <a href="../../en/docs/quickstart.html">Quickstart Guide (EN)</a></li>
-<li>関連オンボーディング文書: <a href="getting-started.html">はじめに</a> | <a href="cli-quick-reference.html">CLI クイックリファレンス</a></li>
-<li>関連文書: <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">トラブルシューティング</a></li>
-</ul>
-<blockquote><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</blockquote></article>
+<li>対訳: <a href="../../en/docs/quickstart.html">Quickstart Guide (EN)</a>
+</li>
+<li>関連オンボーディング文書: <a href="getting-started.html">はじめに</a> | <a href="cli-quick-reference.html">CLI クイックリファレンス</a>
+</li>
+<li>関連文書: <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">トラブルシューティング</a>
+</li></ul>
+<blockquote><p><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

@@ -23,53 +23,53 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>Operational Recipes — pgextwin</h1>
+<article class="doc"><h1 id="operational-recipes-pgextwin">Operational Recipes — pgextwin</h1>
 <ul>
-<li>Language: English | <a href="../../ja/docs/recipes.html">日本語</a></li>
-<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>Language: English | <a href="../../ja/docs/recipes.html">日本語</a>
+</li>
+<li>Documentation Site: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p>Repeatable end-to-end recipes combining the verified <code>pgextwin</code> CLI 1.0 contract (<code>pgextwin.catalog.feed/v1</code>, <code>1.0.0</code>) with safe Windows PostgreSQL administration practices.</p>
-<h2>1. Recipe 1: Air-Gapped Transfer Bundle</h2>
-<ul>
-<li>On a connected workstation, download and verify into a brand-new ASCII folder:</li>
-</ul>
-<p>```powershell</p>
-<p>pgextwin download --all --origin central --pg 17 --arch x64 --output bundle_pg17_x64</p>
-<p>pgextwin verify bundle_pg17_x64 --json</p>
-<p>```</p>
-<ul>
-<li>Copy the entire <code>bundle_pg17_x64</code> directory (including its receipt and signed <code>pgextwin.catalog.feed/v1</code> proof) to the offline Windows host.</li>
-<li>On the offline host, re-run <code>pgextwin verify bundle_pg17_x64</code> to confirm no transfer corruption occurred.</li>
-<li>Deploy verified files via offline <code>pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--bundle DIR | --cache DIR) --proof-dir PROOF_DIR --apply</code> (for eligible central ZIPs with PostgreSQL stopped) or manually following the <a href="install.html">Install Guide</a>.</li>
-</ul>
-<h2>2. Recipe 2: Pre-Staging Binaries Before a PostgreSQL Major Upgrade (PG 15–19)</h2>
-<ul>
-<li>Identify all extensions currently installed in your source cluster (<code>SELECT extname, extversion FROM pg_extension;</code>).</li>
-<li>Stage target-major binaries in a dedicated new folder (for example, upgrading to PG 18):</li>
-</ul>
-<p>```powershell</p>
-<p>pgextwin download NAME --pg 18 --arch x64 --output stage_pg18_x64</p>
-<p>pgextwin verify stage_pg18_x64</p>
-<p>```</p>
-<ul>
-<li>Complete file placement and SQL upgrade steps per the <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a>.</li>
-</ul>
-<h2>3. Recipe 3: PowerShell Verification Gate in CI</h2>
-<pre>$verifyJson = pgextwin verify bundle_pg17_x64 --json
+<h2 id="1-recipe-1-air-gapped-transfer-bundle">1. Recipe 1: Air-Gapped Transfer Bundle</h2>
+<ol>
+<li>On a connected workstation, download and verify into a brand-new ASCII folder:
+<pre><code class="language-powershell">pgextwin download --all --origin central --pg 17 --arch x64 --output bundle_pg17_x64
+pgextwin verify bundle_pg17_x64 --json</code></pre>
+</li>
+<li>Copy the entire <code>bundle_pg17_x64</code> directory (including its receipt and signed <code>pgextwin.catalog.feed/v1</code> proof) to the offline Windows host.
+</li>
+<li>On the offline host, re-run <code>pgextwin verify bundle_pg17_x64</code> to confirm no transfer corruption occurred.
+</li>
+<li>Deploy verified files via offline <code>pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--bundle DIR | --cache DIR) --proof-dir PROOF_DIR --apply</code> (for eligible central ZIPs with PostgreSQL stopped) or manually following the <a href="install.html">Install Guide</a>.
+</li></ol>
+<h2 id="2-recipe-2-pre-staging-binaries-before-a-postgresql-major-upgrade-pg-1519">2. Recipe 2: Pre-Staging Binaries Before a PostgreSQL Major Upgrade (PG 15–19)</h2>
+<ol>
+<li>Identify all extensions currently installed in your source cluster (<code>SELECT extname, extversion FROM pg_extension;</code>).
+</li>
+<li>Stage target-major binaries in a dedicated new folder (for example, upgrading to PG 18):
+<pre><code class="language-powershell">pgextwin download NAME --pg 18 --arch x64 --output stage_pg18_x64
+pgextwin verify stage_pg18_x64</code></pre>
+</li>
+<li>Complete file placement and SQL upgrade steps per the <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a>.
+</li></ol>
+<h2 id="3-recipe-3-powershell-verification-gate-in-ci">3. Recipe 3: PowerShell Verification Gate in CI</h2>
+<pre><code class="language-powershell">$verifyJson = pgextwin verify bundle_pg17_x64 --json
 if ($LASTEXITCODE -ne 0) {
     Write-Error &quot;pgextwin verify failed; aborting deployment.&quot;
     exit 1
 }
-$verifyJson | Out-File -Encoding utf8 verify-result.json</pre>
-<h2>4. Recipe 4: Recovering Safely From an Interrupted Download</h2>
+$verifyJson | Out-File -Encoding utf8 verify-result.json</code></pre>
+<h2 id="4-recipe-4-recovering-safely-from-an-interrupted-download">4. Recipe 4: Recovering Safely From an Interrupted Download</h2>
 <p>Because <code>pgextwin</code> writes the receipt and signed feed proof into <code>DIR</code> only when the full selection succeeds, never deploy from a directory where <code>pgextwin verify DIR</code> fails or was interrupted. Choose a brand-new <code>--output NEW_DIR</code> folder name (ASCII letters/digits, <code>-</code>, <code>_</code>; no Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>), re-run <code>pgextwin download</code>, and confirm <code>pgextwin verify NEW_DIR</code> succeeds.</p>
-<h2>5. Related Documents</h2>
+<h2 id="5-related-documents">5. Related Documents</h2>
 <ul>
-<li>Bilingual pair: <a href="../../ja/docs/recipes.html">運用レシピ (JA)</a></li>
-<li>Companion practical guides: <a href="use-cases.html">Use Cases</a> | <a href="examples.html">CLI Examples</a></li>
-<li>Related documentation: <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> | <a href="troubleshooting.html">Troubleshooting</a></li>
-</ul>
-<blockquote><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</blockquote></article>
+<li>Bilingual pair: <a href="../../ja/docs/recipes.html">運用レシピ (JA)</a>
+</li>
+<li>Companion practical guides: <a href="use-cases.html">Use Cases</a> | <a href="examples.html">CLI Examples</a>
+</li>
+<li>Related documentation: <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="install.html">Install Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a> | <a href="troubleshooting.html">Troubleshooting</a>
+</li></ul>
+<blockquote><p><strong>Support &amp; Policy Note</strong>: No personal email address is published. Use GitHub Discussions for general questions, GitHub Private Vulnerability Reporting (7-day best-effort initial response) for security issues, and see <code>docs/DEPRECATION.md</code> for the 90-day deprecation notice policy (with urgent security exceptions).</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

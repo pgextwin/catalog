@@ -23,61 +23,55 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>アップグレード・アンインストールガイド — pgextwin</h1>
+<article class="doc"><h1 id="アップグレードアンインストールガイド-pgextwin">アップグレード・アンインストールガイド — pgextwin</h1>
 <ul>
-<li>言語: <a href="../../en/docs/upgrade-uninstall.html">English</a> | 日本語</li>
-<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
-<blockquote><strong>重要:</strong> <code>install</code> 有効化済み CLI（<code>1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。検証済み <code>--proof-dir DIR</code> 証跡が揃ったpgextwin提供のZIP拡張については、PostgreSQL 停止状態で明示的に <code>pgextwin install --apply --replace</code> を実行することで、<code>.pgextwin-install\OWNERS.json</code> 管理下の既存ファイルを安全に置換できます。SQL アップグレード（<code>ALTER EXTENSION ... UPDATE</code>）・<code>DROP EXTENSION</code>・ファイル削除は引き続き管理者が実施します。</blockquote>
-<h2>1. 拡張機能のアップグレード（同一 PostgreSQL メジャーバージョン内）</h2>
-<ul>
-<li><strong>データベースのバックアップを取得</strong>し、現在導入されている拡張バージョンを記録します。</li>
-</ul>
-<p>```sql</p>
-<p>SELECT extname, extversion FROM pg_extension ORDER BY extname;</p>
-<p>```</p>
-<ul>
-<li><strong>新パッケージのダウンロードと検証</strong>を新しい出力フォルダに対して実行します（<a href="download.html">ダウンロードガイド</a> および <a href="verify.html">検証（Verify）ガイド</a> を参照）。</li>
-</ul>
-<p>```powershell</p>
-<p>pgextwin download NAME --pg MAJOR --arch x64 --output NEW_DIR</p>
-<p>pgextwin verify NEW_DIR</p>
-<p>```</p>
-<ul>
-<li><strong>DLL がロックされている場合は PostgreSQL サービスを停止</strong>し、<code>NEW_DIR</code> 内の検証済み DLL・<code>.control</code>・<code>.sql</code> ファイルを PostgreSQL インストールディレクトリへ上書き配置した後、サービスを再起動します。</li>
-<li>拡張機能を導入している <strong>各データベースで SQL アップグレードを実行</strong>します。</li>
-</ul>
-<p>```sql</p>
-<p>ALTER EXTENSION &lt;extension_name&gt; UPDATE;</p>
-<p>```</p>
+<li>言語: <a href="../../en/docs/upgrade-uninstall.html">English</a> | 日本語
+</li>
+<li>ドキュメントサイト: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
+<blockquote><p><strong>重要:</strong> <code>install</code> 有効化済み CLI（<code>1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。検証済み <code>--proof-dir DIR</code> 証跡が揃ったpgextwin提供のZIP拡張については、PostgreSQL 停止状態で明示的に <code>pgextwin install --apply --replace</code> を実行することで、<code>.pgextwin-install\OWNERS.json</code> 管理下の既存ファイルを安全に置換できます。SQL アップグレード（<code>ALTER EXTENSION ... UPDATE</code>）・<code>DROP EXTENSION</code>・ファイル削除は引き続き管理者が実施します。</p></blockquote>
+<h2 id="1-拡張機能のアップグレード同一-postgresql-メジャーバージョン内">1. 拡張機能のアップグレード（同一 PostgreSQL メジャーバージョン内）</h2>
+<ol>
+<li><strong>データベースのバックアップを取得</strong>し、現在導入されている拡張バージョンを記録します。
+<pre><code class="language-sql">SELECT extname, extversion FROM pg_extension ORDER BY extname;</code></pre>
+</li>
+<li><strong>新パッケージのダウンロードと検証</strong>を新しい出力フォルダに対して実行します（<a href="download.html">ダウンロードガイド</a> および <a href="verify.html">検証（Verify）ガイド</a> を参照）。
+<pre><code class="language-powershell">pgextwin download NAME --pg MAJOR --arch x64 --output NEW_DIR
+pgextwin verify NEW_DIR</code></pre>
+</li>
+<li><strong>DLL がロックされている場合は PostgreSQL サービスを停止</strong>し、<code>NEW_DIR</code> 内の検証済み DLL・<code>.control</code>・<code>.sql</code> ファイルを PostgreSQL インストールディレクトリへ上書き配置した後、サービスを再起動します。
+</li>
+<li>拡張機能を導入している <strong>各データベースで SQL アップグレードを実行</strong>します。
+<pre><code class="language-sql">ALTER EXTENSION &lt;extension_name&gt; UPDATE;</code></pre>
 <p>（拡張機能側の要件によりバージョン指定が必要な場合は <code>ALTER EXTENSION &lt;extension_name&gt; UPDATE TO &#x27;&lt;target_version&gt;&#x27;;</code> を使用します。）</p>
-<ul>
-<li><code>SELECT extname, extversion FROM pg_extension;</code> で更新後のバージョンを確認します。</li>
-</ul>
-<h2>2. PostgreSQL メジャーバージョン更新時（PG 15〜19）の注意</h2>
+</li>
+<li><code>SELECT extname, extversion FROM pg_extension;</code> で更新後のバージョンを確認します。
+</li></ol>
+<h2 id="2-postgresql-メジャーバージョン更新時pg-1519の注意">2. PostgreSQL メジャーバージョン更新時（PG 15〜19）の注意</h2>
 <p>拡張機能バイナリは PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>、<a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a> および <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a> 参照）ごとにビルドされています。新しいメジャーバージョンへ移行する場合は以下を実施してください。</p>
 <ul>
-<li>移行先の <code>--pg MAJOR</code> に一致するパッケージを <code>pgextwin download</code> で取得し、<code>pgextwin verify DIR</code> で検証する。</li>
-<li><code>pg_upgrade</code> や論理バックアップ復元（<code>pg_dump</code> / <code>pg_restore</code>）の前に、検証済みバイナリを移行先 PostgreSQL のディレクトリへ配置する。</li>
-</ul>
-<h2>3. 拡張機能のアンインストール</h2>
-<ul>
-<li>拡張機能を導入している <strong>すべてのデータベースで拡張を削除</strong>します。</li>
-</ul>
-<p>```sql</p>
-<p>DROP EXTENSION &lt;extension_name&gt;;</p>
-<p>```</p>
+<li>移行先の <code>--pg MAJOR</code> に一致するパッケージを <code>pgextwin download</code> で取得し、<code>pgextwin verify DIR</code> で検証する。
+</li>
+<li><code>pg_upgrade</code> や論理バックアップ復元（<code>pg_dump</code> / <code>pg_restore</code>）の前に、検証済みバイナリを移行先 PostgreSQL のディレクトリへ配置する。
+</li></ul>
+<h2 id="3-拡張機能のアンインストール">3. 拡張機能のアンインストール</h2>
+<ol>
+<li>拡張機能を導入している <strong>すべてのデータベースで拡張を削除</strong>します。
+<pre><code class="language-sql">DROP EXTENSION &lt;extension_name&gt;;</code></pre>
 <p>依存オブジェクトがある場合は、<code>CASCADE</code> を使う前に影響範囲を必ず確認してください。</p>
+</li>
+<li><strong><code>postgresql.conf</code> の設定解除（該当する場合）</strong>: <code>shared_preload_libraries</code> に当該拡張を記載している場合は記述を削除し、PostgreSQL サービスを再起動して DLL の読み込みを解除します。
+</li>
+<li><strong>配置済みファイルの手動削除</strong>: PostgreSQL インストールディレクトリ（<code>lib</code> および <code>share\extension</code>）から当該拡張の DLL・<code>.control</code>・<code>.sql</code> ファイルを手動で削除し、不要になった作業用ダウンロードフォルダも整理します。
+</li></ol>
+<h2 id="4-関連文書">4. 関連文書</h2>
 <ul>
-<li><strong><code>postgresql.conf</code> の設定解除（該当する場合）</strong>: <code>shared_preload_libraries</code> に当該拡張を記載している場合は記述を削除し、PostgreSQL サービスを再起動して DLL の読み込みを解除します。</li>
-<li><strong>配置済みファイルの手動削除</strong>: PostgreSQL インストールディレクトリ（<code>lib</code> および <code>share\extension</code>）から当該拡張の DLL・<code>.control</code>・<code>.sql</code> ファイルを手動で削除し、不要になった作業用ダウンロードフォルダも整理します。</li>
-</ul>
-<h2>4. 関連文書</h2>
-<ul>
-<li>対訳: <a href="../../en/docs/upgrade-uninstall.html">Upgrade &amp; Uninstall Guide (EN)</a></li>
-<li>関連ワークフローガイド: <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a></li>
-<li>関連文書: <a href="install.html">インストールガイド</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">トラブルシューティング</a> | <a href="terms.html">利用規約</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a></li>
-</ul></article>
+<li>対訳: <a href="../../en/docs/upgrade-uninstall.html">Upgrade &amp; Uninstall Guide (EN)</a>
+</li>
+<li>関連ワークフローガイド: <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a>
+</li>
+<li>関連文書: <a href="install.html">インストールガイド</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">トラブルシューティング</a> | <a href="terms.html">利用規約</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

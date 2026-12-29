@@ -1,0 +1,720 @@
+{
+  "schemaVersion": 1,
+  "count": 119,
+  "items": [
+    {
+      "id": "anon",
+      "summary_en": "A PostgreSQL extension for masking and anonymizing personal and sensitive data inside the database.",
+      "summary_ja": "PostgreSQL 上で個人情報や機密データをマスキング・匿名化するための拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "citus",
+      "summary_en": "A PostgreSQL extension that transforms PostgreSQL into a horizontally scalable distributed database with table sharding and distributed query execution.",
+      "summary_ja": "テーブルのシャーディングや分散クエリ実行によって、PostgreSQL を水平スケール可能な分散データベースへ拡張する拡張機能です。",
+      "category": "distributed"
+    },
+    {
+      "id": "credcheck",
+      "summary_en": "A PostgreSQL extension for enforcing username and password policies such as complexity and expiration checks.",
+      "summary_ja": "ユーザーパスワードの複雑さや有効期限などの認証情報ポリシーを PostgreSQL 上で強制するための拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "documentdb",
+      "summary_en": "A suite of extensions that brings MongoDB-compatible document database capabilities and query processing to PostgreSQL.",
+      "summary_ja": "PostgreSQL 上で MongoDB 互換のドキュメント指向データベース機能とクエリ処理を提供するための拡張機能群です。",
+      "category": "compatibility"
+    },
+    {
+      "id": "duckdb_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying DuckDB databases and files from PostgreSQL.",
+      "summary_ja": "外部データラッパー（FDW）として DuckDB のデータベースやファイルを PostgreSQL から参照できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "file_textarray_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for reading delimited text files as text array columns.",
+      "summary_ja": "外部データラッパー（FDW）として、区切りテキストファイルをテキスト配列の列として PostgreSQL から読み込むための拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "h3",
+      "summary_en": "A PostgreSQL extension providing bindings and functions for Uber's H3 hexagonal hierarchical spatial index.",
+      "summary_ja": "Uber が開発した六角形階層空間インデックス H3 のデータ型と関数を PostgreSQL で利用できるようにする拡張機能です。",
+      "category": "geospatial"
+    },
+    {
+      "id": "hll",
+      "summary_en": "A PostgreSQL extension that implements the HyperLogLog data structure for memory-efficient approximate distinct counting.",
+      "summary_ja": "HyperLogLog データ構造を用いて、ユニーク件数を省メモリで近似計算するための PostgreSQL 拡張機能です。",
+      "category": "analytics"
+    },
+    {
+      "id": "http",
+      "summary_en": "A PostgreSQL extension that lets SQL queries send synchronous HTTP and HTTPS requests and read their responses.",
+      "summary_ja": "PostgreSQL の SQL クエリ内から HTTP/HTTPS リクエストを同期送信してレスポンスを取得できる拡張機能です。",
+      "category": "networking"
+    },
+    {
+      "id": "hypopg",
+      "summary_en": "A PostgreSQL extension that adds hypothetical indexes so you can test their effect on query plans without creating them on disk.",
+      "summary_ja": "実際にディスクへ作成せずに仮想インデックスを定義し、実行計画への効果を検証できる PostgreSQL 拡張機能です。",
+      "category": "performance"
+    },
+    {
+      "id": "icu_ext",
+      "summary_en": "A PostgreSQL extension that exposes additional ICU (International Components for Unicode) functions such as collation, normalization, and text transformation.",
+      "summary_ja": "ICU（International Components for Unicode）の照合順序・正規化・文字変換などの機能を PostgreSQL から利用できるようにする拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "index_advisor",
+      "summary_en": "A PostgreSQL extension that analyzes queries and recommends candidate indexes to help improve query performance.",
+      "summary_ja": "クエリを解析し、実行性能の改善に役立つインデックスの候補を提案する PostgreSQL 拡張機能です。",
+      "category": "performance"
+    },
+    {
+      "id": "ip4r",
+      "summary_en": "A PostgreSQL extension providing data types and index support for IPv4/IPv6 addresses and arbitrary IP ranges.",
+      "summary_ja": "IPv4/IPv6 アドレスおよびその範囲（レンジ）を扱うためのデータ型とインデックス検索機能を提供する PostgreSQL 拡張機能です。",
+      "category": "data-types"
+    },
+    {
+      "id": "jsquery",
+      "summary_en": "A PostgreSQL extension that provides a query language and index support for searching JSONB documents.",
+      "summary_ja": "JSONB データに対して柔軟な条件検索を行うための独自クエリ言語とインデックス支援機能を提供する PostgreSQL 拡張機能です。",
+      "category": "data-types"
+    },
+    {
+      "id": "lantern",
+      "summary_en": "A PostgreSQL extension for storing vector embeddings and performing fast nearest-neighbor search with indexes such as HNSW.",
+      "summary_ja": "PostgreSQL 上でベクトル埋め込みの格納や高速な近傍探索（HNSW インデックスなど）を行うためのベクトル検索拡張機能です。",
+      "category": "vector"
+    },
+    {
+      "id": "mongo_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying and modifying MongoDB collections from PostgreSQL.",
+      "summary_ja": "外部データラッパー（FDW）として MongoDB のコレクションを PostgreSQL から参照・操作できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "mysql_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying and modifying tables in MySQL and MariaDB databases from PostgreSQL.",
+      "summary_ja": "外部データラッパー（FDW）として MySQL や MariaDB のテーブルを PostgreSQL から参照・操作できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "odbc_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying tables in external databases over ODBC.",
+      "summary_ja": "外部データラッパー（FDW）として ODBC 経由で外部データベースのテーブルを PostgreSQL から参照できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "oracle_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying and modifying tables in Oracle Database from PostgreSQL.",
+      "summary_ja": "外部データラッパー（FDW）として Oracle Database のテーブルを PostgreSQL から参照・更新できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "orafce",
+      "summary_en": "A PostgreSQL extension that adds Oracle-compatible functions, data types, and packages to simplify database migrations.",
+      "summary_ja": "Oracle Database 互換の組み込み関数・データ型・パッケージ群を PostgreSQL に追加し、移行を容易にする拡張機能です。",
+      "category": "compatibility"
+    },
+    {
+      "id": "parquet_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying Apache Parquet files as tables in PostgreSQL.",
+      "summary_ja": "外部データラッパー（FDW）として Apache Parquet 形式のファイルを PostgreSQL のテーブルのように参照できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "parquet_s3_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying and modifying Apache Parquet files stored on Amazon S3 or local disks as PostgreSQL tables.",
+      "summary_ja": "外部データラッパー（FDW）として、Amazon S3 やローカルに置かれた Apache Parquet ファイルを PostgreSQL のテーブルのように参照・操作できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "periods",
+      "summary_en": "A PostgreSQL extension that implements SQL:2011-style system versioning and application-time periods.",
+      "summary_ja": "SQL:2011 標準のシステムバージョニングやアプリケーション時間期間（PERIOD）を PostgreSQL で扱えるようにする拡張機能です。",
+      "category": "analytics"
+    },
+    {
+      "id": "pg_background",
+      "summary_en": "A PostgreSQL extension that uses background workers to run SQL commands asynchronously outside the caller's transaction.",
+      "summary_ja": "バックグラウンドワーカーを利用して、呼び出し元トランザクションとは独立した SQL を非同期実行できる PostgreSQL 拡張機能です。",
+      "category": "automation"
+    },
+    {
+      "id": "pg_bigm",
+      "summary_en": "A PostgreSQL extension that enables fast full-text search using 2-gram (bigram) indexes.",
+      "summary_ja": "2-gram（バイグラム）インデックスを用いて高速な全文検索を行うための PostgreSQL 拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "pg_bulkload",
+      "summary_en": "A high-speed data loading utility and extension for bulk importing large volumes of data into PostgreSQL tables.",
+      "summary_ja": "大量のデータを高速に PostgreSQL テーブルへ一括ロードするためのユーティリティおよび拡張機能です。",
+      "category": "data-loading"
+    },
+    {
+      "id": "pg_clickhouse",
+      "summary_en": "A PostgreSQL extension for connecting to and querying data stored in ClickHouse from PostgreSQL.",
+      "summary_ja": "PostgreSQL から ClickHouse 上のデータへ接続・クエリを実行できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "pg_crash",
+      "summary_en": "Crash simulation for PostgreSQL tests",
+      "summary_ja": "PostgreSQLのテスト向けにクラッシュをシミュレートする拡張機能。",
+      "category": "utilities"
+    },
+    {
+      "id": "pg_cron",
+      "summary_en": "A PostgreSQL extension that schedules and runs periodic SQL commands inside the database using cron syntax.",
+      "summary_ja": "cron 形式で定期的な SQL コマンドを PostgreSQL 内部からスケジュール実行するための拡張機能です。",
+      "category": "automation"
+    },
+    {
+      "id": "pg_dbms_metadata",
+      "summary_en": "Implements Oracle DBMS_METADATA-compatible DDL extraction functions (get_ddl, get_dependent_ddl, get_granted_ddl, set_transform_param) in the dbms_metadata schema. Pure SQL/PLpgSQL extension; no native DLL or preload required.",
+      "summary_ja": "dbms_metadata スキーマにOracle DBMS_METADATA互換のDDL抽出関数（get_ddl、get_dependent_ddl、get_granted_ddl、set_transform_param）を実装。純SQL/PLpgSQL拡張機能で、ネイティブDLLやプリロードは不要。",
+      "category": "compatibility"
+    },
+    {
+      "id": "pg_failover_slots",
+      "summary_en": "A PostgreSQL extension that helps preserve logical replication slots on standby servers across physical replication failovers.",
+      "summary_ja": "物理レプリケーションのフェイルオーバー時にロジカルレプリケーションスロットをスタンバイ側へ引き継ぐための PostgreSQL 拡張機能です。",
+      "category": "replication"
+    },
+    {
+      "id": "pg_graphql",
+      "summary_en": "A PostgreSQL extension that adds GraphQL support by reflecting your database schema into a GraphQL API queried through SQL.",
+      "summary_ja": "PostgreSQL のスキーマから GraphQL API を自動生成し、SQL 経由でクエリを処理できるようにする拡張機能です。",
+      "category": "networking"
+    },
+    {
+      "id": "pg_hashids",
+      "summary_en": "A PostgreSQL extension that provides Hashids encoding and decoding to convert integers to and from short string IDs.",
+      "summary_ja": "整数値を短い文字列 ID に相互変換（エンコード・デコード）するための Hashids 機能を提供する PostgreSQL 拡張機能です。",
+      "category": "utilities"
+    },
+    {
+      "id": "pg_hint_plan",
+      "summary_en": "A PostgreSQL extension that lets you influence query execution plans using optimizer hints embedded in SQL comments.",
+      "summary_ja": "SQL コメント内のヒント句を使って PostgreSQL の実行計画を制御するための拡張機能です。",
+      "category": "performance"
+    },
+    {
+      "id": "pg_incremental",
+      "summary_en": "Builds reliable incremental batch processing pipelines over sequences, time intervals, and file lists with automatic progress tracking and optional pg_cron scheduling. No preload required.",
+      "summary_ja": "シーケンス、時間間隔、ファイル一覧を対象に、自動進捗管理と任意の pg_cron スケジューリングを備えた信頼性の高い増分バッチ処理パイプラインを構築。プリロード不要。",
+      "category": "automation"
+    },
+    {
+      "id": "pg_ivm",
+      "summary_en": "A PostgreSQL extension that provides Incremental View Maintenance (IVM) to keep materialized views up to date as base tables change.",
+      "summary_ja": "マテリアライズドビューを元テーブルの変更に合わせて増分更新（Incremental View Maintenance）するための PostgreSQL 拡張機能です。",
+      "category": "performance"
+    },
+    {
+      "id": "pg_jieba",
+      "summary_en": "A tokenizer extension for Chinese text segmentation and full-text search in PostgreSQL.",
+      "summary_ja": "PostgreSQL で中国語テキストの分かち書き・全文検索を行うためのトークナイザ系拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "pg_jis",
+      "summary_en": "Check JIS X 0208, JIS X 0213:2004 and CP932 repertoires, fixed-width CP932 records and character-set audits in SQL",
+      "summary_ja": "JIS X 0208、JIS X 0213:2004、CP932の文字集合チェック、固定長CP932レコードの検証、および文字セット監査をSQL上で実行する拡張機能。",
+      "category": "utilities"
+    },
+    {
+      "id": "pg_jobmon",
+      "summary_en": "Persistent logging within transactions and functions",
+      "summary_ja": "トランザクションや関数内での永続的なログ記録を提供する拡張機能。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_jsonschema",
+      "summary_en": "A PostgreSQL extension that enables validation of JSON and JSONB values against JSON Schema definitions.",
+      "summary_ja": "JSON および JSONB の値を JSON Schema に基づいて検証できるようにする PostgreSQL 拡張機能です。",
+      "category": "data-types"
+    },
+    {
+      "id": "pg_lockout",
+      "summary_en": "A PostgreSQL extension that temporarily locks out user accounts after repeated failed login attempts to help deter brute-force attacks.",
+      "summary_ja": "認証失敗が続いたユーザーアカウントを一時的にロックアウトし、ブルートフォース攻撃などを抑止するための PostgreSQL 拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "pg_mooncake",
+      "summary_en": "A PostgreSQL extension for running real-time analytical queries on PostgreSQL tables.",
+      "summary_ja": "PostgreSQL のテーブル上でリアルタイムの分析クエリを実行できるようにする拡張機能です。",
+      "category": "analytics"
+    },
+    {
+      "id": "pg_net",
+      "summary_en": "A PostgreSQL extension for sending asynchronous HTTP and HTTPS requests directly from SQL.",
+      "summary_ja": "PostgreSQL から非同期で HTTP/HTTPS リクエストを送信できるようにする拡張機能です。",
+      "category": "networking"
+    },
+    {
+      "id": "pg_parquet",
+      "summary_en": "A PostgreSQL extension for copying data to and from Apache Parquet files in object storage or local filesystems.",
+      "summary_ja": "PostgreSQL からオブジェクトストレージやローカルファイルとの間で Apache Parquet 形式のデータを読み込み・書き出しできるようにする拡張機能です。",
+      "category": "data-loading"
+    },
+    {
+      "id": "pg_partman",
+      "summary_en": "A PostgreSQL extension that automates creating, retaining, and managing time-based and serial-based table partitions.",
+      "summary_ja": "時間ベースや数値ベースでのパーティションテーブルの作成・保持・管理を自動化する PostgreSQL 拡張機能です。",
+      "category": "administration"
+    },
+    {
+      "id": "pg_permissions",
+      "summary_en": "Provides views and functions to inspect effective database object permissions across roles and verify them against expected permission rules. SQL-only extension; no preload required.",
+      "summary_ja": "ロールごとのデータベースオブジェクトに対する実効権限を確認し、想定する権限ルールと照合できるビューと関数を提供。SQLのみの拡張機能で、プリロード不要。",
+      "category": "security"
+    },
+    {
+      "id": "pg_profile",
+      "summary_en": "Collects historical PostgreSQL statistics snapshots and generates HTML workload and performance profile reports (similar to Oracle AWR). SQL-only extension; no preload required (pairs with pg_stat_statements).",
+      "summary_ja": "PostgreSQLの統計スナップショット履歴を収集し、Oracle AWRに相当するHTML形式のワークロード・パフォーマンスプロファイルレポートを生成。SQLのみの拡張機能で、プリロード不要（pg_stat_statements と組み合わせて使用）。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_prohibit_commands",
+      "summary_en": "A PostgreSQL extension that restricts or prohibits specified SQL commands to help prevent unintended or hazardous operations.",
+      "summary_ja": "特定の SQL コマンドの実行を制限・禁止し、意図しない操作や危険な変更を防ぐための PostgreSQL 拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "pg_qualstats",
+      "summary_en": "Collects statistics on query predicates (WHERE and JOIN conditions) to help identify missing indexes and optimize filter selectivity. Preload via shared_preload_libraries = 'pg_qualstats' is optional (required for global collection).",
+      "summary_ja": "クエリの述語（WHERE句・JOIN条件）の統計を収集し、不足しているインデックスの特定やフィルタ選択性の最適化を支援。shared_preload_libraries = 'pg_qualstats' によるプリロードは任意（グローバル収集には必要）。",
+      "category": "performance"
+    },
+    {
+      "id": "pg_repack",
+      "summary_en": "Reorganizes tables and indexes online to reclaim bloat and optionally restore cluster order with minimal locking. No preload required; includes both the server DLL and the pg_repack.exe client executable.",
+      "summary_ja": "最小限のロックでテーブルやインデックスをオンライン再編成し、肥大化の解消や必要に応じたクラスタ順の復元を実行。プリロード不要。サーバーDLLとクライアント実行ファイル pg_repack.exe の両方を同梱。",
+      "category": "administration"
+    },
+    {
+      "id": "pg_search",
+      "summary_en": "A PostgreSQL extension that adds full-text search and relevance ranking powered by BM25 scoring.",
+      "summary_ja": "BM25 スコアリングを用いた全文検索や関連度ランキング機能を PostgreSQL に追加する拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "pg_show_plans",
+      "summary_en": "Exposes the execution plans of currently running PostgreSQL queries via a SQL view in text or JSON format for live troubleshooting. Requires shared_preload_libraries = 'pg_show_plans'.",
+      "summary_ja": "実行中のPostgreSQLクエリの実行計画をテキストまたはJSON形式のSQLビューとして公開し、リアルタイムのトラブルシューティングを支援。shared_preload_libraries = 'pg_show_plans' が必要。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_similarity",
+      "summary_en": "A PostgreSQL extension that provides functions and operators for measuring string similarity.",
+      "summary_ja": "PostgreSQL で文字列の類似度を判定するための関数および演算子を提供する拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "pg_squeeze",
+      "summary_en": "A PostgreSQL extension that removes table bloat and reorganizes tables without blocking concurrent read and write operations.",
+      "summary_ja": "テーブルへの読み書きを止めずに肥大化（bloat）を解消し領域を再構成するための PostgreSQL 拡張機能です。",
+      "category": "administration"
+    },
+    {
+      "id": "pg_stat_kcache",
+      "summary_en": "A PostgreSQL extension that complements pg_stat_statements query statistics with OS-level CPU and I/O usage statistics.",
+      "summary_ja": "pg_stat_statements が収集するクエリ統計を、OS レベルの CPU・I/O 統計情報で補完する PostgreSQL 拡張機能です。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_stat_monitor",
+      "summary_en": "A PostgreSQL extension for monitoring and analyzing query performance with time-bucketed aggregations and detailed query statistics.",
+      "summary_ja": "時間帯ごとの集計や詳細なクエリ情報を含めて PostgreSQL のクエリ性能を監視・分析するための拡張機能です。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_statsinfo",
+      "summary_en": "A PostgreSQL monitoring extension that periodically collects and stores database statistics and server activity.",
+      "summary_ja": "PostgreSQL の統計情報やサーバーの稼働状況を定期的に収集・記録するための監視拡張機能です。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_statviz",
+      "summary_en": "Captures time-series snapshots of PostgreSQL internal statistics in the pgstatviz schema for longitudinal performance analysis. Pure SQL/PLpgSQL extension; no preload required (companion Python visualization CLI is not bundled).",
+      "summary_ja": "経時的な性能分析のため、PostgreSQL内部統計の時系列スナップショットを pgstatviz スキーマに記録。純SQL/PLpgSQL拡張機能で、プリロード不要（連携用Python可視化CLIは非同梱）。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_store_plans",
+      "summary_en": "A PostgreSQL extension that records and exposes execution plans and statistics for executed SQL queries.",
+      "summary_ja": "実行された SQL クエリごとの実行計画と統計情報を記録・参照できるようにする PostgreSQL 拡張機能です。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_textsearch",
+      "summary_en": "Provides BM25-ranked full-text search indexes for relevance-scored document retrieval in PostgreSQL. Requires shared_preload_libraries = 'pg_textsearch' and a server restart (PG 17–19 only; PG 15–16 unsupported upstream).",
+      "summary_ja": "PostgreSQLで関連度スコア付きの文書検索を行うBM25ランキング対応の全文検索インデックスを提供。shared_preload_libraries = 'pg_textsearch' の設定とサーバー再起動が必要（PG 17–19のみ対応、PG 15–16は上流非対応）。",
+      "category": "text-search"
+    },
+    {
+      "id": "pg_tle",
+      "summary_en": "Trusted Language Extensions framework enabling database users to safely install and manage extensions written in trusted languages such as SQL and PL/pgSQL. Requires shared_preload_libraries = 'pg_tle'.",
+      "summary_ja": "SQLやPL/pgSQLなどの信頼済み言語で記述された拡張機能をデータベースユーザーが安全にインストール・管理できるTrusted Language Extensionsフレームワーク。shared_preload_libraries = 'pg_tle' が必要。",
+      "category": "utilities"
+    },
+    {
+      "id": "pg_tokenizer",
+      "summary_en": "A tokenizer extension for segmenting and tokenizing Chinese text for full-text search in PostgreSQL.",
+      "summary_ja": "PostgreSQL の全文検索向けに中国語テキストの分かち書き・トークン化を行う拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "pg_track_settings",
+      "summary_en": "Tracks historical changes to PostgreSQL server configuration parameters and per-role/per-database settings over time. SQL-only extension; no preload required.",
+      "summary_ja": "PostgreSQLサーバー設定パラメータやロール別・データベース別設定の経時的な変更履歴を追跡。SQLのみの拡張機能で、プリロード不要。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pg_trickle",
+      "summary_en": "Incrementally maintained stream tables",
+      "summary_ja": "増分更新されるストリームテーブルを提供する拡張機能。",
+      "category": "performance"
+    },
+    {
+      "id": "pg_uuidv7",
+      "summary_en": "A PostgreSQL extension that provides functions for generating UUIDv7 values.",
+      "summary_ja": "PostgreSQL 上で UUIDv7 を生成するための関数を提供する拡張機能です。",
+      "category": "data-types"
+    },
+    {
+      "id": "pg_variables",
+      "summary_en": "A PostgreSQL extension that provides typed scalar and record variables scoped to a database session.",
+      "summary_ja": "データベースのセッション内で再利用できる型付きのスカラー変数やレコード変数を扱うための PostgreSQL 拡張機能です。",
+      "category": "utilities"
+    },
+    {
+      "id": "pg_wait_sampling",
+      "summary_en": "A monitoring extension that periodically samples PostgreSQL wait events using a background worker. It exposes wait event history and profiles per process or query to help identify performance bottlenecks.",
+      "summary_ja": "バックグラウンドワーカーで PostgreSQL の待機イベントを定期的にサンプリング収集する監視拡張機能です。プロセスごとやクエリごとの待機イベント履歴・プロファイルを参照でき、ボトルネックの特定に役立ちます。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pgagent",
+      "summary_en": "A job scheduler for running scheduled and batch tasks in PostgreSQL.",
+      "summary_ja": "PostgreSQL で定期処理やバッチを実行するためのジョブスケジューラです。",
+      "category": "automation"
+    },
+    {
+      "id": "pgaudit",
+      "summary_en": "An extension that provides detailed session and object audit logging through the standard PostgreSQL logging facility. It enhances tracking of database access and changes to help meet security and compliance requirements.",
+      "summary_ja": "PostgreSQL の標準ログ機能を通じて、詳細なセッション監査ログおよびオブジェクト監査ログを記録する拡張機能です。データベースへのアクセスや変更履歴の追跡を強化し、セキュリティやコンプライアンス要件への対応を支援します。",
+      "category": "security"
+    },
+    {
+      "id": "pgauditlogtofile",
+      "summary_en": "A PostgreSQL extension that redirects pgAudit audit log entries to a dedicated log file separate from PostgreSQL's main server log.",
+      "summary_ja": "pgAudit の監査ログを、PostgreSQL の標準ログとは別の独立したファイルへ出力するための拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "pgbouncer",
+      "summary_en": "A lightweight connection pooler for PostgreSQL. It reuses database connections across clients at the session, transaction, or statement level to reduce connection overhead on the server.",
+      "summary_ja": "PostgreSQL 向けの軽量なコネクションプーラーです。クライアントからの多数の接続をセッション・トランザクション・ステートメント単位で再利用し、データベースサーバー側の接続負荷を抑えます。",
+      "category": "utilities"
+    },
+    {
+      "id": "pgbouncer_fdw",
+      "summary_en": "An extension that exposes PgBouncer administrative statistics and connection pool status as SQL views inside PostgreSQL. It allows you to inspect PgBouncer activity directly using standard SQL queries and monitoring tools.",
+      "summary_ja": "PgBouncer の管理コンソールから取得できる統計情報や接続プールの状態を、PostgreSQL の SQL ビューとして参照できるようにする拡張機能です。通常の SQL クエリや監視ツールから PgBouncer の稼働状況を直接確認できます。",
+      "category": "fdw"
+    },
+    {
+      "id": "pgextwlist",
+      "summary_en": "A PostgreSQL extension that allows non-superuser roles to install only explicitly allowlisted extensions.",
+      "summary_ja": "スーパーユーザー権限を持たないユーザーに対しても、事前に許可した拡張機能のみインストールを許可するための PostgreSQL 拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "pgfaceting",
+      "summary_en": "A PostgreSQL extension that accelerates faceted queries using an inverted index built with roaring bitmaps. It enables fast calculation of facet counts across filter conditions.",
+      "summary_ja": "Roaring Bitmap を用いた転置インデックスによって、PostgreSQL でのファセット集計クエリを高速化する拡張機能です。条件ごとの件数カウントを効率的に計算できます。",
+      "category": "text-search"
+    },
+    {
+      "id": "pgfr_analyze",
+      "summary_en": "A PostgreSQL extension providing reporting and analysis functions for server-side performance telemetry recorded by pgfr_record. It operates in read-only mode against recorded data to support trend analysis and diagnostics.",
+      "summary_ja": "pgfr_record が記録したサーバーサイドのパフォーマンス計測データを読み取り、レポート出力や分析を行うための PostgreSQL 拡張機能です。読み取り専用で動作し、収集されたテレメトリの傾向確認や診断に利用できます。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pgfr_record",
+      "summary_en": "A PostgreSQL extension that continuously records server-side performance telemetry inside the database. The recorded data serves as the input for reporting and analysis with pgfr_analyze.",
+      "summary_ja": "PostgreSQL 内部でサーバーサイドのパフォーマンス計測データを継続的に記録する拡張機能です。記録されたデータは pgfr_analyze による分析・レポート出力の入力として利用されます。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pglogical",
+      "summary_en": "A PostgreSQL extension providing logical streaming replication using a publish/subscribe model. It supports selective table-level replication and data synchronization across PostgreSQL instances.",
+      "summary_ja": "パブリッシュ／サブスクライブ方式によるロジカルストリーミングレプリケーションを PostgreSQL に提供する拡張機能です。テーブル単位の選択的な複製や異なる構成間でのデータ同期に利用できます。",
+      "category": "replication"
+    },
+    {
+      "id": "pgmq",
+      "summary_en": "A lightweight message queue extension built on PostgreSQL. It lets you send, read, archive, and manage queued messages with visibility timeouts directly through SQL.",
+      "summary_ja": "PostgreSQL 上で軽量なメッセージキューを扱うための拡張機能です。SQL を通じてメッセージの送信・読み取り・可視性タイムアウト・アーカイブなどを管理できます。",
+      "category": "utilities"
+    },
+    {
+      "id": "pgq",
+      "summary_en": "A generic queuing system extension for PostgreSQL. It enables producers to enqueue events and consumers to process them asynchronously in batches within the database.",
+      "summary_ja": "PostgreSQL 内で汎用的なイベントキュー機能を提供する拡張機能です。プロデューサーによるイベント登録とコンシューマーによるバッチ単位の非同期処理をデータベース上で実装できます。",
+      "category": "utilities"
+    },
+    {
+      "id": "pgroonga",
+      "summary_en": "A PostgreSQL extension that uses Groonga to provide fast full-text search across multiple languages, including Japanese.",
+      "summary_ja": "Groonga をインデックスエンジンとして用い、日本語を含む多言語の高速な全文検索を PostgreSQL で行えるようにする拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "pgsentinel",
+      "summary_en": "A monitoring extension that periodically samples and stores PostgreSQL Active Session History. It helps analyze session activity and wait event trends over time.",
+      "summary_ja": "PostgreSQL のアクティブセッション履歴（Active Session History）を定期的にサンプリング記録する監視拡張機能です。セッションの状態や待機イベントの推移を後から分析するのに役立ちます。",
+      "category": "monitoring"
+    },
+    {
+      "id": "pgsodium",
+      "summary_en": "A PostgreSQL extension that exposes libsodium cryptographic functions such as encryption, decryption, hashing, and signing.",
+      "summary_ja": "libsodium を用いた暗号化・復号・ハッシュ計算・署名などの暗号機能を PostgreSQL で利用できるようにする拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "pgtap",
+      "summary_en": "A unit testing framework for PostgreSQL that outputs results in the Test Anything Protocol (TAP) format. It lets you write SQL tests to verify database schemas, functions, and query behavior.",
+      "summary_ja": "TAP（Test Anything Protocol）形式で結果を出力する PostgreSQL 向けのユニットテストフレームワークです。スキーマ定義や関数、クエリの動作を SQL で自動検証できます。",
+      "category": "utilities"
+    },
+    {
+      "id": "pgtt",
+      "summary_en": "A PostgreSQL extension that adds support for Global Temporary Tables. It keeps table definitions persistent across sessions while isolating stored data per session or transaction.",
+      "summary_ja": "PostgreSQL でグローバル一時テーブル（Global Temporary Tables）を扱えるようにする拡張機能です。テーブル定義を永続化しつつ、格納されるデータはセッションまたはトランザクションごとに分離して管理できます。",
+      "category": "utilities"
+    },
+    {
+      "id": "pguint",
+      "summary_en": "A PostgreSQL extension that provides unsigned integer data types (uint1, uint2, uint4, uint8) and a 1-byte signed integer type (int1). It includes operator and index support for compact storage and strict numeric ranges.",
+      "summary_ja": "符号なし整数型（uint1・uint2・uint4・uint8）や 1 バイト符号付き整数型（int1）を PostgreSQL に追加する拡張機能です。演算子やインデックスに対応しており、厳密な数値範囲や省メモリな格納に利用できます。",
+      "category": "data-types"
+    },
+    {
+      "id": "plan_filter",
+      "summary_en": "A PostgreSQL extension that restricts or rejects SQL statements whose estimated planner cost exceeds configured thresholds. It helps prevent unexpectedly expensive queries from consuming excessive database resources.",
+      "summary_ja": "クエリプランナーが見積もった実行コストの上限などに基づいて、負荷の高い SQL 文の実行を制限・拒否する PostgreSQL 拡張機能です。意図しない重いクエリによるリソース消費の抑止に役立ちます。",
+      "category": "administration"
+    },
+    {
+      "id": "pldebugger",
+      "summary_en": "A PostgreSQL extension that provides a server-side API for debugging PL/pgSQL functions. It supports breakpoints, step-by-step execution, and variable inspection from compatible clients such as pgAdmin.",
+      "summary_ja": "PostgreSQL の PL/pgSQL 関数をデバッグするためのサーバーサイド API を提供する拡張機能です。ブレークポイントの設定やステップ実行、変数確認などを pgAdmin などの対応クライアントから行えます。",
+      "category": "utilities"
+    },
+    {
+      "id": "pldotnet",
+      "summary_en": "A procedural language extension that allows functions and stored procedures written in .NET languages such as C# and F# to run inside PostgreSQL.",
+      "summary_ja": ".NET（C# や F# など）で記述した関数やストアドプロシージャを PostgreSQL 上で実行できるようにする手続き言語拡張機能です。",
+      "category": "procedural-languages"
+    },
+    {
+      "id": "pljava",
+      "summary_en": "A procedural language extension that allows functions, stored procedures, and triggers written in Java to run inside PostgreSQL.",
+      "summary_ja": "Java で記述した関数やストアドプロシージャ、トリガーなどを PostgreSQL 上で実行できるようにする手続き言語拡張機能です。",
+      "category": "procedural-languages"
+    },
+    {
+      "id": "pllua",
+      "summary_en": "A procedural language extension that lets you write and execute PostgreSQL functions and triggers in Lua. It provides both trusted (pllua) and untrusted (plluau) variants for lightweight in-database scripting.",
+      "summary_ja": "Lua 言語で記述した関数やトリガーを PostgreSQL 上で実行できるようにする手続き言語拡張機能です。信頼言語（pllua）と非信頼言語（plluau）の両方を提供し、データベース内で軽量なスクリプト処理を行えます。",
+      "category": "procedural-languages"
+    },
+    {
+      "id": "plpgsql_check",
+      "summary_en": "A PostgreSQL extension for static analysis and linting of PL/pgSQL functions. It detects SQL errors, type mismatches, unused variables, and other potential issues before runtime, and also includes profiling and tracing capabilities.",
+      "summary_ja": "PL/pgSQL 関数の静的解析・コード検査を行うための PostgreSQL 拡張機能です。実行前に SQL 構文エラーや型不一致、未使用変数などの潜在的な問題を検出でき、プロファイリングやトレース機能も備えています。",
+      "category": "utilities"
+    },
+    {
+      "id": "plpgsql_sec",
+      "summary_en": "A PostgreSQL extension for encrypting and protecting PL/pgSQL function source code.",
+      "summary_ja": "PL/pgSQL 関数のソースコードを暗号化して保護するための PostgreSQL 拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "plr",
+      "summary_en": "A procedural language extension that allows functions, data analysis, and aggregates written in R to run inside PostgreSQL.",
+      "summary_ja": "統計解析言語 R で記述した関数や処理・集計を PostgreSQL 上で実行できるようにする手続き言語拡張機能です。",
+      "category": "procedural-languages"
+    },
+    {
+      "id": "plv8",
+      "summary_en": "A procedural language extension powered by the V8 JavaScript engine for writing and running functions and triggers in JavaScript inside PostgreSQL.",
+      "summary_ja": "V8 JavaScript エンジンを組み込み、JavaScript で関数やトリガーを記述・実行できるようにする PostgreSQL 手続き言語拡張機能です。",
+      "category": "procedural-languages"
+    },
+    {
+      "id": "postgis",
+      "summary_en": "A spatial database extender that adds geographic object support to PostgreSQL. It provides spatial data types such as geometry and geography, spatial indexing, and a comprehensive set of spatial query and analysis functions.",
+      "summary_ja": "PostgreSQL に地理空間データベース機能を追加する代表的な拡張機能です。ジオメトリやジオグラフィなどの空間データ型、空間インデックス、位置情報・図形演算用の豊富な関数群を提供します。",
+      "category": "geospatial"
+    },
+    {
+      "id": "powa",
+      "summary_en": "An extension for PostgreSQL Workload Analyzer (PoWA) that periodically collects, aggregates, and stores database workload statistics. It retains time-series metrics from extensions such as pg_stat_statements to assist with performance analysis and tuning.",
+      "summary_ja": "PostgreSQL のワークロード統計を定期的に収集・集約・保存するパフォーマンス監視ツール（PostgreSQL Workload Analyzer）の拡張機能です。pg_stat_statements などの統計情報を時系列で蓄積し、性能分析やチューニングの判断材料を提供します。",
+      "category": "monitoring"
+    },
+    {
+      "id": "psqlodbc",
+      "summary_en": "The official ODBC driver for PostgreSQL. It enables ODBC-compliant applications and BI tools to connect to and query PostgreSQL databases.",
+      "summary_ja": "PostgreSQL 公式の ODBC ドライバーです。ODBC に対応した各種アプリケーションや BI ツールから PostgreSQL データベースへ接続し、クエリを実行できるようにします。",
+      "category": "drivers"
+    },
+    {
+      "id": "q3c",
+      "summary_en": "A PostgreSQL spatial indexing extension (Quad Tree Cube) designed for indexing and querying data on a sphere. It is widely used in astronomy to accelerate cone searches, polygon queries, and positional cross-matching.",
+      "summary_ja": "球面座標上のデータを効率的に検索するための PostgreSQL 空間インデックス拡張機能（Quad Tree Cube）です。天文学分野などで、球面上の近傍検索（コーン検索）やポリゴン検索、クロスマッチングを高速化するために利用されます。",
+      "category": "indexing"
+    },
+    {
+      "id": "redis_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for accessing and working with Redis data from PostgreSQL.",
+      "summary_ja": "外部データラッパー（FDW）として Redis のデータを PostgreSQL から参照・操作できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "roaringbitmap",
+      "summary_en": "A PostgreSQL extension that provides a compressed Roaring Bitmap data type. It stores large sets of integers compactly and supports fast set operations such as union, intersection, and cardinality counts.",
+      "summary_ja": "圧縮ビットマップ構造である Roaring Bitmap を PostgreSQL のデータ型として提供する拡張機能です。大規模な整数集合を省メモリで格納し、和集合・積集合・件数カウントなどの集合演算を高速に実行できます。",
+      "category": "data-types"
+    },
+    {
+      "id": "rum",
+      "summary_en": "A PostgreSQL index access method extension built on GIN that stores additional metadata such as lexeme positions or timestamps inside index entries. It helps accelerate full-text search ranking and ordered queries.",
+      "summary_ja": "GIN インデックスを基盤に、位置情報やタイムスタンプなどの付加情報をインデックス内に保持できる PostgreSQL のインデックスアクセスメソッド拡張機能です。全文検索の関連度ランキングやソートを伴う検索クエリの高速化に役立ちます。",
+      "category": "indexing"
+    },
+    {
+      "id": "safeupdate",
+      "summary_en": "A PostgreSQL extension that rejects UPDATE and DELETE statements executed without a WHERE clause. It helps prevent accidental full-table modifications or deletions caused by human error.",
+      "summary_ja": "WHERE 句を指定しない UPDATE 文や DELETE 文の実行をエラーとして拒否する PostgreSQL 拡張機能です。誤操作によるテーブル全件の意図しない更新や削除を防ぐのに役立ちます。",
+      "category": "administration"
+    },
+    {
+      "id": "semver",
+      "summary_en": "A PostgreSQL extension that provides a data type and comparison operators for Semantic Versioning strings.",
+      "summary_ja": "セマンティックバージョニング（Semantic Versioning）形式のバージョン文字列を扱うデータ型と比較機能を提供する PostgreSQL 拡張機能です。",
+      "category": "data-types"
+    },
+    {
+      "id": "set_user",
+      "summary_en": "A PostgreSQL extension for controlled role switching and privilege escalation with audit logging. It helps administrators operate with non-superuser roles by default and temporarily elevate privileges in an auditable way.",
+      "summary_ja": "PostgreSQL でスーパーユーザー権限への昇格やロール切り替えを制御・監査ログ記録するための拡張機能です。通常は非特権ロールで運用し、必要なときだけ追跡可能な形で権限を一時昇格させる運用を支援します。",
+      "category": "security"
+    },
+    {
+      "id": "sqlite_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying and working with tables stored in SQLite databases.",
+      "summary_ja": "外部データラッパー（FDW）として SQLite データベース上のテーブルを PostgreSQL から参照・操作できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "sslutils",
+      "summary_en": "A PostgreSQL extension that provides functions for generating and managing SSL certificates, private keys, and CSRs.",
+      "summary_ja": "PostgreSQL 上で SSL 証明書や秘密鍵、CSR の生成・管理などの関数を提供する拡張機能です。",
+      "category": "security"
+    },
+    {
+      "id": "system_stats",
+      "summary_en": "A PostgreSQL extension that exposes OS-level system metrics such as CPU, memory, disk, network, and process statistics through SQL functions. It supports monitoring the health and resource usage of the database host.",
+      "summary_ja": "OS レベルの CPU・メモリ・ディスク・ネットワーク・プロセス情報などのシステム統計を SQL 関数から取得できる PostgreSQL 拡張機能です。データベースサーバーの稼働状況監視に利用できます。",
+      "category": "monitoring"
+    },
+    {
+      "id": "tdigest",
+      "summary_en": "A PostgreSQL extension implementing the t-digest algorithm for memory-efficient estimation of medians and percentiles over large datasets. It supports merging pre-aggregated digests for scalable analytical workloads.",
+      "summary_ja": "t-digest アルゴリズムを用いて、大量データから中央値やパーセンタイル（分位点）を省メモリで近似計算する PostgreSQL 拡張機能です。集計データのマージにも対応しており、時系列や大規模分析に利用できます。",
+      "category": "analytics"
+    },
+    {
+      "id": "tds_fdw",
+      "summary_en": "A PostgreSQL foreign data wrapper (FDW) extension for querying SQL Server and Sybase databases via the TDS protocol.",
+      "summary_ja": "外部データラッパー（FDW）として TDS プロトコル経由で SQL Server や Sybase のテーブルを PostgreSQL から参照できるようにする拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "timescaledb",
+      "summary_en": "A time-series database extension for PostgreSQL that provides automatic time-based partitioning (hypertables) and specialized time-series query functions. It supports efficient storage, management, and analysis of large-scale time-series data.",
+      "summary_ja": "時間軸での自動パーティショニング（ハイパーテーブル）や時系列向けクエリ機能を提供する PostgreSQL の時系列データベース拡張機能です。大量の時系列データの格納・管理・分析を効率的に行えます。",
+      "category": "analytics"
+    },
+    {
+      "id": "timescaledb_toolkit",
+      "summary_en": "A PostgreSQL extension that provides hyperfunctions and additional statistical and approximation tools for time-series analytics.",
+      "summary_ja": "時系列データ分析向けに、ハイパー関数や統計・近似計算などの補助機能を提供する PostgreSQL 拡張機能です。",
+      "category": "analytics"
+    },
+    {
+      "id": "timeseries",
+      "summary_en": "A PostgreSQL extension that simplifies creating, maintaining, and querying time-series tables built on standard PostgreSQL partitioned tables. It also includes helper functions for common time-series analytical queries.",
+      "summary_ja": "PostgreSQL の標準パーティションテーブルをベースに、時系列テーブルの作成・保守・クエリを扱いやすくする拡張機能です。時間バケット集計などの時系列分析向け補助関数も提供します。",
+      "category": "analytics"
+    },
+    {
+      "id": "vector",
+      "summary_en": "A PostgreSQL extension (pgvector) for storing vector embeddings and performing exact and approximate nearest-neighbor similarity search. It provides distance operators such as L2, inner product, and cosine distance along with vector indexing.",
+      "summary_ja": "PostgreSQL でベクトル埋め込みを格納し、厳密・近似の近傍類似度検索を行うための拡張機能（pgvector）です。L2 距離・内積・コサイン距離などの演算子や専用インデックスを提供します。",
+      "category": "vector"
+    },
+    {
+      "id": "vectors",
+      "summary_en": "A PostgreSQL extension for storing vector data and performing similarity search in PostgreSQL.",
+      "summary_ja": "PostgreSQL 上でベクトルデータの格納や類似検索を行うための拡張機能です。",
+      "category": "vector"
+    },
+    {
+      "id": "vectorscale",
+      "summary_en": "A PostgreSQL extension that complements pgvector with indexing and search capabilities designed for large-scale vector workloads.",
+      "summary_ja": "PostgreSQL 上のベクトル検索（pgvector と連携）において、大規模データ向けのインデックスや検索機能を提供する拡張機能です。",
+      "category": "vector"
+    },
+    {
+      "id": "wal2json",
+      "summary_en": "An output plugin for PostgreSQL logical decoding that formats Write-Ahead Log (WAL) changes as JSON objects. It is used for change data capture (CDC) and streaming database changes to external systems.",
+      "summary_ja": "PostgreSQL のロジカルデコーディング機能を利用して、WAL の変更履歴を JSON 形式で出力する出力プラグインです。変更データキャプチャ（CDC）や外部システムへのデータ連携に利用できます。",
+      "category": "replication"
+    },
+    {
+      "id": "wrappers",
+      "summary_en": "A PostgreSQL extension providing a foreign data wrapper (FDW) framework and a collection of FDWs for connecting to external services.",
+      "summary_ja": "外部データラッパー（FDW）の開発・利用フレームワークと、各種外部サービス向けの FDW 群を提供する PostgreSQL 拡張機能です。",
+      "category": "fdw"
+    },
+    {
+      "id": "zhparser",
+      "summary_en": "A tokenizer extension for Chinese text segmentation and full-text search in PostgreSQL.",
+      "summary_ja": "PostgreSQL の全文検索向けに中国語テキストの分かち書きを行うトークナイザ系拡張機能です。",
+      "category": "text-search"
+    },
+    {
+      "id": "zombodb",
+      "summary_en": "A PostgreSQL extension that integrates PostgreSQL with external search engines such as Elasticsearch and OpenSearch for full-text search and analytics.",
+      "summary_ja": "PostgreSQL と外部検索エンジン（Elasticsearch や OpenSearch）を連携させ、全文検索・分析インデックスを扱うための拡張機能です。",
+      "category": "text-search"
+    }
+  ]
+}

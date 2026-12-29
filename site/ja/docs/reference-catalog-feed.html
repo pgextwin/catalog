@@ -23,44 +23,53 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>リファレンス: カタログ・署名付きフィード — pgextwin</h1>
+<article class="doc"><h1 id="リファレンス-カタログ署名付きフィード-pgextwin">リファレンス: カタログ・署名付きフィード — pgextwin</h1>
 <ul>
-<li>言語: <a href="../../en/docs/reference-catalog-feed.html">English</a> | 日本語</li>
-<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>言語: <a href="../../en/docs/reference-catalog-feed.html">English</a> | 日本語
+</li>
+<li>ドキュメントサイト: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p><code>pgextwin</code> のカタログ分類軸、出力フォルダ生成物、および署名付きフィード証明仕様（<code>pgextwin.catalog.feed/v1</code>、CLI <code>1.0.0</code>）の技術リファレンスです。</p>
-<h2>1. カタログ分類軸</h2>
-<table><tr><th>分類軸</th><th>オプション</th><th>指定可能な値</th><th>規則</th></tr>
+<h2 id="1-カタログ分類軸">1. カタログ分類軸</h2>
+<table><thead><tr><th>分類軸</th><th>オプション</th><th>指定可能な値</th><th>規則</th></tr></thead><tbody>
 <tr><td>配布元（Origin）</td><td><code>--origin</code></td><td><code>central</code>, <code>external</code>, <code>standalone</code>, <code>all</code></td><td><code>pgextwin download --all</code> では明示指定が必須。</td></tr>
 <tr><td>カテゴリ（Category）</td><td><code>--category</code></td><td><code>extensions</code>, <code>spatial</code>, <code>tools</code>, <code>drivers</code></td><td><code>pgextwin list</code> および <code>pgextwin download --all</code> の任意フィルタ。</td></tr>
 <tr><td>PostgreSQL メジャー</td><td><code>--pg</code></td><td><code>15</code>, <code>16</code>, <code>17</code>, <code>18</code>, <code>19</code>, <code>all</code></td><td>単体 PG 紐づきパッケージの <code>download NAME</code> では数値指定が必須。<code>standalone</code> ツールは数値メジャー未指定時のみ対象。</td></tr>
 <tr><td>アーキテクチャ</td><td><code>--arch</code></td><td><code>x64</code>, <code>x86</code>, <code>all</code></td><td><code>pgextwin download --all</code> では明示指定が必須。</td></tr>
-</table>
-<h2>2. 出力フォルダ（<code>--output DIR</code>）仕様</h2>
+</tbody></table>
+<h2 id="2-出力フォルダ--output-dir仕様">2. 出力フォルダ（<code>--output DIR</code>）仕様</h2>
 <ul>
-<li><code>DIR</code> は既存の親ディレクトリ配下に作成する <strong>新規フォルダ名</strong> であること。</li>
-<li>使用可能文字は半角英字（<code>A–Z</code>, <code>a–z</code>）、半角数字（<code>0–9</code>）、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）のみ。</li>
-<li>Windows 予約デバイス名（<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>〜<code>COM9</code>, <code>LPT1</code>〜<code>LPT9</code>）は不可。</li>
-</ul>
-<h2>3. 受領記録（Receipt）と署名付きフィード証明（<code>pgextwin.catalog.feed/v1</code>）</h2>
+<li><code>DIR</code> は既存の親ディレクトリ配下に作成する <strong>新規フォルダ名</strong> であること。
+</li>
+<li>使用可能文字は半角英字（<code>A–Z</code>, <code>a–z</code>）、半角数字（<code>0–9</code>）、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）のみ。
+</li>
+<li>Windows 予約デバイス名（<code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>〜<code>COM9</code>, <code>LPT1</code>〜<code>LPT9</code>）は不可。
+</li></ul>
+<h2 id="3-受領記録receiptと署名付きフィード証明pgextwincatalogfeedv1">3. 受領記録（Receipt）と署名付きフィード証明（<code>pgextwin.catalog.feed/v1</code>）</h2>
 <ul>
-<li>各ダウンロードは元ファイルのバイト列を転送・再検証します。</li>
-<li><strong>受領記録（receipt）</strong> および <strong>署名付きフィード証明</strong> は、<strong>指定した全対象の取得が成功した場合にのみ</strong> <code>DIR</code> 内に保存されます。</li>
-<li>検証済みカタログフィード形式識別子は <code>pgextwin.catalog.feed/v1</code> です（公開エンドポイント URL: <code><a href="https://pgextwin.github.io/catalog/feed/v1/current.json">https://pgextwin.github.io/catalog/feed/v1/current.json</a></code>）。</li>
-<li><code>pgextwin verify DIR</code> は <strong>アーキテクチャフィルタなし</strong> で出力フォルダ全体を検証します。</li>
-</ul>
-<h2>4. 安全契約・ライフサイクルおよびサポート窓口</h2>
+<li>各ダウンロードは元ファイルのバイト列を転送・再検証します。
+</li>
+<li><strong>受領記録（receipt）</strong> および <strong>署名付きフィード証明</strong> は、<strong>指定した全対象の取得が成功した場合にのみ</strong> <code>DIR</code> 内に保存されます。
+</li>
+<li>検証済みカタログフィード形式識別子は <code>pgextwin.catalog.feed/v1</code> です（公開エンドポイント URL: <code>https://pgextwin.github.io/catalog/feed/v1/current.json</code>）。
+</li>
+<li><code>pgextwin verify DIR</code> は <strong>アーキテクチャフィルタなし</strong> で出力フォルダ全体を検証します。
+</li></ul>
+<h2 id="4-安全契約ライフサイクルおよびサポート窓口">4. 安全契約・ライフサイクルおよびサポート窓口</h2>
 <p><code>install</code> 有効化済み CLI（<code>1.0.0</code>）では、<code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL ファイルを一切変更しません。明示指定の <code>pgextwin install --apply [--replace]</code> のみが、固定ポリシー（<code>InstallApprovalWorkflow</code>: <code>cli-install-grant.yml</code>、<code>InstallBuildWorkflow</code>: <code>build-extension.yml</code>、<code>InstallSequenceFloor</code>: <code>1</code>）に対して <code>--proof-dir DIR</code> 証跡を検証した上で、停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を配置します。Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の <code>PGEXTWIN_*</code> 環境変数は変更・定義しません。</p>
 <ul>
-<li><strong>フィード・CLI の非推奨化方針</strong>: フィード項目や CLI オプションの廃止・非推奨化は <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a> に従い、90日前告知（セキュリティ緊急時は例外）を行います。</li>
-<li><strong>問い合わせ・セキュリティ報告</strong>: カタログやフィードに関する一般的な質問は GitHub Discussions を利用してください。署名付きフィードや検証証明に関する脆弱性報告は、個人メールアドレスを非公開としたうえで GitHub Private Vulnerability Reporting へ集約します（初回応答は 7 日以内のベストエフォート）。</li>
-</ul>
-<h2>5. 関連文書</h2>
+<li><strong>フィード・CLI の非推奨化方針</strong>: フィード項目や CLI オプションの廃止・非推奨化は <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a> に従い、90日前告知（セキュリティ緊急時は例外）を行います。
+</li>
+<li><strong>問い合わせ・セキュリティ報告</strong>: カタログやフィードに関する一般的な質問は GitHub Discussions を利用してください。署名付きフィードや検証証明に関する脆弱性報告は、個人メールアドレスを非公開としたうえで GitHub Private Vulnerability Reporting へ集約します（初回応答は 7 日以内のベストエフォート）。
+</li></ul>
+<h2 id="5-関連文書">5. 関連文書</h2>
 <ul>
-<li>対訳: <a href="../../en/docs/reference-catalog-feed.html">Reference: Catalog &amp; Signed Feed (EN)</a></li>
-<li>関連リファレンス: <a href="api-json-automation.html">API リファレンス: JSON 出力・自動化連携</a> | <a href="cli-reference.html">CLI 1.0 完全リファレンス</a></li>
-<li>関連文書: <a href="concepts.html">基本概念</a> | <a href="architecture-overview.html">アーキテクチャ概要</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a></li>
-</ul></article>
+<li>対訳: <a href="../../en/docs/reference-catalog-feed.html">Reference: Catalog &amp; Signed Feed (EN)</a>
+</li>
+<li>関連リファレンス: <a href="api-json-automation.html">API リファレンス: JSON 出力・自動化連携</a> | <a href="cli-reference.html">CLI 1.0 完全リファレンス</a>
+</li>
+<li>関連文書: <a href="concepts.html">基本概念</a> | <a href="architecture-overview.html">アーキテクチャ概要</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

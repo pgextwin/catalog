@@ -23,76 +23,101 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>インストールガイド — pgextwin（Windows）</h1>
-<blockquote>対訳: <a href="../../en/docs/install.html">English (<code>site/en/docs/install.md</code>)</a> | ドキュメントハブ: <code>site/ja/docs/index.md</code>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）</blockquote>
-<h2>1. 前提条件</h2>
+<article class="doc"><h1 id="インストールガイド-pgextwinwindows">インストールガイド — pgextwin（Windows）</h1>
+<blockquote><p>対訳: <a href="../../en/docs/install.html">English (<code>site/en/docs/install.md</code>)</a> | ドキュメントハブ: <code>site/ja/docs/index.md</code>（<code>https://pgextwin.github.io/catalog</code>）</p></blockquote>
+<h2 id="1-前提条件">1. 前提条件</h2>
 <ul>
-<li><strong>OS</strong>: Windows（pgextwin提供の拡張機能は <code>x64</code>。CLI のフィルタは <code>--arch x86|all</code> にも対応）</li>
-<li><strong>PostgreSQL</strong>: 導入済みの PostgreSQL <code>15</code> / <code>16</code> / <code>17</code> / <code>18</code> / <code>19</code></li>
-<li><strong>CLI</strong>: <code><a href="https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe">https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</a></code> から取得し、SHA-256 <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code> を確認した <code>pgextwin.exe</code>（<code>cli-v1.0.0</code>）。ローカルで <code>pgextwin --version</code> および <code>pgextwin install --help</code> を確認します。</li>
-</ul>
-<h2>2. ステップ 1: 適合パッケージの確認</h2>
+<li><strong>OS</strong>: Windows（pgextwin提供の拡張機能は <code>x64</code>。CLI のフィルタは <code>--arch x86|all</code> にも対応）
+</li>
+<li><strong>PostgreSQL</strong>: 導入済みの PostgreSQL <code>15</code> / <code>16</code> / <code>17</code> / <code>18</code> / <code>19</code>
+</li>
+<li><strong>CLI</strong>: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</code> から取得し、SHA-256 <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code> を確認した <code>pgextwin.exe</code>（<code>cli-v1.0.0</code>）。ローカルで <code>pgextwin --version</code> および <code>pgextwin install --help</code> を確認します。
+</li></ul>
+<h2 id="2-ステップ-1-適合パッケージの確認">2. ステップ 1: 適合パッケージの確認</h2>
 <p>対象 PostgreSQL メジャーバージョン（例: PostgreSQL <code>17</code>）のパッケージ一覧を確認します。</p>
-<pre>pgextwin list --pg 17 --arch x64</pre>
+<pre><code class="language-powershell">pgextwin list --pg 17 --arch x64</code></pre>
 <p><code>--query TEXT</code>、<code>--origin central|external|standalone|all</code>、<code>--category extensions|spatial|tools|drivers</code> での絞り込みや <code>--json</code> 出力にも対応しています。詳細は <code>pgextwin list --help</code> で確認できます。</p>
-<h2>3. ステップ 2: 検証済みアーカイブのダウンロード</h2>
+<h2 id="3-ステップ-2-検証済みアーカイブのダウンロード">3. ステップ 2: 検証済みアーカイブのダウンロード</h2>
 <p>既存の親ディレクトリ配下に<strong>新規フォルダ名</strong>を指定して単体パッケージを取得します（ASCII 英数字、<code>-</code>、<code>_</code> のみ。<code>CON</code>、<code>PRN</code>、<code>AUX</code>、<code>NUL</code>、<code>COM1</code>–<code>COM9</code>、<code>LPT1</code>–<code>LPT9</code> の予約デバイス名は不可）。</p>
-<pre>pgextwin download postgis --pg 17 --arch x64 --output .\pgextwin_pg17</pre>
+<pre><code class="language-powershell">pgextwin download postgis --pg 17 --arch x64 --output .\pgextwin_pg17</code></pre>
 <p>一括取得する場合は <code>--origin</code> と <code>--arch</code> を明示します（<code>standalone</code> ツールは数値の <code>--pg MAJOR</code> を指定しない場合にのみ含まれます）。</p>
-<pre>pgextwin download --all --origin central --pg 17 --arch x64 --output .\pgextwin_central_pg17</pre>
+<pre><code class="language-powershell">pgextwin download --all --origin central --pg 17 --arch x64 --output .\pgextwin_central_pg17</code></pre>
 <p><code>pgextwin list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン計画）は非侵襲であり、PostgreSQL 本体・Windows サービス・Windows レジストリ・外部設定ファイル・独自の <code>PGEXTWIN_*</code> 環境変数を変更しません。<code>pgextwin download</code> は選択対象すべてが成功した場合にのみ、完了レシートと署名済み <code>pgextwin.catalog.feed/v1</code> 証跡を <code>--output DIR</code> に書き出します（<code>pgextwin install --offline --cache DIR</code> 向けのオフラインキャッシュを準備する場合は絶対パスで <code>--cache DIR</code> を指定します）。</p>
-<h2>4. ステップ 3: ステージングディレクトリのオフライン検証</h2>
+<h2 id="4-ステップ-3-ステージングディレクトリのオフライン検証">4. ステップ 3: ステージングディレクトリのオフライン検証</h2>
 <p>PostgreSQL へ配置する前に、取得ファイル・レシート・署名済みフィード証跡を検証します。</p>
-<pre>pgextwin verify .\pgextwin_pg17 --json</pre>
+<pre><code class="language-powershell">pgextwin verify .\pgextwin_pg17 --json</code></pre>
 <p><code>pgextwin verify DIR</code> はアーキテクチャフィルタなしでディレクトリ全体をオフライン検証します。</p>
-<h2>5. ステップ 4: PostgreSQL への配置と有効化</h2>
-<h3>方法 A: 保護付き CLI インストール（<code>pgextwin install</code>、Windows NTFS 上の <code>pgextwin/build</code> pgextwin提供のZIP拡張向け）</h3>
+<h2 id="5-ステップ-4-postgresql-への配置と有効化">5. ステップ 4: PostgreSQL への配置と有効化</h2>
+<h3 id="方法-a-保護付き-cli-インストールpgextwin-installwindows-ntfs-上の-pgextwinbuild-pgextwin提供のzip拡張向け">方法 A: 保護付き CLI インストール（<code>pgextwin install</code>、Windows NTFS 上の <code>pgextwin/build</code> pgextwin提供のZIP拡張向け）</h3>
 <p><code>pgextwin install</code> は、ローカルの Windows NTFS 上の PostgreSQL を対象に、<code>pgextwin/build</code> が配布する <code>origin == &quot;central&quot;</code> の ZIP 拡張パッケージ（サイズ <code>&lt;= 128 MiB</code>）に対応します。<strong>既定動作はドライラン計画のみ</strong>であり、<code>--apply</code> を明示指定しない限り PostgreSQL 側のファイルは一切変更しません。</p>
+<ol>
+<li><strong>独立したローカル絶対パスに <code>--proof-dir DIR</code> を準備</strong>し、以下の署名付き証跡 3 ファイルを配置します。
 <ul>
-<li><strong>独立したローカル絶対パスに <code>--proof-dir DIR</code> を準備</strong>し、以下の署名付き証跡 3 ファイルを配置します。</li>
-<li><code>INSTALL-AUTHORIZATION.json</code>（<code>schemaVersion</code>: <code>pgextwin.install-authorization/v1</code>、有効期限 <code>&lt;= 30 日</code>、認可シーケンス <code>&gt;= 1</code>、既存署名済み feed を差し替えず <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）で署名）</li>
-<li><code>INSTALL-AUTHORIZATION.sigstore.json</code>（<code>pgextwin/catalog</code> repo ID <code>1512723737</code> の <code>refs/heads/main</code> および固定値 <code>InstallApprovalWorkflow</code> <code>cli-install-grant.yml</code> に対してオフライン検証）</li>
-<li><code>ARTIFACT-PROVENANCE.sigstore.json</code>（既存 250 枠は旧ビルド repo ID <code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code> を凍結 allowlist として <code>pgextwin/catalog</code> repo ID <code>1512723737</code> 真正署名 grant と完全一致時のみ受容し、個別 attestation のない 46 枠［11 拡張］は <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> 固定の <code>observed-production</code> 例外＋署名 grant で認可。既存 296 枠の再ビルド・再 Release・feed 差し替えは行わず、今後の更新ビルドから <code>pgextwin/build</code> repo ID <code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>・<code>build-extension.yml</code> へ移行）</li>
-<li><strong>まずドライラン検証計画を実行</strong>します（PostgreSQL ファイルは変更されません。基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）。</li>
-</ul>
-<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18</pre>
+<li><code>INSTALL-AUTHORIZATION.json</code>（<code>schemaVersion</code>: <code>pgextwin.install-authorization/v1</code>、有効期限 <code>&lt;= 30 日</code>、認可シーケンス <code>&gt;= 1</code>、既存署名済み feed を差し替えず <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）で署名）
+</li>
+<li><code>INSTALL-AUTHORIZATION.sigstore.json</code>（<code>pgextwin/catalog</code> repo ID <code>1512723737</code> の <code>refs/heads/main</code> および固定値 <code>InstallApprovalWorkflow</code> <code>cli-install-grant.yml</code> に対してオフライン検証）
+</li>
+<li><code>ARTIFACT-PROVENANCE.sigstore.json</code>（既存 250 枠は旧ビルド repo ID <code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code> を凍結 allowlist として <code>pgextwin/catalog</code> repo ID <code>1512723737</code> 真正署名 grant と完全一致時のみ受容し、個別 attestation のない 46 枠［11 拡張］は <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> 固定の <code>observed-production</code> 例外＋署名 grant で認可。既存 296 枠の再ビルド・再 Release・feed 差し替えは行わず、今後の更新ビルドから <code>pgextwin/build</code> repo ID <code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>・<code>build-extension.yml</code> へ移行）
+</li></ul>
+</li>
+<li><strong>まずドライラン検証計画を実行</strong>します（PostgreSQL ファイルは変更されません。基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）。
+<pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18</code></pre>
+</li></ol>
 <p>エアギャップ環境や事前キャッシュ済みパッケージを利用する場合は、<code>--offline</code> と <code>--cache DIR</code> または <code>--bundle DIR</code> を指定します。</p>
-<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --offline --cache C:\pgextwin-cache --proof-dir C:\pgextwin-proofs\hypopg-pg18</pre>
+<pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --offline --cache C:\pgextwin-cache --proof-dir C:\pgextwin-proofs\hypopg-pg18</code></pre>
+<ol>
+<li><strong>PostgreSQL サービスを停止</strong>した上で、<code>--apply</code> を付けて保護付き NTFS トランザクションを実行します（既存の <code>pgextwin</code> 管理下ファイルを意図的に更新する場合のみ <code>--replace</code> を併用します）。
+<pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</code></pre>
+</li>
+<li><strong>PostgreSQL を起動</strong>し、<code>psql</code> で接続して <code>CREATE EXTENSION hypopg;</code> を実行し（<code>shared_preload_libraries</code> が必要な拡張では事前に設定）、<code>.pgextwin-install\OWNERS.json</code> 台帳に導入ファイルが記録されたことを確認します。
+</li></ol>
+<h4 id="cli-出力文言エラー対処所有権保護ロールバックと復旧">CLI 出力文言・エラー対処・所有権保護・ロールバックと復旧</h4>
 <ul>
-<li><strong>PostgreSQL サービスを停止</strong>した上で、<code>--apply</code> を付けて保護付き NTFS トランザクションを実行します（既存の <code>pgextwin</code> 管理下ファイルを意図的に更新する場合のみ <code>--replace</code> を併用します）。</li>
-</ul>
-<pre>pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</pre>
+<li><strong>成功時の標準出力（テキスト形式）</strong>:
 <ul>
-<li><strong>PostgreSQL を起動</strong>し、<code>psql</code> で接続して <code>CREATE EXTENSION hypopg;</code> を実行し（<code>shared_preload_libraries</code> が必要な拡張では事前に設定）、<code>.pgextwin-install\OWNERS.json</code> 台帳に導入ファイルが記録されたことを確認します。</li>
-</ul>
-<h4>CLI 出力文言・エラー対処・所有権保護・ロールバックと復旧</h4>
+<li>ドライラン: <code>Verified plan only: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;COUNT&gt; file(s). No PostgreSQL file changed.</code>
+</li>
+<li><code>--apply</code> 成功: <code>Applied: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;APPLIED&gt; file(s) updated (&lt;TOTAL&gt; total).</code>
+</li></ul>
+</li>
+<li><strong>そのまま出力される <code>V1Error</code> コード（テキスト・<code>--json</code> 共通）</strong>:
 <ul>
-<li><strong>成功時の標準出力（テキスト形式）</strong>:</li>
-<li>ドライラン: <code>Verified plan only: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;COUNT&gt; file(s). No PostgreSQL file changed.</code></li>
-<li><code>--apply</code> 成功: <code>Applied: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;APPLIED&gt; file(s) updated (&lt;TOTAL&gt; total).</code></li>
-<li><strong>そのまま出力される <code>V1Error</code> コード（テキスト・<code>--json</code> 共通）</strong>:</li>
-<li><code>install_trust_not_configured</code>（終了コード <code>5</code>）: バイナリ内に独立固定された承認／ビルドポリシーが未登録（バンドル内ファイルから信頼付与不可）。</li>
-<li><code>install_proofs_required</code>（終了コード <code>5</code>）: <code>--proof-dir DIR</code> 未指定。</li>
-<li><code>install_route_not_approved</code>（終了コード <code>5</code>）: 対象が承認済みpgextwin提供ビルド <code>pgextwin/build</code> 拡張 ZIP ではない（<code>external</code>・<code>standalone</code>・MSI 経路はダウンロード専用）。</li>
-<li><code>install_asset_too_large</code>（終了コード <code>5</code>）: アーカイブが <code>128 MiB</code> 超過。</li>
-<li><code>unsupported_install_target</code>（終了コード <code>6</code>）: 保護付き <code>--apply</code> は対応するローカル Windows NTFS 上の PostgreSQL が必須。</li>
-<li><code>no_match</code>（終了コード <code>3</code>）・<code>ambiguous_target</code>（終了コード <code>2</code>）・<code>invalid_argument</code>（終了コード <code>2</code>）: パッケージ／版／リビジョン不一致または引数不正。</li>
-<li><strong>検証・稼働中サーバー・所有権・中断復旧ガード（<code>verification_failed</code>、終了コード <code>5</code>）</strong>:</li>
-<li>現行 CLI の例外ハンドラでは、<code>InvalidDataException</code> に該当する内部ガード違反はすべて終了コード <code>5</code>・コード <code>verification_failed</code>・メッセージ <code>The Catalog, receipt or asset failed verification.</code> として出力されます（I/O・ACL 失敗時は終了コード <code>6</code> <code>local_io_error</code>）。証跡の期限切れ・不一致・過去シーケンス再送、<code>postgres</code> プロセス稼働中、CLI 未管理または外部改変ファイルとの衝突、<code>--replace</code> なしの既存 CLI 管理ファイル更新、中断トランザクションによる <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> / <code>pending</code> 残存がいずれも該当します。</li>
-<li><strong>ジャーナル記録によるロールバックと復旧</strong>: <code>--apply</code> は <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> を記録し、ハンドル束縛 NTFS リネーム後に <code>OWNERS.json</code> を最後にコミットします。適用途中で失敗した場合は自動ロールバックされ、切り戻し成功時は一時／バックアップファイルを整理します。異常終了等で <code>JOURNAL.json</code> または <code>pending</code> が残存した場合、次回実行は <code>verification_failed</code>（終了コード <code>5</code>）で停止するため、運用者が残存状態を確認・解消してから再実行してください。</li>
-</ul>
-<h3>方法 B: 手動配置（<code>external</code> / <code>standalone</code> パッケージまたは手動運用）</h3>
+<li><code>install_trust_not_configured</code>（終了コード <code>5</code>）: バイナリ内に独立固定された承認／ビルドポリシーが未登録（バンドル内ファイルから信頼付与不可）。
+</li>
+<li><code>install_proofs_required</code>（終了コード <code>5</code>）: <code>--proof-dir DIR</code> 未指定。
+</li>
+<li><code>install_route_not_approved</code>（終了コード <code>5</code>）: 対象が承認済みpgextwin提供ビルド <code>pgextwin/build</code> 拡張 ZIP ではない（<code>external</code>・<code>standalone</code>・MSI 経路はダウンロード専用）。
+</li>
+<li><code>install_asset_too_large</code>（終了コード <code>5</code>）: アーカイブが <code>128 MiB</code> 超過。
+</li>
+<li><code>unsupported_install_target</code>（終了コード <code>6</code>）: 保護付き <code>--apply</code> は対応するローカル Windows NTFS 上の PostgreSQL が必須。
+</li>
+<li><code>no_match</code>（終了コード <code>3</code>）・<code>ambiguous_target</code>（終了コード <code>2</code>）・<code>invalid_argument</code>（終了コード <code>2</code>）: パッケージ／版／リビジョン不一致または引数不正。
+</li></ul>
+</li>
+<li><strong>検証・稼働中サーバー・所有権・中断復旧ガード（<code>verification_failed</code>、終了コード <code>5</code>）</strong>:
 <ul>
-<li>検証済みアーカイブ内の README、ライセンスファイル、第三者通知を確認します。</li>
-<li>拡張機能ファイル（<code>lib\</code>、<code>share\extension\</code> など）を対応する PostgreSQL インストール先へコピーします（<code>shared_preload_libraries</code> が必要な拡張では PostgreSQL サービスを再起動します）。</li>
-<li><code>psql</code> で接続し、<code>CREATE EXTENSION &lt;extension_name&gt;;</code> を実行します。</li>
-</ul>
-<h2>6. 関連ドキュメント</h2>
+<li>現行 CLI の例外ハンドラでは、<code>InvalidDataException</code> に該当する内部ガード違反はすべて終了コード <code>5</code>・コード <code>verification_failed</code>・メッセージ <code>The Catalog, receipt or asset failed verification.</code> として出力されます（I/O・ACL 失敗時は終了コード <code>6</code> <code>local_io_error</code>）。証跡の期限切れ・不一致・過去シーケンス再送、<code>postgres</code> プロセス稼働中、CLI 未管理または外部改変ファイルとの衝突、<code>--replace</code> なしの既存 CLI 管理ファイル更新、中断トランザクションによる <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> / <code>pending</code> 残存がいずれも該当します。
+</li></ul>
+</li>
+<li><strong>ジャーナル記録によるロールバックと復旧</strong>: <code>--apply</code> は <code>&lt;PGROOT&gt;\.pgextwin-install\JOURNAL.json</code> を記録し、ハンドル束縛 NTFS リネーム後に <code>OWNERS.json</code> を最後にコミットします。適用途中で失敗した場合は自動ロールバックされ、切り戻し成功時は一時／バックアップファイルを整理します。異常終了等で <code>JOURNAL.json</code> または <code>pending</code> が残存した場合、次回実行は <code>verification_failed</code>（終了コード <code>5</code>）で停止するため、運用者が残存状態を確認・解消してから再実行してください。
+</li></ul>
+<h3 id="方法-b-手動配置external-standalone-パッケージまたは手動運用">方法 B: 手動配置（<code>external</code> / <code>standalone</code> パッケージまたは手動運用）</h3>
+<ol>
+<li>検証済みアーカイブ内の README、ライセンスファイル、第三者通知を確認します。
+</li>
+<li>拡張機能ファイル（<code>lib\</code>、<code>share\extension\</code> など）を対応する PostgreSQL インストール先へコピーします（<code>shared_preload_libraries</code> が必要な拡張では PostgreSQL サービスを再起動します）。
+</li>
+<li><code>psql</code> で接続し、<code>CREATE EXTENSION &lt;extension_name&gt;;</code> を実行します。
+</li></ol>
+<h2 id="6-関連ドキュメント">6. 関連ドキュメント</h2>
 <ul>
-<li><strong>FAQ・トラブルシューティング</strong>: <a href="faq.html">faq.md</a>、<a href="troubleshooting.html">troubleshooting.md</a></li>
-<li><strong>詳細 CLI ガイド</strong>: <a href="download.html">download.md</a>、<a href="verify.html">verify.md</a>、<a href="upgrade-uninstall.html">upgrade-uninstall.md</a>、<a href="quickstart.html">quickstart.md</a>、<a href="cli-reference.html">cli-reference.md</a></li>
-<li><strong>リポジトリ・サポート</strong>: <a href="https://github.com/pgextwin/catalog/blob/main/README_ja.md">README_ja.md</a>、<a href="https://github.com/pgextwin/build/blob/main/SUPPORT_ja.html">SUPPORT_ja.md</a>、<a href="index.html">index.md</a></li>
-</ul></article>
+<li><strong>FAQ・トラブルシューティング</strong>: <a href="faq.html">faq.md</a>、<a href="troubleshooting.html">troubleshooting.md</a>
+</li>
+<li><strong>詳細 CLI ガイド</strong>: <a href="download.html">download.md</a>、<a href="verify.html">verify.md</a>、<a href="upgrade-uninstall.html">upgrade-uninstall.md</a>、<a href="quickstart.html">quickstart.md</a>、<a href="cli-reference.html">cli-reference.md</a>
+</li>
+<li><strong>リポジトリ・サポート</strong>: <a href="https://github.com/pgextwin/catalog/blob/main/README_ja.md">README_ja.md</a>、<a href="https://github.com/pgextwin/build/blob/main/SUPPORT_ja.html">SUPPORT_ja.md</a>、<a href="index.html">index.md</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

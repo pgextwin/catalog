@@ -19,4 +19,12 @@ code,pre{font-family:ui-monospace,Consolas,monospace}pre{background:#102a43;colo
 .badge.warn{border-color:#f6d58e;background:#fffbeb;color:#92400e}
 .cmd-label{margin:10px 0 4px;font-size:13px;color:#52606d;font-weight:600}
 footer{background:#102a43;color:#cfe3f5;padding:22px 0}footer a{color:#fff}
-.doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px}.doc table{border-collapse:collapse}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px}
+.doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px;overflow-wrap:break-word}
+.doc table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px;text-align:left;vertical-align:top}
+.doc h1{font-size:29px;line-height:1.3}.doc h3{margin-top:26px}.doc h4{margin-top:20px}
+.doc code{background:#eef2f7;border-radius:4px;padding:1px 5px;font-size:.92em}.doc pre code{background:none;padding:0;color:inherit}
+.doc blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid #2f80ed;background:#f0f6fc;border-radius:0 8px 8px 0}
+.doc li{margin:4px 0}.doc li>pre{margin:8px 0}.doc img{max-width:100%;height:auto}
+main h1{font-size:29px;border-bottom:2px solid #d9e2ec;padding-bottom:6px}
+.code-wrap{position:relative}.copy-btn{position:absolute;top:8px;right:8px;background:#243b53;color:#fff;border:1px solid #486581;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+.copy-btn:hover{background:#334e68}

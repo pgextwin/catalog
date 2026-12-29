@@ -23,26 +23,29 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>アクセシビリティ声明 — pgextwin カタログ Web サイトおよび CLI</h1>
-<blockquote>対訳: <a href="../../en/docs/accessibility.html">English (<code>site/en/docs/accessibility.md</code>)</a> | ドキュメントハブ: <code>site/ja/docs/index.md</code>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）</blockquote>
-<h2>1. 基本方針</h2>
+<article class="doc"><h1 id="アクセシビリティ声明-pgextwin-カタログ-web-サイトおよび-cli">アクセシビリティ声明 — pgextwin カタログ Web サイトおよび CLI</h1>
+<blockquote><p>対訳: <a href="../../en/docs/accessibility.html">English (<code>site/en/docs/accessibility.md</code>)</a> | ドキュメントハブ: <code>site/ja/docs/index.md</code>（<code>https://pgextwin.github.io/catalog</code>）</p></blockquote>
+<h2 id="1-基本方針">1. 基本方針</h2>
 <p>pgextwin は、日英バイリンガルのカタログ Web サイトおよびコマンドライン向けドキュメントを軽量かつ読みやすく保ち、支援技術、キーボード単独操作、スクリーンリーダー、および端末ツールを利用する開発者・運用者にとって使いやすい公開面を目指しています。</p>
-<h2>2. Web サイトのアクセシビリティ配慮事項</h2>
+<h2 id="2-web-サイトのアクセシビリティ配慮事項">2. Web サイトのアクセシビリティ配慮事項</h2>
 <ul>
-<li><strong>セマンティック HTML</strong>: 適切な見出し階層（<code>h1</code>〜<code>h3</code>）、ランドマーク構造、および明示的な言語属性（<code>lang=&quot;ja&quot;</code> / <code>lang=&quot;en&quot;</code>）の付与。</li>
-<li><strong>キーボード・支援技術対応</strong>: 必須クライアント側 JavaScript 依存を避けた静的 HTML 構成、文脈が伝わるリンク文言、構造化された表とコードブロック。</li>
-<li><strong>視認性</strong>: 十分なコントラスト比と、デスクトップ・モバイル双方のブラウザ拡大表示時にも崩れにくいレスポンシブレイアウト。</li>
-</ul>
-<h2>3. CLI の可読性と機械可読出力</h2>
+<li><strong>セマンティック HTML</strong>: 適切な見出し階層（<code>h1</code>〜<code>h3</code>）、ランドマーク構造、および明示的な言語属性（<code>lang=&quot;ja&quot;</code> / <code>lang=&quot;en&quot;</code>）の付与。
+</li>
+<li><strong>キーボード・支援技術対応</strong>: 必須クライアント側 JavaScript 依存を避けた静的 HTML 構成、文脈が伝わるリンク文言、構造化された表とコードブロック。
+</li>
+<li><strong>視認性</strong>: 十分なコントラスト比と、デスクトップ・モバイル双方のブラウザ拡大表示時にも崩れにくいレスポンシブレイアウト。
+</li></ul>
+<h2 id="3-cli-の可読性と機械可読出力">3. CLI の可読性と機械可読出力</h2>
 <p>検証済み CLI 1.0 契約（<code>pgextwin.catalog.feed/v1</code>）に基づき、<code>pgextwin list</code>、<code>pgextwin download</code>、<code>pgextwin verify</code> はプレーンテキスト出力に加えて構造化された <code>--json</code> 出力をサポートし、<code>pgextwin --version</code> および <code>pgextwin COMMAND --help</code> を提供します。スクリーンリーダー、点字ディスプレイ、またはカスタム端末フォーマッタを利用する環境でも、色情報のみに依存せず結果を確認できます。</p>
-<h2>4. 適合性に関する注記</h2>
+<h2 id="4-適合性に関する注記">4. 適合性に関する注記</h2>
 <p>本静的サイトは WCAG 2.1 レベル AA 等の一般的なウェブアクセシビリティ原則を意識して設計しています。<strong>第三者機関による公式適合監査、認証取得、または VPAT/ACR の完了を主張するものではありません。</strong></p>
-<h2>5. フィードバック窓口および関連文書</h2>
-<p>本プロジェクトでは個人のメールアドレスを公開していません。<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code> 上または CLI 出力においてアクセシビリティ上の課題を発見された場合は、該当ページパスまたは実行コマンド、ご利用環境（ブラウザ・端末・支援技術）を添えて <code><a href="https://github.com/pgextwin/catalog/issues">https://github.com/pgextwin/catalog/issues</a></code>（<code>.github/ISSUE_TEMPLATE/bug_report_ja.md</code> を利用可能）または GitHub Discussions までお知らせください。</p>
+<h2 id="5-フィードバック窓口および関連文書">5. フィードバック窓口および関連文書</h2>
+<p>本プロジェクトでは個人のメールアドレスを公開していません。<code>https://pgextwin.github.io/catalog</code> 上または CLI 出力においてアクセシビリティ上の課題を発見された場合は、該当ページパスまたは実行コマンド、ご利用環境（ブラウザ・端末・支援技術）を添えて <code>https://github.com/pgextwin/catalog/issues</code>（<code>.github/ISSUE_TEMPLATE/bug_report_ja.md</code> を利用可能）または GitHub Discussions までお知らせください。</p>
 <ul>
-<li><strong>関連ポリシー文書</strong>: <a href="privacy.html">privacy.md</a> | <a href="terms.html">terms.md</a></li>
-<li><strong>関連ドキュメント</strong>: <code>site/ja/docs/index.md</code> | <code><a href="https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md">https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md</a></code> | <code>CODE_OF_CONDUCT_ja.md</code> | <code>docs/website/website-copy-ja.md</code></li>
-</ul></article>
+<li><strong>関連ポリシー文書</strong>: <a href="privacy.html">privacy.md</a> | <a href="terms.html">terms.md</a>
+</li>
+<li><strong>関連ドキュメント</strong>: <code>site/ja/docs/index.md</code> | <code>https://github.com/pgextwin/build/blob/main/SUPPORT_ja.md</code> | <code>CODE_OF_CONDUCT_ja.md</code> | <code>docs/website/website-copy-ja.md</code>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

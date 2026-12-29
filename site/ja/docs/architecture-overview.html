@@ -23,41 +23,60 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>アーキテクチャ概要（Architecture Overview）— pgextwin</h1>
+<article class="doc"><h1 id="アーキテクチャ概要architecture-overview-pgextwin">アーキテクチャ概要（Architecture Overview）— pgextwin</h1>
 <ul>
-<li>言語: <a href="../../en/docs/architecture-overview.html">English</a> | 日本語</li>
-<li>ドキュメントサイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>言語: <a href="../../en/docs/architecture-overview.html">English</a> | 日本語
+</li>
+<li>ドキュメントサイト: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p><code>pgextwin</code> は、バイナリ生成・カタログ配布・ローカル検証を 3 つの層に明確に分離し、管理者が PostgreSQL サーバーへ手を加える前に全パッケージを監査・検証できる構成を採用しています。</p>
-<h2>1. 3 層分離の構成</h2>
+<h2 id="1-3-層分離の構成">1. 3 層分離の構成</h2>
+<ol>
+<li><strong>ビルド層</strong>（リポジトリ: <code>https://github.com/pgextwin/build</code>）:
 <ul>
-<li><strong>ビルド層</strong>（リポジトリ: <code><a href="https://github.com/pgextwin/build">https://github.com/pgextwin/build</a></code>）:</li>
-<li>対応する PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>）および対象アーキテクチャ（<code>x64</code> / <code>x86</code>）ごとに Windows 向けバイナリを生成します。</li>
-<li><strong>カタログ・署名付きフィード層</strong>（リポジトリ: <code><a href="https://github.com/pgextwin/catalog">https://github.com/pgextwin/catalog</a></code>、サイト: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）:</li>
-<li>配布元（<code>central</code> / <code>external</code> / <code>standalone</code>）およびカテゴリ（<code>extensions</code> / <code>spatial</code> / <code>tools</code> / <code>drivers</code>）ごとのメタデータを、署名付きフィード契約 <code>pgextwin.catalog.feed/v1</code> とともに提供します。</li>
-<li><strong>ローカル CLI 層（<code>pgextwin</code>）</strong>（<code>1.0.0</code>）:</li>
-<li>Windows 上でローカル実行される最小限の CLI 1.0 コマンド群を提供します。</li>
-<li><code>pgextwin list</code> — カタログメタデータの検索（<code>--query</code>、<code>--origin</code>、<code>--pg</code>、<code>--arch</code>、<code>--category</code>、<code>--json</code>）</li>
-<li><code>pgextwin download</code> — 単体（<code>NAME</code>）または一括（<code>--all</code>）で取得し、元バイト列を再検証</li>
-<li><code>pgextwin verify DIR</code> — アーキテクチャフィルタなしで出力フォルダ全体を、保存済みの受領記録と署名付きフィード証明に対して検証</li>
-<li><code>pgextwin COMMAND --help</code> / <code>pgextwin --version</code></li>
-</ul>
-<h2>2. 検証までのデータフロー</h2>
+<li>対応する PostgreSQL メジャーバージョン（<code>15</code>〜<code>19</code>）および対象アーキテクチャ（<code>x64</code> / <code>x86</code>）ごとに Windows 向けバイナリを生成します。
+</li></ul>
+</li>
+<li><strong>カタログ・署名付きフィード層</strong>（リポジトリ: <code>https://github.com/pgextwin/catalog</code>、サイト: <code>https://pgextwin.github.io/catalog</code>）:
 <ul>
-<li>管理者が <code>pgextwin list</code> で対象枠（Slot）を確認する。</li>
-<li><code>pgextwin download</code> が新規フォルダ（<code>--output DIR</code>）へ元バイト列を転送・再検証する。</li>
-<li>指定した全対象の取得が成功した場合にのみ、<code>DIR</code> 内へ受領記録（receipt）と署名付き <code>pgextwin.catalog.feed/v1</code> 証明が書き込まれる。</li>
-<li>配置前や CI 上でいつでも <code>pgextwin verify DIR [--json]</code> を実行し、フォルダ全体の整合性を再確認できる。</li>
-</ul>
-<h2>3. 運用境界（pgextwin が変更しない範囲）</h2>
+<li>配布元（<code>central</code> / <code>external</code> / <code>standalone</code>）およびカテゴリ（<code>extensions</code> / <code>spatial</code> / <code>tools</code> / <code>drivers</code>）ごとのメタデータを、署名付きフィード契約 <code>pgextwin.catalog.feed/v1</code> とともに提供します。
+</li></ul>
+</li>
+<li><strong>ローカル CLI 層（<code>pgextwin</code>）</strong>（<code>1.0.0</code>）:
+<ul>
+<li>Windows 上でローカル実行される最小限の CLI 1.0 コマンド群を提供します。
+<ul>
+<li><code>pgextwin list</code> — カタログメタデータの検索（<code>--query</code>、<code>--origin</code>、<code>--pg</code>、<code>--arch</code>、<code>--category</code>、<code>--json</code>）
+</li>
+<li><code>pgextwin download</code> — 単体（<code>NAME</code>）または一括（<code>--all</code>）で取得し、元バイト列を再検証
+</li>
+<li><code>pgextwin verify DIR</code> — アーキテクチャフィルタなしで出力フォルダ全体を、保存済みの受領記録と署名付きフィード証明に対して検証
+</li>
+<li><code>pgextwin COMMAND --help</code> / <code>pgextwin --version</code>
+</li></ul>
+</li></ul>
+</li></ol>
+<h2 id="2-検証までのデータフロー">2. 検証までのデータフロー</h2>
+<ol>
+<li>管理者が <code>pgextwin list</code> で対象枠（Slot）を確認する。
+</li>
+<li><code>pgextwin download</code> が新規フォルダ（<code>--output DIR</code>）へ元バイト列を転送・再検証する。
+</li>
+<li>指定した全対象の取得が成功した場合にのみ、<code>DIR</code> 内へ受領記録（receipt）と署名付き <code>pgextwin.catalog.feed/v1</code> 証明が書き込まれる。
+</li>
+<li>配置前や CI 上でいつでも <code>pgextwin verify DIR [--json]</code> を実行し、フォルダ全体の整合性を再確認できる。
+</li></ol>
+<h2 id="3-運用境界pgextwin-が変更しない範囲">3. 運用境界（pgextwin が変更しない範囲）</h2>
 <p><code>pgextwin list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）の責務は検証済みローカルフォルダの作成までです。明示指定の <code>pgextwin install --apply [--replace]</code> のみが、<code>--proof-dir DIR</code> 内の <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>・<code>597896707d40dbbb8a0fa9aaf6b3a48de8753e9f</code>）真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code>）・46 枠の <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> 固定 <code>observed-production</code> 例外・今後の更新ビルドの <code>pgextwin/build</code>（repo ID <code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>）来歴を検証した上で（既存 296 枠の feed 差し替えなし）、停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張と <code>.pgextwin-install\OWNERS.json</code> を適用します。いずれのコマンドも <code>postgresql.conf</code>・<code>shared_preload_libraries</code>・PostgreSQL サービス状態・Windows レジストリ・外部設定ファイル・データベーススキーマには一切触れず、配置方法の選択（<a href="install.html">インストールガイド</a>）および SQL ライフサイクル操作（<code>CREATE EXTENSION</code> / <code>ALTER EXTENSION</code> / <code>DROP EXTENSION</code>、<a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> 参照）は管理者が明示的に実行します。</p>
-<h2>4. 関連文書</h2>
+<h2 id="4-関連文書">4. 関連文書</h2>
 <ul>
-<li>対訳: <a href="../../en/docs/architecture-overview.html">Architecture Overview (EN)</a></li>
-<li>関連概念ガイド: <a href="concepts.html">基本概念</a> | <a href="glossary.html">用語集</a></li>
-<li>関連文書: <a href="https://github.com/pgextwin/catalog/blob/main/README_ja.md">README</a> | <a href="getting-started.html">はじめに</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | セキュリティポリシー（<code><a href="https://github.com/pgextwin/build/blob/main/SECURITY_ja.md">https://github.com/pgextwin/build/blob/main/SECURITY_ja.md</a></code>）</li>
-</ul>
-<blockquote><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</blockquote></article>
+<li>対訳: <a href="../../en/docs/architecture-overview.html">Architecture Overview (EN)</a>
+</li>
+<li>関連概念ガイド: <a href="concepts.html">基本概念</a> | <a href="glossary.html">用語集</a>
+</li>
+<li>関連文書: <a href="https://github.com/pgextwin/catalog/blob/main/README_ja.md">README</a> | <a href="getting-started.html">はじめに</a> | <a href="download.html">ダウンロードガイド</a> | <a href="verify.html">検証（Verify）ガイド</a> | <a href="install.html">インストールガイド</a> | <a href="upgrade-uninstall.html">アップグレード・アンインストールガイド</a> | セキュリティポリシー（<code>https://github.com/pgextwin/build/blob/main/SECURITY_ja.md</code>）
+</li></ul>
+<blockquote><p><strong>サポート・ポリシー注記</strong>: 個人メールアドレスは非公開です。一般的なご質問は GitHub Discussions、セキュリティ脆弱性の報告は GitHub Private Vulnerability Reporting（初回応答7日以内ベストエフォート）をご利用ください。廃止告知期間（90日・セキュリティ緊急時を除く）は <code>docs/DEPRECATION_ja.md</code> を参照してください。</p></blockquote></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

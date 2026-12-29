@@ -23,36 +23,43 @@
 <span class="spacer"></span><nav><a href="../../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>プライバシー方針（Privacy Policy）— pgextwin カタログ Web サイトおよび CLI</h1>
-<blockquote>対訳: <a href="../../en/docs/privacy.html">English (<code>site/en/docs/privacy.md</code>)</a> | ドキュメントハブ: <a href="index.html">ドキュメントハブ</a>（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>） | 施行日: <code>2026-12-28</code></blockquote>
-<h2>1. 静的サイトおよびデータ収集の最小化</h2>
-<p>pgextwin カタログ Web サイト（<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>）は、GitHub Pages 上で配信する静的ドキュメントおよびカタログサイトです。ユーザーアカウント登録、ログインセッション、コメント入力欄は設けず、利用者の個人プロフィール情報を直接収集・保存しません。</p>
-<h2>2. ホスティング事業者のアクセスログ</h2>
+<article class="doc"><h1 id="プライバシー方針privacy-policy-pgextwin-カタログ-web-サイトおよび-cli">プライバシー方針（Privacy Policy）— pgextwin カタログ Web サイトおよび CLI</h1>
+<blockquote><p>対訳: <a href="../../en/docs/privacy.html">English (<code>site/en/docs/privacy.md</code>)</a> | ドキュメントハブ: <a href="index.html">ドキュメントハブ</a>（<code>https://pgextwin.github.io/catalog</code>） | 施行日: <code>2026-12-28</code></p></blockquote>
+<h2 id="1-静的サイトおよびデータ収集の最小化">1. 静的サイトおよびデータ収集の最小化</h2>
+<p>pgextwin カタログ Web サイト（<code>https://pgextwin.github.io/catalog</code>）は、GitHub Pages 上で配信する静的ドキュメントおよびカタログサイトです。ユーザーアカウント登録、ログインセッション、コメント入力欄は設けず、利用者の個人プロフィール情報を直接収集・保存しません。</p>
+<h2 id="2-ホスティング事業者のアクセスログ">2. ホスティング事業者のアクセスログ</h2>
 <p>本静的サイトは GitHub Pages 経由で配信されるため、標準的なサーバーアクセスログ（IP アドレス、ブラウザのユーザーエージェント、リファラ、アクセスパス等）は GitHub のプライバシー声明に従って取り扱われます。pgextwin メンテナ側で独自のアプリケーションサーバーを運用したり、生の IP ログを保存したりすることはありません。</p>
-<h2>3. アクセス解析（Google Analytics 4）</h2>
+<h2 id="3-アクセス解析google-analytics-4">3. アクセス解析（Google Analytics 4）</h2>
 <p>本カタログ Web サイトでは、ドキュメントの利用状況を把握し導線を改善する目的のみで <strong>Google Analytics 4（GA4）</strong>（測定 ID: <code>G-L47JPK7V99</code>）を利用し、集計的な利用指標（<code>page_view</code> 数等）を取得します。</p>
 <ul>
-<li>pgextwin の静的ページから個人を特定する情報（PII）を意図的に送信することはありません。</li>
-<li>利用者はブラウザのプライバシー設定、コンテンツブロッカー、または Google アナリティクス オプトアウト アドオンにより計測を制限・無効化できます。</li>
-</ul>
-<h2>4. <code>pgextwin</code> CLI のプライバシーと非侵襲スコープ</h2>
+<li>pgextwin の静的ページから個人を特定する情報（PII）を意図的に送信することはありません。
+</li>
+<li>利用者はブラウザのプライバシー設定、コンテンツブロッカー、または Google アナリティクス オプトアウト アドオンにより計測を制限・無効化できます。
+</li></ul>
+<h2 id="4-pgextwin-cli-のプライバシーと非侵襲スコープ">4. <code>pgextwin</code> CLI のプライバシーと非侵襲スコープ</h2>
 <p><code>pgextwin</code> CLI（1.0.0）は、ユーザーデータの収集や意図しないシステム変更を行わずに動作するよう設計された最小限のコマンド構成（<code>list</code>、<code>download</code>、<code>verify</code>、<code>install</code>、<code>--version</code>、<code>COMMAND --help</code>）を提供します。</p>
 <ul>
-<li><strong>テレメトリおよびデータ収集の非実施</strong>: CLI は利用状況テレメトリ、クラッシュレポート、ホスト構成情報（インベントリ）、データベースの内容を一切送信しません。</li>
-<li><strong>公開 HTTPS 取得とオフライン検証</strong>: オンライン取得は公開 HTTPS のみを使用し、署名済みカタログフィード、インストールグラント（install grant）、および GitHub Releases の拡張機能アーカイブを取得します。オフライン検証にも対応しています。</li>
-<li><strong>非侵襲なシステム境界</strong>: CLI は Windows サービスや Windows レジストリを変更せず、外部設定ファイルや独自の <code>PGEXTWIN_*</code> 環境変数にも依存しません。</li>
-<li><strong>明示的かつ検証済みのインストール</strong>: CLI がユーザーの PostgreSQL インストールディレクトリを変更するのは、ユーザーが明示的に <code>install</code> を実行した場合のみです。ファイルを配置する前に、<code>install</code> は <code>pgextwin/catalog</code> の Sigstore 署名付きインストールグラントおよびアセットごとのプロベナンス（provenance）を検証します。検証済みの拡張機能ファイルは PostgreSQL インストールディレクトリ内の <code>lib</code> および <code>share/extension</code> に配置され、<code>install</code> は <code>OWNERS</code> 台帳（ledger）を維持するとともにロールバックに対応しています。</li>
-</ul>
-<h2>5. 外部リンクおよび第三者のポリシー</h2>
+<li><strong>テレメトリおよびデータ収集の非実施</strong>: CLI は利用状況テレメトリ、クラッシュレポート、ホスト構成情報（インベントリ）、データベースの内容を一切送信しません。
+</li>
+<li><strong>公開 HTTPS 取得とオフライン検証</strong>: オンライン取得は公開 HTTPS のみを使用し、署名済みカタログフィード、インストールグラント（install grant）、および GitHub Releases の拡張機能アーカイブを取得します。オフライン検証にも対応しています。
+</li>
+<li><strong>非侵襲なシステム境界</strong>: CLI は Windows サービスや Windows レジストリを変更せず、外部設定ファイルや独自の <code>PGEXTWIN_*</code> 環境変数にも依存しません。
+</li>
+<li><strong>明示的かつ検証済みのインストール</strong>: CLI がユーザーの PostgreSQL インストールディレクトリを変更するのは、ユーザーが明示的に <code>install</code> を実行した場合のみです。ファイルを配置する前に、<code>install</code> は <code>pgextwin/catalog</code> の Sigstore 署名付きインストールグラントおよびアセットごとのプロベナンス（provenance）を検証します。検証済みの拡張機能ファイルは PostgreSQL インストールディレクトリ内の <code>lib</code> および <code>share/extension</code> に配置され、<code>install</code> は <code>OWNERS</code> 台帳（ledger）を維持するとともにロールバックに対応しています。
+</li></ul>
+<h2 id="5-外部リンクおよび第三者のポリシー">5. 外部リンクおよび第三者のポリシー</h2>
 <p>カタログやドキュメントからリンクしている上流拡張リポジトリ、外部配布ミラー、その他外部サイトにおけるデータ取り扱いは、各提供元のプライバシーポリシーに従います。pgextwin は外部サイトの運用やデータ収集を管理しません。</p>
-<h2>6. 問い合わせ窓口および関連文書</h2>
+<h2 id="6-問い合わせ窓口および関連文書">6. 問い合わせ窓口および関連文書</h2>
 <p><code>pgextwin</code> では個人のメールアドレスを公開していません。お問い合わせ内容に応じて、以下の公式 GitHub チャネルをご利用ください。</p>
 <ul>
-<li><strong>一般・プライバシーに関するお問い合わせ</strong>: <code>pgextwin/catalog</code> の <a href="https://github.com/pgextwin/catalog/discussions">GitHub Discussions</a> のみをご利用ください（<code>pgextwin/build</code> の GitHub Discussions は無効化されています）。ディスカッションは公開されるため、機微情報や機密情報の投稿はお控えください。</li>
-<li><strong>セキュリティに関する報告</strong>: <a href="https://github.com/pgextwin/build"><code>pgextwin/build</code></a> の <code>SECURITY.md</code> に記載された手順に従い、GitHub Private Vulnerability Reporting から非公開でご報告ください。初回応答はベストエフォートで 7 日以内を目安としています。</li>
-<li><strong>関連ポリシー文書</strong>: <a href="terms.html">利用規約</a> | <a href="accessibility.html">アクセシビリティ方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/CODE_OF_CONDUCT_ja.md">行動規範</a></li>
-<li><strong>関連ドキュメント</strong>: <a href="index.html">ドキュメントハブ</a> | <a href="faq.html">FAQ</a> | <a href="install.html">インストールガイド</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a></li>
-</ul></article>
+<li><strong>一般・プライバシーに関するお問い合わせ</strong>: <code>pgextwin/catalog</code> の <a href="https://github.com/pgextwin/catalog/discussions">GitHub Discussions</a> のみをご利用ください（<code>pgextwin/build</code> の GitHub Discussions は無効化されています）。ディスカッションは公開されるため、機微情報や機密情報の投稿はお控えください。
+</li>
+<li><strong>セキュリティに関する報告</strong>: <a href="https://github.com/pgextwin/build"><code>pgextwin/build</code></a> の <code>SECURITY.md</code> に記載された手順に従い、GitHub Private Vulnerability Reporting から非公開でご報告ください。初回応答はベストエフォートで 7 日以内を目安としています。
+</li>
+<li><strong>関連ポリシー文書</strong>: <a href="terms.html">利用規約</a> | <a href="accessibility.html">アクセシビリティ方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION_ja.md">非推奨化方針</a> | <a href="https://github.com/pgextwin/catalog/blob/main/CODE_OF_CONDUCT_ja.md">行動規範</a>
+</li>
+<li><strong>関連ドキュメント</strong>: <a href="index.html">ドキュメントハブ</a> | <a href="faq.html">FAQ</a> | <a href="install.html">インストールガイド</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING_ja.md">バージョニング方針</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>ドキュメントハブ · GitHub（catalog / build リポジトリ） · サポート（GitHub Discussions） · セキュリティ報告（Private Vulnerability Reporting）</p>
 <p><a href="../../ja/docs/index.html">ドキュメントハブ</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

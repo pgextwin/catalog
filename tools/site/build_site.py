@@ -3,7 +3,7 @@
 
 Inputs (canonical, hand-maintained elsewhere):
   registry/current.json        packages / routes / releases / assets
-  site/data/not-included.json  29 non-included items (EN/JA)
+  site/data/not-included.json  30 non-included items (EN/JA)
   site/data/official-watch.json official-build watch items (EN/JA)
   site/data/package-summaries-ja.json Japanese package summaries (all packages)
   site/data/package-categories.json use-case categories (all packages)
@@ -45,7 +45,7 @@ COPY = {
   badge_upstream="Upstream source", badge_patches="Compatibility patches", badge_external="Upstream / community build", badge_limit="Feature limitations",
   cmd_central="CLI commands (install runs as a dry-run by default; add --apply to write)", cmd_external="CLI commands (download & verify; install manually)",
   all_origins="All origins", origin_central="Provided by pgextwin", origin_external="External / standalone", all_pg="All PostgreSQL majors",
-  noninc="Non-included items", noninc_intro="29 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
+  noninc="Non-included items", noninc_intro="30 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
   watch="Official builds under observation",
   docs="Documentation Hub", cli="CLI", home="Catalog", other="日本語",
   version="Version", license="License", pg="PostgreSQL", downloads="Downloads", last="Last checked", official="Official site",
@@ -71,7 +71,7 @@ COPY = {
   badge_upstream="上流ソース準拠", badge_patches="互換パッチあり", badge_external="公式・コミュニティビルド", badge_limit="一部機能制限あり",
   cmd_central="CLI コマンド例（install は既定でドライラン・書き込みは --apply を追加）", cmd_external="CLI コマンド例（取得・検証まで／配置は手動）",
   all_origins="すべての提供元", origin_central="pgextwin提供", origin_external="外部・スタンドアロン", all_pg="すべての PostgreSQL メジャー",
-  noninc="非収録項目", noninc_intro="カタログに収録していない検討済み 29 項目について、理由・最終確認日・公式リンクを公開しています。",
+  noninc="非収録項目", noninc_intro="カタログに収録していない検討済み 30 項目について、理由・最終確認日・公式リンクを公開しています。",
   watch="公式ビルド監視中",
   docs="ドキュメントハブ", cli="CLI", home="カタログ", other="English",
   version="バージョン", license="ライセンス", pg="PostgreSQL", downloads="ダウンロード", last="最終確認日", official="公式サイト",
@@ -102,17 +102,43 @@ code,pre{font-family:ui-monospace,Consolas,monospace}pre{background:#102a43;colo
 .badge.warn{border-color:#f6d58e;background:#fffbeb;color:#92400e}
 .cmd-label{margin:10px 0 4px;font-size:13px;color:#52606d;font-weight:600}
 footer{background:#102a43;color:#cfe3f5;padding:22px 0}footer a{color:#fff}
-.doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px}.doc table{border-collapse:collapse}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px}
+.doc{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:24px 30px;overflow-wrap:break-word}
+.doc table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}.doc td,.doc th{border:1px solid #d9e2ec;padding:4px 10px;text-align:left;vertical-align:top}
+.doc h1{font-size:29px;line-height:1.3}.doc h3{margin-top:26px}.doc h4{margin-top:20px}
+.doc code{background:#eef2f7;border-radius:4px;padding:1px 5px;font-size:.92em}.doc pre code{background:none;padding:0;color:inherit}
+.doc blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid #2f80ed;background:#f0f6fc;border-radius:0 8px 8px 0}
+.doc li{margin:4px 0}.doc li>pre{margin:8px 0}.doc img{max-width:100%;height:auto}
+main h1{font-size:29px;border-bottom:2px solid #d9e2ec;padding-bottom:6px}
+.code-wrap{position:relative}.copy-btn{position:absolute;top:8px;right:8px;background:#243b53;color:#fff;border:1px solid #486581;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+.copy-btn:hover{background:#334e68}
 """
 
 JS = """document.addEventListener('DOMContentLoaded',function(){
- var q=document.getElementById('pkg-search'),o=document.getElementById('pkg-origin'),p=document.getElementById('pkg-pg'),cat=document.getElementById('pkg-category');
+ var q=document.getElementById('pkg-search'),o=document.getElementById('pkg-origin'),p=document.getElementById('pkg-pg'),cat=document.getElementById('pkg-category'),cnt=document.getElementById('pkg-count'),emp=document.getElementById('pkg-empty');
  if(!q)return;
- function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value,cv=cat?cat.value:'';
+ function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value,cv=cat?cat.value:'',shown=0;
   document.querySelectorAll('.pkg').forEach(function(el){
    var ok=(!s||el.dataset.search.indexOf(s)>=0)&&(!ov||el.dataset.origin===ov)&&(!pv||(' '+el.dataset.pg+' ').indexOf(' '+pv+' ')>=0)&&(!cv||(' '+el.dataset.categories+' ').indexOf(' '+cv+' ')>=0);
-   el.style.display=ok?'':'none';});}
+   el.style.display=ok?'':'none';if(ok)shown++;});
+  if(cnt&&cnt.dataset.template){cnt.textContent=cnt.dataset.template.replace('{count}',String(shown));}
+  if(emp){emp.style.display=shown===0?'':'none';}}
  [q,o,p,cat].filter(Boolean).forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
+ apply();
+});
+document.addEventListener('DOMContentLoaded',function(){
+ var ja=document.documentElement.lang==='ja';
+ document.querySelectorAll('pre').forEach(function(pre){
+  var wrap=document.createElement('div');wrap.className='code-wrap';
+  pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
+  var btn=document.createElement('button');btn.type='button';btn.className='copy-btn';
+  btn.textContent=ja?'コピー':'Copy';
+  btn.addEventListener('click',function(){
+   var done=function(){btn.textContent=ja?'コピー済み':'Copied';setTimeout(function(){btn.textContent=ja?'コピー':'Copy';},1600);};
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pre.innerText).then(done);}
+   else{var ta=document.createElement('textarea');ta.value=pre.innerText;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+  });
+  wrap.appendChild(btn);
+ });
 });
 """
 
@@ -167,7 +193,7 @@ def chrome(lang,depth,body,hero=""):
 </html>
 """
 
-def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labels=None,limitations=None):
+def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labels=None,limitations=None,summaries_v2=None):
     c=COPY[lang]
     majors=sorted({m for r in p["routes"] for m in (r["pgMajors"] or [])})
     versions=sorted({(r.get("release") or {}).get("version","") for r in p["routes"]})
@@ -178,10 +204,14 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
         for a in rel.get("assets",[]):
             rows.append(f'<tr><td>{esc(a.get("pgMajor","-"))}</td><td><a href="{esc(a["downloadUrl"])}">{esc(a["assetName"])}</a></td><td class="sha">{esc(a.get("sha256",""))}</td></tr>')
     table=f"<table><tr><th>PG</th><th>{c['downloads']}</th><th>SHA-256</th></tr>{''.join(rows)}</table>" if rows else ""
-    summary=p.get("summary","")
-    if isinstance(summary,dict): summary=summary.get(lang,"")
-    if lang=="ja":
-        summary=(ja_summaries or {})[p["name"]]
+    v2_entry=(summaries_v2 or {}).get(p["name"])
+    if v2_entry and v2_entry.get(f"summary_{lang}"):
+        summary=v2_entry[f"summary_{lang}"]
+    else:
+        summary=p.get("summary","")
+        if isinstance(summary,dict): summary=summary.get(lang,"")
+        if lang=="ja":
+            summary=(ja_summaries or {})[p["name"]]
     cats=(categories or {})[p["name"]]
     cat_text=" ".join((cat_labels or {}).get(x,{}).get(lang,x) for x in cats)
     search=esc((p["name"]+" "+p.get("displayName","")+" "+str(summary)+" "+cat_text).lower())
@@ -235,7 +265,19 @@ def build():
     watch=json.loads((ROOT/"site/data/official-watch.json").read_text(encoding="utf-8"))["items"]
     ja_summaries=json.loads((ROOT/"site/data/package-summaries-ja.json").read_text(encoding="utf-8"))["summaries"]
     cat_data=json.loads((ROOT/"site/data/package-categories.json").read_text(encoding="utf-8"))
-    categories=cat_data["packages"]; cat_labels={x["id"]:x["label"] for x in cat_data["categories"]}
+    legacy_categories=cat_data["packages"]; legacy_cat_labels={x["id"]:x["label"] for x in cat_data["categories"]}
+    summaries_v2_path=ROOT/"site/data/catalog-summaries.json"
+    cat_v2_path=ROOT/"site/data/catalog-categories-v2.json"
+    ui_copy_path=ROOT/"site/data/catalog-ui-copy.json"
+    summaries_v2={x["id"]:x for x in json.loads(summaries_v2_path.read_text(encoding="utf-8"))["items"]} if summaries_v2_path.is_file() else {}
+    ui_copy=json.loads(ui_copy_path.read_text(encoding="utf-8")) if ui_copy_path.is_file() else None
+    if cat_v2_path.is_file() and summaries_v2:
+        cat_v2=json.loads(cat_v2_path.read_text(encoding="utf-8"))
+        cat_options=[{"id":x["id"],"label":{"en":x["label_en"],"ja":x["label_ja"]},"description":{"en":x["description_en"],"ja":x["description_ja"]}} for x in cat_v2["canonical"]]
+        cat_labels={**legacy_cat_labels,**{x["id"]:x["label"] for x in cat_options}}
+        categories={p["name"]:([summaries_v2[p["name"]]["category"]] if p["name"] in summaries_v2 else legacy_categories[p["name"]]) for p in reg["packages"]}
+    else:
+        cat_options=cat_data["categories"]; cat_labels=legacy_cat_labels; categories=legacy_categories
     pkg_meta=json.loads((ROOT/"site/data/package-meta.json").read_text(encoding="utf-8"))["packages"]
     limitations=json.loads((ROOT/"site/data/package-limitations.json").read_text(encoding="utf-8"))["packages"]
     names={p["name"] for p in reg["packages"]}
@@ -255,13 +297,19 @@ def build():
         (central if "central" in origins else external).append(p)
     central.sort(key=lambda p:p["name"]); external.sort(key=lambda p:p["name"])
     slots=sum(len(r["pgMajors"] or []) for p in central for r in p["routes"] if providers[r["providerId"]]["origin"]=="central")
-    assert len(central)==63 and slots==296 and len(non)==29, (len(central),slots,len(non))
+    assert len(central)==63 and slots==296 and len(non)==30, (len(central),slots,len(non))
     ver,url,sha=cli_info()
     out={}
     out["site/assets/styles.css"]=CSS; out["site/assets/filter.js"]=JS
     urls=["en/","ja/"]
     for lang in ("en","ja"):
         c=COPY[lang]
+        flt=(ui_copy or {}).get("filter",{})
+        f_search=flt.get(f"search_placeholder_{lang}",c["search"])
+        f_cat_label=flt.get(f"label_{lang}",c["filter_category"])
+        f_all_cat=flt.get(f"all_{lang}",c["all_categories"])
+        f_count_tpl=flt.get(f"count_{lang}","{count} extensions" if lang=="en" else "{count} 件の拡張機能")
+        f_empty=flt.get(f"empty_{lang}","No matching extensions found." if lang=="en" else "条件に一致する拡張機能が見つかりませんでした。")
         hero=f"""<div class="hero"><h1>{esc(c['headline'])}</h1><p class="lead">{esc(c['lead'])}</p>
 <a class="btn" href="{url}">{c['dl']} (CLI {ver})</a><a class="btn alt" href="docs/quickstart.html">{c['quick']}</a><a class="btn alt" href="docs/index.html">{c['docs']}</a></div>"""
         cards="".join(f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t,d in c["features"])
@@ -280,20 +328,22 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
 <p>{c['sha']}: <code class="sha">{sha}</code></p></section>
 <section><h2>{c['central']}</h2><p>{esc(c['central_intro'])}</p>
 <p>{esc(c['dates_note'])}</p>
-<div class="filters"><input id="pkg-search" type="search" placeholder="{c['search']}" aria-label="{c['search']}">
-<select id="pkg-category" aria-label="{c['filter_category']}"><option value="">{c['all_categories']}</option>{''.join(f'<option value="{x["id"]}">{esc(x["label"][lang])}</option>' for x in cat_data["categories"])}</select>
+<div class="filters"><input id="pkg-search" type="search" placeholder="{esc(f_search)}" aria-label="{esc(f_search)}">
+<select id="pkg-category" aria-label="{esc(f_cat_label)}"><option value="">{esc(f_all_cat)}</option>{''.join(f'<option value="{x["id"]}" title="{esc(x.get("description",{}).get(lang,""))}">{esc(x["label"][lang])}</option>' for x in cat_options)}</select>
 <select id="pkg-origin" aria-label="{c['all_origins']}"><option value="">{c['all_origins']}</option><option value="central">{c['origin_central']}</option><option value="external">{c['origin_external']}</option></select>
 <select id="pkg-pg" aria-label="{c['all_pg']}"><option value="">{c['all_pg']}</option>{''.join(f'<option value="{m}">PostgreSQL {m}</option>' for m in reg['supportedPgMajors'])}</select></div>
-{''.join(pkg_block(lang,p,'central',ja_summaries,pkg_meta,categories,cat_labels,limitations) for p in central)}
+<p id="pkg-count" class="meta" data-template="{esc(f_count_tpl)}">{esc(f_count_tpl.replace('{count}',str(len(central)+len(external))))}</p>
+<p id="pkg-empty" style="display:none">{esc(f_empty)}</p>
+{''.join(pkg_block(lang,p,'central',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2) for p in central)}
 </section>
 <section><h2>{c['external']}</h2><p>{esc(c['external_intro'])}</p>
-{''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations) for p in external)}
+{''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2) for p in external)}
 </section>
-<section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (29)</a></p></section>
+<section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (30)</a></p></section>
 """
         out[f"site/{lang}/index.html"]=head(lang,c["title"],c["desc"],f"{lang}/",1)+chrome(lang,1,body,hero)
         # CLI page
-        body=f"""<section><h2>pgextwin CLI {ver}</h2><p>{esc(c['lead'])}</p>
+        body=f"""<section><h1>pgextwin CLI {ver}</h1><p>{esc(c['lead'])}</p>
 <p><a class="btn" href="{url}">{c['dl']} (CLI {ver})</a></p>
 <p>{c['sha']}: <code class="sha">{sha}</code></p>
 <h3>{c['quick']}</h3><ol>{steps}</ol>
@@ -313,7 +363,7 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
         witems="".join(f"""<details class="pkg" id="watch-{esc(i['id'])}">
 <summary>{esc(i['displayName'][lang])} <span class="meta">{esc(i['id'])}</span></summary>
 <p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{esc(i['officialLabel'][lang])}</a></p></details>""" for i in watch)
-        body=f"""<section><h2>{c['noninc']} (29)</h2><p>{esc(c['noninc_intro'])}</p>{items}</section>
+        body=f"""<section><h1>{c['noninc']} (30)</h1><p>{esc(c['noninc_intro'])}</p>{items}</section>
 <section><h2>{c['watch']}</h2>{witems}</section>"""
         out[f"site/{lang}/not-included.html"]=head(lang,f"{c['noninc']} — pgextwin",c["noninc_intro"],f"{lang}/not-included.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/not-included.html")
@@ -333,9 +383,14 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
     return out
 
 def inline(s):
+    codes=[]
+    def stash(m):
+        codes.append(m.group(1)); return f"\x00{len(codes)-1}\x00"
+    s=re.sub(r"`([^`]+)`",stash,s)
     s=esc(s)
-    s=re.sub(r"`([^`]+)`",r"<code>\1</code>",s)
+    s=re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)",r'<img src="\2" alt="\1">',s)
     s=re.sub(r"\*\*([^*]+)\*\*",r"<strong>\1</strong>",s)
+    s=re.sub(r"~~([^~]+)~~",r"<del>\1</del>",s)
     def link(m):
         text,href=m.group(1),m.group(2)
         if href.startswith("../../../"):
@@ -346,46 +401,99 @@ def inline(s):
         return f'<a href="{href}">{text}</a>'
     s=re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",link,s)
     s=re.sub(r"(?<![\"=])(https?://[^\s<\)]+)",r'<a href="\1">\1</a>',s)
+    s=re.sub(r"\x00(\d+)\x00",lambda m:f"<code>{esc(codes[int(m.group(1))])}</code>",s)
     return s
 
+def slug(t):
+    t=re.sub(r"[*`\[\]()]", "", t).strip().lower()
+    t=re.sub(r"[^\w\- ]", "", t, flags=re.UNICODE)
+    return re.sub(r"\s+", "-", t)
+
 def md_to_html(text):
-    lines=text.splitlines(); out=[]; title="pgextwin"; i=0; in_list=False; in_code=False; code=[]
-    def close_list():
-        nonlocal in_list
-        if in_list: out.append("</ul>"); in_list=False
+    lines=text.splitlines(); out=[]; title="pgextwin"; i=0
+    stack=[]  # [indent, tag] open lists; each open list has an open <li>
+    def close_lists(to_indent=-1):
+        while stack and stack[-1][0]>to_indent:
+            out.append("</li></"+stack.pop()[1]+">")
+    def close_all_lists():
+        close_lists(-1)
     while i<len(lines):
         line=lines[i]
-        if line.startswith("```"):
-            if in_code: out.append("<pre>"+esc("\n".join(code))+"</pre>"); code=[]; in_code=False
-            else: close_list(); in_code=True
-            i+=1; continue
-        if in_code: code.append(line); i+=1; continue
-        if line.startswith("|") and i+1<len(lines) and re.match(r"^\|[\s:|-]+\|$",lines[i+1]):
-            close_list(); head=[c.strip() for c in line.strip("|").split("|")]
-            out.append("<table><tr>"+"".join(f"<th>{inline(c)}</th>" for c in head)+"</tr>"); i+=2
-            while i<len(lines) and lines[i].startswith("|"):
-                cells=[c.strip() for c in lines[i].strip("|").split("|")]
-                out.append("<tr>"+"".join(f"<td>{inline(c)}</td>" for c in cells)+"</tr>"); i+=1
-            out.append("</table>"); continue
+        fence=re.match(r"^(\s*)```(\S*)\s*$",line)
+        if fence:
+            indent=len(fence.group(1)); lang=fence.group(2); code=[]; i+=1
+            while i<len(lines) and not re.match(r"^\s*```\s*$",lines[i]):
+                cl=lines[i]
+                # Strip the fence indentation from code lines.
+                code.append(cl[indent:] if cl.startswith(" "*indent) else cl.lstrip())
+                i+=1
+            i+=1  # closing fence
+            cls=f' class="language-{esc(lang)}"' if lang else ""
+            out.append(f"<pre><code{cls}>"+esc("\n".join(code))+"</code></pre>")
+            continue
+        if re.match(r"^\s*\|",line) and i+1<len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$",lines[i+1]):
+            close_all_lists()
+            head=[c.strip() for c in line.strip().strip("|").split("|")]
+            aligns=[]
+            for c in lines[i+1].strip().strip("|").split("|"):
+                c=c.strip()
+                aligns.append("center" if c.startswith(":") and c.endswith(":") else "right" if c.endswith(":") else "left")
+            def cell(tag,c,k):
+                a=f' style="text-align:{aligns[k]}"' if k<len(aligns) and aligns[k]!="left" else ""
+                return f"<{tag}{a}>{inline(c)}</{tag}>"
+            out.append("<table><thead><tr>"+"".join(cell("th",c,k) for k,c in enumerate(head))+"</tr></thead><tbody>"); i+=2
+            while i<len(lines) and re.match(r"^\s*\|",lines[i]):
+                cells=[c.strip() for c in lines[i].strip().strip("|").split("|")]
+                out.append("<tr>"+"".join(cell("td",c,k) for k,c in enumerate(cells))+"</tr>"); i+=1
+            out.append("</tbody></table>"); continue
         m=re.match(r"^(#{1,6})\s+(.*)$",line)
         if m:
-            close_list(); lvl=len(m.group(1)); t=m.group(2).strip()
+            close_all_lists(); lvl=len(m.group(1)); t=m.group(2).strip()
             if lvl==1 and title=="pgextwin": title=re.sub(r"[*`\[\]]","",t)
-            out.append(f"<h{lvl}>{inline(t)}</h{lvl}>"); i+=1; continue
-        m=re.match(r"^\s*[-*]\s+(.*)$",line)
+            out.append(f'<h{lvl} id="{esc(slug(t))}">{inline(t)}</h{lvl}>'); i+=1; continue
+        if re.match(r"^\s*(-{3,}|\*{3,}|_{3,})\s*$",line):
+            close_all_lists(); out.append("<hr>"); i+=1; continue
+        m=re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)$",line)
         if m:
-            if not in_list: out.append("<ul>"); in_list=True
-            out.append(f"<li>{inline(m.group(1))}</li>"); i+=1; continue
-        m=re.match(r"^\s*\d+\.\s+(.*)$",line)
-        if m:
-            if not in_list: out.append("<ul>"); in_list=True
-            out.append(f"<li>{inline(m.group(1))}</li>"); i+=1; continue
-        if line.startswith("> "):
-            close_list(); out.append(f"<blockquote>{inline(line[2:])}</blockquote>"); i+=1; continue
-        if not line.strip(): close_list(); i+=1; continue
-        close_list(); out.append(f"<p>{inline(line.strip())}</p>"); i+=1
-    close_list()
-    if in_code: out.append("<pre>"+esc("\n".join(code))+"</pre>")
+            indent=len(m.group(1)); tag="ol" if m.group(2)[0].isdigit() else "ul"; body=m.group(3)
+            # Close deeper lists, and same-indent list of a different type.
+            while stack and (stack[-1][0]>indent or (stack[-1][0]==indent and stack[-1][1]!=tag)):
+                out.append("</li></"+stack.pop()[1]+">")
+            if stack and stack[-1][0]==indent:
+                out.append("</li>")
+            else:
+                out.append(f"<{tag}>"); stack.append([indent,tag])
+            cb=re.match(r"^\[([ xX])\]\s+(.*)$",body)
+            if cb:
+                checked=" checked" if cb.group(1).lower()=="x" else ""
+                out.append(f'<li><input type="checkbox" disabled{checked}> {inline(cb.group(2))}')
+            else:
+                out.append(f"<li>{inline(body)}")
+            i+=1; continue
+        if line.startswith(">"):
+            close_all_lists()
+            quote=[]
+            while i<len(lines) and lines[i].startswith(">"):
+                quote.append(re.sub(r"^>\s?","",lines[i])); i+=1
+            inner=" ".join(q.strip() for q in quote if q.strip())
+            out.append(f"<blockquote><p>{inline(inner)}</p></blockquote>"); continue
+        if not line.strip():
+            # Blank line: keep list open only if next content is list/code/continuation.
+            j=i+1
+            while j<len(lines) and not lines[j].strip(): j+=1
+            nxt=lines[j] if j<len(lines) else ""
+            if not (re.match(r"^\s*([-*]|\d+\.)\s+",nxt) or re.match(r"^\s*```",nxt)):
+                close_all_lists()
+            i+=1; continue
+        if stack and re.match(r"^\s{2,}\S",line):
+            # Indented continuation paragraph inside the current list item.
+            out.append(f"<p>{inline(line.strip())}</p>"); i+=1; continue
+        close_all_lists()
+        para=[line.strip()]; i+=1
+        while i<len(lines) and lines[i].strip() and not re.match(r"^\s*(#{1,6}\s|[-*]\s|\d+\.\s|>|```|\|)",lines[i]):
+            para.append(lines[i].strip()); i+=1
+        out.append(f"<p>{inline(' '.join(para))}</p>")
+    close_all_lists()
     return title,"\n".join(out)
 
 def main():

@@ -23,40 +23,49 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>Verify Guide — pgextwin</h1>
+<article class="doc"><h1 id="verify-guide-pgextwin">Verify Guide — pgextwin</h1>
 <ul>
-<li>Language: English | <a href="../../ja/docs/verify.html">日本語</a></li>
-<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
-<blockquote><strong>Read-Only Guarantee:</strong> <code>pgextwin verify</code> inspects local files only. It never modifies downloaded files, PostgreSQL binaries, configuration files, Windows Registry entries, or databases.</blockquote>
-<h2>1. Run Directory Verification</h2>
+<li>Language: English | <a href="../../ja/docs/verify.html">日本語</a>
+</li>
+<li>Documentation Site: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
+<blockquote><p><strong>Read-Only Guarantee:</strong> <code>pgextwin verify</code> inspects local files only. It never modifies downloaded files, PostgreSQL binaries, configuration files, Windows Registry entries, or databases.</p></blockquote>
+<h2 id="1-run-directory-verification">1. Run Directory Verification</h2>
 <p>Pass the output folder created by a completed <code>pgextwin download</code> run to <code>pgextwin verify</code> (check command syntax anytime with <code>pgextwin verify --help</code> and <code>pgextwin --version</code>):</p>
-<pre>pgextwin verify DIR [--json]</pre>
+<pre><code class="language-powershell">pgextwin verify DIR [--json]</code></pre>
 <ul>
-<li><code>DIR</code>: Output directory produced by a completed <code>pgextwin download</code> run.</li>
-<li><code>--json</code>: Emits structured verification results suitable for CI/CD logs and automated checks.</li>
-<li><code>pgextwin verify DIR</code> validates the <strong>entire directory</strong> with <strong>no architecture filter</strong>.</li>
-</ul>
-<h2>2. What Is Verified</h2>
+<li><code>DIR</code>: Output directory produced by a completed <code>pgextwin download</code> run.
+</li>
+<li><code>--json</code>: Emits structured verification results suitable for CI/CD logs and automated checks.
+</li>
+<li><code>pgextwin verify DIR</code> validates the <strong>entire directory</strong> with <strong>no architecture filter</strong>.
+</li></ul>
+<h2 id="2-what-is-verified">2. What Is Verified</h2>
 <p>When a <code>pgextwin download</code> selection succeeds completely, <code>pgextwin</code> saves both a receipt and a signed <code>pgextwin.catalog.feed/v1</code> proof into <code>DIR</code>. Running <code>pgextwin verify DIR</code> validates:</p>
-<ul>
-<li><strong>Signed feed proof</strong>: Confirms the saved catalog proof against the signed <code>pgextwin.catalog.feed/v1</code> contract.</li>
-<li><strong>Receipt integrity</strong>: Confirms every expected package file recorded in the receipt is present.</li>
-<li><strong>Original file bytes</strong>: Rechecks every downloaded file&#x27;s bytes against the verified SHA-256 metadata so corruption, truncation, or tampering is detected before manual deployment.</li>
-</ul>
-<h2>3. Handling Verification Failures</h2>
+<ol>
+<li><strong>Signed feed proof</strong>: Confirms the saved catalog proof against the signed <code>pgextwin.catalog.feed/v1</code> contract.
+</li>
+<li><strong>Receipt integrity</strong>: Confirms every expected package file recorded in the receipt is present.
+</li>
+<li><strong>Original file bytes</strong>: Rechecks every downloaded file&#x27;s bytes against the verified SHA-256 metadata so corruption, truncation, or tampering is detected before manual deployment.
+</li></ol>
+<h2 id="3-handling-verification-failures">3. Handling Verification Failures</h2>
 <p>If <code>pgextwin verify DIR</code> reports any failure (such as a missing receipt from an interrupted download, a modified file, or a hash/signature mismatch):</p>
+<ol>
+<li><strong>Do not deploy</strong> files from that directory into your PostgreSQL installation.
+</li>
+<li>Re-run <code>pgextwin download</code> into a <strong>brand-new</strong> output folder (<code>--output NEW_DIR</code>) following the <code>--output DIR</code> rules in <a href="download.html">Download Guide</a>.
+</li>
+<li>Run <code>pgextwin verify NEW_DIR</code> again and confirm it succeeds before proceeding to <code>pgextwin install</code> (<code>--apply</code> for eligible central ZIPs) or manual deployment (<a href="install.html">Install Guide</a>).
+</li></ol>
+<h2 id="4-related-documents">4. Related Documents</h2>
 <ul>
-<li><strong>Do not deploy</strong> files from that directory into your PostgreSQL installation.</li>
-<li>Re-run <code>pgextwin download</code> into a <strong>brand-new</strong> output folder (<code>--output NEW_DIR</code>) following the <code>--output DIR</code> rules in <a href="download.html">Download Guide</a>.</li>
-<li>Run <code>pgextwin verify NEW_DIR</code> again and confirm it succeeds before proceeding to <code>pgextwin install</code> (<code>--apply</code> for eligible central ZIPs) or manual deployment (<a href="install.html">Install Guide</a>).</li>
-</ul>
-<h2>4. Related Documents</h2>
-<ul>
-<li>Bilingual pair: <a href="../../ja/docs/verify.html">検証（Verify）ガイド (JA)</a></li>
-<li>Companion workflow guides: <a href="download.html">Download Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a></li>
-<li>Related documentation: <a href="install.html">Install Guide</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">Troubleshooting</a> | <a href="terms.html">Terms of Use</a> | Security Policy (<code><a href="https://github.com/pgextwin/build/blob/main/SECURITY.md">https://github.com/pgextwin/build/blob/main/SECURITY.md</a></code>)</li>
-</ul></article>
+<li>Bilingual pair: <a href="../../ja/docs/verify.html">検証（Verify）ガイド (JA)</a>
+</li>
+<li>Companion workflow guides: <a href="download.html">Download Guide</a> | <a href="upgrade-uninstall.html">Upgrade &amp; Uninstall Guide</a>
+</li>
+<li>Related documentation: <a href="install.html">Install Guide</a> | <a href="faq.html">FAQ</a> | <a href="troubleshooting.html">Troubleshooting</a> | <a href="terms.html">Terms of Use</a> | Security Policy (<code>https://github.com/pgextwin/build/blob/main/SECURITY.md</code>)
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

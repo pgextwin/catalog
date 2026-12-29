@@ -23,38 +23,46 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>API Reference: JSON Output &amp; Automation — pgextwin</h1>
+<article class="doc"><h1 id="api-reference-json-output-automation-pgextwin">API Reference: JSON Output &amp; Automation — pgextwin</h1>
 <ul>
-<li>Language: English | <a href="../../ja/docs/api-json-automation.html">日本語</a></li>
-<li>Documentation Site: <code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code></li>
-</ul>
+<li>Language: English | <a href="../../ja/docs/api-json-automation.html">日本語</a>
+</li>
+<li>Documentation Site: <code>https://pgextwin.github.io/catalog</code>
+</li></ul>
 <p>Programmatic integration contract for invoking <code>pgextwin</code> CLI 1.0 (<code>pgextwin.catalog.feed/v1</code>, <code>1.0.0</code>) from scripts, PowerShell automation, and CI/CD pipelines.</p>
-<blockquote><strong>Interface Scope:</strong> <code>pgextwin</code> exposes its automation interface strictly via local CLI invocations with <code>--json</code>. It does not run a background daemon, uses no custom <code>PGEXTWIN_*</code> environment variables or external config files, and never modifies PostgreSQL installations, Windows Registry, or databases.</blockquote>
-<h2>1. JSON-Enabled Commands</h2>
+<blockquote><p><strong>Interface Scope:</strong> <code>pgextwin</code> exposes its automation interface strictly via local CLI invocations with <code>--json</code>. It does not run a background daemon, uses no custom <code>PGEXTWIN_*</code> environment variables or external config files, and never modifies PostgreSQL installations, Windows Registry, or databases.</p></blockquote>
+<h2 id="1-json-enabled-commands">1. JSON-Enabled Commands</h2>
 <p>All three operational commands accept <code>--json</code> for structured stdout output (inspect version and help anytime with <code>pgextwin --version</code> and <code>pgextwin COMMAND --help</code>):</p>
-<pre>pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] --json
+<pre><code class="language-powershell">pgextwin list [--query TEXT] [--origin ORIGIN] [--pg MAJOR|all] [--arch x64|x86|all] [--category CATEGORY] --json
 pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] --json
 pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] --json
-pgextwin verify DIR --json</pre>
-<h2>2. Schema &amp; Exit-Status Contract</h2>
+pgextwin verify DIR --json</code></pre>
+<h2 id="2-schema-exit-status-contract">2. Schema &amp; Exit-Status Contract</h2>
 <ul>
-<li><strong>JSON payload schema</strong>: Canonical machine-readable schema URI: <code><a href="https://github.com/pgextwin/catalog/blob/main/tools/registry-v1/schema/cli-result-v1.schema.json">https://github.com/pgextwin/catalog/blob/main/tools/registry-v1/schema/cli-result-v1.schema.json</a></code>.</li>
-<li><strong>Exit-status handling</strong>: Treat exit code <code>0</code> as command success and any non-zero exit code as failure (specification: <code><a href="https://github.com/pgextwin/catalog/blob/main/tools/registry-v1/README.md">https://github.com/pgextwin/catalog/blob/main/tools/registry-v1/README.md</a></code>). Never proceed to manual server deployment if <code>pgextwin verify DIR --json</code> exits non-zero.</li>
-<li><strong>Directory completeness guarantee</strong>: Because the receipt and signed <code>pgextwin.catalog.feed/v1</code> proof are saved into <code>DIR</code> only when the entire <code>download</code> selection succeeds, automation can reliably treat <code>pgextwin verify DIR --json</code> as a single post-download gate covering the full directory with no architecture filter.</li>
-</ul>
-<h2>3. Automation Best Practices &amp; Compatibility Policy</h2>
+<li><strong>JSON payload schema</strong>: Canonical machine-readable schema URI: <code>https://github.com/pgextwin/catalog/blob/main/tools/registry-v1/schema/cli-result-v1.schema.json</code>.
+</li>
+<li><strong>Exit-status handling</strong>: Treat exit code <code>0</code> as command success and any non-zero exit code as failure (specification: <code>https://github.com/pgextwin/catalog/blob/main/tools/registry-v1/README.md</code>). Never proceed to manual server deployment if <code>pgextwin verify DIR --json</code> exits non-zero.
+</li>
+<li><strong>Directory completeness guarantee</strong>: Because the receipt and signed <code>pgextwin.catalog.feed/v1</code> proof are saved into <code>DIR</code> only when the entire <code>download</code> selection succeeds, automation can reliably treat <code>pgextwin verify DIR --json</code> as a single post-download gate covering the full directory with no architecture filter.
+</li></ul>
+<h2 id="3-automation-best-practices-compatibility-policy">3. Automation Best Practices &amp; Compatibility Policy</h2>
 <ul>
-<li>Always pass explicit <code>--origin</code>, <code>--pg</code>, and <code>--arch</code> values in scripts so results remain deterministic across environments.</li>
-<li>Generate a brand-new ASCII <code>--output DIR</code> name per pipeline run (excluding Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>) rather than reusing an existing folder.</li>
-<li><strong>Change &amp; deprecation notice</strong>: Incompatible changes to JSON output schemas or exit codes follow the <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> and <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> with 90-day advance notice (with exceptions for urgent security issues).</li>
-<li><strong>Support &amp; security channels</strong>: Raise automation usage questions in GitHub Discussions (or file reproducible CLI bugs via GitHub Issues), and report security vulnerabilities through GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort; no personal email published).</li>
-</ul>
-<h2>4. Related Documents</h2>
+<li>Always pass explicit <code>--origin</code>, <code>--pg</code>, and <code>--arch</code> values in scripts so results remain deterministic across environments.
+</li>
+<li>Generate a brand-new ASCII <code>--output DIR</code> name per pipeline run (excluding Windows reserved device names <code>CON</code>, <code>PRN</code>, <code>AUX</code>, <code>NUL</code>, <code>COM1</code>–<code>COM9</code>, <code>LPT1</code>–<code>LPT9</code>) rather than reusing an existing folder.
+</li>
+<li><strong>Change &amp; deprecation notice</strong>: Incompatible changes to JSON output schemas or exit codes follow the <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> and <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> with 90-day advance notice (with exceptions for urgent security issues).
+</li>
+<li><strong>Support &amp; security channels</strong>: Raise automation usage questions in GitHub Discussions (or file reproducible CLI bugs via GitHub Issues), and report security vulnerabilities through GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort; no personal email published).
+</li></ul>
+<h2 id="4-related-documents">4. Related Documents</h2>
 <ul>
-<li>Bilingual pair: <a href="../../ja/docs/api-json-automation.html">API リファレンス: JSON 出力・自動化連携 (JA)</a></li>
-<li>Companion references: <a href="reference-catalog-feed.html">Reference: Catalog &amp; Signed Feed</a> | <a href="cli-reference.html">CLI 1.0 Full Reference</a></li>
-<li>Related documentation: <a href="examples.html">CLI Examples</a> | <a href="recipes.html">Operational Recipes</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a></li>
-</ul></article>
+<li>Bilingual pair: <a href="../../ja/docs/api-json-automation.html">API リファレンス: JSON 出力・自動化連携 (JA)</a>
+</li>
+<li>Companion references: <a href="reference-catalog-feed.html">Reference: Catalog &amp; Signed Feed</a> | <a href="cli-reference.html">CLI 1.0 Full Reference</a>
+</li>
+<li>Related documentation: <a href="examples.html">CLI Examples</a> | <a href="recipes.html">Operational Recipes</a> | <a href="download.html">Download Guide</a> | <a href="verify.html">Verify Guide</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

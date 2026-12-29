@@ -23,36 +23,43 @@
 <span class="spacer"></span><nav><a href="../../ja/">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
-<article class="doc"><h1>Terms of Use — pgextwin</h1>
-<blockquote>Bilingual pair: <a href="../../ja/docs/terms.html">日本語 (<code>site/ja/docs/terms.md</code>)</a> | Docs Hub: <a href="index.html">Documentation Hub</a> (<code><a href="https://pgextwin.github.io/catalog">https://pgextwin.github.io/catalog</a></code>) | Effective Date: <code>2026-12-28</code></blockquote>
-<h2>1. Unofficial Community Project &amp; Scope</h2>
+<article class="doc"><h1 id="terms-of-use-pgextwin">Terms of Use — pgextwin</h1>
+<blockquote><p>Bilingual pair: <a href="../../ja/docs/terms.html">日本語 (<code>site/ja/docs/terms.md</code>)</a> | Docs Hub: <a href="index.html">Documentation Hub</a> (<code>https://pgextwin.github.io/catalog</code>) | Effective Date: <code>2026-12-28</code></p></blockquote>
+<h2 id="1-unofficial-community-project-scope">1. Unofficial Community Project &amp; Scope</h2>
 <p>pgextwin is an unofficial open-source project providing Windows builds, a signed catalog feed (<code>pgextwin.catalog.feed/v1</code>), and a verification CLI for PostgreSQL 15–19 extensions across origins (<code>central</code>, <code>external</code>, <code>standalone</code>) and categories (<code>extensions</code>, <code>spatial</code>, <code>tools</code>, <code>drivers</code>). It is not affiliated with, sponsored by, or endorsed by the PostgreSQL Global Development Group or any upstream extension vendor.</p>
-<h2>2. Licensing &amp; Third-Party Rights</h2>
+<h2 id="2-licensing-third-party-rights">2. Licensing &amp; Third-Party Rights</h2>
 <ul>
-<li>Original pgextwin tooling, build definitions, and documentation are licensed under the <strong>PostgreSQL License</strong>.</li>
-<li>Third-party extensions, bundled libraries, and upstream-derived patches remain subject to their respective upstream licenses and third-party notices bundled inside each package.</li>
-<li>Users are solely responsible for reviewing and complying with all applicable third-party licenses and attribution requirements before deployment.</li>
-</ul>
-<h2>3. Verification Responsibility, CLI Safety Boundary &amp; No Warranty</h2>
+<li>Original pgextwin tooling, build definitions, and documentation are licensed under the <strong>PostgreSQL License</strong>.
+</li>
+<li>Third-party extensions, bundled libraries, and upstream-derived patches remain subject to their respective upstream licenses and third-party notices bundled inside each package.
+</li>
+<li>Users are solely responsible for reviewing and complying with all applicable third-party licenses and attribution requirements before deployment.
+</li></ul>
+<h2 id="3-verification-responsibility-cli-safety-boundary-no-warranty">3. Verification Responsibility, CLI Safety Boundary &amp; No Warranty</h2>
 <p>All archives, scripts, CLI binaries, and catalog entries are provided <strong>&quot;AS IS&quot;</strong> without warranty of any kind, express or implied.</p>
 <ul>
-<li><code>pgextwin list</code>, <code>pgextwin download</code>, <code>pgextwin verify</code>, and default <code>pgextwin install</code> (dry-run) do not modify PostgreSQL installations or databases; only explicit opt-in <code>pgextwin install --apply [--replace]</code> writes verified central ZIP files into a stopped Windows NTFS PostgreSQL target using <code>--proof-dir DIR</code> proofs.</li>
-<li>Before running <code>pgextwin install --apply</code> or manually copying verified files into a PostgreSQL server, users must run <code>pgextwin verify DIR</code> / <code>pgextwin install</code> dry-run and validate compatibility, <code>OWNERS.json</code> ledger state, and licensing in a non-production environment.</li>
-</ul>
-<h2>4. Non-Included Items &amp; External Links</h2>
-<p>The catalog documents 29 reviewed non-included items with factual status notes and official upstream references for informational clarity only (see <code>docs/website/website-copy-en.md</code>). pgextwin does not control, host, or guarantee the availability, security, or accuracy of external sites or third-party binaries.</p>
-<h2>5. Lifecycle, Channels &amp; Changes to These Terms</h2>
+<li><code>pgextwin list</code>, <code>pgextwin download</code>, <code>pgextwin verify</code>, and default <code>pgextwin install</code> (dry-run) do not modify PostgreSQL installations or databases; only explicit opt-in <code>pgextwin install --apply [--replace]</code> writes verified central ZIP files into a stopped Windows NTFS PostgreSQL target using <code>--proof-dir DIR</code> proofs.
+</li>
+<li>Before running <code>pgextwin install --apply</code> or manually copying verified files into a PostgreSQL server, users must run <code>pgextwin verify DIR</code> / <code>pgextwin install</code> dry-run and validate compatibility, <code>OWNERS.json</code> ledger state, and licensing in a non-production environment.
+</li></ul>
+<h2 id="4-non-included-items-external-links">4. Non-Included Items &amp; External Links</h2>
+<p>The catalog documents 30 reviewed non-included items with factual status notes and official upstream references for informational clarity only (see <code>docs/website/website-copy-en.md</code>). pgextwin does not control, host, or guarantee the availability, security, or accuracy of external sites or third-party binaries.</p>
+<h2 id="5-lifecycle-channels-changes-to-these-terms">5. Lifecycle, Channels &amp; Changes to These Terms</h2>
 <ul>
-<li><strong>Unified effective date</strong>: These Terms of Use take effect on the unified single-shot official cutover date (<code>2026-12-28</code>) and may be updated as the project evolves.</li>
-<li><strong>Deprecation policy</strong>: Breaking changes or deprecations follow the <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> with 90-day advance notice (with exceptions for urgent security issues).</li>
-<li><strong>Contact &amp; security channels</strong>: No personal email address is published. General inquiries are handled through GitHub Discussions, and security vulnerabilities are reported via GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort).</li>
-<li><strong>Website analytics</strong>: Usage of Google Analytics 4 (GA4) on the catalog website is documented in the <a href="privacy.html">Privacy Policy</a>.</li>
-</ul>
-<h2>6. Related Documents</h2>
+<li><strong>Unified effective date</strong>: These Terms of Use take effect on the unified single-shot official cutover date (<code>2026-12-28</code>) and may be updated as the project evolves.
+</li>
+<li><strong>Deprecation policy</strong>: Breaking changes or deprecations follow the <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> with 90-day advance notice (with exceptions for urgent security issues).
+</li>
+<li><strong>Contact &amp; security channels</strong>: No personal email address is published. General inquiries are handled through GitHub Discussions, and security vulnerabilities are reported via GitHub Private Vulnerability Reporting (initial response within 7 days, best-effort).
+</li>
+<li><strong>Website analytics</strong>: Usage of Google Analytics 4 (GA4) on the catalog website is documented in the <a href="privacy.html">Privacy Policy</a>.
+</li></ul>
+<h2 id="6-related-documents">6. Related Documents</h2>
 <ul>
-<li><strong>Companion policy documents</strong>: <a href="privacy.html">Privacy Policy</a> | <a href="accessibility.html">Accessibility Statement</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a></li>
-<li><strong>Related documentation</strong>: <a href="index.html">Documentation Hub</a> | <a href="install.html">Install Guide</a> | <a href="troubleshooting.html">Troubleshooting</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a></li>
-</ul></article>
+<li><strong>Companion policy documents</strong>: <a href="privacy.html">Privacy Policy</a> | <a href="accessibility.html">Accessibility Statement</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/DEPRECATION.md">Deprecation Policy</a> | <a href="https://github.com/pgextwin/catalog/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a>
+</li>
+<li><strong>Related documentation</strong>: <a href="index.html">Documentation Hub</a> | <a href="install.html">Install Guide</a> | <a href="troubleshooting.html">Troubleshooting</a> | <a href="https://github.com/pgextwin/catalog/blob/main/docs/VERSIONING.md">Versioning Policy</a>
+</li></ul></article>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>
