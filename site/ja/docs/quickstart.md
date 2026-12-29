@@ -9,7 +9,7 @@
 
 ## 1. CLI バイナリの動作確認
 
-`cli-v1.0.0` の配布資産を差し替えた `install` 有効化済み `pgextwin` 実行ファイル（`1.0.0`、配布 URL: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`、SHA-256: `c1b65e4d64a79d239ade514089bc342b88c9577daf6935807606f1cfbf4c6a34`）を `PATH` の通ったフォルダへ配置（または直接実行）し、応答を確認します。
+`cli-v1.0.0` の配布資産を差し替えた `install` 有効化済み `pgextwin` 実行ファイル（`1.0.0`、配布 URL: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`、SHA-256: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`）を `PATH` の通ったフォルダへ配置（または直接実行）し、応答を確認します。
 
 ```powershell
 pgextwin --version
