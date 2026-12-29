@@ -32,7 +32,7 @@
 <p>Go from zero to a verified local package folder in four steps using the <code>pgextwin</code> CLI and <code>pgextwin.catalog.feed/v1</code>.</p>
 <blockquote><p><strong>Reminder:</strong> <code>list</code>, <code>download</code>, <code>verify</code>, and default <code>install</code> (dry-run) never modify PostgreSQL. Only opt-in <code>pgextwin install --apply</code> writes verified central extension files into a stopped Windows NTFS PostgreSQL target; no command alters Windows services, the Windows Registry, or your databases.</p></blockquote>
 <h2 id="1-confirm-the-cli-binary">1. Confirm the CLI Binary</h2>
-<p>Place the install-enabled <code>pgextwin</code> executable (<code>1.0.0</code>, asset-updated under release <code>cli-v1.0.0</code>, download URL: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</code>, SHA-256: <code>a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe</code>) in a folder on your <code>PATH</code> (or run it directly) and confirm it responds:</p>
+<p>Place the install-enabled <code>pgextwin</code> executable (<code>1.0.0</code>, asset-updated under release <code>cli-v1.0.0</code>, download URL: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe</code>, SHA-256: <code>c1b65e4d64a79d239ade514089bc342b88c9577daf6935807606f1cfbf4c6a34</code>) in a folder on your <code>PATH</code> (or run it directly) and confirm it responds:</p>
 <pre><code class="language-powershell">pgextwin --version
 pgextwin list --help</code></pre>
 <h2 id="2-find-a-package-for-your-postgresql-major-version">2. Find a Package for Your PostgreSQL Major Version</h2>

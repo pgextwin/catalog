@@ -6,7 +6,7 @@
 
 - **OS**: Windows（pgextwin提供の拡張機能は `x64`。CLI のフィルタは `--arch x86|all` にも対応）
 - **PostgreSQL**: 導入済みの PostgreSQL `15` / `16` / `17` / `18` / `19`
-- **CLI**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe` から取得し、SHA-256 `a86f8fc14f0ca887b039afe87c82d57ea523be8a0730d2d2a002eb36c878fbbe` を確認した `pgextwin.exe`（`cli-v1.0.0`）。ローカルで `pgextwin --version` および `pgextwin install --help` を確認します。
+- **CLI**: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe` から取得し、SHA-256 `c1b65e4d64a79d239ade514089bc342b88c9577daf6935807606f1cfbf4c6a34` を確認した `pgextwin.exe`（`cli-v1.0.0`）。ローカルで `pgextwin --version` および `pgextwin install --help` を確認します。
 
 ## 2. ステップ 1: 適合パッケージの確認
 
