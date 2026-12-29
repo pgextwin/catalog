@@ -72,7 +72,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - name: Build 296-slot install grant manifest
+      - name: Build 347-slot install grant manifest
         env:
           SOURCE: ${{ github.sha }}
           SEQUENCE: ${{ github.run_number }}

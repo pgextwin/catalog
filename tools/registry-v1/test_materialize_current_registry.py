@@ -111,12 +111,12 @@ class MaterializationTests(unittest.TestCase):
         self.assertEqual(pending["schemaVersion"],PENDING_SCHEMA)
         self.assertFalse(pending["registryV1Ready"])
         self.assertFalse(pending["publicationAuthorized"])
-        self.assertEqual(pending["scope"],{"extensions":63,"slots":296,"noticeSlots":83,"nonIncluded":30})
+        self.assertEqual(pending["scope"],{"extensions":78,"slots":347,"noticeSlots":83,"nonIncluded":23})
 
     def test_actual_slots_and_no_invented_asset_metadata(self):
         p=prepare_pending(self.baseline,self.production,self.legacy)
         rows=[r for pkg in p["packages"] for r in pkg["slots"]]
-        self.assertEqual(len(rows),296)
+        self.assertEqual(len(rows),347)
         self.assertEqual({r["slot"] for r in rows},self.inventory[1])
         self.assertEqual({r["slot"] for r in rows if r["noticeRequired"]},self.inventory[2])
         self.assertEqual(set(p["nonIncludedIds"]),self.inventory[3])

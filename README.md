@@ -2,7 +2,7 @@
 
 [日本語](README_ja.md)
 
-**pgextwin** provides a single Windows CLI for discovering, downloading, verifying, and installing PostgreSQL 15–19 extensions on Windows x64. Its catalog tracks **63 extensions across 296 slots** (extension × PostgreSQL major version). Where an upstream project publishes official Windows binaries, pgextwin fetches them; where none exist, pgextwin builds them itself. Every release undergoes per-version licence checks, signature verification, and fetched-byte integrity verification.
+**pgextwin** provides a single Windows CLI for discovering, downloading, verifying, and installing PostgreSQL 15–19 extensions on Windows x64. Its catalog tracks **78 extensions across 347 slots** (extension × PostgreSQL major version). Where an upstream project publishes official Windows binaries, pgextwin fetches them; where none exist, pgextwin builds them itself. Every release undergoes per-version licence checks, signature verification, and fetched-byte integrity verification.
 
 - **Catalog website:** <https://pgextwin.github.io/catalog/en/>
 - **CLI v1.0.0 download:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe) (`SHA256SUMS.txt` is published in the same release)
@@ -39,9 +39,9 @@ pgextwin verify C:\pgextwin-staging\pg17
 
 ### Find extensions
 
-Browse the **Included extensions** catalog on the [pgextwin website](https://pgextwin.github.io/catalog/en/) to search and filter across all 63 extensions and 296 PostgreSQL 15–19 slots. Each entry lists supported PostgreSQL versions, extension versions, licences, ZIP packages, SHA-256 digests, and download commands.
+Browse the **Included extensions** catalog on the [pgextwin website](https://pgextwin.github.io/catalog/en/) to search and filter across all 78 extensions and 347 PostgreSQL 15–19 slots. Each entry lists supported PostgreSQL versions, extension versions, licences, ZIP packages, SHA-256 digests, and download commands.
 
-Looking for an extension that is not listed? See [Non-included](#non-included) for the website page documenting the 30 excluded items and their reasons.
+Looking for an extension that is not listed? See [Non-included](#non-included) for the website page documenting the 23 non-included items and their reasons.
 
 ### Documentation
 
@@ -84,7 +84,7 @@ If you maintain an upstream extension and want its listing changed or removed, p
 
 ## Non-included
 
-The 30 extensions currently not included in the catalog—with reasons, last-checked dates, and links to official upstream pages—are published on the website:
+The 23 items currently not included in the catalog—with reasons, last-checked dates, and links to official upstream pages—are published on the website:
 
 - <https://pgextwin.github.io/catalog/en/not-included.html>
 

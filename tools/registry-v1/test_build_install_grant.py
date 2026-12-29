@@ -89,7 +89,7 @@ class GrantTests(unittest.TestCase):
     def test_pack_envelope_subject_binding(self):
         grant = {"schemaVersion": "pgextwin.install-grant/v1",
                  "catalogCommit": "a" * 40, "catalogDigest": "b" * 64,
-                 "entries": [{}] * 296}
+                 "entries": [{}] * 347}
         raw = (json.dumps(grant, sort_keys=True, separators=(",", ":")) + "\n").encode()
         statement = {"_type": "https://in-toto.io/Statement/v1",
                      "predicateType": "https://slsa.dev/provenance/v1",

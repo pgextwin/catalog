@@ -21,7 +21,7 @@ By default, no: `list`, `download`, `verify`, and default `install` (dry-run) ne
 - **`standalone`**: Standalone tools not bound to a single PostgreSQL major version (included only when no numeric `--pg MAJOR` is specified).
 
 ### Why are 30 well-known extensions listed under "Non-included"?
-30 reviewed items are documented separately under **Non-included** (see `docs/website/website-copy-en.md`) with factual status and official upstream links when redistribution licenses, bundled dependency notices, or Windows binary terms cannot be established cleanly.
+23 reviewed items are documented separately under **Non-included** (see `docs/website/website-copy-en.md`) with factual status and official upstream links when redistribution licenses, bundled dependency notices, or Windows binary terms cannot be established cleanly.
 
 ## 3. Licensing and Verification
 

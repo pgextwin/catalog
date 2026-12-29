@@ -62,11 +62,11 @@ def verify_baseline(doc):
                 "Build manifest identity mismatch")
         names.append(name)
         build_slots.extend(slot(name,m) for m in row["pgMajors"])
-    require(len(names)==63 and len(set(names))==63, "Build extension count or duplicate")
+    require(len(names)==78 and len(set(names))==78, "Build extension count or duplicate")
     matrix=doc["matrixRows"]
     canonical=[row[0] for row in matrix]
-    exact(build_slots,canonical,296,"Build manifests vs frozen matrix")
-    exact(canonical,build_slots,296,"frozen matrix uniqueness")
+    exact(build_slots,canonical,347,"Build manifests vs frozen matrix")
+    exact(canonical,build_slots,347,"frozen matrix uniqueness")
     cohort=[row[0] for row in matrix if row[1]=="NOTICE_MATERIALIZED_83"]
     notice=[]
     for row in doc["noticeRows"]:
@@ -77,7 +77,7 @@ def verify_baseline(doc):
     exact(cohort,notice,83,"NOTICE cohort uniqueness")
     excludes=doc["nonIncludedIds"]
     require(all(isinstance(x,str) and NAME.fullmatch(x) for x in excludes) and
-            len(excludes)==30 and len(set(excludes))==30, "non-included canonical IDs")
+            len(excludes)==23 and len(set(excludes))==23, "non-included canonical IDs")
     require(not set(excludes).intersection(names), "non-included overlaps central inventory")
     return (set(names),set(build_slots),set(notice),set(excludes))
 
@@ -99,13 +99,13 @@ def verify_surface(text, path, inventory):
         # the top page; non-included rows carry data-id on their own page.
         if central_heading:
             rows=re.findall(r'data-name="([A-Za-z0-9_]+)" data-origin="central" data-pg="([0-9 ]*)"',text)
-            exact([r[0] for r in rows],names,63,path+" central names")
+            exact([r[0] for r in rows],names,78,path+" central names")
             actual_slots=[slot(n,int(m)) for n,ms in rows for m in ms.split()]
-            exact(actual_slots,slots,296,path+" central slots")
+            exact(actual_slots,slots,347,path+" central slots")
             require(notice.issubset(actual_slots),path+" NOTICE slot missing")
         if non_heading:
             ids=re.findall(r'data-id="([A-Za-z0-9_]+)"',text)
-            exact(ids,excluded,30,path+" non-included IDs")
+            exact(ids,excluded,23,path+" non-included IDs")
         return
     central=section(text,central_heading,False)
     actual_names=[]; actual_slots=[]
@@ -115,15 +115,15 @@ def verify_surface(text, path, inventory):
         name,majors=match.groups()
         actual_names.append(name)
         actual_slots.extend(slot(name,int(m)) for m in majors.split(", "))
-    exact(actual_names,names,63,path+" central names")
-    exact(actual_slots,slots,296,path+" central slots")
+    exact(actual_names,names,78,path+" central names")
+    exact(actual_slots,slots,347,path+" central slots")
     require(notice.issubset(actual_slots),path+" NOTICE slot missing")
     actual_excluded=[]
     for row in section(text,non_heading,False):
         match=NON_INCLUDED.fullmatch(row)
         require(match is not None,f"{path}: malformed non-included row")
         actual_excluded.append(match.group(1))
-    exact(actual_excluded,excluded,30,path+" non-included IDs")
+    exact(actual_excluded,excluded,23,path+" non-included IDs")
 
 def verify_registry(doc, inventory):
     """Inventory only; existing compiler/verifier still owns genuine authorization."""
@@ -151,8 +151,8 @@ def verify_registry(doc, inventory):
             asset_slots=[slot(name,a["pgMajor"]) for a in assets]
             exact(asset_slots,route_slots,len(route_slots),"central route vs assets")
             check_slots.extend(asset_slots)
-    exact(check_names,names,63,"registry central extensions")
-    exact(check_slots,slots,296,"registry central asset slots")
+    exact(check_names,names,78,"registry central extensions")
+    exact(check_slots,slots,347,"registry central asset slots")
     require(notice.issubset(check_slots) and not excludes.intersection(check_names),"registry inventory overlap/missing NOTICE")
 
 def verify_pins(root):
@@ -172,7 +172,7 @@ def negative_tests(doc, actual_en, actual_non, inventory):
     # Mutations operate only on copies of generated website text, never files.
     names=re.findall(r'data-name="([A-Za-z0-9_]+)" data-origin="central"',actual_en)
     ids=re.findall(r'data-id="([A-Za-z0-9_]+)"',actual_non)
-    require(len(names)==63 and len(ids)==30,"negative test surface row counts")
+    require(len(names)==78 and len(ids)==23,"negative test surface row counts")
     cases=[
         (lambda:verify_surface(actual_en.replace(f'data-name="{names[0]}"',f'data-name="{names[1]}"',1),"site/en/index.html",inventory),"duplicate central row"),
         (lambda:verify_surface(actual_en.replace(f'data-name="{names[0]}" data-origin="central"','data-name="removed" data-origin="other"',1),"site/en/index.html",inventory),"missing central row"),
@@ -226,8 +226,8 @@ def main():
     expect_failure(lambda:mutate_registry(lambda r:r["packages"][0]["routes"][0]["release"]["assets"].pop()),"registry projection missing asset")
     expect_failure(lambda:mutate_registry(lambda r:r["packages"][0]["routes"][0]["release"]["assets"].append(
         r["packages"][0]["routes"][0]["release"]["assets"][0])),"registry projection duplicate asset")
-    print(json.dumps({"status":"pass","centralExtensions":63,"centralSlots":296,"noticeSlots":83,
-          "nonIncluded":30,"actualCandidateSurfaces":len(SURFACES),"negativeTests":negatives,"registryProjectionUnitTests":5,
+    print(json.dumps({"status":"pass","centralExtensions":78,"centralSlots":347,"noticeSlots":83,
+          "nonIncluded":23,"actualCandidateSurfaces":len(SURFACES),"negativeTests":negatives,"registryProjectionUnitTests":5,
           "registryChecked":registry_checked,"registryStatus":"checked" if registry_checked else "not-supplied",
           "productionAuthorization":False},sort_keys=True))
 

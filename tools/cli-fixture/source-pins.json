@@ -1,39 +1,82 @@
 {
-  "schema": "pgextwin.cli-contract-fixture-source/v1",
-  "fixtureOnly": true,
-  "frozenSourceMutations": false,
-  "refs": [
+  "directNugetPackages": [
     {
-      "pr": 1443,
-      "head": "a34a984a9bb51e6eefc5825b4c0319445e4f073b"
-    },
-    {
-      "pr": 1445,
-      "head": "bcd0e1f70e9b2462a56ce85e0459d849b2e76e71"
-    },
-    {
-      "pr": 1448,
-      "head": "11dc7e1ef7bf50b8373ff3926ed77e5b3c3cbab3"
-    },
-    {
-      "pr": 1449,
-      "head": "c56ffafeafd34089ac0158374a7350276b06043d"
+      "id": "Sigstore",
+      "version": "1.1.1"
     }
   ],
-  "signedFeedFixture": {
-    "pr": 1446,
-    "head": "fbfc106015d64c1eb359f9947613fe5b06d010ef",
-    "kind": "portable fixture oracle; not C# or real Sigstore verification"
+  "fixtureModes": [
+    false,
+    true
+  ],
+  "fixtureOnly": true,
+  "frozenSourceMutations": false,
+  "fullRosterNativeBridgeFiles": {
+    "tools/registry-v1/build_registry_candidate.py": "d58f62c96d0328c1bd0488f25ef951f04be98743afc581c7e7f2de568d8b83da",
+    "tools/registry-v1/compile_feed.py": "6d7e457fe3f1337b6bf532dfbdc0ba6871f2ea9ca092ab1ec687dc192930eb20",
+    "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
+    "tools/registry-v1/inventory-review-baseline.json": "e5f43f6c870d82e7c899db340f141550f903fedfd0f96da46f9425bd35ad808f",
+    "tools/registry-v1/materialize_current_registry.py": "d149cbb4ca01776df2301eab876014639344efdd799d994ee3ca6c2e019b7823",
+    "tools/registry-v1/test_full_roster_native_bridge.py": "954783ed2317f550a2dbbca715cc2cafa2140b5767c1efa651a1e394907fa46f",
+    "tools/registry-v1/test_full_roster_offline.py": "aae9f31f929f8c272389dba563db50f3250b64daedfdf2c44ebb9b2e7bcdeb59",
+    "tools/registry-v1/test_inventory_consistency.py": "d51a64cac13bb1d95401851167659d2eaa086e00f36e61997828f65079cbf053"
+  },
+  "integratedPatch": {
+    "bytes": 114283,
+    "head": "753c676fa201deba6952af174edd97f1ada66f86",
+    "pr": 1452,
+    "sha256": "9e7a13f984bcfa2c4b8d3c5edaa4d8184acc5f43aab418b9cc85f06cb26ef574"
+  },
+  "inventoryVerificationFiles": {
+    "tools/registry-v1/inventory-review-baseline.json": "e5f43f6c870d82e7c899db340f141550f903fedfd0f96da46f9425bd35ad808f",
+    "tools/registry-v1/test_inventory_consistency.py": "d51a64cac13bb1d95401851167659d2eaa086e00f36e61997828f65079cbf053"
+  },
+  "privateCleanRecordedOverrides": {
+    "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "b1b5937bebb69e2b6e6941cac2a3cebec2aa840139254893b3e6dadf3c1a3695",
+    "dotnet/src/PgExtWin.Cli/InstallPlanResult.cs": "3c2a923402b00c0ba69d00f1a91369761009b3da87a76115866241d66aae1bff",
+    "dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj": "a0ed848f78023b7dcafd90038f31c7e74ff29990b745dedea0fef75e08eec289",
+    "dotnet/src/PgExtWin.Cli/Program.cs": "5ef555e8d58e27347464854ba200fe7cee0aaa49cd04577215f2f70a43c78132",
+    "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "8285427dbf6e2cd9abf645235dad86f0b9778362519c31c88a15dfa36bb10694",
+    "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "47e12c4083132a08e44dfe96c3da96a156ddb67eff57aec1db86866bd16cf1c2",
+    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "b49c0e5fa30fe3838521d7b1b86a114e4d7cc94b03714424b86e8af2b2c66826"
+  },
+  "productionRun": false,
+  "realPgApply": false,
+  "realSignature": false,
+  "recordedCleanPreimage": {
+    "head": "0d3ccb8b4a25d1570df64ccdd1477a4a6690c2e7",
+    "pr": 1297,
+    "readback": "recorded SHA-256 only; actual current private tree not retrieved",
+    "repoId": 1512723737
+  },
+  "refs": [
+    {
+      "head": "a34a984a9bb51e6eefc5825b4c0319445e4f073b",
+      "pr": 1443
+    },
+    {
+      "head": "bcd0e1f70e9b2462a56ce85e0459d849b2e76e71",
+      "pr": 1445
+    },
+    {
+      "head": "11dc7e1ef7bf50b8373ff3926ed77e5b3c3cbab3",
+      "pr": 1448
+    },
+    {
+      "head": "c56ffafeafd34089ac0158374a7350276b06043d",
+      "pr": 1449
+    }
+  ],
+  "registryMaterializationFiles": {
+    "registry/current.pending.json": "73116bcb42f612eb769a7218ba91f46a0d02e719d5d54f68f3a5b00ba2bb74b1",
+    "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
+    "tools/registry-v1/legacy-sha-comparison-18.json": "6bc782864f7839ce53ab88cbc8db2d47765dfe8c1b167d171e5f5514cb79fc62",
+    "tools/registry-v1/materialize_current_registry.py": "d149cbb4ca01776df2301eab876014639344efdd799d994ee3ca6c2e019b7823",
+    "tools/registry-v1/production-evidence-46.json": "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
+    "tools/registry-v1/test_materialize_current_registry.py": "8451b2128fa9c885f226dea1f867ec6c0a696be48f4048c1cbc577a24f08bbbe"
   },
   "reviewedSeedCommit": "f672a1ba79ab6382ae07f112f2b61f31a76af0ba",
-  "recordedCleanPreimage": {
-    "pr": 1297,
-    "repoId": 1512723737,
-    "head": "0d3ccb8b4a25d1570df64ccdd1477a4a6690c2e7",
-    "readback": "recorded SHA-256 only; actual current private tree not retrieved"
-  },
   "reviewedSeedPostimages": {
-    "global.json": "6a3d981e1b7093ddcf10633b1f07866efa4fc66806108331f28d9212e9c4e4f6",
     "dotnet/PgExtWin.slnx": "553e89de9e6772101a2ffab3e53ec307ea82d74234fa819d84f84fabe69bdb89",
     "dotnet/global.json": "6a3d981e1b7093ddcf10633b1f07866efa4fc66806108331f28d9212e9c4e4f6",
     "dotnet/src/PgExtWin.Cli/InstallCandidate.cs": "084e4204930d554b4f4c8be07ea37d53e72d964a6b3e886226227216dfddcb4a",
@@ -58,6 +101,7 @@
     "dotnet/src/PgExtWin.Releases/ReleasePins.cs": "af1fb9a5d38ce190095669335080a66c3849fefa07190f78ec2660d5ee1aeec7",
     "dotnet/tests/PgExtWin.Contract.Tests/CliV1ContractTests.cs": "4408e65378bd2184d9f259b59dde79d06090a90cd30663e1aef8df4c699b4185",
     "dotnet/tests/PgExtWin.Contract.Tests/FixtureListDownloadVerifyCandidateTests.cs": "71be5615a535dde77a1e6f967f94020d36727810a229196fe7c5441e487a3569",
+    "dotnet/tests/PgExtWin.Contract.Tests/FullRosterNativeBridgeTests.cs": "32651a40b6b2ffdb7800ad3fb0686f7df12992ff029a0a1f9cff3bdd5e953861",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "0af312229d2f441d42d09db130fe27b289ebf2c8cf263925e6b2427c7d641778",
     "dotnet/tests/PgExtWin.Contract.Tests/InstallTransactionCandidate.cs": "1641958cc044b67f2dd7cb87a649e69bde33d0e4d68076ce31b7da77634c9b02",
     "dotnet/tests/PgExtWin.Contract.Tests/MsiAndArchitectureTests.cs": "73f191ec46b74782494bd00fbcdae4b69bb29d08ebbb5a66d631b3f0f36694d4",
@@ -65,77 +109,33 @@
     "dotnet/tests/PgExtWin.Contract.Tests/Program.cs": "c823d0e487774ec28c71c40193b08a69dbbbcd78f4290444137db25609f0407b",
     "dotnet/tests/PgExtWin.Contract.Tests/WindowsApplyJournalFixture.cs": "07d7d9115beb769c3c7996f3c48e62e12646adf5e68a3d06251aa34a42bd6e1e",
     "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "1b62e805f3a320411f719496f642070d82b31bd254e10028bb205ef68ee9a610",
-    "dotnet/tests/PgExtWin.Contract.Tests/FullRosterNativeBridgeTests.cs": "32651a40b6b2ffdb7800ad3fb0686f7df12992ff029a0a1f9cff3bdd5e953861"
+    "global.json": "6a3d981e1b7093ddcf10633b1f07866efa4fc66806108331f28d9212e9c4e4f6"
   },
-  "privateCleanRecordedOverrides": {
-    "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "b1b5937bebb69e2b6e6941cac2a3cebec2aa840139254893b3e6dadf3c1a3695",
-    "dotnet/src/PgExtWin.Cli/InstallPlanResult.cs": "3c2a923402b00c0ba69d00f1a91369761009b3da87a76115866241d66aae1bff",
-    "dotnet/src/PgExtWin.Cli/PgExtWin.Cli.csproj": "a0ed848f78023b7dcafd90038f31c7e74ff29990b745dedea0fef75e08eec289",
-    "dotnet/src/PgExtWin.Cli/Program.cs": "5ef555e8d58e27347464854ba200fe7cee0aaa49cd04577215f2f70a43c78132",
-    "dotnet/src/PgExtWin.Cli/WindowsProtectedApplyCandidate.cs": "8285427dbf6e2cd9abf645235dad86f0b9778362519c31c88a15dfa36bb10694",
-    "dotnet/tests/PgExtWin.Contract.Tests/InstallCandidateTests.cs": "47e12c4083132a08e44dfe96c3da96a156ddb67eff57aec1db86866bd16cf1c2",
-    "dotnet/tests/PgExtWin.Contract.Tests/WindowsProtectedApplyCandidateTests.cs": "b49c0e5fa30fe3838521d7b1b86a114e4d7cc94b03714424b86e8af2b2c66826"
-  },
+  "schema": "pgextwin.cli-contract-fixture-source/v1",
   "sdkVersion": "11.0.100",
-  "source": "https://api.nuget.org/v3/index.json",
-  "directNugetPackages": [
-    {
-      "id": "Sigstore",
-      "version": "1.1.1"
-    }
-  ],
-  "transitiveLockRecorded": false,
-  "fixtureModes": [
-    false,
-    true
-  ],
-  "productionRun": false,
-  "realSignature": false,
-  "realPgApply": false,
-  "integratedPatch": {
-    "pr": 1452,
-    "head": "753c676fa201deba6952af174edd97f1ada66f86",
-    "sha256": "9e7a13f984bcfa2c4b8d3c5edaa4d8184acc5f43aab418b9cc85f06cb26ef574",
-    "bytes": 114283
-  },
-  "inventoryVerificationFiles": {
-    "tools/registry-v1/test_inventory_consistency.py": "a97855ffe5d22af5e873a76794c867d535e3c388ea595e0105597e2c06ae8cd4",
-    "tools/registry-v1/inventory-review-baseline.json": "6dd7f430b488796f9352b27e956dc9171a3bbb368433f2141d3e8d77d4ce8ab7"
-  },
-  "registryMaterializationFiles": {
-    "tools/registry-v1/legacy-sha-comparison-18.json": "6bc782864f7839ce53ab88cbc8db2d47765dfe8c1b167d171e5f5514cb79fc62",
-    "tools/registry-v1/production-evidence-46.json": "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
-    "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
-    "tools/registry-v1/materialize_current_registry.py": "f334560bc67dbc5fa6f35e1312361180842a33fa81a44ff5f775c738c4ee3b6f",
-    "tools/registry-v1/test_materialize_current_registry.py": "e4e8eb032c17a64caabf27545a5a59ab47997111bb19aa1610f33bcbe7f43a84",
-    "registry/current.pending.json": "b0162e70d65dd0d9c4de6bbf1aff9d1dd6ab6a8c6d1f14a206c548a57bdd8bf7"
-  },
-  "signedFeedConnectionFixtureFiles": {
-    "tools/cli-fixture/signed-feed-connection/feed_signature_verifier.py": "f2752e7b5aa0a9fde8c6337e0b2ea8c0e80d6f647588f373f970cf0073bed761",
-    "tools/cli-fixture/signed-feed-connection/real_feed_connector.py": "6d2f060c66d9020bd53cc7b63991a5b26f7fcf962f43d25be279d558e75e3d68",
-    "tools/cli-fixture/signed-feed-connection/candidate_feed_consumer.py": "ec52df4a03cf8aa83feeaed9bc426e3e866f4308de73d7318fe528f4d6217814",
-    "tools/cli-fixture/signed-feed-connection/candidate_feed_downloader.py": "803b1c8f04ab11e7b1844d442bfe63329e1897660ffae06f96eed07116b2f261",
-    "tools/cli-fixture/signed-feed-connection/test_signed_feed_connection.py": "f1e29ce91e73d54bfa82a5c9c727f7dc7a0cb0539af4a60292b266a186a6e138",
-    "tools/cli-fixture/signed-feed-connection/run_signed_feed_connection.py": "a8392000c1c1a565c48cbd17f59a47095ee2c191ed0530a87e9bde2412a05e0d"
-  },
   "signedFeedConnectionCI": {
     "dependencies": {
-      "cryptography": "50.0.0",
       "cffi": "2.1.1",
+      "cryptography": "50.0.0",
       "pycparser": "3.0"
     },
     "dependencySource": "https://pypi.org/simple",
-    "runnerSha256": "458caf030bd7c061b31c424eb7940295ebf9fe181ad67d07ed29dcebc05292a3",
-    "fixtureOnly": true
+    "fixtureOnly": true,
+    "runnerSha256": "458caf030bd7c061b31c424eb7940295ebf9fe181ad67d07ed29dcebc05292a3"
   },
-  "fullRosterNativeBridgeFiles": {
-    "tools/registry-v1/build_registry_candidate.py": "d58f62c96d0328c1bd0488f25ef951f04be98743afc581c7e7f2de568d8b83da",
-    "tools/registry-v1/compile_feed.py": "6d7e457fe3f1337b6bf532dfbdc0ba6871f2ea9ca092ab1ec687dc192930eb20",
-    "tools/registry-v1/test_inventory_consistency.py": "a97855ffe5d22af5e873a76794c867d535e3c388ea595e0105597e2c06ae8cd4",
-    "tools/registry-v1/inventory-review-baseline.json": "6dd7f430b488796f9352b27e956dc9171a3bbb368433f2141d3e8d77d4ce8ab7",
-    "tools/registry-v1/materialize_current_registry.py": "f334560bc67dbc5fa6f35e1312361180842a33fa81a44ff5f775c738c4ee3b6f",
-    "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
-    "tools/registry-v1/test_full_roster_offline.py": "aae9f31f929f8c272389dba563db50f3250b64daedfdf2c44ebb9b2e7bcdeb59",
-    "tools/registry-v1/test_full_roster_native_bridge.py": "954783ed2317f550a2dbbca715cc2cafa2140b5767c1efa651a1e394907fa46f"
-  }
+  "signedFeedConnectionFixtureFiles": {
+    "tools/cli-fixture/signed-feed-connection/candidate_feed_consumer.py": "ec52df4a03cf8aa83feeaed9bc426e3e866f4308de73d7318fe528f4d6217814",
+    "tools/cli-fixture/signed-feed-connection/candidate_feed_downloader.py": "803b1c8f04ab11e7b1844d442bfe63329e1897660ffae06f96eed07116b2f261",
+    "tools/cli-fixture/signed-feed-connection/feed_signature_verifier.py": "f2752e7b5aa0a9fde8c6337e0b2ea8c0e80d6f647588f373f970cf0073bed761",
+    "tools/cli-fixture/signed-feed-connection/real_feed_connector.py": "6d2f060c66d9020bd53cc7b63991a5b26f7fcf962f43d25be279d558e75e3d68",
+    "tools/cli-fixture/signed-feed-connection/run_signed_feed_connection.py": "a8392000c1c1a565c48cbd17f59a47095ee2c191ed0530a87e9bde2412a05e0d",
+    "tools/cli-fixture/signed-feed-connection/test_signed_feed_connection.py": "f1e29ce91e73d54bfa82a5c9c727f7dc7a0cb0539af4a60292b266a186a6e138"
+  },
+  "signedFeedFixture": {
+    "head": "fbfc106015d64c1eb359f9947613fe5b06d010ef",
+    "kind": "portable fixture oracle; not C# or real Sigstore verification",
+    "pr": 1446
+  },
+  "source": "https://api.nuget.org/v3/index.json",
+  "transitiveLockRecorded": false
 }

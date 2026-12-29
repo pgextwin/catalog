@@ -1,303 +1,348 @@
 {
- "schemaVersion": 1,
- "categories": [
-  {
-   "id": "search-ai",
-   "label": {
-    "en": "Search & AI",
-    "ja": "検索・ベクトル・AI"
-   }
+  "categories": [
+    {
+      "id": "search-ai",
+      "label": {
+        "en": "Search & AI",
+        "ja": "検索・ベクトル・AI"
+      }
+    },
+    {
+      "id": "query-perf",
+      "label": {
+        "en": "Query & Tuning",
+        "ja": "クエリ分析・最適化"
+      }
+    },
+    {
+      "id": "monitoring",
+      "label": {
+        "en": "Monitoring & Diagnostics",
+        "ja": "監視・診断"
+      }
+    },
+    {
+      "id": "ops-maintenance",
+      "label": {
+        "en": "Operations & Partitioning",
+        "ja": "運用・保守・パーティション"
+      }
+    },
+    {
+      "id": "security-audit",
+      "label": {
+        "en": "Security & Audit",
+        "ja": "セキュリティ・監査"
+      }
+    },
+    {
+      "id": "integration-fdw",
+      "label": {
+        "en": "FDW, HTTP & Replication",
+        "ja": "外部連携・FDW・複製"
+      }
+    },
+    {
+      "id": "timeseries-spatial",
+      "label": {
+        "en": "Time-Series & Spatial",
+        "ja": "時系列・地理空間"
+      }
+    },
+    {
+      "id": "queue-messaging",
+      "label": {
+        "en": "Queues & Async",
+        "ja": "キュー・非同期処理"
+      }
+    },
+    {
+      "id": "dev-migration",
+      "label": {
+        "en": "Dev, Testing & Migration",
+        "ja": "開発・テスト・移行"
+      }
+    },
+    {
+      "id": "data-types",
+      "label": {
+        "en": "Data Types & Aggregates",
+        "ja": "データ型・集計"
+      }
+    }
+  ],
+  "packages": {
+    "anon": [
+      "security-audit"
+    ],
+    "credcheck": [
+      "security-audit"
+    ],
+    "duckdb_fdw": [
+      "integration-fdw"
+    ],
+    "h3": [
+      "timeseries-spatial"
+    ],
+    "hll": [
+      "search-ai"
+    ],
+    "http": [
+      "integration-fdw"
+    ],
+    "hypopg": [
+      "query-perf"
+    ],
+    "icu_ext": [
+      "search-ai"
+    ],
+    "index_advisor": [
+      "query-perf"
+    ],
+    "ip4r": [
+      "data-types"
+    ],
+    "odbc_fdw": [
+      "integration-fdw"
+    ],
+    "oracle_fdw": [
+      "integration-fdw",
+      "dev-migration"
+    ],
+    "orafce": [
+      "dev-migration"
+    ],
+    "pg_background": [
+      "queue-messaging"
+    ],
+    "pg_bigm": [
+      "search-ai"
+    ],
+    "pg_bulkload": [
+      "ops-maintenance",
+      "dev-migration"
+    ],
+    "pg_crash": [
+      "dev-migration"
+    ],
+    "pg_cron": [
+      "ops-maintenance"
+    ],
+    "pg_dbms_metadata": [
+      "dev-migration"
+    ],
+    "pg_failover_slots": [
+      "integration-fdw",
+      "ops-maintenance"
+    ],
+    "pg_graphql": [
+      "search-ai"
+    ],
+    "pg_hashids": [
+      "search-ai"
+    ],
+    "pg_hint_plan": [
+      "query-perf"
+    ],
+    "pg_incremental": [
+      "ops-maintenance",
+      "queue-messaging"
+    ],
+    "pg_ivm": [
+      "query-perf"
+    ],
+    "pg_jieba": [
+      "search-ai"
+    ],
+    "pg_jis": [
+      "dev-migration"
+    ],
+    "pg_jobmon": [
+      "monitoring",
+      "ops-maintenance"
+    ],
+    "pg_jsonschema": [
+      "data-types"
+    ],
+    "pg_parquet": [
+      "search-ai"
+    ],
+    "pg_partman": [
+      "ops-maintenance"
+    ],
+    "pg_permissions": [
+      "security-audit"
+    ],
+    "pg_profile": [
+      "monitoring"
+    ],
+    "pg_qualstats": [
+      "query-perf"
+    ],
+    "pg_repack": [
+      "ops-maintenance"
+    ],
+    "pg_show_plans": [
+      "query-perf",
+      "monitoring"
+    ],
+    "pg_similarity": [
+      "search-ai"
+    ],
+    "pg_squeeze": [
+      "ops-maintenance"
+    ],
+    "pg_stat_kcache": [
+      "monitoring"
+    ],
+    "pg_stat_monitor": [
+      "monitoring",
+      "query-perf"
+    ],
+    "pg_statsinfo": [
+      "monitoring"
+    ],
+    "pg_statviz": [
+      "monitoring"
+    ],
+    "pg_store_plans": [
+      "query-perf"
+    ],
+    "pg_textsearch": [
+      "search-ai"
+    ],
+    "pg_tle": [
+      "dev-migration"
+    ],
+    "pg_tokenizer": [
+      "search-ai"
+    ],
+    "pg_track_settings": [
+      "monitoring",
+      "ops-maintenance"
+    ],
+    "pg_trickle": [
+      "query-perf",
+      "queue-messaging"
+    ],
+    "pg_uuidv7": [
+      "data-types"
+    ],
+    "pg_variables": [
+      "dev-migration"
+    ],
+    "pg_wait_sampling": [
+      "monitoring",
+      "query-perf"
+    ],
+    "pgaudit": [
+      "security-audit"
+    ],
+    "pgbouncer": [
+      "ops-maintenance"
+    ],
+    "pgbouncer_fdw": [
+      "integration-fdw",
+      "monitoring"
+    ],
+    "pgfaceting": [
+      "search-ai"
+    ],
+    "pgfr_analyze": [
+      "monitoring"
+    ],
+    "pgfr_record": [
+      "monitoring"
+    ],
+    "pglogical": [
+      "integration-fdw",
+      "ops-maintenance"
+    ],
+    "pgmq": [
+      "queue-messaging"
+    ],
+    "pgq": [
+      "queue-messaging"
+    ],
+    "pgsentinel": [
+      "monitoring",
+      "query-perf"
+    ],
+    "pgtap": [
+      "dev-migration"
+    ],
+    "pgtt": [
+      "dev-migration"
+    ],
+    "pguint": [
+      "data-types"
+    ],
+    "plan_filter": [
+      "query-perf",
+      "ops-maintenance"
+    ],
+    "pldebugger": [
+      "dev-migration"
+    ],
+    "pllua": [
+      "dev-migration"
+    ],
+    "plpgsql_check": [
+      "dev-migration"
+    ],
+    "postgis": [
+      "timeseries-spatial"
+    ],
+    "powa": [
+      "monitoring"
+    ],
+    "psqlodbc": [
+      "integration-fdw"
+    ],
+    "q3c": [
+      "timeseries-spatial"
+    ],
+    "roaringbitmap": [
+      "data-types"
+    ],
+    "rum": [
+      "search-ai"
+    ],
+    "safeupdate": [
+      "ops-maintenance"
+    ],
+    "set_user": [
+      "security-audit"
+    ],
+    "sqlite_fdw": [
+      "search-ai"
+    ],
+    "system_stats": [
+      "monitoring"
+    ],
+    "tdigest": [
+      "data-types",
+      "monitoring"
+    ],
+    "timescaledb": [
+      "timeseries-spatial"
+    ],
+    "timeseries": [
+      "timeseries-spatial",
+      "ops-maintenance"
+    ],
+    "vector": [
+      "search-ai"
+    ],
+    "vectorscale": [
+      "search-ai"
+    ],
+    "wal2json": [
+      "integration-fdw"
+    ],
+    "zhparser": [
+      "search-ai"
+    ]
   },
-  {
-   "id": "query-perf",
-   "label": {
-    "en": "Query & Tuning",
-    "ja": "クエリ分析・最適化"
-   }
-  },
-  {
-   "id": "monitoring",
-   "label": {
-    "en": "Monitoring & Diagnostics",
-    "ja": "監視・診断"
-   }
-  },
-  {
-   "id": "ops-maintenance",
-   "label": {
-    "en": "Operations & Partitioning",
-    "ja": "運用・保守・パーティション"
-   }
-  },
-  {
-   "id": "security-audit",
-   "label": {
-    "en": "Security & Audit",
-    "ja": "セキュリティ・監査"
-   }
-  },
-  {
-   "id": "integration-fdw",
-   "label": {
-    "en": "FDW, HTTP & Replication",
-    "ja": "外部連携・FDW・複製"
-   }
-  },
-  {
-   "id": "timeseries-spatial",
-   "label": {
-    "en": "Time-Series & Spatial",
-    "ja": "時系列・地理空間"
-   }
-  },
-  {
-   "id": "queue-messaging",
-   "label": {
-    "en": "Queues & Async",
-    "ja": "キュー・非同期処理"
-   }
-  },
-  {
-   "id": "dev-migration",
-   "label": {
-    "en": "Dev, Testing & Migration",
-    "ja": "開発・テスト・移行"
-   }
-  },
-  {
-   "id": "data-types",
-   "label": {
-    "en": "Data Types & Aggregates",
-    "ja": "データ型・集計"
-   }
-  }
- ],
- "packages": {
-  "anon": [
-   "security-audit"
-  ],
-  "credcheck": [
-   "security-audit"
-  ],
-  "duckdb_fdw": [
-   "integration-fdw"
-  ],
-  "h3": [
-   "timeseries-spatial"
-  ],
-  "http": [
-   "integration-fdw"
-  ],
-  "hypopg": [
-   "query-perf"
-  ],
-  "index_advisor": [
-   "query-perf"
-  ],
-  "ip4r": [
-   "data-types"
-  ],
-  "odbc_fdw": [
-   "integration-fdw"
-  ],
-  "oracle_fdw": [
-   "integration-fdw",
-   "dev-migration"
-  ],
-  "orafce": [
-   "dev-migration"
-  ],
-  "pg_background": [
-   "queue-messaging"
-  ],
-  "pg_bigm": [
-   "search-ai"
-  ],
-  "pg_bulkload": [
-   "ops-maintenance",
-   "dev-migration"
-  ],
-  "pg_crash": [
-   "dev-migration"
-  ],
-  "pg_cron": [
-   "ops-maintenance"
-  ],
-  "pg_dbms_metadata": [
-   "dev-migration"
-  ],
-  "pg_failover_slots": [
-   "integration-fdw",
-   "ops-maintenance"
-  ],
-  "pg_hint_plan": [
-   "query-perf"
-  ],
-  "pg_incremental": [
-   "ops-maintenance",
-   "queue-messaging"
-  ],
-  "pg_ivm": [
-   "query-perf"
-  ],
-  "pg_jis": [
-   "dev-migration"
-  ],
-  "pg_jobmon": [
-   "monitoring",
-   "ops-maintenance"
-  ],
-  "pg_partman": [
-   "ops-maintenance"
-  ],
-  "pg_permissions": [
-   "security-audit"
-  ],
-  "pg_profile": [
-   "monitoring"
-  ],
-  "pg_qualstats": [
-   "query-perf"
-  ],
-  "pg_repack": [
-   "ops-maintenance"
-  ],
-  "pg_show_plans": [
-   "query-perf",
-   "monitoring"
-  ],
-  "pg_squeeze": [
-   "ops-maintenance"
-  ],
-  "pg_stat_monitor": [
-   "monitoring",
-   "query-perf"
-  ],
-  "pg_statviz": [
-   "monitoring"
-  ],
-  "pg_store_plans": [
-   "query-perf"
-  ],
-  "pg_textsearch": [
-   "search-ai"
-  ],
-  "pg_tle": [
-   "dev-migration"
-  ],
-  "pg_track_settings": [
-   "monitoring",
-   "ops-maintenance"
-  ],
-  "pg_trickle": [
-   "query-perf",
-   "queue-messaging"
-  ],
-  "pg_variables": [
-   "dev-migration"
-  ],
-  "pg_wait_sampling": [
-   "monitoring",
-   "query-perf"
-  ],
-  "pgaudit": [
-   "security-audit"
-  ],
-  "pgbouncer": [
-   "ops-maintenance"
-  ],
-  "pgbouncer_fdw": [
-   "integration-fdw",
-   "monitoring"
-  ],
-  "pgfaceting": [
-   "search-ai"
-  ],
-  "pgfr_analyze": [
-   "monitoring"
-  ],
-  "pgfr_record": [
-   "monitoring"
-  ],
-  "pglogical": [
-   "integration-fdw",
-   "ops-maintenance"
-  ],
-  "pgmq": [
-   "queue-messaging"
-  ],
-  "pgq": [
-   "queue-messaging"
-  ],
-  "pgsentinel": [
-   "monitoring",
-   "query-perf"
-  ],
-  "pgtap": [
-   "dev-migration"
-  ],
-  "pgtt": [
-   "dev-migration"
-  ],
-  "pguint": [
-   "data-types"
-  ],
-  "plan_filter": [
-   "query-perf",
-   "ops-maintenance"
-  ],
-  "pldebugger": [
-   "dev-migration"
-  ],
-  "pllua": [
-   "dev-migration"
-  ],
-  "plpgsql_check": [
-   "dev-migration"
-  ],
-  "postgis": [
-   "timeseries-spatial"
-  ],
-  "powa": [
-   "monitoring"
-  ],
-  "psqlodbc": [
-   "integration-fdw"
-  ],
-  "q3c": [
-   "timeseries-spatial"
-  ],
-  "roaringbitmap": [
-   "data-types"
-  ],
-  "rum": [
-   "search-ai"
-  ],
-  "safeupdate": [
-   "ops-maintenance"
-  ],
-  "set_user": [
-   "security-audit"
-  ],
-  "system_stats": [
-   "monitoring"
-  ],
-  "tdigest": [
-   "data-types",
-   "monitoring"
-  ],
-  "timescaledb": [
-   "timeseries-spatial"
-  ],
-  "timeseries": [
-   "timeseries-spatial",
-   "ops-maintenance"
-  ],
-  "vector": [
-   "search-ai"
-  ],
-  "wal2json": [
-   "integration-fdw"
-  ]
- }
+  "schemaVersion": 1
 }
