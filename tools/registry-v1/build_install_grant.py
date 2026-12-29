@@ -1,4 +1,4 @@
-"""Build the unsigned 296-slot install grant manifest; signing is a separate workflow step.
+"""Build the unsigned 347-slot install grant manifest; signing is a separate workflow step.
 
 The manifest binds every central slot, its exact placement files and its
 provenance class (legacy SLSA from the frozen legacy build identity, current
@@ -29,8 +29,8 @@ CATALOG_ID = 1512723737
 BUILD_ID = 1512723678
 GRANT_SCHEMA = "pgextwin.install-grant/v1"
 OBSERVED_EVIDENCE_SHA256 = "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc"
-EXPECTED_CENTRAL = 296
-EXPECTED_PROVENANCE_BACKED = 250
+EXPECTED_CENTRAL = 347
+EXPECTED_PROVENANCE_BACKED = 301
 EXPECTED_OBSERVED = 46
 MAX_ASSET = 128 * 1024 * 1024
 PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,119}")
@@ -153,7 +153,7 @@ def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequen
     feed = compile_feed(registry, catalog_commit=catalog_commit,
                         catalog_repository_id=CATALOG_ID, build_repository_id=BUILD_ID)
     rows = [x for x in feed["items"] if x["origin"] == "central"]
-    demand(len(rows) == EXPECTED_CENTRAL, "central roster is not exactly 296 slots")
+    demand(len(rows) == EXPECTED_CENTRAL, "central roster is not exactly 347 slots")
     records = observed_records(evidence_raw)
     entries = []
     kinds = Counter()
@@ -192,7 +192,7 @@ def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequen
     demand(kinds["observed-production"] == EXPECTED_OBSERVED
            and kinds["legacy-slsa"] + kinds["current-slsa"] == EXPECTED_PROVENANCE_BACKED
            and sum(kinds.values()) == EXPECTED_CENTRAL,
-           "evidence partition differs from 250 provenance-backed / 46 observed")
+           "evidence partition differs from 301 provenance-backed / 46 observed")
     demand(set(records) == {f"{e['name']}|{e['pgMajor']}" for e in entries
                             if e["provenance"]["kind"] == "observed-production"},
            "observed-production roster differs from frozen evidence")

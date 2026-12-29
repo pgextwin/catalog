@@ -1,13 +1,21 @@
 {
- "packages": {
-  "h3": {
-   "en": "h3_postgis is not included (PostGIS dependency).",
-   "ja": "h3_postgisは含まれていません（PostGIS依存のため）。"
+  "packages": {
+    "h3": {
+      "en": "h3_postgis is not included (PostGIS dependency).",
+      "ja": "h3_postgisは含まれていません（PostGIS依存のため）。"
+    },
+    "pg_statsinfo": {
+      "en": "PostgreSQL 18 only. Includes the pg_statsinfod daemon and pg_statsrepo schema.",
+      "ja": "PostgreSQL 18のみ対応です。pg_statsinfodデーモンとpg_statsrepoスキーマを含みます。"
+    },
+    "timescaledb": {
+      "en": "Apache-2.0 edition only; TSL features are not included.",
+      "ja": "Apache-2.0版のみで、TSL機能は含まれていません。"
+    },
+    "vectorscale": {
+      "en": "Requires the vector extension (pgvector); install with CREATE EXTENSION vectorscale CASCADE. PostgreSQL 15-18 only.",
+      "ja": "vector拡張（pgvector）が必要です。CREATE EXTENSION vectorscale CASCADE で導入してください。PostgreSQL 15〜18のみ対応です。"
+    }
   },
-  "timescaledb": {
-   "en": "Apache-2.0 edition only; TSL features are not included.",
-   "ja": "Apache-2.0版のみで、TSL機能は含まれていません。"
-  }
- },
- "schemaVersion": 1
+  "schemaVersion": 1
 }

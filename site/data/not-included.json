@@ -1,394 +1,372 @@
 {
+  "categories": [
+    {
+      "description": {
+        "en": "Extensions currently under active investigation, Windows build verification, or packaging work.",
+        "ja": "Windows 向けのビルド検証やパッケージ化、動作調査を現在進めている拡張機能です。"
+      },
+      "id": "in-progress",
+      "label": {
+        "en": "In progress",
+        "ja": "対応中"
+      }
+    },
+    {
+      "description": {
+        "en": "Extensions awaiting upstream responses on licensing, Windows fixes, or upcoming releases before packaging can proceed.",
+        "ja": "ライセンス確認の回答待ちや、上流での Windows 修正・次期リリースを待ってから対応を進める予定の拡張機能です。"
+      },
+      "id": "planned",
+      "label": {
+        "en": "Planned (awaiting upstream response or release)",
+        "ja": "対応予定（返事・リリース待ち）"
+      }
+    },
+    {
+      "description": {
+        "en": "Items that cannot be redistributed in the catalog under their current license or distribution terms.",
+        "ja": "現在のライセンス条件や再配布条件のもとではカタログへ収録できない項目です。"
+      },
+      "id": "ineligible-by-terms",
+      "label": {
+        "en": "Not eligible under current terms",
+        "ja": "条件により収録不可"
+      }
+    },
+    {
+      "description": {
+        "en": "Items outside the scope of the pgextwin Windows extension catalog, such as non-extension products, archived repositories, or Linux-only architectures.",
+        "ja": "拡張機能以外の製品、アーカイブ済みリポジトリ、Linux 専用構成など、pgextwin の Windows 拡張機能カタログの対象外としている項目です。"
+      },
+      "id": "out-of-scope",
+      "label": {
+        "en": "Out of scope",
+        "ja": "対象外"
+      }
+    }
+  ],
   "items": [
     {
+      "category": "planned",
+      "displayName": {
+        "en": "PGroonga",
+        "ja": "PGroonga"
+      },
       "id": "pgroonga",
-      "displayName": {
-        "ja": "PGroonga",
-        "en": "PGroonga"
-      },
-      "reason": {
-        "ja": "対象Windows ZIPの同梱依存物について、正確なソース版とライセンス通知の結び付けを確認できていません。次のリリースでの上流対応を待っています。",
-        "en": "The exact bundled source versions and license notices for the reviewed Windows ZIPs have not been fully established. Upstream plans to address them in a future release."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://pgroonga.github.io/"
+      "officialUrl": "https://pgroonga.github.io/",
+      "reason": {
+        "en": "The exact bundled source versions and license notices for the reviewed Windows ZIPs have not been fully established. Upstream plans to address them in a future release.",
+        "ja": "対象Windows ZIPの同梱依存物について、正確なソース版とライセンス通知の結び付けを確認できていません。次のリリースでの上流対応を待っています。"
+      }
     },
     {
+      "category": "planned",
+      "displayName": {
+        "en": "pg_lockout",
+        "ja": "pg_lockout"
+      },
       "id": "pg_lockout",
-      "displayName": {
-        "ja": "pg_lockout",
-        "en": "pg_lockout"
-      },
-      "reason": {
-        "ja": "CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。",
-        "en": "CYBERTEC lists the reviewed PostgreSQL 17 Windows ZIP. Written confirmation of its binary license and notices is pending."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.cybertec-postgresql.com/"
+      "officialUrl": "https://www.cybertec-postgresql.com/",
+      "reason": {
+        "en": "CYBERTEC lists the reviewed PostgreSQL 17 Windows ZIP. Written confirmation of its binary license and notices is pending.",
+        "ja": "CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。"
+      }
     },
     {
+      "category": "planned",
+      "displayName": {
+        "en": "pg_prohibit_commands",
+        "ja": "pg_prohibit_commands"
+      },
       "id": "pg_prohibit_commands",
-      "displayName": {
-        "ja": "pg_prohibit_commands",
-        "en": "pg_prohibit_commands"
-      },
-      "reason": {
-        "ja": "CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。",
-        "en": "CYBERTEC lists the reviewed PostgreSQL 17 Windows ZIP. Written confirmation of its binary license and notices is pending."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.cybertec-postgresql.com/"
+      "officialUrl": "https://www.cybertec-postgresql.com/",
+      "reason": {
+        "en": "CYBERTEC lists the reviewed PostgreSQL 17 Windows ZIP. Written confirmation of its binary license and notices is pending.",
+        "ja": "CYBERTECのPG17向け公式ZIPは確認済みです。対象バイナリのライセンスと通知について供給元の書面回答を待っています。"
+      }
     },
     {
+      "category": "out-of-scope",
+      "displayName": {
+        "en": "pgAgent",
+        "ja": "pgAgent"
+      },
       "id": "pgagent",
-      "displayName": {
-        "ja": "pgAgent",
-        "en": "pgAgent"
-      },
-      "reason": {
-        "ja": "上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。",
-        "en": "Upstream has announced the discontinuation of pgAgent. Terms and notices for the reviewed Windows installer and its three helper executables remain unverified."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/pgadmin-org/pgagent"
+      "officialUrl": "https://github.com/pgadmin-org/pgagent",
+      "reason": {
+        "en": "Upstream has announced the discontinuation of pgAgent. Terms and notices for the reviewed Windows installer and its three helper executables remain unverified.",
+        "ja": "上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。"
+      }
     },
     {
+      "category": "ineligible-by-terms",
+      "displayName": {
+        "en": "EDB Language Pack",
+        "ja": "EDB Language Pack"
+      },
       "id": "edb_language_pack",
-      "displayName": {
-        "ja": "EDB Language Pack",
-        "en": "EDB Language Pack"
-      },
-      "reason": {
-        "ja": "Windows向けの公式一覧ではPG15は3.13-2、PG16は4.12-2です。各配布物の条件・通知は未確認です。PG17～19向けWindows一括版は一覧にありません。",
-        "en": "The official Windows list shows 3.13-2 for PostgreSQL 15 and 4.12-2 for PostgreSQL 16. The terms and notices for those installers remain unverified. No combined Windows package for PostgreSQL 17–19 appears on that list."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.enterprisedb.com/docs/language_pack/latest/"
+      "officialUrl": "https://www.enterprisedb.com/docs/language_pack/latest/",
+      "reason": {
+        "en": "The official Windows list shows 3.13-2 for PostgreSQL 15 and 4.12-2 for PostgreSQL 16. The terms and notices for those installers remain unverified. No combined Windows package for PostgreSQL 17–19 appears on that list.",
+        "ja": "Windows向けの公式一覧ではPG15は3.13-2、PG16は4.12-2です。各配布物の条件・通知は未確認です。PG17～19向けWindows一括版は一覧にありません。"
+      }
     },
     {
+      "category": "ineligible-by-terms",
+      "displayName": {
+        "en": "ASP Bluefin",
+        "ja": "ASP Bluefin"
+      },
       "id": "asp_bluefin",
-      "displayName": {
-        "ja": "ASP Bluefin",
-        "en": "ASP Bluefin"
-      },
-      "reason": {
-        "ja": "審査した1.7.0-1同梱のEnterpriseDB Limited Use License 2.10は利用を内部の非商用評価に限り、配布を禁止します。他の版や配布形態には一般化しません。",
-        "en": "The EnterpriseDB Limited Use License 2.10 found in the evaluated 1.7.0-1 build limits use to internal evaluation for non-commercial purposes and bars distribution. This is not a conclusion about other builds."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/"
+      "officialUrl": "https://www.enterprisedb.com/docs/pg_extensions/advanced_storage_pack/",
+      "reason": {
+        "en": "The EnterpriseDB Limited Use License 2.10 found in the evaluated 1.7.0-1 build limits use to internal evaluation for non-commercial purposes and bars distribution. This is not a conclusion about other builds.",
+        "ja": "審査した1.7.0-1同梱のEnterpriseDB Limited Use License 2.10は利用を内部の非商用評価に限り、配布を禁止します。他の版や配布形態には一般化しません。"
+      }
     },
     {
+      "category": "out-of-scope",
+      "displayName": {
+        "en": "PostgreSQL server installers and minor updates",
+        "ja": "PostgreSQL 本体・マイナー更新用インストーラー"
+      },
       "id": "postgresql_minor_updates",
-      "displayName": {
-        "ja": "PostgreSQL 本体・マイナー更新用インストーラー",
-        "en": "PostgreSQL server installers and minor updates"
-      },
-      "reason": {
-        "ja": "PostgreSQLサーバー本体とその更新は拡張機能カタログの対象外です。",
-        "en": "The PostgreSQL server and its updates are outside the extension catalog's scope."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.postgresql.org/support/versioning/"
+      "officialUrl": "https://www.postgresql.org/support/versioning/",
+      "reason": {
+        "en": "The PostgreSQL server and its updates are outside the extension catalog's scope.",
+        "ja": "PostgreSQLサーバー本体とその更新は拡張機能カタログの対象外です。"
+      }
     },
     {
+      "category": "out-of-scope",
+      "displayName": {
+        "en": "EDB commercial tools",
+        "ja": "EDB 商用ツール"
+      },
       "id": "edb_commercial_tools",
-      "displayName": {
-        "ja": "EDB 商用ツール",
-        "en": "EDB commercial tools"
-      },
-      "reason": {
-        "ja": "PEM や Migration Toolkit などは PostgreSQL の拡張機能ではなく、利用に提供元への登録やアクセス手続きなどを前提とする商用ツール群です。pgextwin では配布・収録せず、公式の製品ページやサポート窓口への案内のみを行います。",
-        "en": "EDB offerings such as PEM and Migration Toolkit are commercial tools rather than PostgreSQL extensions, and their use presupposes registration with the provider, access procedures, or similar steps. pgextwin does not distribute or include them and only directs users to the official product pages and support channels."
-      },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://www.enterprisedb.com/docs/pem/latest/"
+      "officialUrl": "https://www.enterprisedb.com/docs/pem/latest/",
+      "reason": {
+        "en": "EDB offerings such as PEM and Migration Toolkit are commercial tools rather than PostgreSQL extensions, and their use presupposes registration with the provider, access procedures, or similar steps. pgextwin does not distribute or include them and only directs users to the official product pages and support channels.",
+        "ja": "PEM や Migration Toolkit などは PostgreSQL の拡張機能ではなく、利用に提供元への登録やアクセス手続きなどを前提とする商用ツール群です。pgextwin では配布・収録せず、公式の製品ページやサポート窓口への案内のみを行います。"
+      }
     },
     {
+      "category": "planned",
+      "displayName": {
+        "en": "semver",
+        "ja": "semver"
+      },
       "id": "semver",
-      "displayName": {
-        "ja": "semver",
-        "en": "semver"
-      },
-      "reason": {
-        "ja": "Windows/MSVCでの宣言と整数境界の上流修正待ちです。",
-        "en": "A Windows/MSVC declaration fix and integer-range handling remain unresolved upstream."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/theory/pg-semver"
+      "officialUrl": "https://github.com/theory/pg-semver",
+      "reason": {
+        "en": "A Windows/MSVC declaration fix and integer-range handling remain unresolved upstream.",
+        "ja": "Windows/MSVCでの宣言と整数境界の上流修正待ちです。"
+      }
     },
     {
-      "id": "pg_uuidv7",
+      "category": "out-of-scope",
       "displayName": {
-        "ja": "pg_uuidv7",
-        "en": "pg_uuidv7"
+        "en": "periods",
+        "ja": "periods"
       },
-      "reason": {
-        "ja": "審査したリリースにはソース配布がありますが、対象PGメジャーのWindows配布物は検証できていません。PG18以降の組み込み関数は拡張機能全体の代替とは限りません。",
-        "en": "The reviewed release provides source distributions. Windows deliverables for the target majors have not been verified. PostgreSQL's built-in UUIDv7 function does not necessarily replace the whole extension."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/fboulnois/pg_uuidv7"
-    },
-    {
-      "id": "hll",
-      "displayName": {
-        "ja": "postgresql-hll",
-        "en": "postgresql-hll"
-      },
-      "reason": {
-        "ja": "審査したソース版は対象にできますが、Windowsでのビルド・集計動作とMurmurHash等の同梱通知を照合していません。",
-        "en": "A source release is available, but Windows builds, aggregation behavior and bundled notices such as MurmurHash have not been verified."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/citusdata/postgresql-hll"
-    },
-    {
-      "id": "pg_jsonschema",
-      "displayName": {
-        "ja": "pg_jsonschema",
-        "en": "pg_jsonschema"
-      },
-      "reason": {
-        "ja": "審査した版のpgrx構成にPG19機能がなく、公式成果物のWindows対象範囲も確認できません。",
-        "en": "The reviewed pgrx configuration has no PostgreSQL 19 feature, and official Windows coverage has not been established."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/supabase/pg_jsonschema"
-    },
-    {
       "id": "periods",
-      "displayName": {
-        "ja": "periods",
-        "en": "periods"
-      },
-      "reason": {
-        "ja": "上流のソースタグv1.2.3にはPG18向けLinux検証の記載がありますが、Windowsでの動作とbtree_gist依存、PG19対応は未確認です。",
-        "en": "Upstream source tag v1.2.3 lists PostgreSQL 18 in its Linux test matrix. Windows compatibility, the btree_gist dependency and PostgreSQL 19 support are not yet verified."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/xocolatl/periods"
+      "officialUrl": "https://github.com/xocolatl/periods",
+      "reason": {
+        "en": "Upstream source tag v1.2.3 lists PostgreSQL 18 in its Linux test matrix. Windows compatibility, the btree_gist dependency and PostgreSQL 19 support are not yet verified.",
+        "ja": "上流のソースタグv1.2.3にはPG18向けLinux検証の記載がありますが、Windowsでの動作とbtree_gist依存、PG19対応は未確認です。"
+      }
     },
     {
-      "id": "sqlite_fdw",
+      "category": "planned",
       "displayName": {
-        "ja": "sqlite_fdw",
-        "en": "sqlite_fdw"
+        "en": "sslutils",
+        "ja": "sslutils"
       },
-      "reason": {
-        "ja": "審査版でPG18/19の上流対応が確定せず、WindowsビルドとSQLite依存の来歴も未検証です。",
-        "en": "Upstream PostgreSQL 18/19 support is not established for the reviewed version; Windows builds and SQLite provenance are also unverified."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/pgspider/sqlite_fdw"
-    },
-    {
-      "id": "icu_ext",
-      "displayName": {
-        "ja": "icu_ext",
-        "en": "icu_ext"
-      },
-      "reason": {
-        "ja": "上流v1.11.0にはPG19対応が明記されています。Windowsで使用するICUのライブラリ・データ・通知と互換性は未確認です。",
-        "en": "Upstream v1.11.0 documents PostgreSQL 19 compatibility. The Windows ICU library, data, notices and ABI remain unverified."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/dverite/icu_ext"
-    },
-    {
-      "id": "pg_hashids",
-      "displayName": {
-        "ja": "pg_hashids",
-        "en": "pg_hashids"
-      },
-      "reason": {
-        "ja": "審査した未タグの1.3ソースと上流タグv1.2.1は区別しています。組み込みHashids Cには別のMIT通知があり、対象PGメジャーのWindowsビルドは未確認です。",
-        "en": "The reviewed untagged 1.3 source is distinct from the upstream v1.2.1 tag. Bundled Hashids C carries a separate MIT notice, and Windows builds for the target PostgreSQL majors remain unverified."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/iCyberon/pg_hashids"
-    },
-    {
       "id": "sslutils",
-      "displayName": {
-        "ja": "sslutils",
-        "en": "sslutils"
-      },
-      "reason": {
-        "ja": "ルートのライセンスとCソースの表記が一致しないため、この版のWindowsバイナリは次の構成に収録しません。再配布条件は権利者に確認中です。",
-        "en": "This Windows build is not included in the next catalog while the rights holder clarifies the difference between the root license and the C source notice."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/EnterpriseDB/sslutils"
+      "officialUrl": "https://github.com/EnterpriseDB/sslutils",
+      "reason": {
+        "en": "This Windows build is not included in the next catalog while the rights holder clarifies the difference between the root license and the C source notice.",
+        "ja": "ルートのライセンスとCソースの表記が一致しないため、この版のWindowsバイナリは次の構成に収録しません。再配布条件は権利者に確認中です。"
+      }
     },
     {
+      "category": "planned",
+      "displayName": {
+        "en": "file_textarray_fdw",
+        "ja": "file_textarray_fdw"
+      },
       "id": "file_textarray_fdw",
-      "displayName": {
-        "ja": "file_textarray_fdw",
-        "en": "file_textarray_fdw"
-      },
-      "reason": {
-        "ja": "PG15～19向けソースのMETA.jsonにはPostgreSQL Licenseとありますが、対象版のライセンス本文が確認できず、上流の回答を待っています。Windows配布物も未検証です。",
-        "en": "The PostgreSQL 15–19 source branches declare the PostgreSQL License in META.json, but the full terms for the reviewed versions are not established. An upstream reply is pending and Windows packages remain unverified."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/adunstan/file_text_array_fdw"
+      "officialUrl": "https://github.com/adunstan/file_text_array_fdw",
+      "reason": {
+        "en": "The PostgreSQL 15–19 source branches declare the PostgreSQL License in META.json, but the full terms for the reviewed versions are not established. An upstream reply is pending and Windows packages remain unverified.",
+        "ja": "PG15～19向けソースのMETA.jsonにはPostgreSQL Licenseとありますが、対象版のライセンス本文が確認できず、上流の回答を待っています。Windows配布物も未検証です。"
+      }
     },
     {
+      "category": "planned",
+      "displayName": {
+        "en": "PL/.NET",
+        "ja": "PL/.NET"
+      },
       "id": "pldotnet",
-      "displayName": {
-        "ja": "PL/.NET",
-        "en": "PL/.NET"
-      },
-      "reason": {
-        "ja": "公開RCの上流配布はLinux向けで、Windowsパッケージは未提供と明記されています。",
-        "en": "The published RC documents Linux packaging and explicitly says it is not packaged for Windows."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/Brick-Abode/pldotnet"
+      "officialUrl": "https://github.com/Brick-Abode/pldotnet",
+      "reason": {
+        "en": "The published RC documents Linux packaging and explicitly says it is not packaged for Windows.",
+        "ja": "公開RCの上流配布はLinux向けで、Windowsパッケージは未提供と明記されています。"
+      }
     },
     {
+      "category": "ineligible-by-terms",
+      "displayName": {
+        "en": "TimescaleDB Toolkit",
+        "ja": "TimescaleDB Toolkit"
+      },
       "id": "timescaledb_toolkit",
-      "displayName": {
-        "ja": "TimescaleDB Toolkit",
-        "en": "TimescaleDB Toolkit"
-      },
-      "reason": {
-        "ja": "ToolkitのTimescale Licenseは未改変の単体配布と派生物を区別します。想定する独自Windowsビルド・変更・梱包に適用できる条件は確認できていません。",
-        "en": "The Toolkit uses the Timescale License, which distinguishes unmodified standalone distribution and derivative works. The planned Windows build and packaging have not been cleared."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/timescale/timescaledb-toolkit"
+      "officialUrl": "https://github.com/timescale/timescaledb-toolkit",
+      "reason": {
+        "en": "The Toolkit uses the Timescale License, which distinguishes unmodified standalone distribution and derivative works. The planned Windows build and packaging have not been cleared.",
+        "ja": "ToolkitのTimescale Licenseは未改変の単体配布と派生物を区別します。想定する独自Windowsビルド・変更・梱包に適用できる条件は確認できていません。"
+      }
     },
     {
+      "category": "ineligible-by-terms",
+      "displayName": {
+        "en": "plpgsql_sec",
+        "ja": "plpgsql_sec"
+      },
       "id": "plpgsql_sec",
-      "displayName": {
-        "ja": "plpgsql_sec",
-        "en": "plpgsql_sec"
-      },
-      "reason": {
-        "ja": "CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイナリの適用条件とCommunity PostgreSQL互換性を確認できていません。",
-        "en": "The four CYBERTEC Windows ZIPs for PG15–18 were retrieved. Terms covering those binaries and compatibility with Community PostgreSQL have not been established."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/"
+      "officialUrl": "https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/",
+      "reason": {
+        "en": "The four CYBERTEC Windows ZIPs for PG15–18 were retrieved. Terms covering those binaries and compatibility with Community PostgreSQL have not been established.",
+        "ja": "CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイナリの適用条件とCommunity PostgreSQL互換性を確認できていません。"
+      }
     },
     {
-      "id": "pg_statsinfo",
+      "category": "out-of-scope",
       "displayName": {
-        "ja": "pg_statsinfo（NTT）",
-        "en": "pg_statsinfo"
+        "en": "DocumentDB",
+        "ja": "DocumentDB"
       },
-      "reason": {
-        "ja": "上流18.0の要件はPG18とRHEL/Rocky Linuxです。Windows向け常駐プロセスとOS統計取得は未検証です。",
-        "en": "Upstream 18.0 lists PG18 and RHEL/Rocky Linux. Its agent and OS measurements are unverified on native Windows."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/ossc-db/pg_statsinfo"
-    },
-    {
       "id": "documentdb",
-      "displayName": {
-        "ja": "DocumentDB",
-        "en": "DocumentDB"
-      },
-      "reason": {
-        "ja": "MongoDB 互換のドキュメントデータベースですが、最新リリース v1.3-0 は pg_documentdb_core、pg_documentdb、pg_documentdb_gw（ゲートウェイ）という3つのコンポーネントで構成されており、単一の拡張機能として収録できる形ではないため、収録していません。今後、単一の拡張機能として利用できる形になれば、収録をあらためて検討します。",
-        "en": "This MongoDB-compatible document database (latest release v1.3-0) is a multi-component stack consisting of pg_documentdb_core, pg_documentdb, and pg_documentdb_gw (the gateway), rather than a single extension that can be included, so pgextwin does not include it. If it becomes available as a single extension in the future, pgextwin will reconsider including it."
-      },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/documentdb/documentdb"
+      "officialUrl": "https://github.com/documentdb/documentdb",
+      "reason": {
+        "en": "This MongoDB-compatible document database (latest release v1.3-0) is a multi-component stack consisting of pg_documentdb_core, pg_documentdb, and pg_documentdb_gw (the gateway), rather than a single extension that can be included, so pgextwin does not include it. If it becomes available as a single extension in the future, pgextwin will reconsider including it.",
+        "ja": "MongoDB 互換のドキュメントデータベースですが、最新リリース v1.3-0 は pg_documentdb_core、pg_documentdb、pg_documentdb_gw（ゲートウェイ）という3つのコンポーネントで構成されており、単一の拡張機能として収録できる形ではないため、収録していません。今後、単一の拡張機能として利用できる形になれば、収録をあらためて検討します。"
+      }
     },
     {
+      "category": "ineligible-by-terms",
+      "displayName": {
+        "en": "Citus",
+        "ja": "Citus（Microsoft）"
+      },
       "id": "citus",
-      "displayName": {
-        "ja": "Citus（Microsoft）",
-        "en": "Citus"
-      },
-      "reason": {
-        "ja": "分散 PostgreSQL 拡張機能ですが、最新リリース v15.0.0 は AGPL-3.0 ライセンスで提供されており、pgextwin の現在の収録方針とは異なるため、収録していません。ライセンス条件が変わるなど、方針に合うようになれば、収録をあらためて検討します。",
-        "en": "This distributed PostgreSQL extension is provided under the AGPL-3.0 license (latest release v15.0.0), which differs from pgextwin's current inclusion policy, so pgextwin does not include it. If the licensing terms change to align with the policy, pgextwin will reconsider including it."
-      },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/citusdata/citus"
-    },
-    {
-      "id": "pg_similarity",
-      "displayName": {
-        "ja": "pg_similarity",
-        "en": "pg_similarity"
-      },
+      "officialUrl": "https://github.com/citusdata/citus",
       "reason": {
-        "ja": "公開タグ1.0はPG19ヘッダーでコンパイルできず、未タグの上流HEADでも公式回帰5件中1件が失敗しました。",
-        "en": "Release 1.0 does not compile with PG19 headers. An untagged upstream revision builds but fails one of the five upstream regressions."
-      },
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/eulerto/pg_similarity"
+        "en": "This distributed PostgreSQL extension is provided under the AGPL-3.0 license (latest release v15.0.0), which differs from pgextwin's current inclusion policy, so pgextwin does not include it. If the licensing terms change to align with the policy, pgextwin will reconsider including it.",
+        "ja": "分散 PostgreSQL 拡張機能ですが、最新リリース v15.0.0 は AGPL-3.0 ライセンスで提供されており、pgextwin の現在の収録方針とは異なるため、収録していません。ライセンス条件が変わるなど、方針に合うようになれば、収録をあらためて検討します。"
+      }
     },
     {
+      "category": "out-of-scope",
+      "displayName": {
+        "en": "pg_mooncake",
+        "ja": "pg_mooncake"
+      },
       "id": "pg_mooncake",
-      "displayName": {
-        "ja": "pg_mooncake",
-        "en": "pg_mooncake"
-      },
-      "reason": {
-        "ja": "公式v0.3はPG18のLinuxコンテナ経路です。Moonlink、pg_duckdbおよびDuckDB用拡張が標準Windows上で連携する原本・ABIを確認できません。",
-        "en": "The reference for v0.3 uses a Linux PG18 container. Native standard Windows binaries and ABI for Moonlink, pg_duckdb and the DuckDB-side extension are not verified."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/Mooncake-Labs/pg_mooncake"
+      "officialUrl": "https://github.com/Mooncake-Labs/pg_mooncake",
+      "reason": {
+        "en": "The reference for v0.3 uses a Linux PG18 container. Native standard Windows binaries and ABI for Moonlink, pg_duckdb and the DuckDB-side extension are not verified.",
+        "ja": "公式v0.3はPG18のLinuxコンテナ経路です。Moonlink、pg_duckdbおよびDuckDB用拡張が標準Windows上で連携する原本・ABIを確認できません。"
+      }
     },
     {
+      "category": "in-progress",
+      "displayName": {
+        "en": "pgsodium",
+        "ja": "pgsodium"
+      },
       "id": "pgsodium",
-      "displayName": {
-        "ja": "pgsodium",
-        "en": "pgsodium"
-      },
-      "reason": {
-        "ja": "v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。",
-        "en": "The v3.1.11 ZIP contains source. A standard Windows module and libsodium ABI are not verified. Supabase flags it for deprecation on its platform."
-      },
       "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/michelp/pgsodium"
+      "officialUrl": "https://github.com/michelp/pgsodium",
+      "reason": {
+        "en": "The v3.1.11 ZIP contains source. A standard Windows module and libsodium ABI are not verified. Supabase flags it for deprecation on its platform.",
+        "ja": "v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。"
+      }
     },
     {
+      "category": "out-of-scope",
+      "displayName": {
+        "en": "pgvecto.rs (vectors)",
+        "ja": "pgvecto.rs（vectors）"
+      },
       "id": "vectors",
-      "displayName": {
-        "ja": "pgvecto.rs（vectors）",
-        "en": "pgvecto.rs (vectors)"
-      },
-      "reason": {
-        "ja": "最新版の v0.4.0（2024年11月公開）は Windows にネイティブ対応していません。Linux・macOS・FreeBSD 以外の環境ではビルドを停止する仕様になっており、プロセス間通信にも Unix ドメインソケットを使用しているため、Windows 環境では利用できません。Windows 対応が進み、標準的な PostgreSQL 環境で利用できるようになった場合に、収録を再検討します。",
-        "en": "The latest release, v0.4.0 (November 2024), does not support native Windows. It is designed to block compilation on platforms other than Linux, macOS, and FreeBSD, and it uses Unix domain sockets for inter-process communication, so it cannot be used on Windows. Inclusion will be reconsidered if Windows support progresses and it becomes usable in a standard PostgreSQL environment."
-      },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/tensorchord/pgvecto.rs"
+      "officialUrl": "https://github.com/tensorchord/pgvecto.rs",
+      "reason": {
+        "en": "The latest release, v0.4.0 (November 2024), does not support native Windows. It is designed to block compilation on platforms other than Linux, macOS, and FreeBSD, and it uses Unix domain sockets for inter-process communication, so it cannot be used on Windows. Inclusion will be reconsidered if Windows support progresses and it becomes usable in a standard PostgreSQL environment.",
+        "ja": "最新版の v0.4.0（2024年11月公開）は Windows にネイティブ対応していません。Linux・macOS・FreeBSD 以外の環境ではビルドを停止する仕様になっており、プロセス間通信にも Unix ドメインソケットを使用しているため、Windows 環境では利用できません。Windows 対応が進み、標準的な PostgreSQL 環境で利用できるようになった場合に、収録を再検討します。"
+      }
     },
     {
+      "category": "out-of-scope",
+      "displayName": {
+        "en": "pg_net",
+        "ja": "pg_net"
+      },
       "id": "pg_net",
-      "displayName": {
-        "ja": "pg_net",
-        "en": "pg_net"
-      },
-      "reason": {
-        "ja": "非同期 HTTP/HTTPS リクエスト用の拡張機能ですが、最新リリース v0.20.5 では、イベントの待機に Linux の epoll（macOS・BSD 系では kqueue）を使用しており、ネイティブ Windows には対応していません。そのため収録していません。今後 Windows 対応が追加されれば、収録をあらためて検討します。",
-        "en": "This extension provides asynchronous HTTP/HTTPS requests, but its latest release (v0.20.5) relies on Linux epoll for event waiting (kqueue on macOS and BSD) and does not support native Windows, so pgextwin does not include it. If Windows support is added in the future, pgextwin will reconsider including it."
-      },
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/supabase/pg_net"
+      "officialUrl": "https://github.com/supabase/pg_net",
+      "reason": {
+        "en": "This extension provides asynchronous HTTP/HTTPS requests, but its latest release (v0.20.5) relies on Linux epoll for event waiting (kqueue on macOS and BSD) and does not support native Windows, so pgextwin does not include it. If Windows support is added in the future, pgextwin will reconsider including it.",
+        "ja": "非同期 HTTP/HTTPS リクエスト用の拡張機能ですが、最新リリース v0.20.5 では、イベントの待機に Linux の epoll（macOS・BSD 系では kqueue）を使用しており、ネイティブ Windows には対応していません。そのため収録していません。今後 Windows 対応が追加されれば、収録をあらためて検討します。"
+      }
     },
     {
-      "id": "zombodb",
+      "category": "out-of-scope",
       "displayName": {
-        "ja": "ZomboDB",
-        "en": "ZomboDB"
+        "en": "ZomboDB",
+        "ja": "ZomboDB"
       },
-      "reason": {
-        "ja": "公式リポジトリはアーカイブ済み（最新リリース v3000.2.8、2025-03-01）です。上流は PostgreSQL 12〜15（PostgreSQL 15 を含む）に対応していますが、pgextwin では PostgreSQL 15 限定での収録を行っていないため、現時点では収録していません。開発の再開や PostgreSQL 16 以降への対応が加わった場合は、収録を再検討します。",
-        "en": "The official repository is archived (latest release v3000.2.8, 2025-03-01). Upstream supports PostgreSQL 12–15 (including PostgreSQL 15), but because pgextwin does not include extensions solely for PostgreSQL 15, it is not included at this time. Inclusion will be reconsidered if development resumes or support for PostgreSQL 16 and later is added."
-      },
+      "id": "zombodb",
       "lastReviewedOn": "2026-12-28",
-      "officialUrl": "https://github.com/zombodb/zombodb"
+      "officialUrl": "https://github.com/zombodb/zombodb",
+      "reason": {
+        "en": "The official repository is archived (latest release v3000.2.8, 2025-03-01). Upstream supports PostgreSQL 12–15 (including PostgreSQL 15), but because pgextwin does not include extensions solely for PostgreSQL 15, it is not included at this time. Inclusion will be reconsidered if development resumes or support for PostgreSQL 16 and later is added.",
+        "ja": "公式リポジトリはアーカイブ済み（最新リリース v3000.2.8、2025-03-01）です。上流は PostgreSQL 12〜15（PostgreSQL 15 を含む）に対応していますが、pgextwin では PostgreSQL 15 限定での収録を行っていないため、現時点では収録していません。開発の再開や PostgreSQL 16 以降への対応が加わった場合は、収録を再検討します。"
+      }
+    },
+    {
+      "category": "in-progress",
+      "displayName": {
+        "en": "Supabase Wrappers (wrappers)",
+        "ja": "Supabase Wrappers（wrappers）"
+      },
+      "id": "wrappers",
+      "lastReviewedOn": "2026-12-29",
+      "officialUrl": "https://github.com/supabase/wrappers",
+      "reason": {
+        "en": "A suite of foreign data wrapper extensions for PostgreSQL. Windows x64 build configuration and dependency verification are currently in progress.",
+        "ja": "複数の外部データラッパーを提供する拡張機能群です。Windows x64 向けのビルド構成および依存関係の検証を現在進めています。"
+      }
     }
   ]
 }

@@ -3,7 +3,7 @@
 
 Inputs (canonical, hand-maintained elsewhere):
   registry/current.json        packages / routes / releases / assets
-  site/data/not-included.json  30 non-included items (EN/JA)
+  site/data/not-included.json  23 non-included items (EN/JA)
   site/data/official-watch.json official-build watch items (EN/JA)
   site/data/package-summaries-ja.json Japanese package summaries (all packages)
   site/data/package-categories.json use-case categories (all packages)
@@ -29,15 +29,15 @@ GA = "G-L47JPK7V99"
 COPY = {
  "en": dict(
   title="pgextwin — PostgreSQL Extensions for Windows x64 in One CLI",
-  desc="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 63 extensions provided by pgextwin (296 slots) plus external and standalone packages.",
+  desc="Discover, download, verify, and install PostgreSQL 15-19 extensions for Windows x64 with one CLI. Signed catalog of 78 extensions provided by pgextwin (347 slots) plus external and standalone packages.",
   headline="PostgreSQL Extensions for Windows x64 in One CLI",
-  lead="pgextwin is a single Windows CLI to discover, download, verify, and install PostgreSQL extensions for Windows x64 on PostgreSQL 15–19. It uses a signed catalog of 63 extensions across 296 extension × PG-major slots, complete with provenance and license notices.",
-  features=[("Signed Catalog","63 extensions across 296 extension × PG-major slots via a signed catalog feed with provenance and license notices."),
+  lead="pgextwin is a single Windows CLI to discover, download, verify, and install PostgreSQL extensions for Windows x64 on PostgreSQL 15–19. It uses a signed catalog of 78 extensions across 347 extension × PG-major slots, complete with provenance and license notices.",
+  features=[("Signed Catalog","78 extensions across 347 extension × PG-major slots via a signed catalog feed with provenance and license notices."),
             ("Single Windows CLI","Manage extensions for Windows x64 and PostgreSQL 15–19 with four commands in pgextwin.exe: list, download, verify, and install."),
             ("Dry-Run by Default","The install command runs in dry-run mode by default and writes to disk only when --apply is specified.")],
   quick="Quickstart", dl="Download pgextwin.exe", sha="SHA-256",
   steps=["Download pgextwin.exe and verify its SHA-256 (below).","Discover available extensions with list.","Fetch and verify packages with download and verify.","Preview with install (dry-run by default), then write with install --apply."],
-  central="Included extensions", central_intro="63 PostgreSQL extensions built and provided by pgextwin across 296 extension × PG-major slots for Windows x64 (PostgreSQL 15–19), published through a signed catalog feed with provenance and license notices. Expand a row for versions, per-PG downloads, and checksums.",
+  central="Included extensions", central_intro="78 PostgreSQL extensions built and provided by pgextwin across 347 extension × PG-major slots for Windows x64 (PostgreSQL 15–19), published through a signed catalog feed with provenance and license notices. Expand a row for versions, per-PG downloads, and checksums.",
   external="External and standalone packages", external_intro="Packages provided by upstream or community builds and standalone tools, listed in the same signed catalog.",
   search="Search extensions…", all_categories="All use cases", filter_category="Filter by use case",
   upstream_updated="Upstream updated", package_published="Package published", last_reviewed="Last reviewed",
@@ -45,7 +45,7 @@ COPY = {
   badge_upstream="Upstream source", badge_patches="Compatibility patches", badge_external="Upstream / community build", badge_limit="Feature limitations",
   cmd_central="CLI commands (install runs as a dry-run by default; add --apply to write)", cmd_external="CLI commands (download & verify; install manually)",
   all_origins="All origins", origin_central="Provided by pgextwin", origin_external="External / standalone", all_pg="All PostgreSQL majors",
-  noninc="Non-included items", noninc_intro="30 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
+  noninc="Non-included items", inprog="Extensions in progress", inprog_intro="PostgreSQL extensions currently under active investigation or Windows packaging work, sourced from the reviewed non-included catalog records.", noninc_intro="23 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
   watch="Official builds under observation",
   docs="Documentation Hub", cli="CLI", home="Catalog", other="日本語",
   version="Version", license="License", pg="PostgreSQL", downloads="Downloads", last="Last checked", official="Official site",
@@ -55,15 +55,15 @@ COPY = {
  ),
  "ja": dict(
   title="pgextwin — Windows x64 向け PostgreSQL 拡張機能をひとつの CLI で",
-  desc="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する63拡張（296枠）と外部・スタンドアロンパッケージを掲載。",
+  desc="Windows x64 向け PostgreSQL 15〜19 拡張機能を、ひとつの CLI で検索・ダウンロード・検証・インストール。署名付きカタログにpgextwinが提供する78拡張（347枠）と外部・スタンドアロンパッケージを掲載。",
   headline="Windows x64 向け PostgreSQL 拡張機能をひとつの CLI で",
-  lead="pgextwin は、Windows x64 上の PostgreSQL 15–19 向け拡張機能を検索・ダウンロード・検証・インストールするための単一 Windows CLI です。署名付きカタログで 63 拡張機能・296 枠（拡張機能 × PG メジャーバージョン）を提供し、出所情報とライセンス表記を併記しています。",
-  features=[("署名付きカタログ","63 拡張機能・296 枠（拡張機能 × PG メジャーバージョン）を、出所情報とライセンス表記付きの署名済みカタログフィードで提供します。"),
+  lead="pgextwin は、Windows x64 上の PostgreSQL 15–19 向け拡張機能を検索・ダウンロード・検証・インストールするための単一 Windows CLI です。署名付きカタログで 78 拡張機能・347 枠（拡張機能 × PG メジャーバージョン）を提供し、出所情報とライセンス表記を併記しています。",
+  features=[("署名付きカタログ","78 拡張機能・347 枠（拡張機能 × PG メジャーバージョン）を、出所情報とライセンス表記付きの署名済みカタログフィードで提供します。"),
             ("単一の Windows CLI","pgextwin.exe の list・download・verify・install の 4 コマンドで、Windows x64・PostgreSQL 15–19 向け拡張機能を扱えます。"),
             ("既定でドライランのインストール","install は既定でドライラン動作となり、--apply を指定した場合のみ書き込みを行います。")],
   quick="クイックスタート", dl="pgextwin.exe をダウンロード", sha="SHA-256",
   steps=["pgextwin.exe をダウンロードし、SHA-256（下記）を確認します。","list で利用可能な拡張機能を検索します。","download と verify でパッケージを取得・検証します。","既定ドライランの install で内容を確認し、install --apply で書き込みを実行します。"],
-  central="収録拡張（pgextwin提供）", central_intro="pgextwinがビルドして提供する、Windows x64（PostgreSQL 15–19）向けの63拡張機能・296枠（拡張機能 × PG メジャーバージョン）を収録し、署名付きカタログフィードと出所情報・ライセンス表記を公開しています。各行を開くと版・PG別ダウンロード・チェックサムを確認できます。",
+  central="収録拡張（pgextwin提供）", central_intro="pgextwinがビルドして提供する、Windows x64（PostgreSQL 15–19）向けの78拡張機能・347枠（拡張機能 × PG メジャーバージョン）を収録し、署名付きカタログフィードと出所情報・ライセンス表記を公開しています。各行を開くと版・PG別ダウンロード・チェックサムを確認できます。",
   external="外部・スタンドアロンパッケージ", external_intro="上流・コミュニティビルドのパッケージとスタンドアロンツールも、同じ署名付きカタログに掲載しています。",
   search="拡張機能を検索…", all_categories="すべての用途", filter_category="用途で絞り込む",
   upstream_updated="上流更新日", package_published="パッケージ公開日", last_reviewed="最終確認日",
@@ -71,7 +71,7 @@ COPY = {
   badge_upstream="上流ソース準拠", badge_patches="互換パッチあり", badge_external="公式・コミュニティビルド", badge_limit="一部機能制限あり",
   cmd_central="CLI コマンド例（install は既定でドライラン・書き込みは --apply を追加）", cmd_external="CLI コマンド例（取得・検証まで／配置は手動）",
   all_origins="すべての提供元", origin_central="pgextwin提供", origin_external="外部・スタンドアロン", all_pg="すべての PostgreSQL メジャー",
-  noninc="非収録項目", noninc_intro="カタログに収録していない検討済み 30 項目について、理由・最終確認日・公式リンクを公開しています。",
+  noninc="非収録項目", inprog="対応中の拡張機能", inprog_intro="審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧です。", noninc_intro="カタログに収録していない検討済み 23 項目について、理由・最終確認日・公式リンクを公開しています。",
   watch="公式ビルド監視中",
   docs="ドキュメントハブ", cli="CLI", home="カタログ", other="English",
   version="バージョン", license="ライセンス", pg="PostgreSQL", downloads="ダウンロード", last="最終確認日", official="公式サイト",
@@ -179,7 +179,7 @@ def chrome(lang,depth,body,hero=""):
     c=COPY[lang]; up="../"*depth; other="ja" if lang=="en" else "en"
     return f"""<header><div class="shell"><div class="topbar">
 <a class="brand" href="{up}{lang}/">pgextwin</a>
-<nav><a href="{up}{lang}/">{c['home']}</a><a href="{up}{lang}/cli.html">{c['cli']}</a><a href="{up}{lang}/docs/index.html">{c['docs']}</a><a href="{up}{lang}/not-included.html">{c['noninc']}</a></nav>
+<nav><a href="{up}{lang}/">{c['home']}</a><a href="{up}{lang}/cli.html">{c['cli']}</a><a href="{up}{lang}/docs/index.html">{c['docs']}</a><a href="{up}{lang}/not-included.html">{c['noninc']}</a><a href="{up}{lang}/in-progress.html">{c['inprog']}</a></nav>
 <span class="spacer"></span><nav><a href="{up}{other}/">{c['other']}</a></nav>
 </div>{hero}</div></header>
 <main><div class="shell">
@@ -261,7 +261,8 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
 
 def build():
     reg=json.loads((ROOT/"registry/current.json").read_text(encoding="utf-8"))
-    non=json.loads((ROOT/"site/data/not-included.json").read_text(encoding="utf-8"))["items"]
+    non_data=json.loads((ROOT/"site/data/not-included.json").read_text(encoding="utf-8"))
+    non=non_data["items"]; non_cats=non_data.get("categories") or []
     watch=json.loads((ROOT/"site/data/official-watch.json").read_text(encoding="utf-8"))["items"]
     ja_summaries=json.loads((ROOT/"site/data/package-summaries-ja.json").read_text(encoding="utf-8"))["summaries"]
     cat_data=json.loads((ROOT/"site/data/package-categories.json").read_text(encoding="utf-8"))
@@ -297,7 +298,9 @@ def build():
         (central if "central" in origins else external).append(p)
     central.sort(key=lambda p:p["name"]); external.sort(key=lambda p:p["name"])
     slots=sum(len(r["pgMajors"] or []) for p in central for r in p["routes"] if providers[r["providerId"]]["origin"]=="central")
-    assert len(central)==63 and slots==296 and len(non)==30, (len(central),slots,len(non))
+    assert len(central)==78 and slots==347 and len(non)==23, (len(central),slots,len(non))
+    assert non_cats and all(i.get('category') in {x['id'] for x in non_cats} for i in non), 'unknown/missing non-included category'
+    assert sum(1 for i in non if i.get('category')=='in-progress')==2, 'in-progress count'
     ver,url,sha=cli_info()
     out={}
     out["site/assets/styles.css"]=CSS; out["site/assets/filter.js"]=JS
@@ -339,7 +342,7 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
 <section><h2>{c['external']}</h2><p>{esc(c['external_intro'])}</p>
 {''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2) for p in external)}
 </section>
-<section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (30)</a></p></section>
+<section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (23)</a></p></section>
 """
         out[f"site/{lang}/index.html"]=head(lang,c["title"],c["desc"],f"{lang}/",1)+chrome(lang,1,body,hero)
         # CLI page
@@ -357,16 +360,26 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
         out[f"site/{lang}/cli.html"]=head(lang,f"pgextwin CLI {ver}",c["desc"],f"{lang}/cli.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/cli.html")
         # non-included + watch
-        items="".join(f"""<details class="pkg" id="non-{esc(i['id'])}" data-id="{esc(i['id'])}">
+        def non_card(i):
+            return f"""<details class="pkg" id="non-{esc(i['id'])}" data-id="{esc(i['id'])}" data-category="{esc(i.get('category',''))}">
 <summary>{esc(i['displayName'][lang])} <span class="meta">{esc(i['id'])} · {c['last']}: {esc(i['lastReviewedOn'])}</span></summary>
-<p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{c['official']}</a></p></details>""" for i in non)
+<p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{c['official']}</a></p></details>"""
         witems="".join(f"""<details class="pkg" id="watch-{esc(i['id'])}">
 <summary>{esc(i['displayName'][lang])} <span class="meta">{esc(i['id'])}</span></summary>
 <p>{esc(i['reason'][lang])}</p><p><a href="{esc(i['officialUrl'])}">{esc(i['officialLabel'][lang])}</a></p></details>""" for i in watch)
-        body=f"""<section><h1>{c['noninc']} (30)</h1><p>{esc(c['noninc_intro'])}</p>{items}</section>
+        groups=[]
+        for nc in non_cats:
+            grp=[i for i in non if i.get("category")==nc["id"]]
+            groups.append(f"""<section id="cat-{esc(nc['id'])}" data-noninc-category="{esc(nc['id'])}"><h2>{esc(nc['label'][lang])} ({len(grp)})</h2><p>{esc(nc['description'][lang])}</p>{''.join(non_card(i) for i in grp)}</section>""")
+        body=f"""<section><h1>{c['noninc']} ({len(non)})</h1><p>{esc(c['noninc_intro'])}</p></section>
+{''.join(groups)}
 <section><h2>{c['watch']}</h2>{witems}</section>"""
         out[f"site/{lang}/not-included.html"]=head(lang,f"{c['noninc']} — pgextwin",c["noninc_intro"],f"{lang}/not-included.html",1)+chrome(lang,1,body)
         urls.append(f"{lang}/not-included.html")
+        inprog=[i for i in non if i.get("category")=="in-progress"]
+        body=f"""<section><h1>{c['inprog']} ({len(inprog)})</h1><p>{esc(c['inprog_intro'])}</p>{''.join(non_card(i) for i in inprog)}</section>"""
+        out[f"site/{lang}/in-progress.html"]=head(lang,f"{c['inprog']} — pgextwin",c["inprog_intro"],f"{lang}/in-progress.html",1)+chrome(lang,1,body)
+        urls.append(f"{lang}/in-progress.html")
         # docs html
         for md in sorted((ROOT/f"site/{lang}/docs").glob("*.md")):
             title,content=md_to_html(md.read_text(encoding="utf-8"))

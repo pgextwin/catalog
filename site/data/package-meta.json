@@ -1,496 +1,601 @@
 {
- "packages": {
-  "anon": {
-   "hasPatches": true,
-   "officialUrl": "https://gitlab.com/dalibo/postgresql_anonymizer",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-04"
-  },
-  "credcheck": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/HexaCluster/credcheck",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-14"
-  },
-  "duckdb_fdw": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/alitrack/duckdb_fdw",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-23"
-  },
-  "h3": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/zachasme/h3-pg",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2025-12-30"
-  },
-  "http": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/pramsey/pgsql-http",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-07-09"
-  },
-  "hypopg": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/HypoPG/hypopg",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-06"
-  },
-  "index_advisor": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/supabase/index_advisor",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-22"
-  },
-  "ip4r": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/RhodiumToad/ip4r",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-06-03"
-  },
-  "odbc_fdw": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/CartoDB/odbc_fdw",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2024-12-22"
-  },
-  "oracle_fdw": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/laurenz/oracle_fdw",
-   "packagePublishedOn": "2026-06-08",
-   "upstreamDateKind": "upstream-release",
-   "upstreamUpdatedOn": "2026-06-08"
-  },
-  "orafce": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/orafce/orafce",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-30"
-  },
-  "pg_background": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/vibhorkum/pg_background",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-10"
-  },
-  "pg_bigm": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgbigm/pg_bigm",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-17"
-  },
-  "pg_bulkload": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/ossc-db/pg_bulkload",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-01-13"
-  },
-  "pg_crash": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/cybertec-postgresql/pg_crash",
-   "packagePublishedOn": "2025-06-13",
-   "upstreamDateKind": "upstream-repo-pushed",
-   "upstreamUpdatedOn": "2026-03-20"
-  },
-  "pg_cron": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/citusdata/pg_cron",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-09-08"
-  },
-  "pg_dbms_metadata": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/HexaCluster/pg_dbms_metadata",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-10"
-  },
-  "pg_failover_slots": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/EnterpriseDB/pg_failover_slots",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-04-01"
-  },
-  "pg_hint_plan": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/ossc-db/pg_hint_plan",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-14"
-  },
-  "pg_incremental": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/CrunchyData/pg_incremental",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-27"
-  },
-  "pg_ivm": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/sraoss/pg_ivm",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-17"
-  },
-  "pg_jis": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/ShutenOishi/pg_jis",
-   "packagePublishedOn": "2026-12-20",
-   "upstreamDateKind": "upstream-release",
-   "upstreamUpdatedOn": "2026-12-20"
-  },
-  "pg_jobmon": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/omniti-labs/pg_jobmon",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2021-08-09"
-  },
-  "pg_partman": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgpartman/pg_partman",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-17"
-  },
-  "pg_permissions": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/cybertec-postgresql/pg_permissions",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-20"
-  },
-  "pg_profile": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/zubkov-andrei/pg_profile",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-09-15"
-  },
-  "pg_qualstats": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/powa-team/pg_qualstats",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-06-20"
-  },
-  "pg_repack": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/reorg/pg_repack",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-05-01"
-  },
-  "pg_show_plans": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/cybertec-postgresql/pg_show_plans",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-06-03"
-  },
-  "pg_squeeze": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/Cybertec-PostgreSQL/pg_squeeze",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-19"
-  },
-  "pg_stat_monitor": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/percona/pg_stat_monitor",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-16"
-  },
-  "pg_statviz": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/vyruss/pg_statviz",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-18"
-  },
-  "pg_store_plans": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/ossc-db/pg_store_plans",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-03-18"
-  },
-  "pg_textsearch": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/timescale/pg_textsearch",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-05"
-  },
-  "pg_tle": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/aws/pg_tle",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-08"
-  },
-  "pg_track_settings": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/rjuju/pg_track_settings",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2023-05-13"
-  },
-  "pg_trickle": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/trickle-labs/pg-trickle",
-   "packagePublishedOn": "2026-12-21",
-   "upstreamDateKind": "upstream-release",
-   "upstreamUpdatedOn": "2026-12-21"
-  },
-  "pg_variables": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/postgrespro/pg_variables",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2019-11-28"
-  },
-  "pg_wait_sampling": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/postgrespro/pg_wait_sampling",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-07-13"
-  },
-  "pgaudit": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgaudit/pgaudit",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-17"
-  },
-  "pgbouncer": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgbouncer/pgbouncer",
-   "packagePublishedOn": "2026-12-15",
-   "upstreamDateKind": "upstream-release",
-   "upstreamUpdatedOn": "2026-12-15"
-  },
-  "pgbouncer_fdw": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/CrunchyData/pgbouncer_fdw",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2025-04-24"
-  },
-  "pgfaceting": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/cybertec-postgresql/pgfaceting",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2024-03-19"
-  },
-  "pgfr_analyze": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/neptunestation-com/pg_flight_recorder",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-08-09"
-  },
-  "pgfr_record": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/neptunestation-com/pg_flight_recorder",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-08-09"
-  },
-  "pglogical": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/2ndQuadrant/pglogical",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-07-28"
-  },
-  "pgmq": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgmq/pgmq",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-18"
-  },
-  "pgq": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/pgq/pgq",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-14"
-  },
-  "pgsentinel": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/pgsentinel/pgsentinel",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-30"
-  },
-  "pgtap": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/theory/pgtap",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2025-10-04"
-  },
-  "pgtt": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/darold/pgtt",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-07-19"
-  },
-  "pguint": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/petere/pguint",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-06-30"
-  },
-  "plan_filter": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgexperts/pg_plan_filter",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-07-21"
-  },
-  "pldebugger": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/EnterpriseDB/pldebugger",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-30"
-  },
-  "pllua": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/pllua/pllua",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2023-07-29"
-  },
-  "plpgsql_check": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/okbob/plpgsql_check",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-08"
-  },
-  "postgis": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/postgis/postgis",
-   "packagePublishedOn": null,
-   "upstreamDateKind": "upstream-tag",
-   "upstreamUpdatedOn": "2026-10-29"
-  },
-  "powa": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/powa-team/powa-archivist",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-08-16"
-  },
-  "psqlodbc": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/postgresql-interfaces/psqlodbc",
-   "packagePublishedOn": "2026-12-24",
-   "upstreamDateKind": "upstream-release",
-   "upstreamUpdatedOn": "2026-12-24"
-  },
-  "q3c": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/segasai/q3c",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-04"
-  },
-  "roaringbitmap": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/ChenHuajun/pg_roaringbitmap",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-01"
-  },
-  "rum": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/postgrespro/rum",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2025-10-23"
-  },
-  "safeupdate": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/eradman/pg-safeupdate",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-07-13"
-  },
-  "set_user": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgaudit/set_user",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-11-03"
-  },
-  "system_stats": {
-   "hasPatches": true,
-   "officialUrl": "https://github.com/EnterpriseDB/system_stats",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-05-06"
-  },
-  "tdigest": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/tvondra/tdigest",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-09-25"
-  },
-  "timescaledb": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/timescale/timescaledb",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-01"
-  },
-  "timeseries": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/ChuckHend/pg_timeseries",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-06-15"
-  },
-  "vector": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/pgvector/pgvector",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-12-08"
-  },
-  "wal2json": {
-   "hasPatches": false,
-   "officialUrl": "https://github.com/eulerto/wal2json",
-   "packagePublishedOn": "2026-12-28",
-   "upstreamDateKind": "upstream-commit",
-   "upstreamUpdatedOn": "2026-10-09"
-  }
- },
- "schemaVersion": 1,
- "source": "Upstream repository/commit and provider release dates collected 2026-12-28 from pgextwin/build extension.json upstream pins and GitHub/GitLab/provider release metadata; hasPatches derived from pgextwin/build extensions/<name>/patches/*.patch (PROPOSAL excluded)."
+  "packages": {
+    "anon": {
+      "hasPatches": true,
+      "officialUrl": "https://gitlab.com/dalibo/postgresql_anonymizer",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-04"
+    },
+    "credcheck": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/HexaCluster/credcheck",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-14"
+    },
+    "duckdb_fdw": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/alitrack/duckdb_fdw",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-23"
+    },
+    "h3": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/zachasme/h3-pg",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2025-12-30"
+    },
+    "hll": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/citusdata/postgresql-hll",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-02"
+    },
+    "http": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/pramsey/pgsql-http",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-07-09"
+    },
+    "hypopg": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/HypoPG/hypopg",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-06"
+    },
+    "icu_ext": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/dverite/icu_ext",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-20"
+    },
+    "index_advisor": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/supabase/index_advisor",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-22"
+    },
+    "ip4r": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/RhodiumToad/ip4r",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-03"
+    },
+    "odbc_fdw": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/ShutenOishi/odbc_fdw",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-28"
+    },
+    "oracle_fdw": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/laurenz/oracle_fdw",
+      "packagePublishedOn": "2026-06-08",
+      "upstreamDateKind": "upstream-release",
+      "upstreamUpdatedOn": "2026-06-08"
+    },
+    "orafce": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/orafce/orafce",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-30"
+    },
+    "pg_background": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/vibhorkum/pg_background",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-10"
+    },
+    "pg_bigm": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgbigm/pg_bigm",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-17"
+    },
+    "pg_bulkload": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/ossc-db/pg_bulkload",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-01-13"
+    },
+    "pg_crash": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/cybertec-postgresql/pg_crash",
+      "packagePublishedOn": "2025-06-13",
+      "upstreamDateKind": "upstream-repo-pushed",
+      "upstreamUpdatedOn": "2026-03-20"
+    },
+    "pg_cron": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/citusdata/pg_cron",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-09-08"
+    },
+    "pg_dbms_metadata": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/HexaCluster/pg_dbms_metadata",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-10"
+    },
+    "pg_failover_slots": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/EnterpriseDB/pg_failover_slots",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-04-01"
+    },
+    "pg_graphql": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/supabase/pg_graphql",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-02"
+    },
+    "pg_hashids": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/iCyberon/pg_hashids",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2018-01-12"
+    },
+    "pg_hint_plan": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/ossc-db/pg_hint_plan",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-14"
+    },
+    "pg_incremental": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/CrunchyData/pg_incremental",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-27"
+    },
+    "pg_ivm": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/sraoss/pg_ivm",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-17"
+    },
+    "pg_jieba": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/jaiminpan/pg_jieba",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2018-03-29"
+    },
+    "pg_jis": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/ShutenOishi/pg_jis",
+      "packagePublishedOn": "2026-12-20",
+      "upstreamDateKind": "upstream-release",
+      "upstreamUpdatedOn": "2026-12-20"
+    },
+    "pg_jobmon": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/omniti-labs/pg_jobmon",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2021-08-09"
+    },
+    "pg_jsonschema": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/supabase/pg_jsonschema",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-02-11"
+    },
+    "pg_parquet": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/CrunchyData/pg_parquet",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-25"
+    },
+    "pg_partman": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgpartman/pg_partman",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-17"
+    },
+    "pg_permissions": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/cybertec-postgresql/pg_permissions",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-20"
+    },
+    "pg_profile": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/zubkov-andrei/pg_profile",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-09-15"
+    },
+    "pg_qualstats": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/powa-team/pg_qualstats",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-20"
+    },
+    "pg_repack": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/reorg/pg_repack",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-05-01"
+    },
+    "pg_show_plans": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/cybertec-postgresql/pg_show_plans",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-03"
+    },
+    "pg_similarity": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/eulerto/pg_similarity",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-23"
+    },
+    "pg_squeeze": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/Cybertec-PostgreSQL/pg_squeeze",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-19"
+    },
+    "pg_stat_kcache": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/powa-team/pg_stat_kcache",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-20"
+    },
+    "pg_stat_monitor": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/percona/pg_stat_monitor",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-16"
+    },
+    "pg_statsinfo": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/ossc-db/pg_statsinfo",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-03-24"
+    },
+    "pg_statviz": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/vyruss/pg_statviz",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-18"
+    },
+    "pg_store_plans": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/ossc-db/pg_store_plans",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-03-18"
+    },
+    "pg_textsearch": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/timescale/pg_textsearch",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-05"
+    },
+    "pg_tle": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/aws/pg_tle",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-08"
+    },
+    "pg_tokenizer": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/supervc-stack/pg_tokenizer.rs",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2025-09-29"
+    },
+    "pg_track_settings": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/rjuju/pg_track_settings",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2023-05-13"
+    },
+    "pg_trickle": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/trickle-labs/pg-trickle",
+      "packagePublishedOn": "2026-12-21",
+      "upstreamDateKind": "upstream-release",
+      "upstreamUpdatedOn": "2026-12-21"
+    },
+    "pg_uuidv7": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/fboulnois/pg_uuidv7",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-24"
+    },
+    "pg_variables": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/postgrespro/pg_variables",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2019-11-28"
+    },
+    "pg_wait_sampling": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/postgrespro/pg_wait_sampling",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-07-13"
+    },
+    "pgaudit": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgaudit/pgaudit",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-17"
+    },
+    "pgbouncer": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgbouncer/pgbouncer",
+      "packagePublishedOn": "2026-12-15",
+      "upstreamDateKind": "upstream-release",
+      "upstreamUpdatedOn": "2026-12-15"
+    },
+    "pgbouncer_fdw": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/CrunchyData/pgbouncer_fdw",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2025-04-24"
+    },
+    "pgfaceting": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/cybertec-postgresql/pgfaceting",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2024-03-19"
+    },
+    "pgfr_analyze": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/neptunestation-com/pg_flight_recorder",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-08-09"
+    },
+    "pgfr_record": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/neptunestation-com/pg_flight_recorder",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-08-09"
+    },
+    "pglogical": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/2ndQuadrant/pglogical",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-07-28"
+    },
+    "pgmq": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgmq/pgmq",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-18"
+    },
+    "pgq": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/pgq/pgq",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-14"
+    },
+    "pgsentinel": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/pgsentinel/pgsentinel",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-30"
+    },
+    "pgtap": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/theory/pgtap",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2025-10-04"
+    },
+    "pgtt": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/darold/pgtt",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-07-19"
+    },
+    "pguint": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/petere/pguint",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-30"
+    },
+    "plan_filter": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgexperts/pg_plan_filter",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-07-21"
+    },
+    "pldebugger": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/EnterpriseDB/pldebugger",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-30"
+    },
+    "pllua": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/pllua/pllua",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2023-07-29"
+    },
+    "plpgsql_check": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/okbob/plpgsql_check",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-08"
+    },
+    "postgis": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/postgis/postgis",
+      "packagePublishedOn": null,
+      "upstreamDateKind": "upstream-tag",
+      "upstreamUpdatedOn": "2026-10-29"
+    },
+    "powa": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/powa-team/powa-archivist",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-08-16"
+    },
+    "psqlodbc": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/postgresql-interfaces/psqlodbc",
+      "packagePublishedOn": "2026-12-24",
+      "upstreamDateKind": "upstream-release",
+      "upstreamUpdatedOn": "2026-12-24"
+    },
+    "q3c": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/segasai/q3c",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-04"
+    },
+    "roaringbitmap": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/ChenHuajun/pg_roaringbitmap",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-01"
+    },
+    "rum": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/postgrespro/rum",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2025-10-23"
+    },
+    "safeupdate": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/eradman/pg-safeupdate",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-07-13"
+    },
+    "set_user": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgaudit/set_user",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-03"
+    },
+    "sqlite_fdw": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/pgspider/sqlite_fdw",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2024-12-10"
+    },
+    "system_stats": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/EnterpriseDB/system_stats",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-05-06"
+    },
+    "tdigest": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/tvondra/tdigest",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-09-25"
+    },
+    "timescaledb": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/timescale/timescaledb",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-01"
+    },
+    "timeseries": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/ChuckHend/pg_timeseries",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-15"
+    },
+    "vector": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/pgvector/pgvector",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-12-08"
+    },
+    "vectorscale": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/timescale/pgvectorscale",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-09-04"
+    },
+    "wal2json": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/eulerto/wal2json",
+      "packagePublishedOn": "2026-12-28",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-10-09"
+    },
+    "zhparser": {
+      "hasPatches": false,
+      "officialUrl": "https://github.com/amutu/zhparser",
+      "packagePublishedOn": "2026-12-29",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2025-01-24"
+    }
+  },
+  "schemaVersion": 1,
+  "source": "Upstream repository/commit and provider release dates collected 2026-12-28 from pgextwin/build extension.json upstream pins and GitHub/GitLab/provider release metadata; hasPatches derived from pgextwin/build extensions/<name>/patches/*.patch (PROPOSAL excluded)."
 }

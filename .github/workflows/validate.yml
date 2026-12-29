@@ -38,10 +38,10 @@ jobs:
           from pathlib import Path
           central = json.loads(Path('site/data/central-preview.json').read_text())
           non_included = json.loads(Path('site/data/not-included.json').read_text())
-          assert len(central['matrix']) == 63, len(central['matrix'])
-          assert sum(len(v) for v in central['matrix'].values()) == 296
-          assert len(non_included['items']) == 30, len(non_included['items'])
+          assert len(central['matrix']) == 78, len(central['matrix'])
+          assert sum(len(v) for v in central['matrix'].values()) == 347
+          assert len(non_included['items']) == 23, len(non_included['items'])
           for lang in ('en', 'ja'):
               assert Path(f'site/{lang}/index.html').is_file()
-          print('site-data=PASS central=63/296 non-included=30')
+          print('site-data=PASS central=78/347 non-included=23')
           PY
