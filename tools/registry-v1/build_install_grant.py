@@ -1,14 +1,16 @@
 """Build the unsigned 296-slot install grant manifest; signing is a separate workflow step.
 
 The manifest binds every central slot, its exact placement files and its
-provenance class (legacy SLSA from the frozen legacy build identity, or the
-frozen observed-production evidence exception) to the exact signed feed
+provenance class (legacy SLSA from the frozen legacy build identity, current
+SLSA from the current build repository tag workflow, or the frozen
+observed-production evidence exception) to the exact signed feed
 commit/digest compiled from the same registry. This tool never signs and
 never authorizes anything by itself.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -28,7 +30,7 @@ BUILD_ID = 1512723678
 GRANT_SCHEMA = "pgextwin.install-grant/v1"
 OBSERVED_EVIDENCE_SHA256 = "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc"
 EXPECTED_CENTRAL = 296
-EXPECTED_LEGACY = 250
+EXPECTED_PROVENANCE_BACKED = 250
 EXPECTED_OBSERVED = 46
 MAX_ASSET = 128 * 1024 * 1024
 PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,119}")
@@ -109,8 +111,37 @@ def observed_records(evidence_raw: bytes) -> dict:
     return records
 
 
+def provenance_kind(bundle_raw: bytes, release_tag: str) -> str:
+    """Classify a pinned SLSA bundle by its signing-certificate identity.
+
+    The CLI independently verifies the exact identity; this classification
+    only selects which pinned identity the grant asks it to verify, and any
+    bundle matching neither (or both) fails closed here.
+    """
+    bundle = parse_json(bundle_raw)
+    material = bundle.get("verificationMaterial") or {}
+    certificate = material.get("certificate") or {}
+    if not certificate:
+        chain = (material.get("x509CertificateChain") or {}).get("certificates") or []
+        certificate = chain[0] if chain else {}
+    try:
+        der = base64.b64decode(certificate["rawBytes"], validate=True)
+    except Exception:
+        raise ValueError("provenance bundle has no signing certificate") from None
+    tag = release_tag.encode()
+    legacy = (b"https://github.com/pgextwin/build/.github/workflows/"
+              b"central-extension-attested.yml@" in der
+              and b"build@1405931353:ref:refs/heads/main" in der)
+    current = (b"https://github.com/pgextwin/build/.github/workflows/"
+               b"build-extension.yml@refs/tags/" + tag in der
+               and b"build@1512723678:ref:refs/tags/" + tag in der)
+    demand(legacy != current,
+           "provenance bundle identity is neither legacy nor current: " + release_tag)
+    return "legacy-slsa" if legacy else "current-slsa"
+
+
 def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequence: int,
-                not_before: str, not_after: str, zip_bytes) -> dict:
+                not_before: str, not_after: str, zip_bytes, proof_bytes) -> dict:
     demand(matches(catalog_commit, r"[0-9a-f]{40}") and type(sequence) is int and sequence >= 1,
            "exact catalog commit and positive sequence required")
     fmt = "%Y-%m-%dT%H:%M:%SZ"
@@ -140,8 +171,12 @@ def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequen
             provenance = {"kind": "observed-production"}
         else:
             demand(len(pins) == 1 and matches(pins[0]["sha256"], r"[0-9a-f]{64}"),
-                   "legacy slot lacks one exact published SLSA reference: " + slot)
-            provenance = {"kind": "legacy-slsa", "proofUrl": proof_url,
+                   "provenance-backed slot lacks one exact published SLSA reference: " + slot)
+            bundle_raw = proof_bytes(row, proof_url)
+            demand(sha(bundle_raw) == pins[0]["sha256"],
+                   "provenance bundle differs from registry pin: " + slot)
+            provenance = {"kind": provenance_kind(bundle_raw, row["releaseTag"]),
+                          "proofUrl": proof_url,
                           "proofSha256": pins[0]["sha256"]}
         kinds[provenance["kind"]] += 1
         entries.append({
@@ -154,9 +189,10 @@ def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequen
             "provenance": provenance,
             "files": placement_files(zip_bytes(row), row),
         })
-    demand(kinds == Counter({"legacy-slsa": EXPECTED_LEGACY,
-                             "observed-production": EXPECTED_OBSERVED}),
-           "existing evidence partition differs from 250 legacy / 46 observed")
+    demand(kinds["observed-production"] == EXPECTED_OBSERVED
+           and kinds["legacy-slsa"] + kinds["current-slsa"] == EXPECTED_PROVENANCE_BACKED
+           and sum(kinds.values()) == EXPECTED_CENTRAL,
+           "evidence partition differs from 250 provenance-backed / 46 observed")
     demand(set(records) == {f"{e['name']}|{e['pgMajor']}" for e in entries
                             if e["provenance"]["kind"] == "observed-production"},
            "observed-production roster differs from frozen evidence")
@@ -194,8 +230,11 @@ def main() -> int:
                 return cached.read_bytes()
         return fetch(row["downloadUrl"], MAX_ASSET)
 
+    def proof_bytes(row, proof_url):
+        return fetch(proof_url, 8 * 1024 * 1024)
+
     grant = build_grant(registry, evidence_raw, a.catalog_commit, a.sequence,
-                        a.not_before, a.not_after, zip_bytes)
+                        a.not_before, a.not_after, zip_bytes, proof_bytes)
     raw = canonical(grant)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("xb") as f:
