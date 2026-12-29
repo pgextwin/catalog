@@ -5,9 +5,9 @@
 
 ## 1. Welcome to pgextwin Documentation
 
-`pgextwin` (`1.0.0`) is a Windows CLI for listing, downloading, verifying, and optionally installing PostgreSQL extension packages from the signed `pgextwin.catalog.feed/v1` catalog. `list`, `download`, `verify`, and default `install` (dry-run) are non-invasive; opt-in `pgextwin install --apply` verifies `pgextwin/catalog` (repo ID `1512723737`, `refs/heads/main`) signed `INSTALL-AUTHORIZATION` proofs paired with frozen legacy provenance (`1405931353` / `central-extension-attested.yml` / `refs/heads/main`, 250 slots), the pinned `production-evidence-46.json` `observed-production` exception (46 slots / 11 extensions), or `pgextwin/build` (`1512723678`, `refs/tags/<releaseTag>`) provenance for future updates from `--proof-dir DIR` before applying verified central ZIP files into a stopped Windows NTFS PostgreSQL target without modifying Windows services, the Windows Registry, databases, external configuration files, or custom `PGEXTWIN_*` environment variables.
+`pgextwin` (`1.0.0`) is a Windows CLI for listing, downloading, verifying, and optionally installing PostgreSQL extension packages from the signed `pgextwin.catalog.feed/v1` catalog. `list`, `download`, `verify`, and default `install` (dry-run) are non-invasive; opt-in `pgextwin install --apply` verifies the signed install grant and package provenance in `--proof-dir DIR` (see the [Install Guide](install.md) for verification details) before applying verified central ZIP files into a stopped Windows NTFS PostgreSQL target without modifying Windows services, the Windows Registry, databases, external configuration files, or custom `PGEXTWIN_*` environment variables.
 
-This Documentation Hub is the canonical entry point and master table of contents for all **34 required public documentation themes** (English and Japanese, 68 documents total), published together on the unified single-shot cutover date (`2026-12-28`).
+This Documentation Hub is the canonical entry point and master table of contents for all **34 required public documentation themes** (English and Japanese, 68 documents total), published together from the initial public release date (`2026-12-28`).
 
 ## 2. Quick Command Orientation (CLI 1.0)
 

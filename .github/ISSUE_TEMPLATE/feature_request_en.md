@@ -6,7 +6,7 @@
 
 ## 1. Pre-Check
 
-- [ ] I checked the catalog's **Non-included** list (29 reviewed items; see `docs/website/website-copy-en.md`) to confirm this item is not already documented as excluded.
+- [ ] I checked the catalog's **Non-included** list (30 reviewed items; see `docs/website/website-copy-en.md`) to confirm this item is not already documented as excluded.
 
 ## 2. Summary
 

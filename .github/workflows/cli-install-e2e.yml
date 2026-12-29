@@ -8,6 +8,11 @@ on:
         type: string
         required: false
         default: ''
+      pg_override_version:
+        description: Fixed EDB PG18 version override (e.g. 18.7-4); empty auto-resolves latest 18 minor
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -21,8 +26,13 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       EXE_RUN: ${{ inputs.exe_run_id }}
+      PG_OVERRIDE: ${{ inputs.pg_override_version }}
       PGEXTWIN_DEBUG: '1'
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Install hypopg/ip4r/anon/wal2json into isolated real PG18 and verify
         shell: pwsh
         run: |
@@ -48,9 +58,22 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or -not ($help -match 'pgextwin install')) { throw 'EXE does not support install.' }
           $list = (& $exe list --pg 18 --json | Out-String) | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'list failed.' }
-          $zip = Join-Path $work 'pg18.zip'
-          Invoke-WebRequest 'https://get.enterprisedb.com/postgresql/postgresql-18.7-4-windows-x64-binaries.zip' -OutFile $zip
-          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'c9bf7cec5fc3943bd89a3212db22d23394b1b14fa021432395bd1cbd05e77347') { throw 'EDB PG18 checksum differs.' }
+          # Owner-approved 2026-12-29 (1A/4A): auto-resolve the latest PG18
+          # minor via versions.json + EDB ZIP with mandatory .sha256 sidecar
+          # verification; pg_override_version pins a fixed EDB version.
+          $pgDir = Join-Path $work 'pg18-download'
+          $resolverArgs = @('download', '--major', '18', '--dest-dir', $pgDir, '--receipt', (Join-Path $work 'pg-resolution.json'))
+          if ($env:PG_OVERRIDE) {
+            if ($env:PG_OVERRIDE -cnotmatch '^18\.\d+-\d+$') { throw 'pg_override_version must look like 18.7-4.' }
+            $resolverArgs += @('--override-version', $env:PG_OVERRIDE)
+          }
+          python scripts/resolve_postgresql.py @resolverArgs
+          if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL auto-resolution/download failed.' }
+          $zipFiles = @(Get-ChildItem -LiteralPath $pgDir -Filter '*.zip')
+          if ($zipFiles.Count -ne 1) { throw 'Expected exactly one downloaded PostgreSQL ZIP.' }
+          $zip = $zipFiles[0].FullName
+          $pgResolution = Get-Content -LiteralPath (Join-Path $work 'pg-resolution.json') -Raw | ConvertFrom-Json
+          Write-Output "PG_RESOLVED=$($pgResolution.resolved[0].version) SHA256=$($pgResolution.resolved[0].sha256)"
           $sdk = Join-Path $work 'sdk'
           Expand-Archive -LiteralPath $zip -DestinationPath $sdk
           $pg = Join-Path $sdk 'pgsql'
