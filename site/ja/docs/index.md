@@ -5,7 +5,7 @@
 
 ## 1. pgextwin ドキュメントへようこそ
 
-`pgextwin`（`1.0.0`）は、署名済みカタログ（`pgextwin.catalog.feed/v1`）から Windows 版 PostgreSQL 拡張機能パッケージ等を一覧表示・ダウンロード・検証し、必要に応じて保護付きインストールを行う Windows CLI です。`list`・`download`・`verify` および既定の `install`（ドライラン）は非侵襲であり、明示指定の `pgextwin install --apply` は `--proof-dir DIR` 上の `pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）真正署名 `INSTALL-AUTHORIZATION` と、既存 250 枠の凍結 legacy pin（`1405931353`・`central-extension-attested.yml`・`refs/heads/main`）・46 枠（11 拡張）の `production-evidence-46.json` 固定 `observed-production` 例外・今後の更新ビルドの `pgextwin/build`（`1512723678`・`refs/tags/<releaseTag>`）来歴を検証した上で、停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を適用します（Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の `PGEXTWIN_*` 環境変数は変更しません）。
+`pgextwin`（`1.0.0`）は、署名済みカタログ（`pgextwin.catalog.feed/v1`）から Windows 版 PostgreSQL 拡張機能パッケージ等を一覧表示・ダウンロード・検証し、必要に応じて保護付きインストールを行う Windows CLI です。`list`・`download`・`verify` および既定の `install`（ドライラン）は非侵襲であり、明示指定の `pgextwin install --apply` は `--proof-dir DIR` 上の署名済み install grant とパッケージ来歴を検証した上で（検証の詳細は[インストールガイド](install.md)を参照）、停止済み Windows NTFS 上の PostgreSQL へpgextwin提供のZIP拡張を適用します（Windows サービス・Windows レジストリ・データベース・外部設定ファイル・独自の `PGEXTWIN_*` 環境変数は変更しません）。
 
 本ドキュメントハブは、**必須公開ドキュメント 34 テーマ（EN/JA 計 68 文書）**の正本入口・総目次であり、一括正式公開日（`2026-12-28`）に統一公開されます。
 
