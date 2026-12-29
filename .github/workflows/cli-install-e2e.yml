@@ -138,7 +138,7 @@ jobs:
           $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
           $listener.Start(); $port = ([Net.IPEndPoint]$listener.LocalEndpoint).Port; $listener.Stop()
           try {
-            & (Join-Path $pg 'bin/pg_ctl.exe') -D $data -l $log -o "-h 127.0.0.1 -p $port" -w start
+            & (Join-Path $pg 'bin/pg_ctl.exe') -D $data -l $log -o "-h 127.0.0.1 -p $port -c shared_preload_libraries=pg_statsinfo" -w start
             if ($LASTEXITCODE -ne 0) { throw 'postgres start failed.' }
             $sql = "CREATE EXTENSION hypopg; CREATE EXTENSION ip4r; CREATE EXTENSION anon; CREATE EXTENSION pg_hashids; CREATE EXTENSION pg_jsonschema; CREATE EXTENSION pg_jieba; CREATE EXTENSION zhparser; CREATE EXTENSION pg_statsinfo; SELECT extname FROM pg_extension WHERE extname IN ('hypopg','ip4r','anon','pg_hashids','pg_jsonschema','pg_jieba','zhparser','pg_statsinfo') ORDER BY 1; SELECT '1.2.3.4'::ip4r IS NOT NULL; SELECT anon.random_int_between(1,10) IS NOT NULL;"
             $result = & (Join-Path $pg 'bin/psql.exe') -X -qAt -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $port -U postgres -d postgres -c $sql
