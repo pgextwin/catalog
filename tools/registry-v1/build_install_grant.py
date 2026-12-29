@@ -57,7 +57,11 @@ def install_path(p: str) -> bool:
         return False
     return (len(c) == 2 and c[0] == "lib" and c[-1].endswith(".dll")) or (
         len(c) == 3 and c[:2] == ["share", "extension"] and c[-1].endswith((".sql", ".control"))) or (
-        len(c) == 4 and c[:2] == ["share", "extension"] and c[-1].endswith(".csv"))
+        len(c) == 4 and c[:2] == ["share", "extension"] and c[-1].endswith(".csv")) or (
+        # Text-search dictionary data (pg_jieba, zhparser) and contrib SQL
+        # (pg_statsinfo) are placed by PostgreSQL under these directories.
+        len(c) == 3 and c[:2] == ["share", "tsearch_data"]) or (
+        len(c) == 3 and c[:2] == ["share", "contrib"] and c[-1].endswith(".sql"))
 
 
 def placement_files(raw: bytes, asset: dict) -> list[dict]:

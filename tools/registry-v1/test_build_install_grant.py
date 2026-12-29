@@ -27,6 +27,8 @@ class GrantTests(unittest.TestCase):
         self.assertTrue(g.install_path("share/extension/vector.control"))
         self.assertTrue(g.install_path("share/extension/vector--1.sql"))
         self.assertTrue(g.install_path("share/extension/anon/address.csv"))
+        self.assertTrue(g.install_path("share/tsearch_data/jieba.dict.utf8"))
+        self.assertTrue(g.install_path("share/contrib/pg_statsrepo.sql"))
         for bad in ("bin/tool.exe", "lib/vector.txt", "share/extension/x.ps1",
                     "share/extension/a/b.sql", "../lib/x.dll", "lib/aux.dll"):
             self.assertFalse(g.install_path(bad), bad)
