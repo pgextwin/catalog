@@ -16,7 +16,7 @@
 Download `pgextwin.exe` (v1.0.0) directly from GitHub Releases:
 
 - Binary: <https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe>
-- SHA-256: `c1b65e4d64a79d239ade514089bc342b88c9577daf6935807606f1cfbf4c6a34` (`SHA256SUMS.txt` is included in the same release)
+- SHA-256: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9` (`SHA256SUMS.txt` is included in the same release)
 
 The CLI is also available via the Scoop bucket at <https://github.com/pgextwin/scoop-pgextwin>.
 
