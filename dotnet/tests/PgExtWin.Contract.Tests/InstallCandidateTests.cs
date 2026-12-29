@@ -35,7 +35,9 @@ internal static class InstallCandidateTests
                 check,"download refuses competing output and cache destinations");
             check(InstallCandidate.InstallPath("lib/vector.dll") &&
                 InstallCandidate.InstallPath("share/extension/vector--1.2.3.sql") &&
-                InstallCandidate.InstallPath("share/extension/anon/address.csv"),"explicit install path allowlist");
+                InstallCandidate.InstallPath("share/extension/anon/address.csv") &&
+                InstallCandidate.InstallPath("share/tsearch_data/jieba.dict.utf8") &&
+                InstallCandidate.InstallPath("share/contrib/pg_statsrepo.sql"),"explicit install path allowlist");
             foreach(var bad in new[]{"share/extension","bin/tool.exe","lib/vector.txt","lib/vector.dll.","lib/aux.dll","share/extension/unknown.ps1","share/extension/schema.sql:stream"})
                 check(!InstallCandidate.InstallPath(bad),"path policy excludes unsuitable member: "+bad);
             var pe=new byte[128];"PE\0\0"u8.CopyTo(pe);

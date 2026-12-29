@@ -159,7 +159,11 @@ internal static class InstallCandidate
         return c is ["lib",_] && c[^1].EndsWith(".dll",StringComparison.Ordinal) ||
             c is ["share","extension",_] &&
             (c[^1].EndsWith(".control",StringComparison.Ordinal)||c[^1].EndsWith(".sql",StringComparison.Ordinal)) ||
-            c is ["share","extension",_,_] && c[^1].EndsWith(".csv",StringComparison.Ordinal);
+            c is ["share","extension",_,_] && c[^1].EndsWith(".csv",StringComparison.Ordinal) ||
+            // Text-search dictionary data (pg_jieba, zhparser) and contrib
+            // SQL (pg_statsinfo) live under these PostgreSQL directories.
+            c is ["share","tsearch_data",_] ||
+            c is ["share","contrib",_] && c[^1].EndsWith(".sql",StringComparison.Ordinal);
     }
 
     public static V1Item Choose(InstallArguments a,TargetIdentity target,IEnumerable<V1Item> entries)
@@ -203,7 +207,9 @@ internal static class InstallCandidate
                 // Existing integrity verifier still checks the complete original ZIP.
                 // Do not place excluded documentation, metadata or vendor binaries.
                 if(InstallPath(p) || p.StartsWith("lib/",StringComparison.OrdinalIgnoreCase) ||
-                    p.StartsWith("share/extension/",StringComparison.OrdinalIgnoreCase) && !p.EndsWith('/'))
+                    (p.StartsWith("share/extension/",StringComparison.OrdinalIgnoreCase) ||
+                     p.StartsWith("share/tsearch_data/",StringComparison.OrdinalIgnoreCase) ||
+                     p.StartsWith("share/contrib/",StringComparison.OrdinalIgnoreCase)) && !p.EndsWith('/'))
                     throw new InvalidDataException("Unexpected file under a target install directory.");
                 continue;
             }
