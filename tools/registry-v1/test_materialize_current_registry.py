@@ -272,21 +272,22 @@ class MaterializationTests(unittest.TestCase):
         row["legacy"]["handoffs"]["T2"]["sha256"]=zsha
         with self.assertRaises(ObservationError):inspect_legacy_signed_members(raw,row)
 
-    def test_cli_evidence_partition_reaches_exact_296_without_release_claim(self):
+    def test_cli_evidence_partition_reaches_exact_296_of_347_without_release_claim(self):
         pending=prepare_pending(self.baseline,self.production,self.legacy)
         historical,measured,missing,outside=independently_bound_evidence_partition(
             self.inventory[1],LEGACY_RECEIPT_SLOTS,pending)
         self.assertEqual(len(historical),250)
         self.assertEqual(len(measured),46)
-        self.assertEqual(historical|measured,self.inventory[1])
-        self.assertEqual(missing,set())
+        self.assertEqual(len(historical|measured),296)
+        self.assertEqual(len(missing),51)  # 2026-12-29 formal inclusion slots carry current SLSA, not legacy/observed evidence
+        self.assertEqual((historical|measured)|missing,self.inventory[1])
         self.assertEqual(outside,{f"sslutils|{pg}" for pg in range(15,20)})
         self.assertEqual({slot for slot in measured if slot.startswith("q3c|")},
             {f"q3c|{pg}" for pg in range(15,20)})
         self.assertTrue(all(row["releaseAsset"] is None for package in pending["packages"] for row in package["slots"]))
         self.assertFalse(pending["registryV1Ready"])
 
-    def test_cli_evidence_partition_join_only_is_291_not_296(self):
+    def test_cli_evidence_partition_join_only_is_291_not_347(self):
         pending=copy.deepcopy(prepare_pending(self.baseline,self.production,self.legacy))
         for package in pending["packages"]:
             for row in package["slots"]:
@@ -295,7 +296,8 @@ class MaterializationTests(unittest.TestCase):
         historical,measured,missing,_=independently_bound_evidence_partition(
             self.inventory[1],LEGACY_RECEIPT_SLOTS,pending)
         self.assertEqual(len(historical|measured),291)
-        self.assertEqual(missing,{f"q3c|{pg}" for pg in range(15,20)})
+        self.assertEqual(len(missing),56)
+        self.assertTrue({f"q3c|{pg}" for pg in range(15,20)} <= missing)
 
     def test_cli_evidence_partition_rejects_double_count(self):
         pending=prepare_pending(self.baseline,self.production,self.legacy)

@@ -73,7 +73,7 @@
     "tools/registry-v1/legacy-sha-comparison-18.json": "6bc782864f7839ce53ab88cbc8db2d47765dfe8c1b167d171e5f5514cb79fc62",
     "tools/registry-v1/materialize_current_registry.py": "d149cbb4ca01776df2301eab876014639344efdd799d994ee3ca6c2e019b7823",
     "tools/registry-v1/production-evidence-46.json": "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
-    "tools/registry-v1/test_materialize_current_registry.py": "8451b2128fa9c885f226dea1f867ec6c0a696be48f4048c1cbc577a24f08bbbe"
+    "tools/registry-v1/test_materialize_current_registry.py": "07ee0306162d09b2a24cd22a9fd953fdd979b18aa83f398c60e184b907c9a141"
   },
   "reviewedSeedCommit": "f672a1ba79ab6382ae07f112f2b61f31a76af0ba",
   "reviewedSeedPostimages": {
