@@ -49,7 +49,7 @@ pgextwin verify my_ext_pg17
 
 ## 5. 任意: pgextwin提供の拡張の保護付きインストール（`pgextwin install`）
 
-`pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）の真正署名 grant と、既存 250 枠の凍結 legacy pin（`1405931353`）・46 枠の `production-evidence-46.json` `observed-production` 例外・今後の更新ビルドの `1512723678` タグ来歴が揃ったpgextwin提供のZIP拡張（既存 296 枠は再ビルド・feed 差し替えなし）では、ローカルの `--proof-dir DIR` に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL `18` の `hypopg`）、PostgreSQL を停止してから `--apply` を実行します。
+署名済み install grant とパッケージ来歴の検証対象となるpgextwin提供のZIP拡張（検証の詳細は[インストールガイド](install.md)を参照）では、ローカルの `--proof-dir DIR` に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL `18` の `hypopg`）、PostgreSQL を停止してから `--apply` を実行します。
 
 ```powershell
 pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Files\PostgreSQL\18\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\hypopg-pg18

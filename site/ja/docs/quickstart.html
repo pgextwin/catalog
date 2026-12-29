@@ -52,7 +52,7 @@ pgextwin list --help</code></pre>
 <pre><code class="language-powershell">pgextwin verify my_ext_pg17</code></pre>
 <p><code>list</code> / <code>download</code> / <code>verify</code> / <code>install</code> はいずれも <code>--json</code> を付けることで、スクリプトや CI パイプライン向けの JSON 出力を取得できます。</p>
 <h2 id="5-任意-pgextwin提供の拡張の保護付きインストールpgextwin-install">5. 任意: pgextwin提供の拡張の保護付きインストール（<code>pgextwin install</code>）</h2>
-<p><code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）の真正署名 grant と、既存 250 枠の凍結 legacy pin（<code>1405931353</code>）・46 枠の <code>production-evidence-46.json</code> <code>observed-production</code> 例外・今後の更新ビルドの <code>1512723678</code> タグ来歴が揃ったpgextwin提供のZIP拡張（既存 296 枠は再ビルド・feed 差し替えなし）では、ローカルの <code>--proof-dir DIR</code> に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）、PostgreSQL を停止してから <code>--apply</code> を実行します。</p>
+<p>署名済み install grant とパッケージ来歴の検証対象となるpgextwin提供のZIP拡張（検証の詳細は<a href="install.html">インストールガイド</a>を参照）では、ローカルの <code>--proof-dir DIR</code> に 3 証跡を配置してまずドライランを実行し（基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）、PostgreSQL を停止してから <code>--apply</code> を実行します。</p>
 <pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18
 # PostgreSQL 停止後に適用:
 pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18 --apply</code></pre>

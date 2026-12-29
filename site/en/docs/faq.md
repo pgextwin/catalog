@@ -5,13 +5,13 @@
 ## 1. General Questions
 
 ### What is pgextwin?
-`pgextwin` is an unofficial Windows PostgreSQL extension catalog, build pipeline (`pgextwin/build`, repo ID `1512723678`), and standalone CLI (`1.0.0`: `list`, `download`, `verify`, `install`, `--version`, `COMMAND --help`) backed by the signed `pgextwin.catalog.feed/v1` feed.
+`pgextwin` is an unofficial Windows PostgreSQL extension catalog, build pipeline (`pgextwin/build`), and standalone CLI (`1.0.0`: `list`, `download`, `verify`, `install`, `--version`, `COMMAND --help`) backed by the signed `pgextwin.catalog.feed/v1` feed.
 
 ### Which PostgreSQL versions are supported?
 PostgreSQL **15, 16, 17, 18, and 19** on Windows (`x64` for pgextwin-provided builds; CLI catalog filtering also supports `--arch x86|all` and `standalone` tools). Because PostgreSQL extension binaries are major-version-specific, always match `--pg MAJOR` to your server.
 
 ### Does `pgextwin` modify my PostgreSQL installation or database?
-By default, no: `list`, `download`, `verify`, and default `install` (dry-run) never touch your PostgreSQL directory. Only opt-in `pgextwin install --apply [--replace]` writes verified central extension files and `.pgextwin-install` (`JOURNAL.json` / `OWNERS.json`) into a stopped Windows NTFS PostgreSQL target after verifying a `pgextwin/catalog` (repo ID `1512723737`, `refs/heads/main`) signed grant in `--proof-dir DIR` paired with frozen legacy provenance (`1405931353` / `central-extension-attested.yml` / `refs/heads/main`, 250 slots), the pinned `production-evidence-46.json` `observed-production` exception (46 slots / 11 extensions), or `pgextwin/build` (`1512723678`, `refs/tags/<releaseTag>`) provenance for future updates. No command modifies Windows services, edits the Windows Registry, reads external config files or custom `PGEXTWIN_*` environment variables, or alters any database.
+By default, no: `list`, `download`, `verify`, and default `install` (dry-run) never touch your PostgreSQL directory. Only opt-in `pgextwin install --apply [--replace]` writes verified central extension files and `.pgextwin-install` (`JOURNAL.json` / `OWNERS.json`) into a stopped Windows NTFS PostgreSQL target after verifying the signed install grant and package provenance in `--proof-dir DIR` (see the [Install Guide](install.md) for verification details). No command modifies Windows services, edits the Windows Registry, reads external config files or custom `PGEXTWIN_*` environment variables, or alters any database.
 
 ## 2. Packages and Origins
 
@@ -20,8 +20,8 @@ By default, no: `list`, `download`, `verify`, and default `install` (dry-run) ne
 - **`external`**: Original archives supplied by external upstream providers, indexed and integrity-checked via `pgextwin.catalog.feed/v1`.
 - **`standalone`**: Standalone tools not bound to a single PostgreSQL major version (included only when no numeric `--pg MAJOR` is specified).
 
-### Why are 29 well-known extensions listed under "Non-included"?
-29 reviewed items are documented separately under **Non-included** (see `docs/website/website-copy-en.md`) with factual status and official upstream links when redistribution licenses, bundled dependency notices, or Windows binary terms cannot be established cleanly.
+### Why are 30 well-known extensions listed under "Non-included"?
+30 reviewed items are documented separately under **Non-included** (see `docs/website/website-copy-en.md`) with factual status and official upstream links when redistribution licenses, bundled dependency notices, or Windows binary terms cannot be established cleanly.
 
 ## 3. Licensing and Verification
 

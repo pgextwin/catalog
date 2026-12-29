@@ -21,7 +21,7 @@ All archives, scripts, CLI binaries, and catalog entries are provided **"AS IS"*
 
 ## 4. Non-Included Items & External Links
 
-The catalog documents 29 reviewed non-included items with factual status notes and official upstream references for informational clarity only (see `docs/website/website-copy-en.md`). pgextwin does not control, host, or guarantee the availability, security, or accuracy of external sites or third-party binaries.
+The catalog documents 30 reviewed non-included items with factual status notes and official upstream references for informational clarity only (see `docs/website/website-copy-en.md`). pgextwin does not control, host, or guarantee the availability, security, or accuracy of external sites or third-party binaries.
 
 ## 5. Lifecycle, Channels & Changes to These Terms
 

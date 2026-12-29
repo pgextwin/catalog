@@ -49,7 +49,7 @@ Add `--json` to `list`, `download`, `verify`, or `install` for machine-readable 
 
 ## 5. Optional: Install a Central Extension (`pgextwin install`)
 
-For eligible central `pgextwin/build` ZIP extensions (covered by `pgextwin/catalog` repo ID `1512723737` `refs/heads/main` signed grants paired with the frozen 250-slot legacy pin `1405931353`, the 46-slot `production-evidence-46.json` `observed-production` exception, or `1512723678` tag provenance on future updates; no rebuild or feed replacement for existing 296 slots), place the three proof files in a local `--proof-dir DIR`, run a dry-run first (baseline: `hypopg` on PostgreSQL `18`), then stop PostgreSQL and pass `--apply`:
+For eligible central `pgextwin/build` ZIP extensions (verified via a signed install grant and package provenance; see the [Install Guide](install.md) for verification details), place the three proof files in a local `--proof-dir DIR`, run a dry-run first (baseline: `hypopg` on PostgreSQL `18`), then stop PostgreSQL and pass `--apply`:
 
 ```powershell
 pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Files\PostgreSQL\18\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\hypopg-pg18
