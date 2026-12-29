@@ -1,10 +1,13 @@
 name: Temporary site regeneration
 on:
-  workflow_dispatch:
+  push:
+    branches: [feat/formal-inclusion-16-20261229]
+    paths: [.github/workflows/temp-regen-site.yml]
 permissions:
   contents: write
 jobs:
   regen:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
