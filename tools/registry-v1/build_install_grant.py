@@ -1,12 +1,4 @@
-"""Build the unsigned 347-slot install grant manifest; signing is a separate workflow step.
-
-The manifest binds every central slot, its exact placement files and its
-provenance class (legacy SLSA from the frozen legacy build identity, current
-SLSA from the current build repository tag workflow, or the frozen
-observed-production evidence exception) to the exact signed feed
-commit/digest compiled from the same registry. This tool never signs and
-never authorizes anything by itself.
-"""
+"""Build unsigned v1 and v2 install grants from the same catalog snapshot."""
 from __future__ import annotations
 
 import argparse
@@ -29,8 +21,7 @@ CATALOG_ID = 1512723737
 BUILD_ID = 1512723678
 GRANT_SCHEMA = "pgextwin.install-grant/v1"
 OBSERVED_EVIDENCE_SHA256 = "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc"
-EXPECTED_CENTRAL = 347
-EXPECTED_PROVENANCE_BACKED = 301
+EXTERNAL_INSTALL = {("pg_show_plans", "cybertec")}
 EXPECTED_OBSERVED = 46
 MAX_ASSET = 128 * 1024 * 1024
 PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,119}")
@@ -84,7 +75,7 @@ def placement_files(raw: bytes, asset: dict) -> list[dict]:
             if install_path(p):
                 demand(item.file_size <= 96 * 1024 * 1024, "placement member too large: " + p)
                 files[p] = sha(z.read(item))
-            else:
+            elif not p.startswith("share/doc/"):
                 demand(not p.lower().startswith(("lib/", "share/")),
                        "unapproved file under install directory: " + p)
     demand(1 <= len(files) <= 768, "placement file count outside approved profile: " + asset["assetName"])
@@ -144,8 +135,41 @@ def provenance_kind(bundle_raw: bytes, release_tag: str) -> str:
     return "legacy-slsa" if legacy else "current-slsa"
 
 
-def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequence: int,
-                not_before: str, not_after: str, zip_bytes, proof_bytes) -> dict:
+def slot_key(row):
+    return row["name"], row["origin"], row["pgMajor"], row["architecture"]
+
+
+def install_rows(registry):
+    origins = {p["id"]: p["origin"] for p in registry["providers"]}
+    seen = set()
+    for package in registry["packages"]:
+        name = package["name"]
+        for route in package["routes"]:
+            provider = route["providerId"]
+            origin = origins[provider]
+            release = route["release"]
+            if release["approval"]["status"] != "approved" or not (
+                    origin == "central" or origin == "external" and (name, provider) in EXTERNAL_INSTALL):
+                continue
+            for asset in release["assets"]:
+                row = dict(asset, name=name, origin=origin, providerId=provider,
+                           version=release["version"], packagingRevision=release["packagingRevision"],
+                           evidenceRefs=release["evidenceRefs"])
+                demand(slot_key(row) not in seen, "duplicate install grant slot")
+                seen.add(slot_key(row))
+                yield row
+
+
+def external_pin(row):
+    demand(any(ref["kind"] == "original-get" and ref["url"] == row["downloadUrl"]
+               and ref["sha256"] == row["sha256"] for ref in row["evidenceRefs"]),
+           "missing exact external original-get pin")
+    return {"kind": "external-original-pin", "originalGetUrl": row["downloadUrl"],
+            "originalGetSha256": row["sha256"]}
+
+
+def build_grants(registry: dict, evidence_raw: bytes, catalog_commit: str, sequence: int,
+                not_before: str, not_after: str, zip_bytes, proof_bytes) -> tuple[dict, dict]:
     demand(matches(catalog_commit, r"[0-9a-f]{40}") and type(sequence) is int and sequence >= 1,
            "exact catalog commit and positive sequence required")
     fmt = "%Y-%m-%dT%H:%M:%SZ"
@@ -156,17 +180,18 @@ def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequen
            "grant validity window outside approved profile")
     feed = compile_feed(registry, catalog_commit=catalog_commit,
                         catalog_repository_id=CATALOG_ID, build_repository_id=BUILD_ID)
-    rows = [x for x in feed["items"] if x["origin"] == "central"]
-    demand(len(rows) == EXPECTED_CENTRAL, "central roster is not exactly 347 slots")
+    selected = {slot_key(x) for x in feed["items"] if x["origin"] == "central"}
     records = observed_records(evidence_raw)
     entries = []
-    kinds = Counter()
-    for row in sorted(rows, key=lambda x: (x["name"], x["pgMajor"])):
+    v1_entries = []
+    for row in sorted(install_rows(registry), key=slot_key):
         slot = f"{row['name']}|{row['pgMajor']}"
         proof_url = row["downloadUrl"].removesuffix(".zip") + ".slsa.sigstore.json"
         pins = [e for e in row["evidenceRefs"]
                 if e["kind"] == "provenance" and e["url"] == proof_url]
-        if slot in records:
+        if row["origin"] == "external":
+            provenance = external_pin(row)
+        elif slot in records:
             demand(not pins, "observed slot unexpectedly has a distinct SLSA route: " + slot)
             receipt = records[slot].get("packageReceipt") or {}
             demand(receipt.get("finalPackageSha256") == row["sha256"]
@@ -182,8 +207,7 @@ def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequen
             provenance = {"kind": provenance_kind(bundle_raw, row["releaseTag"]),
                           "proofUrl": proof_url,
                           "proofSha256": pins[0]["sha256"]}
-        kinds[provenance["kind"]] += 1
-        entries.append({
+        entry = {
             "name": row["name"], "version": row["version"],
             "packagingRevision": row["packagingRevision"], "pgMajor": row["pgMajor"],
             "architecture": row["architecture"], "assetName": row["assetName"],
@@ -192,24 +216,28 @@ def build_grant(registry: dict, evidence_raw: bytes, catalog_commit: str, sequen
             "assetId": row["assetId"], "releaseTag": row["releaseTag"],
             "provenance": provenance,
             "files": placement_files(zip_bytes(row), row),
-        })
-    demand(kinds["observed-production"] == EXPECTED_OBSERVED
-           and kinds["legacy-slsa"] + kinds["current-slsa"] == EXPECTED_PROVENANCE_BACKED
-           and sum(kinds.values()) == EXPECTED_CENTRAL,
-           "evidence partition differs from 301 provenance-backed / 46 observed")
+        }
+        if slot_key(row) in selected:
+            v1_entries.append(entry)
+        entries.append({**entry, **{k: row[k] for k in ("origin", "providerId", "downloadUrl", "zipProfile")}})
+    for roster, slsa, external in ((v1_entries, 297, 0), (entries, 301, 4)):
+        kinds = Counter(e["provenance"]["kind"] for e in roster)
+        demand(kinds["observed-production"] == EXPECTED_OBSERVED
+               and kinds["legacy-slsa"] + kinds["current-slsa"] == slsa
+               and kinds["external-original-pin"] == external, "unexpected install evidence partition")
     demand(set(records) == {f"{e['name']}|{e['pgMajor']}" for e in entries
                             if e["provenance"]["kind"] == "observed-production"},
            "observed-production roster differs from frozen evidence")
-    return {
-        "schemaVersion": GRANT_SCHEMA,
+    common = {
         "catalogCommit": catalog_commit,
         "catalogDigest": sha(canonical(feed)),
         "sequence": sequence,
         "notBefore": not_before,
         "notAfter": not_after,
         "observedEvidenceSha256": OBSERVED_EVIDENCE_SHA256,
-        "entries": entries,
     }
+    return ({**common, "schemaVersion": GRANT_SCHEMA, "entries": v1_entries},
+            {**common, "schemaVersion": "pgextwin.install-grant/v2", "entries": entries})
 
 
 def main() -> int:
@@ -222,7 +250,8 @@ def main() -> int:
     p.add_argument("--not-before", required=True)
     p.add_argument("--not-after", required=True)
     p.add_argument("--zip-cache", type=Path)
-    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--out-v1", "--out", type=Path, required=True)
+    p.add_argument("--out-v2", type=Path, required=True)
     a = p.parse_args()
     registry = parse_json(a.registry.read_bytes())
     evidence_raw = a.evidence.read_bytes()
@@ -237,15 +266,14 @@ def main() -> int:
     def proof_bytes(row, proof_url):
         return fetch(proof_url, 8 * 1024 * 1024)
 
-    grant = build_grant(registry, evidence_raw, a.catalog_commit, a.sequence,
+    grants = build_grants(registry, evidence_raw, a.catalog_commit, a.sequence,
                         a.not_before, a.not_after, zip_bytes, proof_bytes)
-    raw = canonical(grant)
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    with a.out.open("xb") as f:
-        f.write(raw)
-    files = sum(len(e["files"]) for e in grant["entries"])
-    print(f"INSTALL_GRANT entries={len(grant['entries'])} placementFiles={files} "
-          f"bytes={len(raw)} sha256={sha(raw)} catalogDigest={grant['catalogDigest']}")
+    for path, grant in zip((a.out_v1, a.out_v2), grants):
+        raw = canonical(grant)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as f:
+            f.write(raw)
+        print(f"{grant['schemaVersion']} entries={len(grant['entries'])} sha256={sha(raw)}")
     return 0
 
 

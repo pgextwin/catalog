@@ -48,17 +48,11 @@
 <pre><code class="language-powershell">pgextwin verify .\pgextwin_pg17 --json</code></pre>
 <p><code>pgextwin verify DIR</code> validates the entire directory with no architecture filter and requires no network connection.</p>
 <h2 id="5-step-4-deploy-to-postgresql-and-enable">5. Step 4: Deploy to PostgreSQL and Enable</h2>
-<h3 id="option-a-protected-cli-install-pgextwin-install-central-pgextwinbuild-zip-extensions-on-windows-ntfs">Option A: Protected CLI Install (<code>pgextwin install</code>, Central <code>pgextwin/build</code> ZIP Extensions on Windows NTFS)</h3>
-<p><code>pgextwin install</code> supports <code>origin == &quot;central&quot;</code> ZIP extension packages built by <code>pgextwin/build</code> (size <code>&lt;= 128 MiB</code>) targeting a local Windows NTFS PostgreSQL installation. It <strong>defaults to a dry-run plan</strong> and modifies no PostgreSQL file unless <code>--apply</code> is explicitly passed.</p>
+<h3 id="protected-cli-install-on-windows-ntfs">Protected CLI install on Windows NTFS</h3>
+<p><code>pgextwin install</code> supports approved extension ZIPs (size <code>&lt;= 128 MiB</code>) targeting a local Windows NTFS PostgreSQL installation. It <strong>defaults to a dry-run plan</strong> and modifies no PostgreSQL file unless <code>--apply</code> is explicitly passed.</p>
+<p>For <code>pg_show_plans</code> 2.1.8, PG15–18 use Cybertec by default. Use <code>--origin central</code> to install the pgextwin build online. PG19 uses pgextwin. Offline installs must match the saved origin.</p>
 <ol>
-<li><strong>Prepare <code>--proof-dir DIR</code></strong> (must be an absolute local directory separate from the bundle/cache) containing all three signed proof files:
-<ul>
-<li><code>INSTALL-AUTHORIZATION.json</code> (<code>schemaVersion</code>: <code>pgextwin.install-authorization/v1</code>, validity window <code>&lt;= 30 days</code>, authorization sequence <code>&gt;= 1</code>, signed on <code>pgextwin/catalog</code> repo ID <code>1512723737</code> <code>refs/heads/main</code> without replacing the existing signed feed)
-</li>
-<li><code>INSTALL-AUTHORIZATION.sigstore.json</code> (verified offline against <code>pgextwin/catalog</code> repo ID <code>1512723737</code> <code>refs/heads/main</code> and pinned <code>InstallApprovalWorkflow</code> <code>cli-install-grant.yml</code>)
-</li>
-<li><code>ARTIFACT-PROVENANCE.sigstore.json</code> (for the existing 250 central slots, verified offline against the frozen legacy allowlist on repo ID <code>1405931353</code> <code>central-extension-attested.yml</code> <code>refs/heads/main</code> only when matched by a real <code>pgextwin/catalog</code> repo ID <code>1512723737</code> signed grant; for the 46 slots across 11 extensions without individual attestations, authorized under the frozen <code>observed-production</code> exception pinned to <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> plus matching signed grant; no rebuild, re-Release, or feed replacement is performed for existing 296 slots, and future update builds transition to <code>pgextwin/build</code> repo ID <code>1512723678</code> <code>refs/tags/&lt;releaseTag&gt;</code> with <code>build-extension.yml</code>)
-</li></ul>
+<li>Online installs fetch proofs automatically. Offline, supply an absolute <code>--proof-dir DIR</code> containing <code>INSTALL-GRANT.json</code> (v2) and <code>INSTALL-GRANT.sigstore.json</code>. Only SLSA entries require <code>ARTIFACT-PROVENANCE.sigstore.json</code>.
 </li>
 <li><strong>Run a dry-run verification plan first</strong> (no PostgreSQL file changed; baseline example: <code>hypopg</code> on PostgreSQL <code>18</code>):
 <pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18</code></pre>
@@ -75,9 +69,9 @@
 <ul>
 <li><strong>Success output (text mode)</strong>:
 <ul>
-<li>Dry-run: <code>Verified plan only: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;COUNT&gt; file(s). No PostgreSQL file changed.</code>
+<li>Dry-run: <code>Verified plan only: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;, &lt;ORIGIN&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;COUNT&gt; file(s). No PostgreSQL file changed.</code>
 </li>
-<li><code>--apply</code>: <code>Applied: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;APPLIED&gt; file(s) updated (&lt;TOTAL&gt; total).</code>
+<li><code>--apply</code>: <code>Applied: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;, &lt;ORIGIN&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;APPLIED&gt; file(s) updated (&lt;TOTAL&gt; total).</code>
 </li></ul>
 </li>
 <li><strong>Direct <code>V1Error</code> codes (printed verbatim in text and <code>--json</code>)</strong>:
@@ -86,7 +80,7 @@
 </li>
 <li><code>install_proofs_required</code> (exit <code>5</code>): <code>--proof-dir DIR</code> is missing.
 </li>
-<li><code>install_route_not_approved</code> (exit <code>5</code>): Selected package is not an approved central <code>pgextwin/build</code> extension ZIP (<code>external</code>, <code>standalone</code>, and MSI routes remain download-only).
+<li><code>install_route_not_approved</code> (exit <code>5</code>) applies to unsupported package types.
 </li>
 <li><code>install_asset_too_large</code> (exit <code>5</code>): Archive exceeds <code>128 MiB</code>.
 </li>

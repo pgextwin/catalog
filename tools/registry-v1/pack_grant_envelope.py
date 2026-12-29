@@ -26,10 +26,11 @@ def encode(raw: bytes, bundle_bytes: bytes) -> bytes:
     demand(0 < len(raw) <= MAX_GRANT and 0 < len(bundle_bytes) <= MAX_BUNDLE,
            "invalid grant or bundle size")
     grant = parse_bytes(raw)
-    demand(grant.get("schemaVersion") == GRANT_SCHEMA
+    v2 = grant.get("schemaVersion") == "pgextwin.install-grant/v2"
+    demand((v2 or grant.get("schemaVersion") == GRANT_SCHEMA)
            and matches(grant.get("catalogCommit"), r"[0-9a-f]{40}")
            and matches(grant.get("catalogDigest"), r"[0-9a-f]{64}")
-           and isinstance(grant.get("entries"), list) and len(grant["entries"]) == 347,
+           and isinstance(grant.get("entries"), list) and len(grant["entries"]) == (351 if v2 else 343),
            "invalid fixed grant schema or roster")
     bundle = parse_bytes(bundle_bytes)
     demand(bundle.get("mediaType") in {"application/vnd.dev.sigstore.bundle+json;version=0.3",
@@ -45,11 +46,11 @@ def encode(raw: bytes, bundle_bytes: bytes) -> bytes:
            and statement.get("predicateType") == "https://slsa.dev/provenance/v1",
            "invalid in-toto predicate")
     digest = hashlib.sha256(raw).hexdigest()
-    demand(statement.get("subject") == [{"name": "install-grant.json",
+    demand(statement.get("subject") == [{"name": "install-grant-v2.json" if v2 else "install-grant.json",
                                           "digest": {"sha256": digest}}],
            "statement does not name and SHA-256 bind the exact grant bytes")
     return canonical({
-        "schemaVersion": ENVELOPE,
+        "schemaVersion": "pgextwin.install-grant-envelope/v2" if v2 else ENVELOPE,
         "grantBytesBase64": base64.b64encode(raw).decode("ascii"),
         "bundle": bundle,
     })

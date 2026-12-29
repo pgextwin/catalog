@@ -66,14 +66,14 @@
 <li>Verifies the entire output directory <code>DIR</code> with <strong>no architecture filter</strong> against its saved receipt, signed <code>pgextwin.catalog.feed/v1</code> proof, and original file bytes.
 </li></ul>
 <h2 id="5-pgextwin-install">5. <code>pgextwin install</code></h2>
-<pre><code class="language-powershell">pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
-pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]</code></pre>
+<pre><code class="language-powershell">pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] [--proof-dir DIR] [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]</code></pre>
 <ul>
-<li>Supports <code>origin == &quot;central&quot;</code> ZIP extensions from <code>pgextwin/build</code> (<code>&lt;= 128 MiB</code>) targeting a local Windows NTFS PostgreSQL directory.
+<li>For <code>pg_show_plans</code> 2.1.8, PG15–18 use Cybertec by default. Use <code>--origin central</code> to install the pgextwin build online. PG19 uses pgextwin. Offline installs must match the saved origin.
 </li>
-<li><strong>Default mode is dry-run</strong>: verifies the feed, archive, and <code>--proof-dir</code> trust proofs without modifying PostgreSQL files.
+<li>The default dry run verifies the signed feed, grant and ZIP without changing PostgreSQL files.
 </li>
-<li><code>--proof-dir DIR</code> (mandatory absolute local path) must contain <code>INSTALL-AUTHORIZATION.json</code>, <code>INSTALL-AUTHORIZATION.sigstore.json</code> (verified against <code>cli-install-grant.yml</code>), and <code>ARTIFACT-PROVENANCE.sigstore.json</code> (verified against the frozen 250-slot legacy allowlist <code>1405931353</code>/<code>central-extension-attested.yml</code>/<code>refs/heads/main</code>, or the 46-slot <code>observed-production</code> exception pinned to <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code>, or <code>build-extension.yml</code> on <code>1512723678</code> for future update builds) with sequence <code>&gt;= 1</code>.
+<li>Online installs fetch proofs automatically. Offline, supply an absolute <code>--proof-dir DIR</code> containing <code>INSTALL-GRANT.json</code> (v2) and <code>INSTALL-GRANT.sigstore.json</code>. Only SLSA entries require <code>ARTIFACT-PROVENANCE.sigstore.json</code>.
 </li>
 <li><code>--apply</code> requires PostgreSQL to be stopped and performs a journaled NTFS apply (<code>.pgextwin-install\JOURNAL.json</code>, <code>OWNERS.json</code> committed last, automatic handle-bound rollback on failure). <code>--replace</code> requires <code>--apply</code> and allows replacing previously CLI-owned files.
 </li>

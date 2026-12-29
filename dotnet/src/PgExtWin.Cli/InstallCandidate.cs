@@ -10,7 +10,7 @@ using PgExtWin.Releases;
 namespace PgExtWin.Cli;
 
 internal sealed record InstallArguments(string Name, string Version, int Revision, string PgConfig,
-    string? Bundle, string? Cache, string? ProofDirectory, bool Offline, bool Apply, bool Replace, bool Json);
+    string? Bundle, string? Cache, string? ProofDirectory, bool Offline, bool Apply, bool Replace, bool Json, string? Origin = null);
 
 internal sealed record TargetIdentity(string Root, int Major, string Architecture);
 internal sealed record InstallFile(string RelativePath, string Sha256, byte[] Bytes);
@@ -41,7 +41,7 @@ internal static class InstallCandidate
             {
                 if (!flags.Add(a)) throw usage("Duplicate option.");
             }
-            else if (a is "--version" or "--revision" or "--pg-config" or "--bundle" or "--cache" or "--proof-dir")
+            else if (a is "--origin" or "--version" or "--revision" or "--pg-config" or "--bundle" or "--cache" or "--proof-dir")
             {
                 if (++i >= args.Length || string.IsNullOrWhiteSpace(args[i]) || args[i].StartsWith("--",StringComparison.Ordinal) ||
                     args[i].Any(char.IsControl) || !values.TryAdd(a,args[i]))
@@ -49,6 +49,9 @@ internal static class InstallCandidate
             }
             else throw usage("Unknown install option.");
         }
+        var origin=values.GetValueOrDefault("--origin");
+        if (origin is not (null or "central" or "external"))
+            throw usage("Install origin must be central or external.");
         var version=values.GetValueOrDefault("--version");
         var r=values.GetValueOrDefault("--revision");
         var pg=values.GetValueOrDefault("--pg-config");
@@ -67,7 +70,7 @@ internal static class InstallCandidate
             if(p is not null && !Path.IsPathFullyQualified(p)) throw usage("Local input paths must be fully qualified.");
         return new(args[1].ToLowerInvariant(),version,revision,pg,b,c,proof,
             flags.Contains("--offline") || b is not null || c is not null,
-            flags.Contains("--apply"),flags.Contains("--replace"),flags.Contains("--json"));
+            flags.Contains("--apply"),flags.Contains("--replace"),flags.Contains("--json"),origin);
     }
 
     // This deliberately refuses to run pg_config supplied on the command line.
@@ -174,9 +177,12 @@ internal static class InstallCandidate
         if(matches.Length!=1) throw new V1Error(matches.Length==0?3:2,
             matches.Length==0?"no_match":"ambiguous_target","Exact package, revision, PG and architecture must match once.");
         var p=matches[0];
-        if(p is not {Origin:"central",AssetKind:"zip",Category:"extensions",Repository:"pgextwin/build"})
-            throw new V1Error(5,"install_route_not_approved",
-                "Only individually approved central extension ZIPs are in the first install scope; MSI, external and standalone routes remain downloads.");
+        if(a.Origin is not null && a.Origin!=p.Origin &&
+            (a.Offline || a.Origin!="central" || p.Origin!="external"))
+            throw new V1Error(3,"no_match","Requested origin is unavailable.");
+        if(p is not {AssetKind:"zip",Category:"extensions"} ||
+            p is not ({Origin:"central",Repository:"pgextwin/build"} or {Origin:"external"}))
+            throw new V1Error(5,"install_route_not_approved","Install requires an approved extension ZIP.");
         return p;
     }
 
@@ -206,10 +212,9 @@ internal static class InstallCandidate
             {
                 // Existing integrity verifier still checks the complete original ZIP.
                 // Do not place excluded documentation, metadata or vendor binaries.
-                if(InstallPath(p) || p.StartsWith("lib/",StringComparison.OrdinalIgnoreCase) ||
-                    (p.StartsWith("share/extension/",StringComparison.OrdinalIgnoreCase) ||
-                     p.StartsWith("share/tsearch_data/",StringComparison.OrdinalIgnoreCase) ||
-                     p.StartsWith("share/contrib/",StringComparison.OrdinalIgnoreCase)) && !p.EndsWith('/'))
+                if(!p.EndsWith('/') && !p.StartsWith("share/doc/",StringComparison.Ordinal) &&
+                    (p.StartsWith("lib/",StringComparison.OrdinalIgnoreCase) ||
+                     p.StartsWith("share/",StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidDataException("Unexpected file under a target install directory.");
                 continue;
             }

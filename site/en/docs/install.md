@@ -46,14 +46,13 @@ pgextwin verify .\pgextwin_pg17 --json
 
 ## 5. Step 4: Deploy to PostgreSQL and Enable
 
-### Option A: Protected CLI Install (`pgextwin install`, Central `pgextwin/build` ZIP Extensions on Windows NTFS)
+### Protected CLI install on Windows NTFS
 
-`pgextwin install` supports `origin == "central"` ZIP extension packages built by `pgextwin/build` (size `<= 128 MiB`) targeting a local Windows NTFS PostgreSQL installation. It **defaults to a dry-run plan** and modifies no PostgreSQL file unless `--apply` is explicitly passed.
+`pgextwin install` supports approved extension ZIPs (size `<= 128 MiB`) targeting a local Windows NTFS PostgreSQL installation. It **defaults to a dry-run plan** and modifies no PostgreSQL file unless `--apply` is explicitly passed.
 
-1. **Prepare `--proof-dir DIR`** (must be an absolute local directory separate from the bundle/cache) containing all three signed proof files:
-   - `INSTALL-AUTHORIZATION.json` (`schemaVersion`: `pgextwin.install-authorization/v1`, validity window `<= 30 days`, authorization sequence `>= 1`, signed on `pgextwin/catalog` repo ID `1512723737` `refs/heads/main` without replacing the existing signed feed)
-   - `INSTALL-AUTHORIZATION.sigstore.json` (verified offline against `pgextwin/catalog` repo ID `1512723737` `refs/heads/main` and pinned `InstallApprovalWorkflow` `cli-install-grant.yml`)
-   - `ARTIFACT-PROVENANCE.sigstore.json` (for the existing 250 central slots, verified offline against the frozen legacy allowlist on repo ID `1405931353` `central-extension-attested.yml` `refs/heads/main` only when matched by a real `pgextwin/catalog` repo ID `1512723737` signed grant; for the 46 slots across 11 extensions without individual attestations, authorized under the frozen `observed-production` exception pinned to `production-evidence-46.json` SHA-256 `b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc` plus matching signed grant; no rebuild, re-Release, or feed replacement is performed for existing 296 slots, and future update builds transition to `pgextwin/build` repo ID `1512723678` `refs/tags/<releaseTag>` with `build-extension.yml`)
+For `pg_show_plans` 2.1.8, PG15–18 use Cybertec by default. Use `--origin central` to install the pgextwin build online. PG19 uses pgextwin. Offline installs must match the saved origin.
+
+1. Online installs fetch proofs automatically. Offline, supply an absolute `--proof-dir DIR` containing `INSTALL-GRANT.json` (v2) and `INSTALL-GRANT.sigstore.json`. Only SLSA entries require `ARTIFACT-PROVENANCE.sigstore.json`.
 2. **Run a dry-run verification plan first** (no PostgreSQL file changed; baseline example: `hypopg` on PostgreSQL `18`):
 
 ```powershell
@@ -77,12 +76,12 @@ pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Fil
 #### CLI Output, Error Handling, Ownership Protection, and Rollback
 
 - **Success output (text mode)**:
-  - Dry-run: `Verified plan only: <NAME> <VERSION> (revision <N>), PG<MAJOR>/<ARCH>, <COUNT> file(s). No PostgreSQL file changed.`
-  - `--apply`: `Applied: <NAME> <VERSION> (revision <N>), PG<MAJOR>/<ARCH>, <APPLIED> file(s) updated (<TOTAL> total).`
+  - Dry-run: `Verified plan only: <NAME> <VERSION> (revision <N>, <ORIGIN>), PG<MAJOR>/<ARCH>, <COUNT> file(s). No PostgreSQL file changed.`
+  - `--apply`: `Applied: <NAME> <VERSION> (revision <N>, <ORIGIN>), PG<MAJOR>/<ARCH>, <APPLIED> file(s) updated (<TOTAL> total).`
 - **Direct `V1Error` codes (printed verbatim in text and `--json`)**:
   - `install_trust_not_configured` (exit `5`): No independently pinned approval/build policy is enrolled in the binary; bundle files cannot grant trust.
   - `install_proofs_required` (exit `5`): `--proof-dir DIR` is missing.
-  - `install_route_not_approved` (exit `5`): Selected package is not an approved central `pgextwin/build` extension ZIP (`external`, `standalone`, and MSI routes remain download-only).
+  - `install_route_not_approved` (exit `5`) applies to unsupported package types.
   - `install_asset_too_large` (exit `5`): Archive exceeds `128 MiB`.
   - `unsupported_install_target` (exit `6`): Protected `--apply` requires a supported local Windows NTFS PostgreSQL target.
   - `no_match` (exit `3`) / `ambiguous_target` (exit `2`) / `invalid_argument` (exit `2`): Package/version/revision selection or flag syntax mismatch.

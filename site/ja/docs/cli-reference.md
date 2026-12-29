@@ -49,13 +49,13 @@ pgextwin verify DIR [--json]
 ## 5. `pgextwin install`
 
 ```powershell
-pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
-pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] [--proof-dir DIR] [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
 ```
 
-- ローカルの Windows NTFS 上の PostgreSQL を対象に、`pgextwin/build` 配布の `origin == "central"` ZIP 拡張（`<= 128 MiB`）に対応します。
-- **既定動作はドライラン**であり、PostgreSQL ファイルを変更せずにフィード・アーカイブ・`--proof-dir` の信頼証跡を検証します。
-- `--proof-dir DIR`（必須のローカル絶対パス）には、`INSTALL-AUTHORIZATION.json`、`INSTALL-AUTHORIZATION.sigstore.json`（`cli-install-grant.yml` で検証）、`ARTIFACT-PROVENANCE.sigstore.json`（既存 250 枠は凍結 legacy pin `1405931353`/`central-extension-attested.yml`/`refs/heads/main`、46 枠は `production-evidence-46.json` SHA-256 `b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc` 固定の `observed-production` 例外、今後の更新ビルドは `1512723678` の `build-extension.yml` で検証）およびシーケンス `>= 1` が必要です。
+- `pg_show_plans` 2.1.8 は PG15〜18 では既定で Cybertec 版を使用します。オンラインで pgextwin 版を導入するには `--origin central` を指定します。PG19 は pgextwin 版です。オフラインでは保存済みの提供元と一致する必要があります。
+- 既定のドライランでは PostgreSQL ファイルを変更せずに署名済みフィード、許可情報、ZIP を検証します。
+- オンラインでは証跡を自動取得します。オフラインでは `INSTALL-GRANT.json`（v2）と `INSTALL-GRANT.sigstore.json` を含むディレクトリを `--proof-dir DIR` に絶対パスで指定します。SLSA 対象の場合のみ `ARTIFACT-PROVENANCE.sigstore.json` も必要です。
 - `--apply` は PostgreSQL 停止状態でジャーナル付き NTFS 適用（`.pgextwin-install\JOURNAL.json`、最後に `OWNERS.json` コミット、失敗時自動ロールバック）を実行します。`--replace` は `--apply` 必須で、既存 CLI 管理ファイルの置換を許可します。
 - 成功時標準出力: ドライランは `Verified plan only: ... No PostgreSQL file changed.`、`--apply` は `Applied: ... file(s) updated (... total).` を出力します。
 - 主なエラーコード: `install_trust_not_configured`（終了コード `5`）、`install_proofs_required`（終了コード `5`）、`install_route_not_approved`（終了コード `5`）、`install_asset_too_large`（終了コード `5`）、`verification_failed`（終了コード `5`、証跡・稼働中 PG・所有権・シーケンス・中断ジャーナルの各ガードを集約）、`unsupported_install_target`（終了コード `6`）、`local_io_error`（終了コード `6`）。詳細と復旧手順は [インストールガイド](install.md) を参照してください。

@@ -199,9 +199,13 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
     versions=sorted({(r.get("release") or {}).get("version","") for r in p["routes"]})
     licenses=sorted({(r.get("release") or {}).get("license","") for r in p["routes"]})
     rows=[]
-    for r in p["routes"]:
+    shown=set()
+    for r in sorted(p["routes"], key=lambda route: route["priority"]):
         rel=r.get("release") or {}
         for a in rel.get("assets",[]):
+            slot=(a["pgMajor"],a["architecture"])
+            if slot in shown: continue
+            shown.add(slot)
             rows.append(f'<tr><td>{esc(a.get("pgMajor","-"))}</td><td><a href="{esc(a["downloadUrl"])}">{esc(a["assetName"])}</a></td><td class="sha">{esc(a.get("sha256",""))}</td></tr>')
     table=f"<table><tr><th>PG</th><th>{c['downloads']}</th><th>SHA-256</th></tr>{''.join(rows)}</table>" if rows else ""
     v2_entry=(summaries_v2 or {}).get(p["name"])
