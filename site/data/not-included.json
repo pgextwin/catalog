@@ -100,7 +100,7 @@
       },
       "lastReviewedOn": "2026-12-21",
       "officialUrl": "https://github.com/pgadmin-org/pgagent",
-      "category": "in-progress"
+      "category": "out-of-scope"
     },
     {
       "id": "edb_language_pack",
@@ -465,6 +465,20 @@
       "lastReviewedOn": "2026-12-28",
       "officialUrl": "https://github.com/zombodb/zombodb",
       "category": "out-of-scope"
+    },
+    {
+      "id": "wrappers",
+      "displayName": {
+        "ja": "Supabase Wrappers（wrappers）",
+        "en": "Supabase Wrappers (wrappers)"
+      },
+      "reason": {
+        "ja": "複数の外部データラッパーを提供する拡張機能群です。Windows x64 向けのビルド構成および依存関係の検証を現在進めています。",
+        "en": "A suite of foreign data wrapper extensions for PostgreSQL. Windows x64 build configuration and dependency verification are currently in progress."
+      },
+      "lastReviewedOn": "2026-12-29",
+      "officialUrl": "https://github.com/supabase/wrappers",
+      "category": "in-progress"
     }
   ]
 }

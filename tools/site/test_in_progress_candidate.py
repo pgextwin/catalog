@@ -35,6 +35,8 @@ class TestInProgressCandidate(unittest.TestCase):
             self.assertEqual(len(cfg["inProgressIds"]), 10)
             self.assertEqual(len(set(cfg["inProgressIds"])), 10)
             self.assertTrue(set(cfg["inProgressIds"]).issubset(not_inc_ids))
+            self.assertIn("wrappers", cfg["inProgressIds"])
+            self.assertNotIn("pgagent", cfg["inProgressIds"])
             for lang in ("en", "ja"):
                 html_text = (ROOT / f"docs/website/in-progress-candidate/{lang}/in-progress.html").read_text(encoding="utf-8")
                 card_ids = re.findall(r'<details class="pkg" id="in-progress-([^"]+)"', html_text)

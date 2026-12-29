@@ -23,10 +23,8 @@
 <span class="spacer"></span><nav><a href="../en/">English</a></nav>
 </div></div></header>
 <main><div class="shell">
-<section><h1>非収録項目 (30)</h1><p>カタログに収録していない検討済み 30 項目について、理由・最終確認日・公式リンクを公開しています。</p></section>
-<section id="cat-in-progress" data-noninc-category="in-progress"><h2>対応中 (10)</h2><p>Windows 向けのビルド検証やパッケージ化、動作調査を現在進めている拡張機能です。</p><details class="pkg" id="non-pgagent" data-id="pgagent" data-category="in-progress">
-<summary>pgAgent <span class="meta">pgagent · 最終確認日: 2026-12-21</span></summary>
-<p>上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。</p><p><a href="https://github.com/pgadmin-org/pgagent">公式サイト</a></p></details><details class="pkg" id="non-pg_uuidv7" data-id="pg_uuidv7" data-category="in-progress">
+<section><h1>非収録項目 (31)</h1><p>カタログに収録していない検討済み 30 項目について、理由・最終確認日・公式リンクを公開しています。</p></section>
+<section id="cat-in-progress" data-noninc-category="in-progress"><h2>対応中 (10)</h2><p>Windows 向けのビルド検証やパッケージ化、動作調査を現在進めている拡張機能です。</p><details class="pkg" id="non-pg_uuidv7" data-id="pg_uuidv7" data-category="in-progress">
 <summary>pg_uuidv7 <span class="meta">pg_uuidv7 · 最終確認日: 2026-12-21</span></summary>
 <p>審査したリリースにはソース配布がありますが、対象PGメジャーのWindows配布物は検証できていません。PG18以降の組み込み関数は拡張機能全体の代替とは限りません。</p><p><a href="https://github.com/fboulnois/pg_uuidv7">公式サイト</a></p></details><details class="pkg" id="non-hll" data-id="hll" data-category="in-progress">
 <summary>postgresql-hll <span class="meta">hll · 最終確認日: 2026-12-21</span></summary>
@@ -44,7 +42,9 @@
 <summary>pg_similarity <span class="meta">pg_similarity · 最終確認日: 2026-12-21</span></summary>
 <p>公開タグ1.0はPG19ヘッダーでコンパイルできず、未タグの上流HEADでも公式回帰5件中1件が失敗しました。</p><p><a href="https://github.com/eulerto/pg_similarity">公式サイト</a></p></details><details class="pkg" id="non-pgsodium" data-id="pgsodium" data-category="in-progress">
 <summary>pgsodium <span class="meta">pgsodium · 最終確認日: 2026-12-21</span></summary>
-<p>v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。</p><p><a href="https://github.com/michelp/pgsodium">公式サイト</a></p></details></section><section id="cat-planned" data-noninc-category="planned"><h2>対応予定（返事・リリース待ち） (7)</h2><p>ライセンス確認の回答待ちや、上流での Windows 修正・次期リリースを待ってから対応を進める予定の拡張機能です。</p><details class="pkg" id="non-pgroonga" data-id="pgroonga" data-category="planned">
+<p>v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。</p><p><a href="https://github.com/michelp/pgsodium">公式サイト</a></p></details><details class="pkg" id="non-wrappers" data-id="wrappers" data-category="in-progress">
+<summary>Supabase Wrappers（wrappers） <span class="meta">wrappers · 最終確認日: 2026-12-29</span></summary>
+<p>複数の外部データラッパーを提供する拡張機能群です。Windows x64 向けのビルド構成および依存関係の検証を現在進めています。</p><p><a href="https://github.com/supabase/wrappers">公式サイト</a></p></details></section><section id="cat-planned" data-noninc-category="planned"><h2>対応予定（返事・リリース待ち） (7)</h2><p>ライセンス確認の回答待ちや、上流での Windows 修正・次期リリースを待ってから対応を進める予定の拡張機能です。</p><details class="pkg" id="non-pgroonga" data-id="pgroonga" data-category="planned">
 <summary>PGroonga <span class="meta">pgroonga · 最終確認日: 2026-12-21</span></summary>
 <p>対象Windows ZIPの同梱依存物について、正確なソース版とライセンス通知の結び付けを確認できていません。次のリリースでの上流対応を待っています。</p><p><a href="https://pgroonga.github.io/">公式サイト</a></p></details><details class="pkg" id="non-pg_lockout" data-id="pg_lockout" data-category="planned">
 <summary>pg_lockout <span class="meta">pg_lockout · 最終確認日: 2026-12-21</span></summary>
@@ -68,7 +68,9 @@
 <summary>plpgsql_sec <span class="meta">plpgsql_sec · 最終確認日: 2026-12-21</span></summary>
 <p>CYBERTECのPG15–18向け公式Windows ZIPは実取得済みですが、対象バイナリの適用条件とCommunity PostgreSQL互換性を確認できていません。</p><p><a href="https://www.cybertec-postgresql.com/en/products/plpgsql_sec-encrypt-source-code/">公式サイト</a></p></details><details class="pkg" id="non-citus" data-id="citus" data-category="ineligible-by-terms">
 <summary>Citus（Microsoft） <span class="meta">citus · 最終確認日: 2026-12-28</span></summary>
-<p>分散 PostgreSQL 拡張機能ですが、最新リリース v15.0.0 は AGPL-3.0 ライセンスで提供されており、pgextwin の現在の収録方針とは異なるため、収録していません。ライセンス条件が変わるなど、方針に合うようになれば、収録をあらためて検討します。</p><p><a href="https://github.com/citusdata/citus">公式サイト</a></p></details></section><section id="cat-out-of-scope" data-noninc-category="out-of-scope"><h2>対象外 (8)</h2><p>拡張機能以外の製品、アーカイブ済みリポジトリ、Linux 専用構成など、pgextwin の Windows 拡張機能カタログの対象外としている項目です。</p><details class="pkg" id="non-postgresql_minor_updates" data-id="postgresql_minor_updates" data-category="out-of-scope">
+<p>分散 PostgreSQL 拡張機能ですが、最新リリース v15.0.0 は AGPL-3.0 ライセンスで提供されており、pgextwin の現在の収録方針とは異なるため、収録していません。ライセンス条件が変わるなど、方針に合うようになれば、収録をあらためて検討します。</p><p><a href="https://github.com/citusdata/citus">公式サイト</a></p></details></section><section id="cat-out-of-scope" data-noninc-category="out-of-scope"><h2>対象外 (9)</h2><p>拡張機能以外の製品、アーカイブ済みリポジトリ、Linux 専用構成など、pgextwin の Windows 拡張機能カタログの対象外としている項目です。</p><details class="pkg" id="non-pgagent" data-id="pgagent" data-category="out-of-scope">
+<summary>pgAgent <span class="meta">pgagent · 最終確認日: 2026-12-21</span></summary>
+<p>上流はpgAgentの廃止方針を公表しています。審査したWindowsインストーラー全体と同梱の補助EXE 3本についても、適用条件と通知を確定できていません。</p><p><a href="https://github.com/pgadmin-org/pgagent">公式サイト</a></p></details><details class="pkg" id="non-postgresql_minor_updates" data-id="postgresql_minor_updates" data-category="out-of-scope">
 <summary>PostgreSQL 本体・マイナー更新用インストーラー <span class="meta">postgresql_minor_updates · 最終確認日: 2026-12-21</span></summary>
 <p>PostgreSQLサーバー本体とその更新は拡張機能カタログの対象外です。</p><p><a href="https://www.postgresql.org/support/versioning/">公式サイト</a></p></details><details class="pkg" id="non-edb_commercial_tools" data-id="edb_commercial_tools" data-category="out-of-scope">
 <summary>EDB 商用ツール <span class="meta">edb_commercial_tools · 最終確認日: 2026-12-28</span></summary>

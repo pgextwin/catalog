@@ -45,7 +45,6 @@
     }
   },
   "inProgressIds": [
-    "pgagent",
     "pg_uuidv7",
     "hll",
     "pg_jsonschema",
@@ -54,13 +53,15 @@
     "pg_hashids",
     "pg_statsinfo",
     "pg_similarity",
-    "pgsodium"
+    "pgsodium",
+    "wrappers"
   ],
-  "sourceRecord": "2026-12-28 23:14 JST approved 4-category classification",
+  "sourceRecord": "staging PR #1904 (HEAD e25c8bca3910bdb5562b589853348bf31801e494) aligned 4-category classification (10/7/5/9=31; pgagent out-of-scope, wrappers added as 10th in-progress item)",
   "reviewNotes": {
-    "pgagent": "2026-12-29 00:11 JST に正式収録見送りが確定しているため、最終反映前に pgagent の分類（対応中からの移動要否）を要再確認。",
+    "pgagent": "2026-12-29 00:11 JST 正式収録見送り確定に伴い out-of-scope へ移行済み（staging #1833 / #1904 整合）。",
     "pg_lockout_and_pg_prohibit_commands": "書面回答待ちのため対応予定（回答次第で条件により収録不可へ移る可能性あり）。",
     "edb_language_pack": "配布条件未確認のため条件により収録不可。",
-    "pg_mooncake": "Windows 連携の原本・ABI 未確認で着手不可確定のため対象外。"
+    "pg_mooncake": "Windows 連携の原本・ABI 未確認で着手不可確定のため対象外。",
+    "wrappers": "2026-12-29 13:14 JST オーナー決定 2A に基づき対応中 10 件目として登録済み（staging #1904 整合；公開文面へ内部保留詳細は出さない）。"
   }
 }

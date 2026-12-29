@@ -279,7 +279,7 @@ def build():
         (central if "central" in origins else external).append(p)
     central.sort(key=lambda p:p["name"]); external.sort(key=lambda p:p["name"])
     slots=sum(len(r["pgMajors"] or []) for p in central for r in p["routes"] if providers[r["providerId"]]["origin"]=="central")
-    assert len(central)==63 and slots==296 and len(non)==30, (len(central),slots,len(non))
+    assert len(central)==63 and slots==296 and len(non)==31, (len(central),slots,len(non))
     if non_cats:
         non_cat_ids={x["id"] for x in non_cats}
         assert all(i.get("category") in non_cat_ids for i in non), "unknown/missing non-included category"

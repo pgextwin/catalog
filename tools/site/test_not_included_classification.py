@@ -18,7 +18,7 @@ EXPECTED_COUNTS = {
     "in-progress": 10,
     "planned": 7,
     "ineligible-by-terms": 5,
-    "out-of-scope": 8,
+    "out-of-scope": 9,
 }
 
 
@@ -36,10 +36,10 @@ class TestNotIncludedClassification(unittest.TestCase):
                 self.assertFalse(JA_RE.search(c[field]["en"]), f"Japanese char in {c['id']}.{field}.en")
                 self.assertTrue(JA_RE.search(c[field]["ja"]), f"No Japanese char in {c['id']}.{field}.ja")
 
-    def test_all_30_items_classified_into_4_categories(self) -> None:
+    def test_all_31_items_classified_into_4_categories(self) -> None:
         data = json.loads(NOT_INCLUDED_JSON.read_text(encoding="utf-8"))
         items = data["items"]
-        self.assertEqual(len(items), 30)
+        self.assertEqual(len(items), 31)
         allowed = set(EXPECTED_ORDER)
         counts = Counter()
         for item in items:
@@ -55,6 +55,12 @@ class TestNotIncludedClassification(unittest.TestCase):
         self.assertEqual(cand["sourceStatus"], "verified")
         self.assertEqual(set(cand["inProgressIds"]), in_prog_from_not_inc)
         self.assertEqual(len(cand["inProgressIds"]), 10)
+        self.assertIn("wrappers", in_prog_from_not_inc)
+        self.assertNotIn("pgagent", in_prog_from_not_inc)
+        out_of_scope_ids = {i["id"] for i in not_inc["items"] if i["category"] == "out-of-scope"}
+        self.assertIn("pgagent", out_of_scope_ids)
+        for item in not_inc["items"]:
+            self.assertTrue(item["officialUrl"].startswith("https://"), f"Bad URL on {item['id']}")
 
     def test_rendered_not_included_pages_grouped_in_order(self) -> None:
         data = json.loads(NOT_INCLUDED_JSON.read_text(encoding="utf-8"))
@@ -100,8 +106,8 @@ class TestNotIncludedClassification(unittest.TestCase):
                     self.assertEqual(card_cat, sec_id)
                     seen_ids.append(card_id)
 
-            self.assertEqual(len(seen_ids), 30, f"Expected 30 total cards in {lang}")
-            self.assertEqual(len(set(seen_ids)), 30, f"Duplicate card detected in {lang}")
+            self.assertEqual(len(seen_ids), 31, f"Expected 31 total cards in {lang}")
+            self.assertEqual(len(set(seen_ids)), 31, f"Duplicate card detected in {lang}")
             self.assertEqual(set(seen_ids), expected_ids)
             self.assertEqual(counts, EXPECTED_COUNTS)
             per_lang_counts[lang] = counts
