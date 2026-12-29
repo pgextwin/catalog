@@ -35,6 +35,8 @@ pgextwin download vector --origin central --pg 17 --arch x64 --output C:\pgextwi
 pgextwin verify C:\pgextwin-staging\pg17
 ```
 
+For `pg_show_plans` 2.1.8, PG15–18 default to Cybertec. Use `install --origin central` for the pgextwin build. PG19 uses pgextwin.
+
 `pgextwin install` runs in **dry-run** mode by default so you can inspect planned changes first. Stop PostgreSQL and pass `--apply` (`pgextwin install --apply`) to perform a verified, journaled installation with rollback support and an `OWNERS` ledger. Verification proofs are acquired automatically when online; for offline environments, pass `--proof-dir`. See the [CLI guide](https://pgextwin.github.io/catalog/en/cli.html) for full usage details.
 
 ### Find extensions
@@ -62,7 +64,7 @@ Build recipes and per-extension Windows binary releases are maintained in [pgext
 ### Signed feed, install grant, and registry
 
 - **Signed feed (fixed URL):** <https://pgextwin.github.io/catalog/feed/v1/current.json>
-- **Install grant (fixed URL):** <https://pgextwin.github.io/catalog/grant/v1/current.json>
+- **Install grant (fixed URL):** <https://pgextwin.github.io/catalog/grant/v2/current.json> ([v1](https://pgextwin.github.io/catalog/grant/v1/current.json))
 - **Registry source of truth:** [`registry/current.json`](registry/current.json)
 - **CLI contract:** [`tools/registry-v1/README.md`](tools/registry-v1/README.md)
 

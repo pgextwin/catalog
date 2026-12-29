@@ -90,8 +90,17 @@ jobs:
             & $exe install $name --version $row[0].version --revision $row[0].packagingRevision --pg-config $pgConfig --apply --json
             if ($LASTEXITCODE -ne 0) { throw "install apply failed: $name" }
           }
+          # pg_show_plans PG18: Cybertec by default, pgextwin only via explicit central.
+          $psp = @($list.items | Where-Object { $_.name -ceq 'pg_show_plans' -and $_.pgMajor -eq 18 })
+          if ($psp.Count -ne 1 -or $psp[0].origin -cne 'external') { throw 'pg_show_plans PG18 feed route is not external.' }
+          $plan = (& $exe install pg_show_plans --version $psp[0].version --revision $psp[0].packagingRevision --pg-config $pgConfig --json | Out-String) | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $plan.origin -cne 'external' -or $plan.artifactSignatureVerified) { throw 'pg_show_plans default install plan is not Cybertec external.' }
+          $plan = (& $exe install pg_show_plans --version $psp[0].version --revision $psp[0].packagingRevision --pg-config $pgConfig --origin central --json | Out-String) | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $plan.origin -cne 'central') { throw 'pg_show_plans explicit central install plan failed.' }
+          $plan = (& $exe install pg_show_plans --version $psp[0].version --revision $psp[0].packagingRevision --pg-config $pgConfig --apply --json | Out-String) | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $plan.origin -cne 'external') { throw 'pg_show_plans default install apply failed.' }
           $ledger = Get-Content -LiteralPath (Join-Path $pg '.pgextwin-install/OWNERS.json') -Raw | ConvertFrom-Json
-          foreach ($name in $targets) {
+          foreach ($name in @($targets) + @('pg_show_plans')) {
             $owned = @($ledger.owners | Where-Object { $_.extension -ceq $name })
             if ($owned.Count -lt 1) { throw "OWNERS ledger missing: $name" }
             foreach ($o in $owned) {
@@ -108,7 +117,7 @@ jobs:
           & $exe install hypopg --version $meta['hypopg'].version --revision $meta['hypopg'].packagingRevision --pg-config $pgConfig --apply --json
           if ($LASTEXITCODE -ne 0) { throw 'reapply failed.' }
           # Tampered grant must be rejected offline.
-          $envelope = Invoke-RestMethod 'https://pgextwin.github.io/catalog/grant/v1/current.json'
+          $envelope = Invoke-RestMethod 'https://pgextwin.github.io/catalog/grant/v2/current.json'
           $grantBytes = [Convert]::FromBase64String($envelope.grantBytesBase64)
           $proof = Join-Path $work 'proof-tampered'
           New-Item -ItemType Directory -Path $proof | Out-Null

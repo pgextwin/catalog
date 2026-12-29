@@ -4,28 +4,29 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using PgExtWin.Core;
+using PgExtWin.Releases;
 using Sigstore;
 
 namespace PgExtWin.Cli;
 
 // Install trust is anchored in two independently pinned identities:
 //  * the catalog grant workflow (pgextwin/catalog, refs/heads/main) signs a
-//    single manifest binding every central slot, its placement files and its
+//    single manifest binding each approved slot, its placement files and its
 //    provenance class to the exact signed feed commit/digest;
-//  * each asset then needs either legacy SLSA provenance from the frozen
+//  * central assets need legacy SLSA provenance from the frozen
 //    legacy build identity (old build repository, central-extension-attested
 //    workflow on refs/heads/main), current SLSA provenance from the current
 //    build repository tag workflow, or the frozen observed-production
-//    evidence exception pinned below. Neither bundle can introduce a trust
+//    evidence exception. External assets require an original-get pin. Neither bundle can introduce a trust
 //    root, workflow, repository or policy.
 internal static class InstallTrust
 {
-    private const string GrantSchema = "pgextwin.install-grant/v1";
-    private const string EnvelopeSchema = "pgextwin.install-grant-envelope/v1";
+    private const string GrantSchema = "pgextwin.install-grant/v2";
+    private const string EnvelopeSchema = "pgextwin.install-grant-envelope/v2";
     private const string GrantFile = "INSTALL-GRANT.json";
     private const string GrantProof = "INSTALL-GRANT.sigstore.json";
     private const string ArtifactProof = "ARTIFACT-PROVENANCE.sigstore.json";
-    private const string GrantEndpoint = "https://pgextwin.github.io/catalog/grant/v1/current.json";
+    private const string GrantEndpoint = "https://pgextwin.github.io/catalog/grant/v2/current.json";
     private const string Issuer = "https://token.actions.githubusercontent.com";
     private const string Slsa = "https://slsa.dev/provenance/v1";
     // Frozen legacy allowlist (owner decision 2026-12-28): the pre-cutover
@@ -69,15 +70,11 @@ internal static class InstallTrust
     // offline against the embedded trust root. Offline: proofDirectory must
     // contain INSTALL-GRANT.json, INSTALL-GRANT.sigstore.json and, for
     // provenance-backed slots, ARTIFACT-PROVENANCE.sigstore.json.
-    public static async Task<InstallGrant> VerifyAsync(string? proofDirectory, V1Catalog catalog,
-        V1Item asset, byte[] assetBytes, DateTimeOffset trustedNow, CancellationToken token)
+    public static async Task<GrantEntry> SelectAsync(string? proofDirectory, V1Catalog catalog,
+        V1Item asset, string? origin, DateTimeOffset trustedNow, CancellationToken token)
     {
         var policy = Policy.FromTrustedAssembly();
         var ids = V1Feed.ConfiguredIds();
-        if (asset.RepositoryId != ids.Build || asset.Repository != "pgextwin/build" || asset.Origin != "central" ||
-            asset.AssetKind != "zip" || asset.PgMajor is null)
-            throw new InvalidDataException("Install proof source is outside the independently enrolled build repository.");
-
         byte[] grantBytes, grantProof;
         if (proofDirectory is not null)
         {
@@ -95,18 +92,31 @@ internal static class InstallTrust
         }
 
         var verifier = V1Feed.CreateOfflineVerifier(); // local independently embedded root; never network fallback
-        var grantCommit = await VerifySubject(verifier, "install-grant.json", grantBytes, grantProof,
+        var grantCommit = await VerifySubject(verifier, "install-grant-v2.json", grantBytes, grantProof,
             "pgextwin/catalog", ids.Catalog, policy.CatalogApprovalWorkflow, "refs/heads/main", token);
         using var d = StrictJson.Parse(grantBytes);
         var entry = ParseGrant(d.RootElement, catalog, asset, policy.SequenceFloor, trustedNow,
-            out var catalogCommit);
+            out var catalogCommit, ids.Build, origin);
         if (grantCommit != catalogCommit)
             throw new InvalidDataException("Signed grant source commit mismatch.");
 
+        return entry;
+    }
+
+    internal static async Task<InstallGrant> VerifyAssetAsync(string? proofDirectory, GrantEntry entry,
+        byte[] assetBytes, CancellationToken token)
+    {
+        var asset = entry.Asset;
+        if (assetBytes.LongLength != asset.Bytes || StrictJson.Sha256(assetBytes) != asset.Sha256)
+            throw new InvalidDataException("Asset differs from signed install pin.");
+        var policy = Policy.FromTrustedAssembly();
+        var ids = V1Feed.ConfiguredIds();
+        var verifier = V1Feed.CreateOfflineVerifier();
         switch (entry.ProvenanceKind)
         {
+            case "external-original-pin":
             case "observed-production":
-                // The frozen evidence digest was already bound in ParseGrant.
+                // ParseGrant already checked the signed pin or frozen evidence digest.
                 break;
             case "legacy-slsa":
             {
@@ -150,11 +160,11 @@ internal static class InstallTrust
         return proof;
     }
 
-    internal sealed record GrantEntry(InstallGrant Grant, string ProvenanceKind,
+    internal sealed record GrantEntry(V1Item Asset, InstallGrant Grant, string ProvenanceKind,
         string? ProofUrl, string? ProofSha256);
 
     internal static GrantEntry ParseGrant(JsonElement x, V1Catalog catalog, V1Item asset,
-        long minimum, DateTimeOffset now, out string catalogCommit)
+        long minimum, DateTimeOffset now, out string catalogCommit, long buildId, string? origin = null)
     {
         V1Feed.CheckFields(x, "schemaVersion", "catalogCommit", "catalogDigest", "sequence",
             "notBefore", "notAfter", "observedEvidenceSha256", "entries");
@@ -182,34 +192,60 @@ internal static class InstallTrust
         if (entries.ValueKind != JsonValueKind.Array || entries.GetArrayLength() is < 1 or > 1024)
             throw new InvalidDataException("Invalid signed install grant roster size.");
         GrantEntry? match = null;
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var seen = new HashSet<(string, string, long, string)>();
+        var wanted = origin ?? asset.Origin;
         foreach (var e in entries.EnumerateArray())
         {
             V1Feed.CheckFields(e, "name", "version", "packagingRevision", "pgMajor", "architecture",
                 "assetName", "assetSha256", "bytes", "repositoryId", "releaseId", "assetId",
-                "releaseTag", "provenance", "files");
-            var key = S(e, "name", 64) + "|" + V1Feed.ReadLong(e, "pgMajor") + "|" + S(e, "architecture", 8);
-            if (!seen.Add(key))
+                "releaseTag", "provenance", "files", "origin", "providerId", "downloadUrl", "zipProfile");
+            var name = S(e, "name", 64);
+            var route = S(e, "origin", 16);
+            var pg = V1Feed.ReadLong(e, "pgMajor");
+            var arch = S(e, "architecture", 8);
+            if (!seen.Add((name, route, pg, arch)))
                 throw new InvalidDataException("Duplicate signed install grant entry.");
-            if (S(e, "name", 64) != asset.Name || V1Feed.ReadLong(e, "pgMajor") != asset.PgMajor ||
-                S(e, "architecture", 8) != asset.Architecture)
-                continue;
-            if (match is not null)
-                throw new InvalidDataException("Ambiguous signed install grant entry.");
-            if (S(e, "version", 128) != asset.Version ||
-                V1Feed.ReadLong(e, "packagingRevision") != asset.PackagingRevision ||
-                S(e, "assetName", 164) != asset.AssetName ||
-                S(e, "assetSha256", 64) != asset.Sha256 ||
-                V1Feed.ReadLong(e, "bytes") != asset.Bytes ||
-                V1Feed.ReadLong(e, "repositoryId") != asset.RepositoryId ||
-                V1Feed.ReadLong(e, "releaseId") != asset.ReleaseId ||
-                V1Feed.ReadLong(e, "assetId") != asset.AssetId ||
-                S(e, "releaseTag", 257) != asset.ReleaseTag)
-                throw new InvalidDataException("Install grant entry does not bind the exact asset.");
+            var provider = S(e, "providerId", 64);
+            var url = S(e, "downloadUrl", 1024);
+            var profile = S(e, "zipProfile", 16);
+            var file = S(e, "assetName", 164);
+            var hash = S(e, "assetSha256", 64);
+            var tag = S(e, "releaseTag", 257);
+            var size = V1Feed.ReadLong(e, "bytes");
+            var repo = V1Feed.NullableLong(e, "repositoryId");
+            var release = V1Feed.NullableLong(e, "releaseId");
+            var id = V1Feed.NullableLong(e, "assetId");
+            var version = S(e, "version", 128);
+            var revision = V1Feed.ReadLong(e, "packagingRevision");
+            if (pg is < 15 or > 32 || arch != "x64" || revision is < 1 or > int.MaxValue ||
+                !V1Feed.Hex64.IsMatch(hash) || !HttpsPinVerifier.IsValidZipProfile(profile) ||
+                size < 4 || size > HttpsPinVerifier.ResolveZipProfile(profile, file).MaxCompressedOriginalBytes)
+                throw new InvalidDataException("Invalid grant ZIP pin.");
+            if (route == "central")
+            {
+                if (provider != "pgextwin-build" || repo is null or <= 0 || release is null or <= 0 ||
+                    id is null or <= 0 || repo != buildId ||
+                    !PinnedReleaseSelector.SafeCentralReleaseTag(tag, name) ||
+                    !tag.EndsWith("-windows." + revision.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) ||
+                    !PinnedReleaseSelector.SafeAssetName(file) || !file.StartsWith(name + "-", StringComparison.Ordinal) ||
+                    !file.EndsWith($"-pg{pg}-windows-x64.zip", StringComparison.Ordinal) ||
+                    url != $"https://github.com/pgextwin/build/releases/download/{tag}/{file}")
+                    throw new InvalidDataException("Invalid central grant identity.");
+            }
+            else if (route != "external" || name != "pg_show_plans" || provider != "cybertec" ||
+                     repo != null || release != null || id != null)
+                throw new InvalidDataException("Invalid external grant identity.");
             var provenance = e.GetProperty("provenance");
             var kind = S(provenance, "kind", 32);
             string? proofUrl = null, proofSha = null;
-            if (kind == "observed-production")
+            if (route == "external")
+            {
+                V1Feed.CheckFields(provenance, "kind", "originalGetUrl", "originalGetSha256");
+                if (kind != "external-original-pin" || S(provenance, "originalGetUrl", 1024) != url ||
+                    S(provenance, "originalGetSha256", 64) != hash)
+                    throw new InvalidDataException("Invalid external original-get pin.");
+            }
+            else if (kind == "observed-production")
             {
                 V1Feed.CheckFields(provenance, "kind");
             }
@@ -218,7 +254,7 @@ internal static class InstallTrust
                 V1Feed.CheckFields(provenance, "kind", "proofUrl", "proofSha256");
                 proofUrl = S(provenance, "proofUrl", 1024);
                 proofSha = S(provenance, "proofSha256", 64);
-                var expected = asset.DownloadUrl[..^".zip".Length] + ".slsa.sigstore.json";
+                var expected = url[..^".zip".Length] + ".slsa.sigstore.json";
                 if (proofUrl != expected || !V1Feed.Hex64.IsMatch(proofSha))
                     throw new InvalidDataException("Install grant provenance pin is not the exact published bundle.");
             }
@@ -240,8 +276,26 @@ internal static class InstallTrust
                     throw new InvalidDataException("Invalid/duplicate signed installation member.");
                 map.Add(p, h);
             }
-            match = new GrantEntry(
-                new InstallGrant(asset.Name, asset.Version, asset.PackagingRevision, asset.Sha256, sequence, map),
+            if (name != asset.Name || pg != asset.PgMajor || arch != asset.Architecture || route != wanted)
+                continue;
+            if (version != asset.Version || revision != asset.PackagingRevision)
+                throw new InvalidDataException("Install grant version mismatch.");
+            var selected = asset;
+            if (route != asset.Origin)
+            {
+                if (route != "central" || asset.Origin != "external" ||
+                    kind is not ("legacy-slsa" or "current-slsa"))
+                    throw new InvalidDataException("Unsupported install override.");
+                selected = asset with { Origin = route, ProviderId = provider, Repository = "pgextwin/build",
+                    RepositoryId = repo, ReleaseId = release, AssetId = id, ReleaseTag = tag,
+                    DownloadUrl = url, ZipProfile = profile, AssetName = file, Bytes = size, Sha256 = hash };
+            }
+            else if (provider != asset.ProviderId || file != asset.AssetName || hash != asset.Sha256 ||
+                     size != asset.Bytes || repo != asset.RepositoryId || release != asset.ReleaseId ||
+                     id != asset.AssetId || tag != asset.ReleaseTag || url != asset.DownloadUrl || profile != asset.ZipProfile)
+                throw new InvalidDataException("Install grant entry does not bind the exact asset.");
+            match = new GrantEntry(selected,
+                new InstallGrant(asset.Name, asset.Version, asset.PackagingRevision, hash, sequence, map),
                 kind, proofUrl, proofSha);
         }
         return match ?? throw new InvalidDataException("Signed install grant has no entry for the exact asset.");

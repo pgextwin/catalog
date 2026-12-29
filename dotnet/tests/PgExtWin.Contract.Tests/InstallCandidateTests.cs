@@ -29,6 +29,12 @@ internal static class InstallCandidateTests
                 "--pg-config",cfg,"--bundle",d,"--cache",d]),check,"cache and bundle mutually exclusive");
             CheckReject<V1Error>(()=>InstallCandidate.Parse(["install","vector","--version","1","--revision","1",
                 "--pg-config",cfg,"--replace"]),check,"replace requires apply");
+            InstallArguments ParseOrigin(string value) => InstallCandidate.Parse(["install","pg_show_plans",
+                "--version","2.1.8","--revision","1","--pg-config",cfg,"--origin",value]);
+            check(ParseOrigin("central").Origin=="central" && ParseOrigin("external").Origin=="external",
+                "install accepts both explicit origins");
+            try { ParseOrigin("all"); check(false,"invalid install origin accepted"); }
+            catch(V1Error error) { check(error.Exit==2,"invalid install origin is usage error"); }
             var cache=V1Program.Parse(["download","vector","--pg","16","--cache",d]);
             check(cache.Cache==d && cache.Output is null,"download cache retains existing output bundle format");
             CheckReject<V1Error>(()=>V1Program.Parse(["download","vector","--pg","16","--cache",d,"--output","other"]),
@@ -48,26 +54,73 @@ internal static class InstallCandidateTests
             CheckReject<InvalidDataException>(()=>InstallCandidate.ReadPeHeader(pe,false),check,"DLL is not a PostgreSQL server executable");
             CheckReject<V1Error>(()=>InstallTrust.Policy.FromTrustedAssembly(),check,"default build has no unsigned install authority");
             var t=new TargetIdentity(d,16,"x64");
-            var item=new V1Item("vector","Vector","Test","extensions","central",16,"x64","zip","build",
-                [new("v_alias","1.2.3")],"1.2.3",2,"vector/1.2.3","vector.zip",100,new string('a',64),
-                "https://github.com/pgextwin/build/releases/download/vector/1.2.3/vector.zip","PostgreSQL",
-                "extension", "pgextwin/build",4242424242,50,60);
+            const long buildId=4242424242;
+            var item=new V1Item("vector","Vector","Test","extensions","central",16,"x64","zip","pgextwin-build",
+                [new("v_alias","1.2.3")],"1.2.3",2,"vector/v1.2.3-windows.2","vector-v1.2.3-pg16-windows-x64.zip",100,new string('a',64),
+                "https://github.com/pgextwin/build/releases/download/vector/v1.2.3-windows.2/vector-v1.2.3-pg16-windows-x64.zip","PostgreSQL",
+                "standard", "pgextwin/build",buildId,50,60);
             check(InstallCandidate.Choose(a,t,[item])==item,"only exact package/revision/PG/architecture");
             CheckReject<V1Error>(()=>InstallCandidate.Choose(a,t,[item with { PackagingRevision=3 }]),check,"revision mismatch denied");
-            CheckReject<V1Error>(()=>InstallCandidate.Choose(a,t,[item with { Origin="external",Repository="other/x" }]),check,"external provenance policy not enrolled");
             var feed=new V1Catalog(new string('b',40),"catalog-feed-"+new string('b',40),new string('c',64),[16],[item],[]);
             var now=DateTimeOffset.Parse("2026-12-21T09:00:00Z");
             using var valid=Manifest(feed,item,30,now.AddDays(-2),now.AddDays(3));
-            var parsed=InstallTrust.ParseGrant(valid.RootElement,feed,item,10,now,out var commit);
+            var parsed=InstallTrust.ParseGrant(valid.RootElement,feed,item,10,now,out var commit,buildId);
             check(parsed.Grant.Sequence==30 && parsed.Grant.Files.Count==2 && commit==feed.Commit &&
                 parsed.ProvenanceKind=="legacy-slsa",
                 "signed-payload contract binds exact immutable metadata before proof application");
-            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item,31,now,out _),
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item,31,now,out _,buildId),
                 check,"compiled policy minimum defends offline replay");
-            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item,1,now.AddDays(4),out _),
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item,1,now.AddDays(4),out _,buildId),
                 check,"expired local approval denied");
-            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item with {PgMajor=17},1,now,out _),
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,item with {PgMajor=17},1,now,out _,buildId),
                 check,"authorization cannot cross PG major");
+            var central=item with {Name="pg_show_plans", Version="2.1.8", PackagingRevision=1,
+                ReleaseTag="pg_show_plans/v2.1.8-windows.1", AssetName="pg_show_plans-v2.1.8-pg16-windows-x64.zip",
+                DownloadUrl="https://github.com/pgextwin/build/releases/download/pg_show_plans/v2.1.8-windows.1/pg_show_plans-v2.1.8-pg16-windows-x64.zip"};
+            var external=central with {Origin="external", ProviderId="cybertec", Repository=null,
+                RepositoryId=null, ReleaseId=null, AssetId=null, Sha256=new string('f',64),
+                ReleaseTag="cybertec-v2.1.8-1", AssetName="pg_show_plans-16-public-v2.1.8-1.zip",
+                DownloadUrl="https://repository.cybertec.at/windows/public/16/extension/pg_show_plans-16-public-v2.1.8-1.zip"};
+            var preferred=feed with {Items=[external]};
+            using var both=Manifest(preferred,external,30,now.AddDays(-1),now.AddDays(1),central);
+            foreach(var origin in new string?[]{null,"external","central"})
+            {
+                var request=ParseOrigin("external") with {Origin=origin};
+                var choice=InstallCandidate.Choose(request,t,preferred.Items);
+                var entry=InstallTrust.ParseGrant(both.RootElement,preferred,choice,1,now,out _,buildId,origin);
+                check(entry.Asset==(origin=="central"?central:external) && entry.Grant.AssetSha256==entry.Asset.Sha256,
+                    "grant selects exact default or requested origin");
+                check((entry.ProofUrl is null)==(origin!="central"),"only SLSA requires artifact proof");
+            }
+            try
+            {
+                InstallCandidate.Choose(ParseOrigin("central") with {Offline=true,Bundle=d},t,[external]);
+                check(false,"offline override accepted");
+            }
+            catch(V1Error error) { check(error.Code=="no_match","offline origin mismatch"); }
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(valid.RootElement,feed,external,1,now,out _,buildId),
+                check,"external asset absent from grant rejected before staging");
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(both.RootElement,preferred,external,1,now,out _,1,"central"),
+                check,"central override requires pinned build repository");
+            foreach(var bad in new[]{central with {ZipProfile="unknown"},central with {ReleaseTag="wrong"},
+                                     central with {DownloadUrl=external.DownloadUrl}})
+            {
+                using var invalid=Manifest(preferred,external,30,now.AddDays(-1),now.AddDays(1),bad);
+                CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(invalid.RootElement,preferred,
+                    external,1,now,out _,buildId,"central"),check,"invalid central download pin rejected");
+            }
+            using var duplicate=Manifest(preferred,external,30,now.AddDays(-1),now.AddDays(1),central,external);
+            CheckReject<InvalidDataException>(()=>InstallTrust.ParseGrant(duplicate.RootElement,preferred,external,1,now,out _,buildId),
+                check,"duplicate origin slot rejected");
+            foreach(var kind in new[]{"legacy-slsa","current-slsa","observed-production","external-original-pin"})
+            {
+                var source=kind=="external-original-pin"?"external":"central";
+                using var result=JsonDocument.Parse(InstallPlanResult.Encode(16,"x64",central.Name,central.Version,
+                    1,central.Sha256,feed.Sha256,parsed.Grant.Files,source,kind));
+                check(result.RootElement.GetProperty("origin").GetString()==source &&
+                    result.RootElement.GetProperty("artifactSignatureVerified").GetBoolean()==(kind is "legacy-slsa" or "current-slsa"),
+                    "install plan reports actual source and signature status");
+            }
             var old=Fixture(30,"old");var newer=Fixture(31,"new");
             var root=NewRoot(d,"normal");
             check(InstallTransactionCandidate.ApplyToProtectedScratch(root,old.Grant,old.Files,false,default)==2,
@@ -149,30 +202,34 @@ internal static class InstallCandidateTests
 
     // Test-only payload contract fixtures are not signed approvals and do not
     // enter the production Sigstore proof path or any real PostgreSQL prefix.
-    private static JsonDocument Manifest(V1Catalog c,V1Item i,long sequence,DateTimeOffset from,DateTimeOffset to)
+    private static JsonDocument Manifest(V1Catalog c,V1Item first,long sequence,DateTimeOffset from,DateTimeOffset to,params V1Item[] rest)
     {
         var x=new Dictionary<string,object?>
         {
-            ["schemaVersion"]="pgextwin.install-grant/v1",["catalogDigest"]=c.Sha256,
+            ["schemaVersion"]="pgextwin.install-grant/v2",["catalogDigest"]=c.Sha256,
             ["catalogCommit"]=c.Commit,["sequence"]=sequence,
             ["notBefore"]=from.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
             ["notAfter"]=to.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
             ["observedEvidenceSha256"]="b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
-            ["entries"]=new[] {new Dictionary<string,object?>
+            ["entries"]=rest.Prepend(first).Select(i=>new Dictionary<string,object?>
             {
+                ["origin"]=i.Origin,["providerId"]=i.ProviderId,["downloadUrl"]=i.DownloadUrl,["zipProfile"]=i.ZipProfile,
                 ["name"]=i.Name,["version"]=i.Version,["packagingRevision"]=i.PackagingRevision,
                 ["pgMajor"]=i.PgMajor,["architecture"]=i.Architecture,["assetName"]=i.AssetName,
                 ["assetSha256"]=i.Sha256,["bytes"]=i.Bytes,["repositoryId"]=i.RepositoryId,
                 ["releaseId"]=i.ReleaseId,["assetId"]=i.AssetId,["releaseTag"]=i.ReleaseTag,
-                ["provenance"]=new Dictionary<string,object?>
+                ["provenance"]=i.Origin=="external" ? new Dictionary<string,object?>
+                {
+                    ["kind"]="external-original-pin",["originalGetUrl"]=i.DownloadUrl,["originalGetSha256"]=i.Sha256
+                } : new Dictionary<string,object?>
                 {
                     ["kind"]="legacy-slsa",
-                    ["proofUrl"]="https://github.com/pgextwin/build/releases/download/vector/1.2.3/vector.slsa.sigstore.json",
+                    ["proofUrl"]=i.DownloadUrl[..^4]+".slsa.sigstore.json",
                     ["proofSha256"]=new string('3',64)
                 },
                 ["files"]=new[] {new{path="lib/vector.dll",sha256=new string('1',64)},
                     new{path="share/extension/vector.control",sha256=new string('2',64)}}
-            }}
+            }).ToArray()
         };
         return JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(x));
     }

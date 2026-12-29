@@ -49,13 +49,13 @@ pgextwin verify DIR [--json]
 ## 5. `pgextwin install`
 
 ```powershell
-pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
-pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] [--proof-dir DIR] [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]
 ```
 
-- Supports `origin == "central"` ZIP extensions from `pgextwin/build` (`<= 128 MiB`) targeting a local Windows NTFS PostgreSQL directory.
-- **Default mode is dry-run**: verifies the feed, archive, and `--proof-dir` trust proofs without modifying PostgreSQL files.
-- `--proof-dir DIR` (mandatory absolute local path) must contain `INSTALL-AUTHORIZATION.json`, `INSTALL-AUTHORIZATION.sigstore.json` (verified against `cli-install-grant.yml`), and `ARTIFACT-PROVENANCE.sigstore.json` (verified against the frozen 250-slot legacy allowlist `1405931353`/`central-extension-attested.yml`/`refs/heads/main`, or the 46-slot `observed-production` exception pinned to `production-evidence-46.json` SHA-256 `b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc`, or `build-extension.yml` on `1512723678` for future update builds) with sequence `>= 1`.
+- For `pg_show_plans` 2.1.8, PG15–18 use Cybertec by default. Use `--origin central` to install the pgextwin build online. PG19 uses pgextwin. Offline installs must match the saved origin.
+- The default dry run verifies the signed feed, grant and ZIP without changing PostgreSQL files.
+- Online installs fetch proofs automatically. Offline, supply an absolute `--proof-dir DIR` containing `INSTALL-GRANT.json` (v2) and `INSTALL-GRANT.sigstore.json`. Only SLSA entries require `ARTIFACT-PROVENANCE.sigstore.json`.
 - `--apply` requires PostgreSQL to be stopped and performs a journaled NTFS apply (`.pgextwin-install\JOURNAL.json`, `OWNERS.json` committed last, automatic handle-bound rollback on failure). `--replace` requires `--apply` and allows replacing previously CLI-owned files.
 - Success stdout: dry-run prints `Verified plan only: ... No PostgreSQL file changed.`; `--apply` prints `Applied: ... file(s) updated (... total).`.
 - Key error codes: `install_trust_not_configured` (exit `5`), `install_proofs_required` (exit `5`), `install_route_not_approved` (exit `5`), `install_asset_too_large` (exit `5`), `verification_failed` (exit `5`, covers proof/running-PG/ownership/watermark/interrupted-journal guards), `unsupported_install_target` (exit `6`), `local_io_error` (exit `6`). See [Install Guide](install.md) for details and recovery.

@@ -827,19 +827,22 @@
           "const": "ok"
         },
         "phase": {
-          "const": "plan"
+          "enum": [
+            "plan",
+            "apply"
+          ]
         },
         "dryRun": {
-          "const": true
+          "type": "boolean"
         },
         "authorizedSubjectVerified": {
           "const": true
         },
         "artifactSignatureVerified": {
-          "const": true
+          "type": "boolean"
         },
         "applied": {
-          "const": false
+          "type": "boolean"
         },
         "pgMajor": {
           "type": "integer",
@@ -908,6 +911,16 @@
             ],
             "additionalProperties": false
           }
+        },
+        "origin": {
+          "enum": [
+            "central",
+            "external"
+          ]
+        },
+        "appliedFileCount": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -917,6 +930,7 @@
         "phase",
         "dryRun",
         "authorizedSubjectVerified",
+        "origin",
         "artifactSignatureVerified",
         "applied",
         "pgMajor",
@@ -928,7 +942,57 @@
         "catalogSha256",
         "files"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "phase": {
+              "const": "plan"
+            },
+            "dryRun": {
+              "const": true
+            },
+            "applied": {
+              "const": false
+            }
+          },
+          "not": {
+            "required": [
+              "appliedFileCount"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "phase": {
+              "const": "apply"
+            },
+            "dryRun": {
+              "const": false
+            },
+            "applied": {
+              "const": true
+            }
+          },
+          "required": [
+            "appliedFileCount"
+          ]
+        }
+      ],
+      "if": {
+        "properties": {
+          "origin": {
+            "const": "external"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "artifactSignatureVerified": {
+            "const": false
+          }
+        }
+      }
     },
     {
       "type": "object",

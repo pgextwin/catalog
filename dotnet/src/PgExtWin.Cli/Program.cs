@@ -626,8 +626,8 @@ internal static partial class V1Program
 #if PGEXTWIN_INSTALL_PLAN
         if (command is null or "install")
         {
-            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--proof-dir DIR] [--apply [--replace]] [--json]");
-            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]");
+            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] [--proof-dir DIR] [--apply [--replace]] [--json]");
+            Console.WriteLine("pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]");
             Console.WriteLine("Default is dry-run plan only. --apply writes verified files via protected NTFS journal when PostgreSQL is stopped.");
         }
 #endif

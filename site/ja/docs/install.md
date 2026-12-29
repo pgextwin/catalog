@@ -46,14 +46,13 @@ pgextwin verify .\pgextwin_pg17 --json
 
 ## 5. ステップ 4: PostgreSQL への配置と有効化
 
-### 方法 A: 保護付き CLI インストール（`pgextwin install`、Windows NTFS 上の `pgextwin/build` pgextwin提供のZIP拡張向け）
+### Windows NTFS 上の保護付き CLI インストール
 
-`pgextwin install` は、ローカルの Windows NTFS 上の PostgreSQL を対象に、`pgextwin/build` が配布する `origin == "central"` の ZIP 拡張パッケージ（サイズ `<= 128 MiB`）に対応します。**既定動作はドライラン計画のみ**であり、`--apply` を明示指定しない限り PostgreSQL 側のファイルは一切変更しません。
+`pgextwin install` は、ローカルの Windows NTFS 上の PostgreSQL を対象に、承認済みの ZIP 拡張パッケージ（サイズ `<= 128 MiB`）に対応します。**既定動作はドライラン計画のみ**であり、`--apply` を明示指定しない限り PostgreSQL 側のファイルは一切変更しません。
 
-1. **独立したローカル絶対パスに `--proof-dir DIR` を準備**し、以下の署名付き証跡 3 ファイルを配置します。
-   - `INSTALL-AUTHORIZATION.json`（`schemaVersion`: `pgextwin.install-authorization/v1`、有効期限 `<= 30 日`、認可シーケンス `>= 1`、既存署名済み feed を差し替えず `pgextwin/catalog`（repo ID `1512723737`・`refs/heads/main`）で署名）
-   - `INSTALL-AUTHORIZATION.sigstore.json`（`pgextwin/catalog` repo ID `1512723737` の `refs/heads/main` および固定値 `InstallApprovalWorkflow` `cli-install-grant.yml` に対してオフライン検証）
-   - `ARTIFACT-PROVENANCE.sigstore.json`（既存 250 枠は旧ビルド repo ID `1405931353`・`central-extension-attested.yml`・`refs/heads/main` を凍結 allowlist として `pgextwin/catalog` repo ID `1512723737` 真正署名 grant と完全一致時のみ受容し、個別 attestation のない 46 枠［11 拡張］は `production-evidence-46.json` SHA-256 `b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc` 固定の `observed-production` 例外＋署名 grant で認可。既存 296 枠の再ビルド・再 Release・feed 差し替えは行わず、今後の更新ビルドから `pgextwin/build` repo ID `1512723678`・`refs/tags/<releaseTag>`・`build-extension.yml` へ移行）
+`pg_show_plans` 2.1.8 は PG15〜18 では既定で Cybertec 版を使用します。オンラインで pgextwin 版を導入するには `--origin central` を指定します。PG19 は pgextwin 版です。オフラインでは保存済みの提供元と一致する必要があります。
+
+1. オンラインでは証跡を自動取得します。オフラインでは `INSTALL-GRANT.json`（v2）と `INSTALL-GRANT.sigstore.json` を含むディレクトリを `--proof-dir DIR` に絶対パスで指定します。SLSA 対象の場合のみ `ARTIFACT-PROVENANCE.sigstore.json` も必要です。
 2. **まずドライラン検証計画を実行**します（PostgreSQL ファイルは変更されません。基準例: PostgreSQL `18` の `hypopg`）。
 
 ```powershell
@@ -77,12 +76,12 @@ pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config "C:\Program Fil
 #### CLI 出力文言・エラー対処・所有権保護・ロールバックと復旧
 
 - **成功時の標準出力（テキスト形式）**:
-  - ドライラン: `Verified plan only: <NAME> <VERSION> (revision <N>), PG<MAJOR>/<ARCH>, <COUNT> file(s). No PostgreSQL file changed.`
-  - `--apply` 成功: `Applied: <NAME> <VERSION> (revision <N>), PG<MAJOR>/<ARCH>, <APPLIED> file(s) updated (<TOTAL> total).`
+  - ドライラン: `Verified plan only: <NAME> <VERSION> (revision <N>, <ORIGIN>), PG<MAJOR>/<ARCH>, <COUNT> file(s). No PostgreSQL file changed.`
+  - `--apply` 成功: `Applied: <NAME> <VERSION> (revision <N>, <ORIGIN>), PG<MAJOR>/<ARCH>, <APPLIED> file(s) updated (<TOTAL> total).`
 - **そのまま出力される `V1Error` コード（テキスト・`--json` 共通）**:
   - `install_trust_not_configured`（終了コード `5`）: バイナリ内に独立固定された承認／ビルドポリシーが未登録（バンドル内ファイルから信頼付与不可）。
   - `install_proofs_required`（終了コード `5`）: `--proof-dir DIR` 未指定。
-  - `install_route_not_approved`（終了コード `5`）: 対象が承認済みpgextwin提供ビルド `pgextwin/build` 拡張 ZIP ではない（`external`・`standalone`・MSI 経路はダウンロード専用）。
+  - `install_route_not_approved`（終了コード `5`）は未対応のパッケージ形式を示します。
   - `install_asset_too_large`（終了コード `5`）: アーカイブが `128 MiB` 超過。
   - `unsupported_install_target`（終了コード `6`）: 保護付き `--apply` は対応するローカル Windows NTFS 上の PostgreSQL が必須。
   - `no_match`（終了コード `3`）・`ambiguous_target`（終了コード `2`）・`invalid_argument`（終了コード `2`）: パッケージ／版／リビジョン不一致または引数不正。

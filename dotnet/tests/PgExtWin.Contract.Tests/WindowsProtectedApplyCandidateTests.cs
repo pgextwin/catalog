@@ -39,7 +39,7 @@ internal static class WindowsProtectedApplyCandidateTests
         Reject(()=>ProtectedApplyLedger.BuildNextBytes(parsedLedger, grant1 with { AssetSha256 = new string('d', 64) }, files1),
             check, "protected apply ledger rejects same-sequence asset swap");
         var applyJson = Encoding.UTF8.GetString(InstallPlanResult.EncodeApply(18, "x64", "vector", "1.0.0", 1,
-            assetHash, new string('e', 64), 1, [new KeyValuePair<string, string>("share/extension/vector.control", fileHash)]));
+            assetHash, new string('e', 64), 1, [new KeyValuePair<string, string>("share/extension/vector.control", fileHash)], "central", "current-slsa"));
         check(applyJson.Contains("\"phase\":\"apply\"", StringComparison.Ordinal) &&
             applyJson.Contains("\"dryRun\":false", StringComparison.Ordinal) &&
             applyJson.Contains("\"applied\":true", StringComparison.Ordinal) &&

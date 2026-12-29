@@ -48,17 +48,11 @@
 <pre><code class="language-powershell">pgextwin verify .\pgextwin_pg17 --json</code></pre>
 <p><code>pgextwin verify DIR</code> はアーキテクチャフィルタなしでディレクトリ全体をオフライン検証します。</p>
 <h2 id="5-ステップ-4-postgresql-への配置と有効化">5. ステップ 4: PostgreSQL への配置と有効化</h2>
-<h3 id="方法-a-保護付き-cli-インストールpgextwin-installwindows-ntfs-上の-pgextwinbuild-pgextwin提供のzip拡張向け">方法 A: 保護付き CLI インストール（<code>pgextwin install</code>、Windows NTFS 上の <code>pgextwin/build</code> pgextwin提供のZIP拡張向け）</h3>
-<p><code>pgextwin install</code> は、ローカルの Windows NTFS 上の PostgreSQL を対象に、<code>pgextwin/build</code> が配布する <code>origin == &quot;central&quot;</code> の ZIP 拡張パッケージ（サイズ <code>&lt;= 128 MiB</code>）に対応します。<strong>既定動作はドライラン計画のみ</strong>であり、<code>--apply</code> を明示指定しない限り PostgreSQL 側のファイルは一切変更しません。</p>
+<h3 id="windows-ntfs-上の保護付き-cli-インストール">Windows NTFS 上の保護付き CLI インストール</h3>
+<p><code>pgextwin install</code> は、ローカルの Windows NTFS 上の PostgreSQL を対象に、承認済みの ZIP 拡張パッケージ（サイズ <code>&lt;= 128 MiB</code>）に対応します。<strong>既定動作はドライラン計画のみ</strong>であり、<code>--apply</code> を明示指定しない限り PostgreSQL 側のファイルは一切変更しません。</p>
+<p><code>pg_show_plans</code> 2.1.8 は PG15〜18 では既定で Cybertec 版を使用します。オンラインで pgextwin 版を導入するには <code>--origin central</code> を指定します。PG19 は pgextwin 版です。オフラインでは保存済みの提供元と一致する必要があります。</p>
 <ol>
-<li><strong>独立したローカル絶対パスに <code>--proof-dir DIR</code> を準備</strong>し、以下の署名付き証跡 3 ファイルを配置します。
-<ul>
-<li><code>INSTALL-AUTHORIZATION.json</code>（<code>schemaVersion</code>: <code>pgextwin.install-authorization/v1</code>、有効期限 <code>&lt;= 30 日</code>、認可シーケンス <code>&gt;= 1</code>、既存署名済み feed を差し替えず <code>pgextwin/catalog</code>（repo ID <code>1512723737</code>・<code>refs/heads/main</code>）で署名）
-</li>
-<li><code>INSTALL-AUTHORIZATION.sigstore.json</code>（<code>pgextwin/catalog</code> repo ID <code>1512723737</code> の <code>refs/heads/main</code> および固定値 <code>InstallApprovalWorkflow</code> <code>cli-install-grant.yml</code> に対してオフライン検証）
-</li>
-<li><code>ARTIFACT-PROVENANCE.sigstore.json</code>（既存 250 枠は旧ビルド repo ID <code>1405931353</code>・<code>central-extension-attested.yml</code>・<code>refs/heads/main</code> を凍結 allowlist として <code>pgextwin/catalog</code> repo ID <code>1512723737</code> 真正署名 grant と完全一致時のみ受容し、個別 attestation のない 46 枠［11 拡張］は <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> 固定の <code>observed-production</code> 例外＋署名 grant で認可。既存 296 枠の再ビルド・再 Release・feed 差し替えは行わず、今後の更新ビルドから <code>pgextwin/build</code> repo ID <code>1512723678</code>・<code>refs/tags/&lt;releaseTag&gt;</code>・<code>build-extension.yml</code> へ移行）
-</li></ul>
+<li>オンラインでは証跡を自動取得します。オフラインでは <code>INSTALL-GRANT.json</code>（v2）と <code>INSTALL-GRANT.sigstore.json</code> を含むディレクトリを <code>--proof-dir DIR</code> に絶対パスで指定します。SLSA 対象の場合のみ <code>ARTIFACT-PROVENANCE.sigstore.json</code> も必要です。
 </li>
 <li><strong>まずドライラン検証計画を実行</strong>します（PostgreSQL ファイルは変更されません。基準例: PostgreSQL <code>18</code> の <code>hypopg</code>）。
 <pre><code class="language-powershell">pgextwin install hypopg --version 1.4.6 --revision 1 --pg-config &quot;C:\Program Files\PostgreSQL\18\bin\pg_config.exe&quot; --proof-dir C:\pgextwin-proofs\hypopg-pg18</code></pre>
@@ -75,9 +69,9 @@
 <ul>
 <li><strong>成功時の標準出力（テキスト形式）</strong>:
 <ul>
-<li>ドライラン: <code>Verified plan only: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;COUNT&gt; file(s). No PostgreSQL file changed.</code>
+<li>ドライラン: <code>Verified plan only: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;, &lt;ORIGIN&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;COUNT&gt; file(s). No PostgreSQL file changed.</code>
 </li>
-<li><code>--apply</code> 成功: <code>Applied: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;APPLIED&gt; file(s) updated (&lt;TOTAL&gt; total).</code>
+<li><code>--apply</code> 成功: <code>Applied: &lt;NAME&gt; &lt;VERSION&gt; (revision &lt;N&gt;, &lt;ORIGIN&gt;), PG&lt;MAJOR&gt;/&lt;ARCH&gt;, &lt;APPLIED&gt; file(s) updated (&lt;TOTAL&gt; total).</code>
 </li></ul>
 </li>
 <li><strong>そのまま出力される <code>V1Error</code> コード（テキスト・<code>--json</code> 共通）</strong>:
@@ -86,7 +80,7 @@
 </li>
 <li><code>install_proofs_required</code>（終了コード <code>5</code>）: <code>--proof-dir DIR</code> 未指定。
 </li>
-<li><code>install_route_not_approved</code>（終了コード <code>5</code>）: 対象が承認済みpgextwin提供ビルド <code>pgextwin/build</code> 拡張 ZIP ではない（<code>external</code>・<code>standalone</code>・MSI 経路はダウンロード専用）。
+<li><code>install_route_not_approved</code>（終了コード <code>5</code>）は未対応のパッケージ形式を示します。
 </li>
 <li><code>install_asset_too_large</code>（終了コード <code>5</code>）: アーカイブが <code>128 MiB</code> 超過。
 </li>

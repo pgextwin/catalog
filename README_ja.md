@@ -35,6 +35,8 @@ pgextwin download vector --origin central --pg 17 --arch x64 --output C:\pgextwi
 pgextwin verify C:\pgextwin-staging\pg17
 ```
 
+`pg_show_plans` 2.1.8 は PG15〜18 では既定で Cybertec 版を使用します。pgextwin 版は `install --origin central` で選択できます。PG19 は pgextwin 版です。
+
 `pgextwin install` は既定で **dry-run** 動作となり、ファイルを書き換えずに適用内容を確認できます。PostgreSQL を停止したうえで `pgextwin install --apply` を実行すると、検証済みのジャーナル付きインストール（ロールバック対応・`OWNERS` 台帳記録付き）が行われます。検証用証跡はオンライン環境で自動取得され、オフライン環境では `--proof-dir` で指定できます。詳細は [CLI ガイド](https://pgextwin.github.io/catalog/ja/cli.html) を参照してください。
 
 ### 拡張機能を探す
@@ -62,7 +64,7 @@ pgextwin verify C:\pgextwin-staging\pg17
 ### 署名済みフィード・インストール許可（grant）・レジストリ
 
 - **署名済みフィード（固定 URL）:** <https://pgextwin.github.io/catalog/feed/v1/current.json>
-- **インストール許可情報（固定 URL）:** <https://pgextwin.github.io/catalog/grant/v1/current.json>
+- **インストール許可情報（固定 URL）:** <https://pgextwin.github.io/catalog/grant/v2/current.json> ([v1](https://pgextwin.github.io/catalog/grant/v1/current.json))
 - **レジストリ正本:** [`registry/current.json`](registry/current.json)
 - **CLI 契約仕様:** [`tools/registry-v1/README.md`](tools/registry-v1/README.md)
 

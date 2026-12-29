@@ -66,14 +66,14 @@
 <li><strong>アーキテクチャフィルタなし</strong> で出力フォルダ <code>DIR</code> 全体を、保存済み受領記録・署名付き <code>pgextwin.catalog.feed/v1</code> 証明・元ファイルバイト列に対して検証します。
 </li></ul>
 <h2 id="5-pgextwin-install">5. <code>pgextwin install</code></h2>
-<pre><code class="language-powershell">pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --proof-dir DIR [--apply [--replace]] [--json]
-pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]</code></pre>
+<pre><code class="language-powershell">pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] [--proof-dir DIR] [--apply [--replace]] [--json]
+pgextwin install NAME --version VERSION --revision NUMBER --pg-config ABSOLUTE_PATH [--origin central|external] --offline (--cache DIR | --bundle DIR) --proof-dir DIR [--apply [--replace]] [--json]</code></pre>
 <ul>
-<li>ローカルの Windows NTFS 上の PostgreSQL を対象に、<code>pgextwin/build</code> 配布の <code>origin == &quot;central&quot;</code> ZIP 拡張（<code>&lt;= 128 MiB</code>）に対応します。
+<li><code>pg_show_plans</code> 2.1.8 は PG15〜18 では既定で Cybertec 版を使用します。オンラインで pgextwin 版を導入するには <code>--origin central</code> を指定します。PG19 は pgextwin 版です。オフラインでは保存済みの提供元と一致する必要があります。
 </li>
-<li><strong>既定動作はドライラン</strong>であり、PostgreSQL ファイルを変更せずにフィード・アーカイブ・<code>--proof-dir</code> の信頼証跡を検証します。
+<li>既定のドライランでは PostgreSQL ファイルを変更せずに署名済みフィード、許可情報、ZIP を検証します。
 </li>
-<li><code>--proof-dir DIR</code>（必須のローカル絶対パス）には、<code>INSTALL-AUTHORIZATION.json</code>、<code>INSTALL-AUTHORIZATION.sigstore.json</code>（<code>cli-install-grant.yml</code> で検証）、<code>ARTIFACT-PROVENANCE.sigstore.json</code>（既存 250 枠は凍結 legacy pin <code>1405931353</code>/<code>central-extension-attested.yml</code>/<code>refs/heads/main</code>、46 枠は <code>production-evidence-46.json</code> SHA-256 <code>b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc</code> 固定の <code>observed-production</code> 例外、今後の更新ビルドは <code>1512723678</code> の <code>build-extension.yml</code> で検証）およびシーケンス <code>&gt;= 1</code> が必要です。
+<li>オンラインでは証跡を自動取得します。オフラインでは <code>INSTALL-GRANT.json</code>（v2）と <code>INSTALL-GRANT.sigstore.json</code> を含むディレクトリを <code>--proof-dir DIR</code> に絶対パスで指定します。SLSA 対象の場合のみ <code>ARTIFACT-PROVENANCE.sigstore.json</code> も必要です。
 </li>
 <li><code>--apply</code> は PostgreSQL 停止状態でジャーナル付き NTFS 適用（<code>.pgextwin-install\JOURNAL.json</code>、最後に <code>OWNERS.json</code> コミット、失敗時自動ロールバック）を実行します。<code>--replace</code> は <code>--apply</code> 必須で、既存 CLI 管理ファイルの置換を許可します。
 </li>

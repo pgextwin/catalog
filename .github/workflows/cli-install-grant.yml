@@ -72,7 +72,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - name: Build 347-slot install grant manifest
+      - name: Build v1 and v2 install grants
         env:
           SOURCE: ${{ github.sha }}
           SEQUENCE: ${{ github.run_number }}
@@ -87,38 +87,52 @@ jobs:
             --sequence "$SEQUENCE" \
             --not-before "$not_before" \
             --not-after "$not_after" \
-            --out "$RUNNER_TEMP/install-grant.json"
+            --out-v1 "$RUNNER_TEMP/install-grant.json" \
+            --out-v2 "$RUNNER_TEMP/install-grant-v2.json"
       - name: Mint GitHub Actions Sigstore attestation for install-grant.json
         id: attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: ${{ runner.temp }}/install-grant.json
+      - name: Mint GitHub Actions Sigstore attestation for install-grant-v2.json
+        id: attest_v2
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: ${{ runner.temp }}/install-grant-v2.json
       - name: Independently verify Sigstore bundle and pack atomic envelope
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ github.sha }}
-          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          V1: ${{ steps.attest.outputs.bundle-path }}
+          V2: ${{ steps.attest_v2.outputs.bundle-path }}
         run: |
           set -euo pipefail
-          test -f "$BUNDLE"
-          cp "$BUNDLE" "$RUNNER_TEMP/install-grant.sigstore.json"
-          gh attestation verify "$RUNNER_TEMP/install-grant.json" \
-            --repo pgextwin/catalog --bundle "$BUNDLE" \
-            --signer-workflow pgextwin/catalog/.github/workflows/cli-install-grant.yml \
-            --source-ref refs/heads/main --source-digest "$SOURCE" \
-            --deny-self-hosted-runners --format json > "$RUNNER_TEMP/verified.json"
-          jq -e 'length>=1' "$RUNNER_TEMP/verified.json" >/dev/null
-          python3 tools/registry-v1/pack_grant_envelope.py \
-            --grant "$RUNNER_TEMP/install-grant.json" \
-            --bundle "$RUNNER_TEMP/install-grant.sigstore.json" \
-            --out "$RUNNER_TEMP/current.json"
+          for suffix in "" "-v2"; do
+            BUNDLE="$V1"
+            if [[ -n "$suffix" ]]; then BUNDLE="$V2"; fi
+            test -f "$BUNDLE"
+            cp "$BUNDLE" "$RUNNER_TEMP/install-grant$suffix.sigstore.json"
+            gh attestation verify "$RUNNER_TEMP/install-grant$suffix.json" \
+              --repo pgextwin/catalog --bundle "$BUNDLE" \
+              --signer-workflow pgextwin/catalog/.github/workflows/cli-install-grant.yml \
+              --source-ref refs/heads/main --source-digest "$SOURCE" \
+              --deny-self-hosted-runners --format json > "$RUNNER_TEMP/verified.json"
+            jq -e 'length>=1' "$RUNNER_TEMP/verified.json" >/dev/null
+            python3 tools/registry-v1/pack_grant_envelope.py \
+              --grant "$RUNNER_TEMP/install-grant$suffix.json" \
+              --bundle "$RUNNER_TEMP/install-grant$suffix.sigstore.json" \
+              --out "$RUNNER_TEMP/current$suffix.json"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: verified-install-grant-v1-${{ github.sha }}
+          name: verified-install-grants-${{ github.sha }}
           path: |
             ${{ runner.temp }}/install-grant.json
             ${{ runner.temp }}/install-grant.sigstore.json
             ${{ runner.temp }}/current.json
+            ${{ runner.temp }}/install-grant-v2.json
+            ${{ runner.temp }}/install-grant-v2.sigstore.json
+            ${{ runner.temp }}/current-v2.json
           if-no-files-found: error
           retention-days: 7
       - name: Publish commit-scoped install grant Release
@@ -131,6 +145,7 @@ jobs:
           if gh release view "$tag" --repo pgextwin/catalog >/dev/null 2>&1; then
             echo "install grant release $tag already exists"
           else
-            gh release create "$tag" --repo pgextwin/catalog --draft --target "$SOURCE" --title "$tag" --notes "Signed pgextwin install grant v1 for catalog commit $SOURCE." "$RUNNER_TEMP/install-grant.json" "$RUNNER_TEMP/install-grant.sigstore.json" "$RUNNER_TEMP/current.json"
+            gh release create "$tag" --repo pgextwin/catalog --draft --target "$SOURCE" --title "$tag" --notes "Signed pgextwin install grants v1 and v2 for catalog commit $SOURCE." "$RUNNER_TEMP/install-grant.json" "$RUNNER_TEMP/install-grant.sigstore.json" "$RUNNER_TEMP/current.json" \
+              "$RUNNER_TEMP/install-grant-v2.json" "$RUNNER_TEMP/install-grant-v2.sigstore.json" "$RUNNER_TEMP/current-v2.json"
             gh release edit "$tag" --repo pgextwin/catalog --draft=false --latest=false
           fi
