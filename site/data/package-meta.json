@@ -332,9 +332,9 @@
     "pg_trickle": {
       "hasPatches": false,
       "officialUrl": "https://github.com/trickle-labs/pg-trickle",
-      "packagePublishedOn": "2026-12-21",
+      "packagePublishedOn": "2026-12-25",
       "upstreamDateKind": "upstream-release",
-      "upstreamUpdatedOn": "2026-12-21"
+      "upstreamUpdatedOn": "2026-12-25"
     },
     "pg_uuidv7": {
       "hasPatches": false,
@@ -493,9 +493,9 @@
     "psqlodbc": {
       "hasPatches": false,
       "officialUrl": "https://github.com/postgresql-interfaces/psqlodbc",
-      "packagePublishedOn": "2026-12-24",
+      "packagePublishedOn": "2026-12-28",
       "upstreamDateKind": "upstream-release",
-      "upstreamUpdatedOn": "2026-12-24"
+      "upstreamUpdatedOn": "2026-12-28"
     },
     "q3c": {
       "hasPatches": false,
