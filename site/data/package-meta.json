@@ -262,7 +262,7 @@
     "pg_squeeze": {
       "hasPatches": true,
       "officialUrl": "https://github.com/Cybertec-PostgreSQL/pg_squeeze",
-      "packagePublishedOn": "2026-12-28",
+      "packagePublishedOn": "2026-12-30",
       "upstreamDateKind": "upstream-commit",
       "upstreamUpdatedOn": "2026-11-19"
     },
