@@ -23,6 +23,10 @@ GRANT_SCHEMA = "pgextwin.install-grant/v1"
 OBSERVED_EVIDENCE_SHA256 = "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc"
 EXTERNAL_INSTALL = {("pg_show_plans", "cybertec")}
 EXPECTED_OBSERVED = 46
+# Slots from the frozen observed-production evidence that have since moved to
+# a current-SLSA release route (ip4r windows.2, PG15-19) leave the exception;
+# the evidence file itself stays frozen because the CLI pins its SHA-256.
+EXPECTED_GRANT_OBSERVED = 41
 MAX_ASSET = 128 * 1024 * 1024
 PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,119}")
 DEVICE = re.compile(r"(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])", re.I)
@@ -191,8 +195,7 @@ def build_grants(registry: dict, evidence_raw: bytes, catalog_commit: str, seque
                 if e["kind"] == "provenance" and e["url"] == proof_url]
         if row["origin"] == "external":
             provenance = external_pin(row)
-        elif slot in records:
-            demand(not pins, "observed slot unexpectedly has a distinct SLSA route: " + slot)
+        elif slot in records and not pins:
             receipt = records[slot].get("packageReceipt") or {}
             demand(receipt.get("finalPackageSha256") == row["sha256"]
                    and receipt.get("finalPackageBytes") == row["bytes"],
@@ -220,13 +223,17 @@ def build_grants(registry: dict, evidence_raw: bytes, catalog_commit: str, seque
         if slot_key(row) in selected:
             v1_entries.append(entry)
         entries.append({**entry, **{k: row[k] for k in ("origin", "providerId", "downloadUrl", "zipProfile")}})
-    for roster, slsa, external in ((v1_entries, 297, 0), (entries, 301, 4)):
+    for roster, slsa, external in ((v1_entries, 302, 0), (entries, 306, 4)):
         kinds = Counter(e["provenance"]["kind"] for e in roster)
-        demand(kinds["observed-production"] == EXPECTED_OBSERVED
+        demand(kinds["observed-production"] == EXPECTED_GRANT_OBSERVED
                and kinds["legacy-slsa"] + kinds["current-slsa"] == slsa
                and kinds["external-original-pin"] == external, "unexpected install evidence partition")
-    demand(set(records) == {f"{e['name']}|{e['pgMajor']}" for e in entries
-                            if e["provenance"]["kind"] == "observed-production"},
+    observed_slots = {f"{e['name']}|{e['pgMajor']}" for e in entries
+                      if e["provenance"]["kind"] == "observed-production"}
+    current_slots = {f"{e['name']}|{e['pgMajor']}" for e in entries
+                     if e["provenance"]["kind"] == "current-slsa"}
+    demand(observed_slots <= set(records)
+           and set(records) - observed_slots <= current_slots,
            "observed-production roster differs from frozen evidence")
     common = {
         "catalogCommit": catalog_commit,
