@@ -535,7 +535,7 @@
     "sqlite_fdw": {
       "hasPatches": true,
       "officialUrl": "https://github.com/pgspider/sqlite_fdw",
-      "packagePublishedOn": "2026-12-29",
+      "packagePublishedOn": "2026-12-30",
       "upstreamDateKind": "upstream-commit",
       "upstreamUpdatedOn": "2024-12-10"
     },
