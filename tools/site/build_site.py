@@ -220,7 +220,8 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
     cat_text=" ".join((cat_labels or {}).get(x,{}).get(lang,x) for x in cats)
     search=esc((p["name"]+" "+p.get("displayName","")+" "+str(summary)+" "+cat_text).lower())
     m=(meta or {})[p["name"]]
-    reviewed=max(r["release"]["approval"]["reviewedAt"] for r in p["routes"])
+    reviewed=max((r["release"]["approval"]["reviewedAt"] for r in p["routes"]
+                  if r["release"]["approval"]["reviewedAt"]), default="—")
     if origin=="central" and m.get("hasPatches"):
         badge=f'<a class="badge" href="https://github.com/pgextwin/build/tree/main/extensions/{esc(p["name"])}/patches">{c["badge_patches"]}</a>'
     elif origin=="central":
