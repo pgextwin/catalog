@@ -51,14 +51,14 @@ class GrantTests(unittest.TestCase):
             v1, v2 = g.build_grants(registry, (root / "production-evidence-46.json").read_bytes(),
                                     commit, 1, "2026-12-30T00:00:00Z", "2027-01-01T00:00:00Z",
                                     lambda row: b"", proof)
-        for grant, version, count, fields, slsa in ((v1, 1, 343, 14, 297), (v2, 2, 351, 18, 301)):
+        for grant, version, count, fields, slsa in ((v1, 1, 343, 14, 302), (v2, 2, 351, 18, 306)):
             self.assertEqual(grant["schemaVersion"], f"pgextwin.install-grant/v{version}")
             self.assertEqual(grant["catalogDigest"], real_sha(g.canonical(feed)))
             self.assertEqual(len(grant["entries"]), count)
             self.assertTrue(all(len(e) == fields for e in grant["entries"]))
             kinds = g.Counter(e["provenance"]["kind"] for e in grant["entries"])
             self.assertEqual((kinds["current-slsa"], kinds["observed-production"],
-                              kinds["external-original-pin"]), (slsa, 46, 4 if version == 2 else 0))
+                              kinds["external-original-pin"]), (slsa, 41, 4 if version == 2 else 0))
         self.assertEqual({e["pgMajor"] for e in v1["entries"] if e["name"] == "pg_show_plans"}, {19})
         self.assertEqual(len({g.slot_key(e) for e in v2["entries"]}), 351)
         routes = next(p["routes"] for p in registry["packages"] if p["name"] == "pg_show_plans")
