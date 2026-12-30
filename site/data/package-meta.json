@@ -283,7 +283,7 @@
     "pg_statsinfo": {
       "hasPatches": true,
       "officialUrl": "https://github.com/ossc-db/pg_statsinfo",
-      "packagePublishedOn": "2026-12-29",
+      "packagePublishedOn": "2026-12-30",
       "upstreamDateKind": "upstream-commit",
       "upstreamUpdatedOn": "2026-03-24"
     },
