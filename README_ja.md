@@ -5,7 +5,7 @@
 **pgextwin** は、Windows x64 版 PostgreSQL 15〜19 向けの拡張機能を 1 つの Windows CLI で検索・取得・検証・導入できるようにするプロジェクトです。カタログには **80 拡張機能・352 枠**（拡張機能 × PostgreSQL メジャーバージョン）を収録しています。上流から公式の Windows バイナリが配布されている場合はそれを取得し、公式バイナリがない場合に独自ビルドを提供します。すべての収録バージョンでライセンス確認、署名検証、取得バイト列の整合性検証を実施しています。
 
 - **カタログサイト:** <https://pgextwin.github.io/catalog/ja/>
-- **CLI v1.0.0 ダウンロード:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe)（同一リリースに `SHA256SUMS.txt` を掲載）
+- **CLI v1.1.0 ダウンロード:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe)（同一リリースに `SHA256SUMS.txt` を掲載）
 - **CLI ガイド:** <https://pgextwin.github.io/catalog/ja/cli.html>
 - **ドキュメント一覧:** <https://pgextwin.github.io/catalog/ja/docs/index.html>
 
@@ -13,10 +13,10 @@
 
 ### CLI の入手
 
-GitHub Releases から `pgextwin.exe`（v1.0.0）を直接ダウンロードできます。
+GitHub Releases から `pgextwin.exe`（v1.1.0）を直接ダウンロードできます。
 
-- バイナリ: <https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe>
-- SHA-256: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`（同一リリースの `SHA256SUMS.txt` でも確認できます）
+- バイナリ: <https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe>
+- SHA-256: `7c59efcc4e024f18366d6a7e9f903e831af55328d435d465ae1ca1ec777ac3f8`（同一リリースの `SHA256SUMS.txt` でも確認できます）
 
 Scoop バケット（<https://github.com/pgextwin/scoop-pgextwin>）からも入手できます。
 

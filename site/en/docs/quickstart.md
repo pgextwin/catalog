@@ -9,7 +9,7 @@ Go from zero to a verified local package folder in four steps using the `pgextwi
 
 ## 1. Confirm the CLI Binary
 
-Place the install-enabled `pgextwin` executable (`1.0.0`, asset-updated under release `cli-v1.0.0`, download URL: `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`, SHA-256: `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`) in a folder on your `PATH` (or run it directly) and confirm it responds:
+Place the install-enabled `pgextwin` executable (`1.1.0`, release `cli-v1.1.0`, download URL: `https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe`, SHA-256: `7c59efcc4e024f18366d6a7e9f903e831af55328d435d465ae1ca1ec777ac3f8`) in a folder on your `PATH` (or run it directly) and confirm it responds:
 
 ```powershell
 pgextwin --version
