@@ -23,10 +23,10 @@
     },
     "h3": {
       "hasPatches": false,
-      "officialUrl": "https://github.com/zachasme/h3-pg",
-      "packagePublishedOn": "2026-12-28",
+      "officialUrl": "https://github.com/postgis/h3-pg",
+      "packagePublishedOn": "2027-01-01",
       "upstreamDateKind": "upstream-commit",
-      "upstreamUpdatedOn": "2025-12-30"
+      "upstreamUpdatedOn": "2026-06-08"
     },
     "hll": {
       "hasPatches": false,
