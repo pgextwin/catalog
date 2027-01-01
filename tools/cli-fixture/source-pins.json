@@ -15,11 +15,11 @@
     "tools/registry-v1/build_registry_candidate.py": "d58f62c96d0328c1bd0488f25ef951f04be98743afc581c7e7f2de568d8b83da",
     "tools/registry-v1/compile_feed.py": "6d7e457fe3f1337b6bf532dfbdc0ba6871f2ea9ca092ab1ec687dc192930eb20",
     "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
-    "tools/registry-v1/inventory-review-baseline.json": "e5f43f6c870d82e7c899db340f141550f903fedfd0f96da46f9425bd35ad808f",
-    "tools/registry-v1/materialize_current_registry.py": "d149cbb4ca01776df2301eab876014639344efdd799d994ee3ca6c2e019b7823",
+    "tools/registry-v1/inventory-review-baseline.json": "ccd2912e02eb60237d4ea1063fb7227ea5ef91ba619379acc3d5bbaa9e38cf71",
+    "tools/registry-v1/materialize_current_registry.py": "2176e9c489e7e49ad646946e9ba120e1304dbba5dfab11a2a7c9777f56353ead",
     "tools/registry-v1/test_full_roster_native_bridge.py": "954783ed2317f550a2dbbca715cc2cafa2140b5767c1efa651a1e394907fa46f",
     "tools/registry-v1/test_full_roster_offline.py": "aae9f31f929f8c272389dba563db50f3250b64daedfdf2c44ebb9b2e7bcdeb59",
-    "tools/registry-v1/test_inventory_consistency.py": "d51a64cac13bb1d95401851167659d2eaa086e00f36e61997828f65079cbf053"
+    "tools/registry-v1/test_inventory_consistency.py": "2d640c7b8b5fd579b36620b0d6c9f500498b49ab34401b26c91d4878aeb66b6d"
   },
   "integratedPatch": {
     "bytes": 114283,
@@ -28,8 +28,8 @@
     "sha256": "9e7a13f984bcfa2c4b8d3c5edaa4d8184acc5f43aab418b9cc85f06cb26ef574"
   },
   "inventoryVerificationFiles": {
-    "tools/registry-v1/inventory-review-baseline.json": "e5f43f6c870d82e7c899db340f141550f903fedfd0f96da46f9425bd35ad808f",
-    "tools/registry-v1/test_inventory_consistency.py": "d51a64cac13bb1d95401851167659d2eaa086e00f36e61997828f65079cbf053"
+    "tools/registry-v1/inventory-review-baseline.json": "ccd2912e02eb60237d4ea1063fb7227ea5ef91ba619379acc3d5bbaa9e38cf71",
+    "tools/registry-v1/test_inventory_consistency.py": "2d640c7b8b5fd579b36620b0d6c9f500498b49ab34401b26c91d4878aeb66b6d"
   },
   "privateCleanRecordedOverrides": {
     "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "b1b5937bebb69e2b6e6941cac2a3cebec2aa840139254893b3e6dadf3c1a3695",
@@ -68,12 +68,12 @@
     }
   ],
   "registryMaterializationFiles": {
-    "registry/current.pending.json": "73116bcb42f612eb769a7218ba91f46a0d02e719d5d54f68f3a5b00ba2bb74b1",
+    "registry/current.pending.json": "85d2d571b5bdd30ab68bd7f5af52fc683b837cd9687c078891ed7d50f1911e2a",
     "tools/registry-v1/inspect_actions_package.py": "f340935193aa2852e6fd94cee43efd83d43b51be76be99db38804b75de3b122c",
     "tools/registry-v1/legacy-sha-comparison-18.json": "6bc782864f7839ce53ab88cbc8db2d47765dfe8c1b167d171e5f5514cb79fc62",
-    "tools/registry-v1/materialize_current_registry.py": "d149cbb4ca01776df2301eab876014639344efdd799d994ee3ca6c2e019b7823",
+    "tools/registry-v1/materialize_current_registry.py": "2176e9c489e7e49ad646946e9ba120e1304dbba5dfab11a2a7c9777f56353ead",
     "tools/registry-v1/production-evidence-46.json": "b5edd8f553102e0f0bfa7171067e2d0ac356129a6a3bb24204068e0f6c2ce4dc",
-    "tools/registry-v1/test_materialize_current_registry.py": "07ee0306162d09b2a24cd22a9fd953fdd979b18aa83f398c60e184b907c9a141"
+    "tools/registry-v1/test_materialize_current_registry.py": "91e95fc8f30491dee5e58dd9f15c6b2ce214afdddd105a9158de7e3589d5a1bf"
   },
   "reviewedSeedCommit": "f672a1ba79ab6382ae07f112f2b61f31a76af0ba",
   "reviewedSeedPostimages": {

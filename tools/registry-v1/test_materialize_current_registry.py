@@ -111,12 +111,12 @@ class MaterializationTests(unittest.TestCase):
         self.assertEqual(pending["schemaVersion"],PENDING_SCHEMA)
         self.assertFalse(pending["registryV1Ready"])
         self.assertFalse(pending["publicationAuthorized"])
-        self.assertEqual(pending["scope"],{"extensions":78,"slots":347,"noticeSlots":83,"nonIncluded":23})
+        self.assertEqual(pending["scope"],{"extensions":80,"slots":352,"noticeSlots":83,"nonIncluded":21})
 
     def test_actual_slots_and_no_invented_asset_metadata(self):
         p=prepare_pending(self.baseline,self.production,self.legacy)
         rows=[r for pkg in p["packages"] for r in pkg["slots"]]
-        self.assertEqual(len(rows),347)
+        self.assertEqual(len(rows),352)
         self.assertEqual({r["slot"] for r in rows},self.inventory[1])
         self.assertEqual({r["slot"] for r in rows if r["noticeRequired"]},self.inventory[2])
         self.assertEqual(set(p["nonIncludedIds"]),self.inventory[3])
@@ -272,14 +272,14 @@ class MaterializationTests(unittest.TestCase):
         row["legacy"]["handoffs"]["T2"]["sha256"]=zsha
         with self.assertRaises(ObservationError):inspect_legacy_signed_members(raw,row)
 
-    def test_cli_evidence_partition_reaches_exact_296_of_347_without_release_claim(self):
+    def test_cli_evidence_partition_reaches_exact_296_of_352_without_release_claim(self):
         pending=prepare_pending(self.baseline,self.production,self.legacy)
         historical,measured,missing,outside=independently_bound_evidence_partition(
             self.inventory[1],LEGACY_RECEIPT_SLOTS,pending)
         self.assertEqual(len(historical),250)
         self.assertEqual(len(measured),46)
         self.assertEqual(len(historical|measured),296)
-        self.assertEqual(len(missing),51)  # 2026-12-29 formal inclusion slots carry current SLSA, not legacy/observed evidence
+        self.assertEqual(len(missing),56)  # 2026-12-29 formal inclusion slots carry current SLSA, not legacy/observed evidence
         self.assertEqual((historical|measured)|missing,self.inventory[1])
         self.assertEqual(outside,{f"sslutils|{pg}" for pg in range(15,20)})
         self.assertEqual({slot for slot in measured if slot.startswith("q3c|")},
@@ -287,7 +287,7 @@ class MaterializationTests(unittest.TestCase):
         self.assertTrue(all(row["releaseAsset"] is None for package in pending["packages"] for row in package["slots"]))
         self.assertFalse(pending["registryV1Ready"])
 
-    def test_cli_evidence_partition_join_only_is_291_not_347(self):
+    def test_cli_evidence_partition_join_only_is_291_not_352(self):
         pending=copy.deepcopy(prepare_pending(self.baseline,self.production,self.legacy))
         for package in pending["packages"]:
             for row in package["slots"]:
@@ -296,7 +296,7 @@ class MaterializationTests(unittest.TestCase):
         historical,measured,missing,_=independently_bound_evidence_partition(
             self.inventory[1],LEGACY_RECEIPT_SLOTS,pending)
         self.assertEqual(len(historical|measured),291)
-        self.assertEqual(len(missing),56)
+        self.assertEqual(len(missing),61)
         self.assertTrue({f"q3c|{pg}" for pg in range(15,20)} <= missing)
 
     def test_cli_evidence_partition_rejects_double_count(self):

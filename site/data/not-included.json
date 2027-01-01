@@ -159,20 +159,6 @@
       }
     },
     {
-      "category": "planned",
-      "displayName": {
-        "en": "semver",
-        "ja": "semver"
-      },
-      "id": "semver",
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/theory/pg-semver",
-      "reason": {
-        "en": "A Windows/MSVC declaration fix and integer-range handling remain unresolved upstream.",
-        "ja": "Windows/MSVCでの宣言と整数境界の上流修正待ちです。"
-      }
-    },
-    {
       "category": "out-of-scope",
       "displayName": {
         "en": "periods",
@@ -296,20 +282,6 @@
       "reason": {
         "en": "The reference for v0.3 uses a Linux PG18 container. Native standard Windows binaries and ABI for Moonlink, pg_duckdb and the DuckDB-side extension are not verified.",
         "ja": "公式v0.3はPG18のLinuxコンテナ経路です。Moonlink、pg_duckdbおよびDuckDB用拡張が標準Windows上で連携する原本・ABIを確認できません。"
-      }
-    },
-    {
-      "category": "in-progress",
-      "displayName": {
-        "en": "pgsodium",
-        "ja": "pgsodium"
-      },
-      "id": "pgsodium",
-      "lastReviewedOn": "2026-12-21",
-      "officialUrl": "https://github.com/michelp/pgsodium",
-      "reason": {
-        "en": "The v3.1.11 ZIP contains source. A standard Windows module and libsodium ABI are not verified. Supabase flags it for deprecation on its platform.",
-        "ja": "v3.1.11のZIPはソースで、標準Windows上のlibsodiumとの動作経路は未確認です。Supabaseは同社環境で非推奨化予定と案内しています。"
       }
     },
     {

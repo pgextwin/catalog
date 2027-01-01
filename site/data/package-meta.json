@@ -427,6 +427,13 @@
       "upstreamDateKind": "upstream-commit",
       "upstreamUpdatedOn": "2026-10-30"
     },
+    "pgsodium": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/michelp/pgsodium",
+      "packagePublishedOn": "2027-01-01",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-06-10"
+    },
     "pgtap": {
       "hasPatches": false,
       "officialUrl": "https://github.com/theory/pgtap",
@@ -524,6 +531,13 @@
       "packagePublishedOn": "2026-12-28",
       "upstreamDateKind": "upstream-commit",
       "upstreamUpdatedOn": "2026-07-13"
+    },
+    "semver": {
+      "hasPatches": true,
+      "officialUrl": "https://github.com/theory/pg-semver",
+      "packagePublishedOn": "2027-01-01",
+      "upstreamDateKind": "upstream-commit",
+      "upstreamUpdatedOn": "2026-11-09"
     },
     "set_user": {
       "hasPatches": false,

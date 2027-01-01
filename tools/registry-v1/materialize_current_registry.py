@@ -173,7 +173,7 @@ def prepare_pending(baseline, production_records=None, legacy_records=None):
              "noticeRequired":slot(name,major) in notice,"releaseAsset":None}
             for major in sorted(row["pgMajors"])]})
     generated=[r["slot"] for p in packages for r in p["slots"]]
-    require(len(generated)==347 and len(set(generated))==347 and set(generated)==slots,
+    require(len(generated)==352 and len(set(generated))==352 and set(generated)==slots,
             "pending projection differs from actual fixed slots")
     result={"schemaVersion":PENDING_SCHEMA,"status":"PENDING_GENUINE_RELEASE_ASSETS",
             "registryV1Ready":False,"publicationAuthorized":False,"realSignature":False,

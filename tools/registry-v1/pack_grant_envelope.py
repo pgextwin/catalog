@@ -30,7 +30,7 @@ def encode(raw: bytes, bundle_bytes: bytes) -> bytes:
     demand((v2 or grant.get("schemaVersion") == GRANT_SCHEMA)
            and matches(grant.get("catalogCommit"), r"[0-9a-f]{40}")
            and matches(grant.get("catalogDigest"), r"[0-9a-f]{64}")
-           and isinstance(grant.get("entries"), list) and len(grant["entries"]) == (351 if v2 else 343),
+           and isinstance(grant.get("entries"), list) and len(grant["entries"]) == (356 if v2 else 348),
            "invalid fixed grant schema or roster")
     bundle = parse_bytes(bundle_bytes)
     demand(bundle.get("mediaType") in {"application/vnd.dev.sigstore.bundle+json;version=0.3",

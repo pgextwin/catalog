@@ -2,7 +2,7 @@
 
 [日本語](README_ja.md)
 
-**pgextwin** provides a single Windows CLI for discovering, downloading, verifying, and installing PostgreSQL 15–19 extensions on Windows x64. Its catalog tracks **78 extensions across 347 slots** (extension × PostgreSQL major version). Where an upstream project publishes official Windows binaries, pgextwin fetches them; where none exist, pgextwin builds them itself. Every release undergoes per-version licence checks, signature verification, and fetched-byte integrity verification.
+**pgextwin** provides a single Windows CLI for discovering, downloading, verifying, and installing PostgreSQL 15–19 extensions on Windows x64. Its catalog tracks **80 extensions across 352 slots** (extension × PostgreSQL major version). Where an upstream project publishes official Windows binaries, pgextwin fetches them; where none exist, pgextwin builds them itself. Every release undergoes per-version licence checks, signature verification, and fetched-byte integrity verification.
 
 - **Catalog website:** <https://pgextwin.github.io/catalog/en/>
 - **CLI v1.0.0 download:** [pgextwin.exe](https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe) (`SHA256SUMS.txt` is published in the same release)
@@ -41,9 +41,9 @@ For `pg_show_plans` 2.1.8, PG15–18 default to Cybertec. Use `install --origin 
 
 ### Find extensions
 
-Browse the **Included extensions** catalog on the [pgextwin website](https://pgextwin.github.io/catalog/en/) to search and filter across all 78 extensions and 347 PostgreSQL 15–19 slots. Each entry lists supported PostgreSQL versions, extension versions, licences, ZIP packages, SHA-256 digests, and download commands.
+Browse the **Included extensions** catalog on the [pgextwin website](https://pgextwin.github.io/catalog/en/) to search and filter across all 80 extensions and 352 PostgreSQL 15–19 slots. Each entry lists supported PostgreSQL versions, extension versions, licences, ZIP packages, SHA-256 digests, and download commands.
 
-Looking for an extension that is not listed? See [Non-included](#non-included) for the website page documenting the 23 non-included items and their reasons.
+Looking for an extension that is not listed? See [Non-included](#non-included) for the website page documenting the 21 non-included items and their reasons.
 
 ### Documentation
 
