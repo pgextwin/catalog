@@ -32,7 +32,7 @@
 <p><code>pgextwin</code> CLI と <code>pgextwin.catalog.feed/v1</code> を使い、4 ステップで検証済みのローカルパッケージフォルダを作成する最短手順です。</p>
 <blockquote><p><strong>注意:</strong> <code>list</code>・<code>download</code>・<code>verify</code> および既定の <code>install</code>（ドライラン）は PostgreSQL を一切変更しません。明示的に <code>--apply</code> を指定した <code>pgextwin install</code> のみが停止済み Windows NTFS 上の PostgreSQL へ検証済みpgextwin提供の拡張を適用します（Windows サービス・Windows レジストリ・データベースは変更しません）。</p></blockquote>
 <h2 id="1-cli-バイナリの動作確認">1. CLI バイナリの動作確認</h2>
-<p><code>cli-v1.1.0</code> の配布資産を差し替えた <code>install</code> 有効化済み <code>pgextwin</code> 実行ファイル（<code>1.1.0</code>、<code>cli-v1.1.0</code>、配布 URL: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe</code>、SHA-256: <code>7c59efcc4e024f18366d6a7e9f903e831af55328d435d465ae1ca1ec777ac3f8</code>）を <code>PATH</code> の通ったフォルダへ配置（または直接実行）し、応答を確認します。</p>
+<p><code>cli-v1.1.0</code> の配布資産を差し替えた <code>install</code> 有効化済み <code>pgextwin</code> 実行ファイル（<code>1.1.0</code>、配布 URL: <code>https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe</code>、SHA-256: <code>7c59efcc4e024f18366d6a7e9f903e831af55328d435d465ae1ca1ec777ac3f8</code>）を <code>PATH</code> の通ったフォルダへ配置（または直接実行）し、応答を確認します。</p>
 <pre><code class="language-powershell">pgextwin --version
 pgextwin list --help</code></pre>
 <h2 id="2-利用中の-postgresql-メジャー向けパッケージを検索">2. 利用中の PostgreSQL メジャー向けパッケージを検索</h2>
