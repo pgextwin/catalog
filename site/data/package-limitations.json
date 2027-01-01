@@ -1,8 +1,8 @@
 {
   "packages": {
     "h3": {
-      "en": "h3_postgis is not included (PostGIS dependency).",
-      "ja": "h3_postgisは含まれていません（PostGIS依存のため）。"
+      "en": "h3_postgis is not included (PostGIS dependency). There is no direct upgrade path from the previous pgextwin 4.2.3 package (SQL version \"unreleased\") to 4.5.0, so existing databases require recreating the extension (new installations work without issue; PostgreSQL 15–19, 5 slots).",
+      "ja": "h3_postgisは含まれていません（PostGIS依存のため）。旧pgextwin版4.2.3パッケージ（SQLバージョン\"unreleased\"）から4.5.0への直接更新経路がないため、既存データベースでは拡張機能の再作成が必要です（新規インストールは問題なく利用可能、対象: PostgreSQL 15〜19の全5枠）。"
     },
     "pg_statsinfo": {
       "en": "PostgreSQL 18 only. Includes the pg_statsinfod daemon and pg_statsrepo schema.",
