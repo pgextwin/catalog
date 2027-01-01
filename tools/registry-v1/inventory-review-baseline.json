@@ -643,6 +643,14 @@
       ]
     },
     {
+      "blob": "73ae96cd6730fada6a21016af7f02ff822b2f4e1",
+      "manifestName": "pgsodium",
+      "name": "pgsodium",
+      "pgMajors": [
+        17
+      ]
+    },
+    {
       "blob": "78a44d86c0f74861f14d1925a1d240d5edfbd057",
       "manifestName": "pgtap",
       "name": "pgtap",
@@ -775,6 +783,17 @@
       "name": "safeupdate",
       "pgMajors": [
         15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "blob": "365fe63261a146c49993b1e571bbfb509ca4fe36",
+      "manifestName": "semver",
+      "name": "semver",
+      "pgMajors": [
         16,
         17,
         18,
@@ -2282,6 +2301,26 @@
     [
       "pg_similarity|19",
       "FORMAL_INCLUSION_20261229"
+    ],
+    [
+      "semver|16",
+      "FORMAL_INCLUSION_20270101"
+    ],
+    [
+      "semver|17",
+      "FORMAL_INCLUSION_20270101"
+    ],
+    [
+      "semver|18",
+      "FORMAL_INCLUSION_20270101"
+    ],
+    [
+      "semver|19",
+      "FORMAL_INCLUSION_20270101"
+    ],
+    [
+      "pgsodium|17",
+      "FORMAL_INCLUSION_20270101"
     ]
   ],
   "nonIncludedIds": [
@@ -2293,7 +2332,6 @@
     "asp_bluefin",
     "postgresql_minor_updates",
     "edb_commercial_tools",
-    "semver",
     "periods",
     "sslutils",
     "file_textarray_fdw",
@@ -2303,7 +2341,6 @@
     "documentdb",
     "citus",
     "pg_mooncake",
-    "pgsodium",
     "vectors",
     "pg_net",
     "zombodb",

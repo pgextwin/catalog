@@ -268,6 +268,9 @@
       "monitoring",
       "query-perf"
     ],
+    "pgsodium": [
+      "security-audit"
+    ],
     "pgtap": [
       "dev-migration"
     ],
@@ -310,6 +313,9 @@
     ],
     "safeupdate": [
       "ops-maintenance"
+    ],
+    "semver": [
+      "data-types"
     ],
     "set_user": [
       "security-audit"

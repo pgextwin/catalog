@@ -30,7 +30,7 @@ class GrantTests(unittest.TestCase):
         feed = g.compile_feed(registry, catalog_commit=commit, catalog_repository_id=g.CATALOG_ID,
                               build_repository_id=g.BUILD_ID)
         self.assertEqual(g.Counter(r["origin"] for r in feed["items"]),
-                         {"central": 343, "external": 23, "standalone": 3})
+                         {"central": 348, "external": 23, "standalone": 3})
         plans = sorted((r for r in feed["items"] if r["name"] == "pg_show_plans"), key=lambda r: r["pgMajor"])
         self.assertEqual([(r["pgMajor"], r["providerId"]) for r in plans],
                          [(pg, "cybertec") for pg in range(15, 19)] + [(19, "pgextwin-build")])
@@ -51,7 +51,7 @@ class GrantTests(unittest.TestCase):
             v1, v2 = g.build_grants(registry, (root / "production-evidence-46.json").read_bytes(),
                                     commit, 1, "2026-12-30T00:00:00Z", "2027-01-01T00:00:00Z",
                                     lambda row: b"", proof)
-        for grant, version, count, fields, slsa in ((v1, 1, 343, 14, 302), (v2, 2, 351, 18, 306)):
+        for grant, version, count, fields, slsa in ((v1, 1, 348, 14, 307), (v2, 2, 356, 18, 311)):
             self.assertEqual(grant["schemaVersion"], f"pgextwin.install-grant/v{version}")
             self.assertEqual(grant["catalogDigest"], real_sha(g.canonical(feed)))
             self.assertEqual(len(grant["entries"]), count)
@@ -60,7 +60,7 @@ class GrantTests(unittest.TestCase):
             self.assertEqual((kinds["current-slsa"], kinds["observed-production"],
                               kinds["external-original-pin"]), (slsa, 41, 4 if version == 2 else 0))
         self.assertEqual({e["pgMajor"] for e in v1["entries"] if e["name"] == "pg_show_plans"}, {19})
-        self.assertEqual(len({g.slot_key(e) for e in v2["entries"]}), 351)
+        self.assertEqual(len({g.slot_key(e) for e in v2["entries"]}), 356)
         routes = next(p["routes"] for p in registry["packages"] if p["name"] == "pg_show_plans")
         routes.append(routes[0])
         with self.assertRaisesRegex(ValueError, "duplicate"):
@@ -136,8 +136,8 @@ class GrantTests(unittest.TestCase):
             g.provenance_kind(b"{}", tag)
 
     def test_pack_envelope_subject_binding(self):
-        self.check_envelope("v1", 343, "install-grant.json")
-        self.check_envelope("v2", 351, "install-grant-v2.json")
+        self.check_envelope("v1", 348, "install-grant.json")
+        self.check_envelope("v2", 356, "install-grant-v2.json")
 
     def check_envelope(self, version, count, subject):
         grant = {"schemaVersion": "pgextwin.install-grant/" + version,

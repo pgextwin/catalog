@@ -223,7 +223,7 @@ def build_grants(registry: dict, evidence_raw: bytes, catalog_commit: str, seque
         if slot_key(row) in selected:
             v1_entries.append(entry)
         entries.append({**entry, **{k: row[k] for k in ("origin", "providerId", "downloadUrl", "zipProfile")}})
-    for roster, slsa, external in ((v1_entries, 302, 0), (entries, 306, 4)):
+    for roster, slsa, external in ((v1_entries, 307, 0), (entries, 311, 4)):
         kinds = Counter(e["provenance"]["kind"] for e in roster)
         demand(kinds["observed-production"] == EXPECTED_GRANT_OBSERVED
                and kinds["legacy-slsa"] + kinds["current-slsa"] == slsa

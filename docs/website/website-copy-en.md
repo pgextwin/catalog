@@ -11,12 +11,12 @@
 
 - **Transparent provenance**: Separates `central` builds, `external` packages, and `standalone` tools, with completion receipts, signed feed proofs, third-party license notices, and signed install grant and package provenance verification during `pgextwin install` (see `site/en/docs/install.md` for verification details).
 - **Non-invasive staging & protected install**: `pgextwin download` stages into a brand-new `--output DIR` without modifying PostgreSQL installations, Windows services, the Windows Registry, external config files, or custom `PGEXTWIN_*` environment variables; `pgextwin install` defaults to dry-run and writes only under an explicit `--apply` with `--proof-dir DIR` and `OWNERS.json` tracking.
-- **Separate non-included list**: 23 reviewed items not included in the catalog are documented separately with factual status and official upstream links.
+- **Separate non-included list**: 21 reviewed items not included in the catalog are documented separately with factual status and official upstream links.
 - **CLI release metadata**: Release `cli-v1.0.0` (version `1.0.0`, `https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe`, SHA-256 `bdef87b82d668cbb14696a26a7af1b03e27113c10eb478e080a8f3f09a8d72e9`).
 
 ## 3. Section Transition Rule
 
-This copy is integrated into `site/en/index.html` by `tools/site/build_site.py`, generated from `registry/current.json` and `site/data/*.json`. The verified non-included (23 items) list lives on its own page (`site/en/not-included.html`) without altering reviewed entries. Regenerate with `python3 tools/site/build_site.py`; CI fails on regeneration diff.
+This copy is integrated into `site/en/index.html` by `tools/site/build_site.py`, generated from `registry/current.json` and `site/data/*.json`. The verified non-included (21 items) list lives on its own page (`site/en/not-included.html`) without altering reviewed entries. Regenerate with `python3 tools/site/build_site.py`; CI fails on regeneration diff.
 
 ## 4. Related Documentation
 
