@@ -23,7 +23,7 @@ def main():
     assert all(x in help_output.stdout for x in (b"pgextwin list", b"pgextwin download", b"pgextwin verify"))
     assert b"unknown-batch" not in help_output.stdout
     version = run("--version")
-    assert version.returncode == 0 and version.stdout.strip() == b"1.0.0" and version.stderr == b""
+    assert version.returncode == 0 and version.stdout.strip() == b"1.1.0" and version.stderr == b""
 
     def expect_error(exit_code, error_code, *arguments):
         result = run(*arguments)

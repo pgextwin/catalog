@@ -8,9 +8,9 @@ on:
         type: boolean
         default: true
       cli_version:
-        description: Published pgextwin CLI version to test (e.g. 1.0.0)
+        description: Published pgextwin CLI version to test (e.g. 1.1.0)
         type: string
-        default: '1.0.0'
+        default: '1.1.0'
       versioned_package:
         description: 'Optional package name for versioned download E2E (requires versioned_version and versioned_revision together)'
         type: string

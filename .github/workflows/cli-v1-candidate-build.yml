@@ -69,7 +69,7 @@ jobs:
           if ($size -le 0 -or $size -ge 24000000) { throw "Unexpected CLI binary size: $size" }
           $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           $ver = (& $exe --version).Trim()
-          if ($LASTEXITCODE -ne 0 -or $ver -cne '1.0.0') { throw "Unexpected --version output: $ver" }
+          if ($LASTEXITCODE -ne 0 -or $ver -cne '1.1.0') { throw "Unexpected --version output: $ver" }
           $receipt = [ordered]@{
             schema = 'pgextwin.cli-v1-candidate-build-receipt/v1'
             commit = $env:GITHUB_SHA

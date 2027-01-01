@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       exe_run_id:
-        description: cli-release build_only run id; empty uses published cli-v1.0.0
+        description: cli-release build_only run id; empty uses published cli-v1.1.0
         type: string
         required: false
         default: ''
@@ -46,14 +46,14 @@ jobs:
           if ($env:EXE_RUN) {
             if ($env:EXE_RUN -cnotmatch '^[1-9][0-9]*$') { throw 'exe_run_id must be numeric.' }
             $dl = Join-Path $work 'candidate'
-            gh run download $env:EXE_RUN --repo pgextwin/catalog --name "cli-v1.0.0-install-enabled-$env:EXE_RUN" --dir $dl
+            gh run download $env:EXE_RUN --repo pgextwin/catalog --name "cli-v1.1.0-install-enabled-$env:EXE_RUN" --dir $dl
             if ($LASTEXITCODE -ne 0) { throw 'Candidate EXE artifact unavailable.' }
             Copy-Item (Join-Path $dl 'pgextwin.exe') $exe
           } else {
-            Invoke-WebRequest 'https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe' -OutFile $exe
+            Invoke-WebRequest 'https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe' -OutFile $exe
           }
           $exeSha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ((& $exe --version).Trim() -cne '1.0.0' -or $LASTEXITCODE -ne 0) { throw 'CLI version differs.' }
+          if ((& $exe --version).Trim() -cne '1.1.0' -or $LASTEXITCODE -ne 0) { throw 'CLI version differs.' }
           $help = & $exe install --help
           if ($LASTEXITCODE -ne 0 -or -not ($help -match 'pgextwin install')) { throw 'EXE does not support install.' }
           $list = (& $exe list --pg 18 --json | Out-String) | ConvertFrom-Json
