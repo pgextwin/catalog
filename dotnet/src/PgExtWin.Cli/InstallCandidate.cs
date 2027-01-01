@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -22,7 +21,6 @@ internal static class InstallCandidate
     internal const int MaxAsset = 128 * 1024 * 1024;
     private const int MaxExpandedInstall = 192 * 1024 * 1024;
     private const int MaxSingleFile = 96 * 1024 * 1024;
-    private static readonly Regex SafeVersion = new(@"\A[0-9A-Za-z][0-9A-Za-z._+-]{0,79}\z");
     private static readonly Regex Component = new(@"\A[A-Za-z0-9][A-Za-z0-9_.+-]{0,119}\z");
     private static readonly Regex Device = new(@"\A(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])\z", RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
 
@@ -52,13 +50,9 @@ internal static class InstallCandidate
         var origin=values.GetValueOrDefault("--origin");
         if (origin is not (null or "central" or "external"))
             throw usage("Install origin must be central or external.");
-        var version=values.GetValueOrDefault("--version");
-        var r=values.GetValueOrDefault("--revision");
+        var exact=ExactRelease.Parse(values.GetValueOrDefault("--version"),values.GetValueOrDefault("--revision"));
         var pg=values.GetValueOrDefault("--pg-config");
-        if (version is null || !SafeVersion.IsMatch(version) || r is null ||
-            !int.TryParse(r,NumberStyles.None,CultureInfo.InvariantCulture,out var revision) ||
-            revision <= 0 || r != revision.ToString(CultureInfo.InvariantCulture) ||
-            pg is null || !Path.IsPathFullyQualified(pg))
+        if (pg is null || !Path.IsPathFullyQualified(pg))
             throw usage("Use an exact --version, exact --revision and a fully qualified --pg-config.");
         var b=values.GetValueOrDefault("--bundle");
         var c=values.GetValueOrDefault("--cache");
@@ -68,7 +62,7 @@ internal static class InstallCandidate
             throw usage("Choose one of --bundle or --cache; offline needs one. --replace requires --apply.");
         foreach (var p in new[]{b,c,proof})
             if(p is not null && !Path.IsPathFullyQualified(p)) throw usage("Local input paths must be fully qualified.");
-        return new(args[1].ToLowerInvariant(),version,revision,pg,b,c,proof,
+        return new(args[1].ToLowerInvariant(),exact.Version,exact.Revision,pg,b,c,proof,
             flags.Contains("--offline") || b is not null || c is not null,
             flags.Contains("--apply"),flags.Contains("--replace"),flags.Contains("--json"),origin);
     }
@@ -171,9 +165,8 @@ internal static class InstallCandidate
 
     public static V1Item Choose(InstallArguments a,TargetIdentity target,IEnumerable<V1Item> entries)
     {
-        var matches=entries.Where(x=>(x.Name==a.Name||x.Aliases.Any(y=>y.Name==a.Name)) &&
-            x.PgMajor==target.Major && x.Architecture==target.Architecture && x.Version==a.Version &&
-            x.PackagingRevision==a.Revision).ToArray();
+        var matches=V1Program.SelectSlots(entries,a.Name,target.Major,target.Architecture,
+            new ExactRelease(a.Version,a.Revision)).ToArray();
         if(matches.Length!=1) throw new V1Error(matches.Length==0?3:2,
             matches.Length==0?"no_match":"ambiguous_target","Exact package, revision, PG and architecture must match once.");
         var p=matches[0];

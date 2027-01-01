@@ -20,7 +20,7 @@
 <header><div class="shell"><div class="topbar">
 <a class="brand" href="../ja/">pgextwin</a>
 <nav><a href="../ja/">カタログ</a><a href="../ja/cli.html">CLI</a><a href="../ja/docs/index.html">ドキュメントハブ</a><a href="../ja/not-included.html">非収録項目</a><a href="../ja/in-progress.html">対応中の拡張機能</a></nav>
-<span class="spacer"></span><nav><a href="../en/">English</a></nav>
+<span class="spacer"></span><nav><a href="../en/not-included.html">English</a></nav>
 </div></div></header>
 <main><div class="shell">
 <section><h1>非収録項目 (21)</h1><p>カタログに収録していない検討済み 21 項目について、理由・最終確認日・公式リンクを公開しています。</p></section>
@@ -67,7 +67,7 @@
 <p>非同期 HTTP/HTTPS リクエスト用の拡張機能ですが、最新リリース v0.20.5 では、イベントの待機に Linux の epoll（macOS・BSD 系では kqueue）を使用しており、ネイティブ Windows には対応していません。そのため収録していません。今後 Windows 対応が追加されれば、収録をあらためて検討します。</p><p><a href="https://github.com/supabase/pg_net">公式サイト</a></p></details><details class="pkg" id="non-zombodb" data-id="zombodb" data-category="out-of-scope">
 <summary>ZomboDB <span class="meta">zombodb · 最終確認日: 2026-12-28</span></summary>
 <p>公式リポジトリはアーカイブ済み（最新リリース v3000.2.8、2025-03-01）です。上流は PostgreSQL 12〜15（PostgreSQL 15 を含む）に対応していますが、pgextwin では PostgreSQL 15 限定での収録を行っていないため、現時点では収録していません。開発の再開や PostgreSQL 16 以降への対応が加わった場合は、収録を再検討します。</p><p><a href="https://github.com/zombodb/zombodb">公式サイト</a></p></details></section>
-<section><h2>公式ビルド監視中</h2><details class="pkg" id="watch-timescaledb">
+<section><h2>公式ビルド監視中 (5)</h2><p>上記 21 件の非収録項目とは別枠で追跡している、上流公式 Windows ビルドの監視対象一覧です（非収録 21 件の内数ではありません）。</p><details class="pkg" id="watch-timescaledb">
 <summary>TimescaleDB <span class="meta">timescaledb</span></summary>
 <p>pgextwin では Apache-2.0 のみの自前ビルド（-DAPACHE_ONLY=1）を提供しています。上流公式の Windows リリースは、非 OSI ライセンスの TSL バイナリ（timescaledb-tsl-*.dll）を同梱し、ZIP 内に LICENSE/NOTICE が含まれない等の理由から不採用としています。TSL 機能が必要な場合は、TSL 同梱の公式リリース URL から直接取得してください。</p><p><a href="https://github.com/timescale/timescaledb/releases">TimescaleDB 公式 GitHub Releases（TSL 同梱）</a></p></details><details class="pkg" id="watch-hypopg">
 <summary>HypoPG <span class="meta">hypopg</span></summary>

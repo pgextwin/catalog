@@ -98,7 +98,7 @@ def verify_surface(text, path, inventory):
         # Generated website: central rows carry data-name/data-origin/data-pg on
         # the top page; non-included rows carry data-id on their own page.
         if central_heading:
-            rows=re.findall(r'data-name="([A-Za-z0-9_]+)" data-origin="central" data-pg="([0-9 ]*)"',text)
+            rows=re.findall(r'data-name="([A-Za-z0-9_]+)" data-origin="central"[^>]*? data-pg="([0-9 ]*)"',text)
             exact([r[0] for r in rows],names,80,path+" central names")
             actual_slots=[slot(n,int(m)) for n,ms in rows for m in ms.split()]
             exact(actual_slots,slots,352,path+" central slots")

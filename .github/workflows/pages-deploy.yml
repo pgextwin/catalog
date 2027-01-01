@@ -8,6 +8,10 @@ on:
       - 'docs/website/**'
       - '.github/workflows/pages-deploy.yml'
   workflow_dispatch:
+  workflow_run:
+    workflows: [Publish Sigstore-attested install grant]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -20,7 +24,14 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    if: ${{ github.repository == 'pgextwin/catalog' && github.repository_id == '1512723737' }}
+    if: >-
+      github.repository == 'pgextwin/catalog' && github.repository_id == '1512723737' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.id == 1512723737 &&
+        github.event.workflow_run.head_branch == 'main' &&
+        (github.event.workflow_run.event == 'workflow_run' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -32,67 +43,35 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check grant publication (exclude dry-run and skipped signer jobs)
+        if: github.event_name == 'workflow_run'
+        id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+          SEQUENCE: ${{ github.event.workflow_run.run_number }}
+        run: python3 tools/registry-v1/pair_delivery.py published-grant "$SOURCE" "$SEQUENCE" >> "$GITHUB_OUTPUT"
+
       - name: Assemble static site
+        if: github.event_name != 'workflow_run' || steps.published.outputs.deploy == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p build/pages-output
           cp -R site/. build/pages-output/
-          cat > build/pages-output/index.html <<'HTML'
-          <!doctype html><html lang="en"><meta charset="utf-8"><title>pgextwin</title>
-          <!-- Google tag (gtag.js) -->
-          <script async src="https://www.googletagmanager.com/gtag/js?id=G-L47JPK7V99"></script>
-          <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-L47JPK7V99');
-          </script>
-          <meta http-equiv="refresh" content="0; url=en/"><a href="en/">pgextwin (English)</a> <a href="ja/">pgextwin (日本語)</a></html>
-          HTML
+          test -f build/pages-output/index.html
           test -f build/pages-output/en/index.html
           test -f build/pages-output/ja/index.html
           test -f build/pages-output/data/not-included.json
-          feed_tag=$(gh api 'repos/pgextwin/catalog/releases?per_page=100' --jq '[.[] | select(.draft == false and (.tag_name | startswith("catalog-feed-")))] | sort_by(.published_at) | last | .tag_name // empty')
-          if [ -n "$feed_tag" ]; then
-            mkdir -p "$RUNNER_TEMP/feed" build/pages-output/feed/v1
-            gh release download "$feed_tag" --repo pgextwin/catalog --dir "$RUNNER_TEMP/feed" --pattern 'catalog-latest.json' --pattern 'catalog-latest.sigstore.json' --pattern 'current.json'
-            gh attestation verify "$RUNNER_TEMP/feed/catalog-latest.json" --repo pgextwin/catalog --bundle "$RUNNER_TEMP/feed/catalog-latest.sigstore.json" --signer-workflow pgextwin/catalog/.github/workflows/cli-signed-catalog-feed.yml --source-ref refs/heads/main --deny-self-hosted-runners --format json > "$RUNNER_TEMP/feed/verified.json"
-            jq -e 'length >= 1' "$RUNNER_TEMP/feed/verified.json" >/dev/null
-            cp "$RUNNER_TEMP/feed/current.json" build/pages-output/feed/v1/current.json
-            echo "included signed feed $feed_tag"
-          else
-            echo 'no signed catalog-feed release yet; deploying site without feed'
-          fi
-          grant_tag=$(gh api 'repos/pgextwin/catalog/releases?per_page=100' --jq '[.[] | select(.draft == false and (.tag_name | startswith("install-grant-")))] | sort_by(.published_at) | last | .tag_name // empty')
-          if [ -n "$grant_tag" ]; then
-            grant_assets=$(gh api "repos/pgextwin/catalog/releases/tags/$grant_tag" --jq '[.assets[].name] | join(" ")')
-            for version in v1 v2; do
-              suffix=""
-              if [[ "$version" == v2 ]]; then
-                suffix="-v2"
-                # Transition: a pre-v2 grant release has no v2 assets yet.
-                if [[ " $grant_assets " != *" install-grant-v2.json "* ]]; then
-                  echo "grant $grant_tag predates v2; deploying v1 only"
-                  continue
-                fi
-              fi
-              mkdir -p "$RUNNER_TEMP/grant" build/pages-output/grant/$version
-              gh release download "$grant_tag" --repo pgextwin/catalog --dir "$RUNNER_TEMP/grant" --pattern "install-grant$suffix.json" --pattern "install-grant$suffix.sigstore.json" --pattern "current$suffix.json"
-              gh attestation verify "$RUNNER_TEMP/grant/install-grant$suffix.json" --repo pgextwin/catalog --bundle "$RUNNER_TEMP/grant/install-grant$suffix.sigstore.json" --signer-workflow pgextwin/catalog/.github/workflows/cli-install-grant.yml --source-ref refs/heads/main --deny-self-hosted-runners --format json > "$RUNNER_TEMP/grant/verified.json"
-              jq -e 'length >= 1' "$RUNNER_TEMP/grant/verified.json" >/dev/null
-              cp "$RUNNER_TEMP/grant/current$suffix.json" build/pages-output/grant/$version/current.json
-            done
-            echo "included signed install grant $grant_tag"
-          else
-            echo 'no signed install-grant release yet; deploying site without grant'
-          fi
+          python3 tools/registry-v1/pair_delivery.py assemble build/pages-output
 
       - name: Package Pages artifact
+        if: github.event_name != 'workflow_run' || steps.published.outputs.deploy == 'true'
         run: tar --dereference --hard-dereference --directory build/pages-output -cvf artifact.tar .
 
       - name: Upload Pages artifact
+        if: github.event_name != 'workflow_run' || steps.published.outputs.deploy == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: github-pages
@@ -100,5 +79,6 @@ jobs:
           if-no-files-found: error
 
       - name: Deploy to GitHub Pages
+        if: github.event_name != 'workflow_run' || steps.published.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

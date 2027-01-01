@@ -18,16 +18,10 @@ on:
         description: Offline checks only (no signing or publication)
         type: boolean
         default: true
-  push:
+  workflow_run:
+    workflows: [Publish Sigstore-attested Catalog v1 feed]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'registry/current.json'
-      - 'tools/registry-v1/build_install_grant.py'
-      - 'tools/registry-v1/pack_grant_envelope.py'
-      - 'tools/registry-v1/production-evidence-46.json'
-      - '.github/workflows/cli-install-grant.yml'
-  schedule:
-    - cron: '17 3 * * 1'
 
 permissions:
   contents: read
@@ -53,7 +47,11 @@ jobs:
   attest-install-grant:
     needs: offline-validate
     if: >-
-      (github.event_name == 'push' || github.event_name == 'schedule' ||
+      ((github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule') &&
+        github.event.workflow_run.head_repository.id == 1512723737 &&
+        github.event.workflow_run.head_branch == 'main') ||
        (github.event_name == 'workflow_dispatch' && inputs.dry_run_only == false)) &&
       github.repository == 'pgextwin/catalog' &&
       github.repository_id == '1512723737' &&
@@ -72,6 +70,19 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
+      - name: Bind completed feed run to current trusted source
+        if: github.event_name == 'workflow_run'
+        env:
+          FEED_SOURCE: ${{ github.event.workflow_run.head_sha }}
+        run: test "$FEED_SOURCE" = "$GITHUB_SHA"
+      - name: Verify exact signed feed before preparing grants
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/registry-v1/compile_feed.py --registry registry/current.json --catalog-commit "$GITHUB_SHA" \
+            --catalog-repository-id 1512723737 --build-repository-id 1512723678 --output "$RUNNER_TEMP/catalog-latest.json"
+          python3 tools/registry-v1/pair_delivery.py verify-existing-feed "$GITHUB_SHA" "$RUNNER_TEMP/catalog-latest.json"
       - name: Build v1 and v2 install grants
         env:
           SOURCE: ${{ github.sha }}
@@ -141,11 +152,7 @@ jobs:
           SOURCE: ${{ github.sha }}
         run: |
           set -euo pipefail
-          tag="install-grant-$SOURCE"
-          if gh release view "$tag" --repo pgextwin/catalog >/dev/null 2>&1; then
-            echo "install grant release $tag already exists"
-          else
-            gh release create "$tag" --repo pgextwin/catalog --draft --target "$SOURCE" --title "$tag" --notes "Signed pgextwin install grants v1 and v2 for catalog commit $SOURCE." "$RUNNER_TEMP/install-grant.json" "$RUNNER_TEMP/install-grant.sigstore.json" "$RUNNER_TEMP/current.json" \
-              "$RUNNER_TEMP/install-grant-v2.json" "$RUNNER_TEMP/install-grant-v2.sigstore.json" "$RUNNER_TEMP/current-v2.json"
-            gh release edit "$tag" --repo pgextwin/catalog --draft=false --latest=false
-          fi
+          tag="install-grant-${SOURCE}-r${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" --repo pgextwin/catalog --draft --target "$SOURCE" --title "$tag" --notes "Signed pgextwin install grants v1 and v2 for catalog commit $SOURCE." "$RUNNER_TEMP/install-grant.json" "$RUNNER_TEMP/install-grant.sigstore.json" "$RUNNER_TEMP/current.json" \
+            "$RUNNER_TEMP/install-grant-v2.json" "$RUNNER_TEMP/install-grant-v2.sigstore.json" "$RUNNER_TEMP/current-v2.json"
+          gh release edit "$tag" --repo pgextwin/catalog --draft=false --latest=false

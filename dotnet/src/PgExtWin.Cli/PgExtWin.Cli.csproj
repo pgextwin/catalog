@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>pgextwin</AssemblyName>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <EnablePgExtWinInstallPlan Condition="'$(EnablePgExtWinInstallPlan)' == ''">false</EnablePgExtWinInstallPlan>
     <DefineConstants Condition="'$(EnablePgExtWinInstallPlan)' == 'true'">$(DefineConstants);PGEXTWIN_INSTALL_PLAN</DefineConstants>
     <CatalogRepositoryId Condition="'$(CatalogRepositoryId)' == ''">1512723737</CatalogRepositoryId>

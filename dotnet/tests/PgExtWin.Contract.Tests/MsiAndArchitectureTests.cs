@@ -112,7 +112,7 @@ internal static class MsiAndArchitectureTests
         Console.WriteLine($"{info.Name}: PASS MSI TYPE, {info.Length} bytes, SHA-256={Digest(original)}; NOT EXECUTED");
     }
 
-    private static byte[] MakeSignatureFixture(int shift)
+    internal static byte[] MakeSignatureFixture(int shift)
     {
         var sector = 1 << shift;
         var bytes = new byte[sector * 3];

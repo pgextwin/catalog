@@ -14,7 +14,8 @@ internal sealed class V1Error(int exit, string code, string message) : Exception
 internal sealed record V1Args(string Verb, string? Target = null, bool Bulk = false, bool Json = false,
     bool Verbose = false, string? Origin = null, int? Major = null, bool AllMajors = false,
     string? Arch = null,
-    string? Category = null, string? Query = null, string? Output = null, string[]? ParityFilter = null
+    string? Category = null, string? Query = null, string? Output = null, string[]? ParityFilter = null,
+    ExactRelease? Exact = null
 #if PGEXTWIN_INSTALL_PLAN
     , string? Cache = null
 #endif
@@ -44,7 +45,7 @@ internal static partial class V1Program
         {
             if (args is ["--version"])
             {
-                Console.WriteLine("1.0.0");
+                Console.WriteLine("1.1.0");
                 return 0;
             }
             if (args is ["--help"] || args is [_, "--help"] && verb is not null)
@@ -66,22 +67,17 @@ internal static partial class V1Program
             }
 
             var catalog = await V1Feed.FetchAsync(cancel.Token);
-            var items = Choose(options, catalog);
-            if (items.Length == 0 && options.Verb != "list")
-                throw new V1Error(3, "no_match", "No packages match the explicit selection.");
             if (options.Verb == "list")
             {
+                var items = Choose(options, catalog);
                 WriteSuccess(options, catalog, items);
                 return items.Length == 0 ? 3 : 0;
             }
 
-#if PGEXTWIN_INSTALL_PLAN
-            var output = Path.GetFullPath(options.Output ?? options.Cache ?? DefaultOutput(options, catalog));
-#else
-            var output = Path.GetFullPath(options.Output ?? DefaultOutput(options, catalog));
-#endif
-            await StageAsync(options, catalog, items, output, cancel.Token);
-            WriteSuccess(options, catalog, items, output);
+            var (_, buildId) = V1Feed.ConfiguredIds();
+            using var downloader = new PinnedBrowserDownloader(centralRepositoryId: buildId);
+            var downloaded = await DownloadSelectedAsync(options, catalog, downloader, cancel.Token);
+            WriteSuccess(options, catalog, downloaded.Items, downloaded.Output);
             return 0;
         }
         catch (V1Error e)
@@ -126,6 +122,7 @@ internal static partial class V1Program
         if (args.Length == 0 || args[0] is not ("list" or "download" or "verify"))
             throw Usage("Choose list, download or verify. See --help.");
         var result = new V1Args(args[0]);
+        string? version = null, revision = null;
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 1; i < args.Length; i++)
         {
@@ -161,6 +158,8 @@ internal static partial class V1Program
                         throw Usage("Origin must be central, external, standalone or all.");
                     result = result with { Origin = origin };
                     break;
+                case "--version" when result.Verb == "download": version = ReadValue(); break;
+                case "--revision" when result.Verb == "download": revision = ReadValue(); break;
                 case "--arch" when result.Verb != "verify":
                     var arch = ReadValue();
                     if (arch != "all" && !V1Feed.Architectures.Contains(arch))
@@ -209,6 +208,11 @@ internal static partial class V1Program
         if (result.Output is not null && result.Cache is not null)
             throw Usage("Use --output or --cache, not both.");
 #endif
+        if (version is not null || revision is not null)
+        {
+            if (result.Bulk) throw Usage("Exact release selection requires one named package.");
+            result = result with { Exact = ExactRelease.Parse(version, revision) };
+        }
         if (result.Bulk)
         {
             if (result.Target is not null || result.Origin is null || result.Arch is null ||
@@ -235,17 +239,12 @@ internal static partial class V1Program
             result = result.Where(x => x.Origin == options.Origin);
         if (options.Category is not null)
             result = result.Where(x => x.Category == options.Category);
-        if (options.Arch is not (null or "all"))
-            result = result.Where(x => x.Architecture == options.Arch);
         if (options.Query is string query)
             result = result.Where(x => x.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 x.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 x.Summary.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 x.Aliases.Any(alias => alias.Name.Contains(query, StringComparison.OrdinalIgnoreCase)));
-        if (options.Target is string id)
-            result = result.Where(x => IsNamed(x, id));
-        if (options.Major is int pg)
-            result = result.Where(x => x.PgMajor == pg);
+        result = SelectSlots(result, options.Target, options.Major, options.Arch, options.Exact);
         if (options.Verb == "download" && !options.Bulk && options.Major is null &&
             result.Any(x => x.PgMajor is not null))
             throw Usage("A PostgreSQL package requires --pg MAJOR.");
@@ -267,17 +266,43 @@ internal static partial class V1Program
         return rows;
     }
 
-    private static bool IsNamed(V1Item item, string name) =>
-        item.Name.Equals(name, StringComparison.OrdinalIgnoreCase) ||
-        item.Aliases.Any(alias => alias.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    internal static IEnumerable<V1Item> SelectSlots(IEnumerable<V1Item> items, string? target,
+        int? major, string? arch, ExactRelease? exact)
+    {
+        if (major is not null) items = items.Where(x => x.PgMajor == major);
+        if (arch is not (null or "all")) items = items.Where(x => x.Architecture == arch);
+        if (target is not null)
+            items = items.Where(x => NamedVersion(x, target) is string listed &&
+                (exact is null || (x.PackagingRevision == exact.Revision && listed == exact.Version)));
+        return items;
+    }
+
+    private static string? NamedVersion(V1Item item, string name) =>
+        item.Name.Equals(name, StringComparison.OrdinalIgnoreCase) ? item.Version :
+        item.Aliases.FirstOrDefault(alias => alias.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Version;
 
     private static string DefaultOutput(V1Args a, V1Catalog feed) =>
         "pgextwin-" + (a.Bulk ? a.Origin : a.Target?.ToLowerInvariant()) + "-" +
         (a.Major?.ToString(CultureInfo.InvariantCulture) ?? "all") + "-" +
         (a.Arch ?? "auto") + "-" + feed.Commit[..12];
 
+    internal static async Task<(V1Item[] Items, string Output)> DownloadSelectedAsync(V1Args options,
+        V1Catalog catalog, PinnedBrowserDownloader downloader, CancellationToken token)
+    {
+        var rows = Choose(options, catalog);
+        if (rows.Length == 0)
+            throw new V1Error(3, "no_match", "No packages match the explicit selection.");
+#if PGEXTWIN_INSTALL_PLAN
+        var output = Path.GetFullPath(options.Output ?? options.Cache ?? DefaultOutput(options, catalog));
+#else
+        var output = Path.GetFullPath(options.Output ?? DefaultOutput(options, catalog));
+#endif
+        await StageAsync(options, catalog, rows, output, downloader, token);
+        return (rows, output);
+    }
+
     private static async Task StageAsync(V1Args options, V1Catalog catalog, V1Item[] rows,
-        string destination, CancellationToken token)
+        string destination, PinnedBrowserDownloader downloader, CancellationToken token)
     {
         var parent = Path.GetDirectoryName(destination);
         if (parent is null)
@@ -286,37 +311,33 @@ internal static partial class V1Program
         RequireAbsent(parent, Path.GetFileName(destination));
         using var transaction = new AtomicOriginalBatchDirectory(parent, Path.GetFileName(destination));
         var stage = transaction.StageDirectory;
+        foreach (var row in rows)
         {
-            var (_, buildId) = V1Feed.ConfiguredIds();
-            using var downloader = new PinnedBrowserDownloader(centralRepositoryId: buildId);
-            foreach (var row in rows)
-            {
-                token.ThrowIfCancellationRequested();
-                if (options.Verbose)
-                    Console.Error.WriteLine($"Fetching {row.Name} {row.Slot} ({row.Origin})");
-                var folder = Path.Combine(stage, row.Slot, row.Architecture, row.Name);
-                AtomicStageGuard.CreateOwnerOnlySubdirectory(stage, folder);
-                DownloadReceipt got;
-                try
-                {
-                    got = await downloader.DownloadAsync(row.Pin(catalog.Commit), folder, token);
-                }
-                catch (InvalidDataException)
-                {
-                    throw new V1Error(5, "artifact_mismatch", "Original asset failed its signed byte/structure pin.");
-                }
-                if (got.Sha256 != row.Sha256 || got.Size != row.Bytes ||
-                    got.RepositoryId != (row.RepositoryId ?? 0) || got.ReleaseId != (row.ReleaseId ?? 0) ||
-                    got.AssetId != (row.AssetId ?? 0) || got.VerificationLevel != "INTEGRITY_ONLY" ||
-                    Path.GetFullPath(got.FilePath) != Path.GetFullPath(Path.Combine(folder, row.AssetName)))
-                    throw new V1Error(5, "artifact_mismatch", "Original asset differs from the signed pin.");
-                await CheckAssetAsync(got.FilePath, row, token);
-            }
-            await File.WriteAllBytesAsync(Path.Combine(stage, V1Feed.EnvelopeFile), catalog.Envelope, token);
-            await File.WriteAllBytesAsync(Path.Combine(stage, ReceiptFile), WriteReceipt(catalog, rows, options.Target), token);
             token.ThrowIfCancellationRequested();
-            _ = transaction.Commit();
+            if (options.Verbose)
+                Console.Error.WriteLine($"Fetching {row.Name} {row.Slot} ({row.Origin})");
+            var folder = Path.Combine(stage, row.Slot, row.Architecture, row.Name);
+            AtomicStageGuard.CreateOwnerOnlySubdirectory(stage, folder);
+            DownloadReceipt got;
+            try
+            {
+                got = await downloader.DownloadAsync(row.Pin(catalog.Commit), folder, token);
+            }
+            catch (InvalidDataException)
+            {
+                throw new V1Error(5, "artifact_mismatch", "Original asset failed its signed byte/structure pin.");
+            }
+            if (got.Sha256 != row.Sha256 || got.Size != row.Bytes ||
+                got.RepositoryId != (row.RepositoryId ?? 0) || got.ReleaseId != (row.ReleaseId ?? 0) ||
+                got.AssetId != (row.AssetId ?? 0) || got.VerificationLevel != "INTEGRITY_ONLY" ||
+                Path.GetFullPath(got.FilePath) != Path.GetFullPath(Path.Combine(folder, row.AssetName)))
+                throw new V1Error(5, "artifact_mismatch", "Original asset differs from the signed pin.");
+            await CheckAssetAsync(got.FilePath, row, token);
         }
+        await File.WriteAllBytesAsync(Path.Combine(stage, V1Feed.EnvelopeFile), catalog.Envelope, token);
+        await File.WriteAllBytesAsync(Path.Combine(stage, ReceiptFile), WriteReceipt(catalog, rows, options.Target), token);
+        token.ThrowIfCancellationRequested();
+        _ = transaction.Commit();
     }
 
     private static async Task<(V1Catalog Catalog, V1Item[] Items)> VerifyAsync(string dir, CancellationToken token)
@@ -367,7 +388,7 @@ internal static partial class V1Program
         {
             var requestedName = V1Feed.ReadString(root, "requestedTarget", 64);
             if (!V1Feed.NamePattern.IsMatch(requestedName) || checkedRows.Count != 1 ||
-                !IsNamed(checkedRows[0], requestedName))
+                NamedVersion(checkedRows[0], requestedName) is null)
                 throw new InvalidDataException("Receipt's requested alias does not name its canonical asset.");
         }
         CheckNoExtras(dir, "", manifest, folders, token);
@@ -614,10 +635,10 @@ internal static partial class V1Program
         if (command is null or "download")
         {
 #if PGEXTWIN_INSTALL_PLAN
-            Console.WriteLine("pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--parity PARITY] [--json]");
+            Console.WriteLine("pgextwin download NAME [--version VERSION --revision N] [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR | --cache DIR] [--parity PARITY] [--json]");
             Console.WriteLine("pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR | --cache DIR] [--parity PARITY] [--json]");
 #else
-            Console.WriteLine("pgextwin download NAME [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--parity PARITY] [--json]");
+            Console.WriteLine("pgextwin download NAME [--version VERSION --revision N] [--origin ORIGIN] [--pg MAJOR] [--arch x64|x86] [--output DIR] [--parity PARITY] [--json]");
             Console.WriteLine("pgextwin download --all --origin ORIGIN --pg MAJOR|all --arch x64|x86|all [--category CATEGORY] [--output DIR] [--parity PARITY] [--json]");
 #endif
         }

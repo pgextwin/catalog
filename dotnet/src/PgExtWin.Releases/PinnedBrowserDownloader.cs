@@ -29,7 +29,7 @@ public sealed class PinnedBrowserDownloader : IDisposable
             UseCookies = false,
             AutomaticDecompression = DecompressionMethods.None
         }, disposeHandler: true) { Timeout = TimeSpan.FromMinutes(5) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("pgextwin/1.0.0");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("pgextwin/1.1.0");
     }
 
     public async Task<DownloadReceipt> DownloadAsync(ReleasePins pin,

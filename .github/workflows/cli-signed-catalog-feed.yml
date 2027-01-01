@@ -6,6 +6,8 @@ name: Publish Sigstore-attested Catalog v1 feed
 # on protected refs/heads/main plus owner-approved Environment; PRs and candidate repos
 # run offline contract checks and unsigned dry-runs only.
 on:
+  schedule:
+    - cron: '17 3 * * 1'
   pull_request:
     paths:
       - 'registry/current.json'
@@ -21,6 +23,9 @@ on:
     branches: [main]
     paths:
       - 'registry/current.json'
+      - 'tools/registry-v1/pair_delivery.py'
+      - 'tools/registry-v1/production-evidence-46.json'
+      - '.github/workflows/cli-signed-catalog-feed.yml'
       - 'tools/registry-v1/compile_feed.py'
       - 'tools/registry-v1/pack_envelope.py'
       - 'tools/registry-v1/build_install_grant.py'
@@ -46,6 +51,7 @@ jobs:
       - name: Run registry-v1 contract and builder unit tests
         run: |
           set -euo pipefail
+          python3 tools/registry-v1/test_pair_delivery.py
           python3 tools/registry-v1/test_contract.py
           python3 tools/registry-v1/test_optional_parity_candidate.py
           python3 tools/registry-v1/test_build_registry_candidate.py
@@ -69,7 +75,7 @@ jobs:
   attest-v1-feed:
     needs: offline-validate-and-dryrun
     if: >-
-      github.event_name == 'push' &&
+      (github.event_name == 'push' || github.event_name == 'schedule') &&
       github.repository == 'pgextwin/catalog' &&
       github.repository_id == '1512723737' &&
       github.ref == 'refs/heads/main' &&
@@ -99,12 +105,24 @@ jobs:
             --catalog-repository-id 1512723737 \
             --build-repository-id 1512723678 \
             --output "$RUNNER_TEMP/catalog-latest.json"
+      - name: Resolve exact commit feed
+        id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/registry-v1/pair_delivery.py feed-mode "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Reuse only the verified feed for this commit
+        if: steps.route.outputs.mode == 'reuse'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/registry-v1/pair_delivery.py verify-existing-feed "$GITHUB_SHA" "$RUNNER_TEMP/catalog-latest.json"
       - name: Mint GitHub Actions Sigstore attestation for catalog-latest.json
+        if: steps.route.outputs.mode == 'issue'
         id: attest
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: ${{ runner.temp }}/catalog-latest.json
       - name: Independently verify Sigstore bundle and pack atomic envelope
+        if: steps.route.outputs.mode == 'issue'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ github.sha }}
@@ -124,6 +142,7 @@ jobs:
             --bundle "$RUNNER_TEMP/catalog-latest.sigstore.json" \
             --output "$RUNNER_TEMP/current.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.route.outputs.mode == 'issue'
         with:
           name: verified-catalog-feed-v1-${{ github.sha }}
           path: |
@@ -133,15 +152,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Publish commit-scoped feed Release
+        if: steps.route.outputs.mode == 'issue'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ github.sha }}
         run: |
           set -euo pipefail
           tag="catalog-feed-$SOURCE"
-          if gh release view "$tag" --repo pgextwin/catalog >/dev/null 2>&1; then
-            echo "feed release $tag already exists"
-          else
-            gh release create "$tag" --repo pgextwin/catalog --draft --target "$SOURCE" --title "$tag" --notes "Signed pgextwin catalog feed v1 for catalog commit $SOURCE." "$RUNNER_TEMP/catalog-latest.json" "$RUNNER_TEMP/catalog-latest.sigstore.json" "$RUNNER_TEMP/current.json"
-            gh release edit "$tag" --repo pgextwin/catalog --draft=false --latest=false
-          fi
+          gh release create "$tag" --repo pgextwin/catalog --draft --target "$SOURCE" --title "$tag" --notes "Signed pgextwin catalog feed v1 for catalog commit $SOURCE." "$RUNNER_TEMP/catalog-latest.json" "$RUNNER_TEMP/catalog-latest.sigstore.json" "$RUNNER_TEMP/current.json"
+          gh release edit "$tag" --repo pgextwin/catalog --draft=false --latest=false
