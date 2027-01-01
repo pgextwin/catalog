@@ -28,7 +28,7 @@
 <div class="card"><h3>PostgreSQL 利用者向け</h3><p>CLI の入手、拡張機能のインストール、カタログ閲覧、困ったときの窓口はこちら。</p><p><a href="cli.html">CLI</a> · <a href="docs/quickstart.html">クイックスタート</a> · <a href="docs/install.html">インストール手順</a> · <a href="not-included.html">非収録項目</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p></div>
 <div class="card"><h3>拡張機能開発者向け</h3><p>ビルドレシピ、署名・来歴、カタログフィード仕様、互換性メモ、連絡方法はこちら。</p><p><a href="https://github.com/pgextwin/build">ビルドレシピ（build）</a> · <a href="docs/architecture-overview.html">アーキテクチャ</a> · <a href="docs/reference-catalog-feed.html">カタログフィード</a> · <a href="docs/recipes.html">運用レシピ</a> · <a href="docs/api-json-automation.html">API / JSON</a></p></div>
 </div><div class="cards"><div class="card"><h3>署名付きカタログ</h3><p>80 拡張機能・352 枠（拡張機能 × PG メジャーバージョン）を、出所情報とライセンス表記付きの署名済みカタログフィードで提供します。</p></div><div class="card"><h3>単一の Windows CLI</h3><p>pgextwin.exe の list・download・verify・install の 4 コマンドで、Windows x64・PostgreSQL 15–19 向け拡張機能を扱えます。</p></div><div class="card"><h3>既定でドライランのインストール</h3><p>install は既定でドライラン動作となり、--apply を指定した場合のみ書き込みを行います。</p></div></div>
-<section><h2>クイックスタート (CLI 1.0.0)</h2><ol><li>pgextwin.exe をダウンロードし、SHA-256（下記）を確認します。</li><li>list で利用可能な拡張機能を検索します。</li><li>download と verify でパッケージを取得・検証します。</li><li>既定ドライランの install で内容を確認し、install --apply で書き込みを実行します。</li></ol>
+<section><h2>クイックスタート (CLI 1.1.0)</h2><ol><li>pgextwin.exe をダウンロードし、SHA-256（下記）を確認します。</li><li>list で利用可能な拡張機能を検索します。</li><li>download と verify でパッケージを取得・検証します。</li><li>既定ドライランの install で内容を確認し、install --apply で書き込みを実行します。</li></ol>
 <pre>pgextwin --version
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
