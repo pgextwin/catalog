@@ -20,7 +20,7 @@
 <header><div class="shell"><div class="topbar">
 <a class="brand" href="../en/">pgextwin</a>
 <nav><a href="../en/">Catalog</a><a href="../en/cli.html">CLI</a><a href="../en/docs/index.html">Documentation Hub</a><a href="../en/not-included.html">Non-included items</a><a href="../en/in-progress.html">Extensions in progress</a></nav>
-<span class="spacer"></span><nav><a href="../ja/">日本語</a></nav>
+<span class="spacer"></span><nav><a href="../ja/cli.html">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
 <section><h1>pgextwin CLI 1.0.0</h1><p>pgextwin is a single Windows CLI to discover, download, verify, and install PostgreSQL extensions for Windows x64 on PostgreSQL 15–19. It uses a signed catalog of 80 extensions across 352 extension × PG-major slots, complete with provenance and license notices.</p>
@@ -31,9 +31,9 @@
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
 pgextwin verify vector_pg17
-pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\Program Files\PostgreSQL\17\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\vector-pg17
-pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\Program Files\PostgreSQL\17\bin\pg_config.exe" --proof-dir C:\pgextwin-proofs\vector-pg17 --apply</pre>
-<p><a href="docs/quickstart.html">Quickstart</a> · <a href="docs/install.html">install</a> · <a href="docs/cli-reference.html">CLI reference</a> · <a href="docs/index.html">Documentation Hub</a></p></section>
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\Program Files\PostgreSQL\17\bin\pg_config.exe"
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\Program Files\PostgreSQL\17\bin\pg_config.exe" --apply</pre>
+<p><a href="docs/quickstart.html">Quickstart</a> · <a href="docs/install.html">Install guide</a> · <a href="docs/cli-reference.html">CLI reference</a> · <a href="docs/index.html">Documentation Hub</a></p></section>
 </div></main>
 <footer><div class="shell"><p>Documentation Hub · GitHub catalog / build repositories · Support via GitHub Discussions · Security via Private Vulnerability Reporting</p>
 <p><a href="../en/docs/index.html">Documentation Hub</a> · <a href="https://github.com/pgextwin/catalog">pgextwin/catalog</a> · <a href="https://github.com/pgextwin/build">pgextwin/build</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p>

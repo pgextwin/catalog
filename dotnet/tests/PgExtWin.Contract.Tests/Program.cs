@@ -1,3 +1,22 @@
+if (args is ["--download-exact-roster", var rosterPath])
+{
+    var (rows,aliases)=FixtureListDownloadVerifyCandidateTests.CheckExactRoster(rosterPath);
+    Console.WriteLine($"PGEXTWIN_DOWNLOAD_EXACT_ROSTER_PASS: slots={rows} aliasSlots={aliases}");
+    return;
+}
+
+if (args is ["--download-exact-fixture"])
+{
+    int count=0;
+    await FixtureListDownloadVerifyCandidateTests.RunExactDownloadAsync((ok, label) =>
+    {
+        if (!ok) throw new InvalidDataException(label);
+        count++;
+    });
+    Console.WriteLine($"PGEXTWIN_DOWNLOAD_EXACT_PASS:{count}");
+    return;
+}
+
 if (args is ["--feed-bounded-read-fixture"])
 {
     int boundedChecks = 0;

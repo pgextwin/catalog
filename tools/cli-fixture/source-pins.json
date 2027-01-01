@@ -19,7 +19,7 @@
     "tools/registry-v1/materialize_current_registry.py": "2176e9c489e7e49ad646946e9ba120e1304dbba5dfab11a2a7c9777f56353ead",
     "tools/registry-v1/test_full_roster_native_bridge.py": "954783ed2317f550a2dbbca715cc2cafa2140b5767c1efa651a1e394907fa46f",
     "tools/registry-v1/test_full_roster_offline.py": "aae9f31f929f8c272389dba563db50f3250b64daedfdf2c44ebb9b2e7bcdeb59",
-    "tools/registry-v1/test_inventory_consistency.py": "2d640c7b8b5fd579b36620b0d6c9f500498b49ab34401b26c91d4878aeb66b6d"
+    "tools/registry-v1/test_inventory_consistency.py": "88af62532e144829a0ed8135c69a7a6241b60cd6a4120f8f25d8f27569342d94"
   },
   "integratedPatch": {
     "bytes": 114283,
@@ -29,7 +29,7 @@
   },
   "inventoryVerificationFiles": {
     "tools/registry-v1/inventory-review-baseline.json": "ccd2912e02eb60237d4ea1063fb7227ea5ef91ba619379acc3d5bbaa9e38cf71",
-    "tools/registry-v1/test_inventory_consistency.py": "2d640c7b8b5fd579b36620b0d6c9f500498b49ab34401b26c91d4878aeb66b6d"
+    "tools/registry-v1/test_inventory_consistency.py": "88af62532e144829a0ed8135c69a7a6241b60cd6a4120f8f25d8f27569342d94"
   },
   "privateCleanRecordedOverrides": {
     "dotnet/src/PgExtWin.Cli/InstallCommand.cs": "b1b5937bebb69e2b6e6941cac2a3cebec2aa840139254893b3e6dadf3c1a3695",

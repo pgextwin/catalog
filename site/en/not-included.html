@@ -20,7 +20,7 @@
 <header><div class="shell"><div class="topbar">
 <a class="brand" href="../en/">pgextwin</a>
 <nav><a href="../en/">Catalog</a><a href="../en/cli.html">CLI</a><a href="../en/docs/index.html">Documentation Hub</a><a href="../en/not-included.html">Non-included items</a><a href="../en/in-progress.html">Extensions in progress</a></nav>
-<span class="spacer"></span><nav><a href="../ja/">日本語</a></nav>
+<span class="spacer"></span><nav><a href="../ja/not-included.html">日本語</a></nav>
 </div></div></header>
 <main><div class="shell">
 <section><h1>Non-included items (21)</h1><p>21 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.</p></section>
@@ -67,7 +67,7 @@
 <p>This extension provides asynchronous HTTP/HTTPS requests, but its latest release (v0.20.5) relies on Linux epoll for event waiting (kqueue on macOS and BSD) and does not support native Windows, so pgextwin does not include it. If Windows support is added in the future, pgextwin will reconsider including it.</p><p><a href="https://github.com/supabase/pg_net">Official site</a></p></details><details class="pkg" id="non-zombodb" data-id="zombodb" data-category="out-of-scope">
 <summary>ZomboDB <span class="meta">zombodb · Last checked: 2026-12-28</span></summary>
 <p>The official repository is archived (latest release v3000.2.8, 2025-03-01). Upstream supports PostgreSQL 12–15 (including PostgreSQL 15), but because pgextwin does not include extensions solely for PostgreSQL 15, it is not included at this time. Inclusion will be reconsidered if development resumes or support for PostgreSQL 16 and later is added.</p><p><a href="https://github.com/zombodb/zombodb">Official site</a></p></details></section>
-<section><h2>Official builds under observation</h2><details class="pkg" id="watch-timescaledb">
+<section><h2>Official builds under observation (5)</h2><p>Tracked separately from the 21 non-included items above: upstream official Windows builds currently under observation (not counted toward the 21 non-included total).</p><details class="pkg" id="watch-timescaledb">
 <summary>TimescaleDB <span class="meta">timescaledb</span></summary>
 <p>pgextwin provides Apache-2.0-only self-built binaries (-DAPACHE_ONLY=1). Official Windows releases are not adopted because they bundle TSL binaries (timescaledb-tsl-*.dll) under a non-OSI license and omit LICENSE/NOTICE files in the ZIP, among other unresolved provenance/notice issues. If you need TSL features, obtain the TSL-bundled official release from TimescaleDB GitHub Releases.</p><p><a href="https://github.com/timescale/timescaledb/releases">TimescaleDB GitHub Releases (TSL-bundled)</a></p></details><details class="pkg" id="watch-hypopg">
 <summary>HypoPG <span class="meta">hypopg</span></summary>

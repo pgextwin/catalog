@@ -44,7 +44,9 @@ internal static partial class V1Program
                 AtomicStageGuard.InitializeStageDirectory(temporary);
                 destination=Path.Combine(temporary,"original");
                 var get=new V1Args("download",request.Name,Major:target.Major,Arch:target.Architecture);
-                await StageAsync(get,catalog,[item],destination,token);
+                var (_, buildId) = V1Feed.ConfiguredIds();
+                using var downloader = new PinnedBrowserDownloader(centralRepositoryId: buildId);
+                await StageAsync(get,catalog,[item],destination,downloader,token);
             }
             var assetPath=Path.Combine(destination,item.Slot,item.Architecture,item.Name,item.AssetName);
             var bytes=await InstallCandidate.ReadFileBounded(assetPath,checked((int)item.Bytes),token);

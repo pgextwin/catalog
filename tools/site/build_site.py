@@ -47,6 +47,9 @@ COPY = {
   all_origins="All origins", origin_central="Provided by pgextwin", origin_external="External / standalone", all_pg="All PostgreSQL majors",
   noninc="Non-included items", inprog="Extensions in progress", inprog_intro="PostgreSQL extensions currently under active investigation or Windows packaging work, sourced from the reviewed non-included catalog records.", noninc_intro="21 reviewed items not included in the catalog, with reasons, last-checked dates, and official links.",
   watch="Official builds under observation",
+  watch_intro="Tracked separately from the 21 non-included items above: upstream official Windows builds currently under observation (not counted toward the 21 non-included total).",
+  count_breakdown="{count} packages shown ({central} included by pgextwin · {external} external / standalone)",
+  link_install="Install guide", link_build="build repo", link_arch="Architecture", link_feed="Catalog feed", link_recipes="Recipes", link_api="API / JSON", link_cliref="CLI reference",
   docs="Documentation Hub", cli="CLI", home="Catalog", other="日本語",
   version="Version", license="License", pg="PostgreSQL", downloads="Downloads", last="Last checked", official="Official site",
   users="For PostgreSQL users", users_d="Get the CLI, install extensions, browse the catalog, and find help.",
@@ -73,6 +76,9 @@ COPY = {
   all_origins="すべての提供元", origin_central="pgextwin提供", origin_external="外部・スタンドアロン", all_pg="すべての PostgreSQL メジャー",
   noninc="非収録項目", inprog="対応中の拡張機能", inprog_intro="審査済みの非収録項目データをもとに、Windows 向けパッケージ化や調査を進めている拡張機能をまとめた一覧です。", noninc_intro="カタログに収録していない検討済み 21 項目について、理由・最終確認日・公式リンクを公開しています。",
   watch="公式ビルド監視中",
+  watch_intro="上記 21 件の非収録項目とは別枠で追跡している、上流公式 Windows ビルドの監視対象一覧です（非収録 21 件の内数ではありません）。",
+  count_breakdown="{count} 件表示（収録 {central} 件・外部/スタンドアロン {external} 件）",
+  link_install="インストール手順", link_build="ビルドレシピ（build）", link_arch="アーキテクチャ", link_feed="カタログフィード", link_recipes="運用レシピ", link_api="API / JSON", link_cliref="CLI リファレンス",
   docs="ドキュメントハブ", cli="CLI", home="カタログ", other="English",
   version="バージョン", license="ライセンス", pg="PostgreSQL", downloads="ダウンロード", last="最終確認日", official="公式サイト",
   users="PostgreSQL 利用者向け", users_d="CLI の入手、拡張機能のインストール、カタログ閲覧、困ったときの窓口はこちら。",
@@ -116,11 +122,15 @@ main h1{font-size:29px;border-bottom:2px solid #d9e2ec;padding-bottom:6px}
 JS = """document.addEventListener('DOMContentLoaded',function(){
  var q=document.getElementById('pkg-search'),o=document.getElementById('pkg-origin'),p=document.getElementById('pkg-pg'),cat=document.getElementById('pkg-category'),cnt=document.getElementById('pkg-count'),emp=document.getElementById('pkg-empty');
  if(!q)return;
- function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value,cv=cat?cat.value:'',shown=0;
+ function apply(){var s=q.value.toLowerCase(),ov=o.value,pv=p.value,cv=cat?cat.value:'',shown=0,shownC=0,shownE=0;
   document.querySelectorAll('.pkg').forEach(function(el){
-   var ok=(!s||el.dataset.search.indexOf(s)>=0)&&(!ov||el.dataset.origin===ov)&&(!pv||(' '+el.dataset.pg+' ').indexOf(' '+pv+' ')>=0)&&(!cv||(' '+el.dataset.categories+' ').indexOf(' '+cv+' ')>=0);
-   el.style.display=ok?'':'none';if(ok)shown++;});
-  if(cnt&&cnt.dataset.template){cnt.textContent=cnt.dataset.template.replace('{count}',String(shown));}
+   var origins=el.dataset.origins||el.dataset.origin||'';
+   var originOk=!ov||(' '+origins+' ').indexOf(' '+ov+' ')>=0;
+   var pgPool=ov==='central'?(el.dataset.pgCentral||''):ov==='external'?(el.dataset.pgExternal||''):(el.dataset.pg||'');
+   var pgOk=!pv||(' '+pgPool+' ').indexOf(' '+pv+' ')>=0;
+   var ok=(!s||el.dataset.search.indexOf(s)>=0)&&originOk&&pgOk&&(!cv||(' '+el.dataset.categories+' ').indexOf(' '+cv+' ')>=0);
+   el.style.display=ok?'':'none';if(ok){shown++;if(el.dataset.origin==='central')shownC++;else shownE++;}});
+  if(cnt&&cnt.dataset.template){cnt.textContent=cnt.dataset.template.replace('{count}',String(shown)).replace('{central}',String(shownC)).replace('{external}',String(shownE));}
   if(emp){emp.style.display=shown===0?'':'none';}}
  [q,o,p,cat].filter(Boolean).forEach(function(el){el.addEventListener('input',apply);el.addEventListener('change',apply);});
  apply();
@@ -175,12 +185,13 @@ def head(lang,title,desc,path,depth):
 <body>
 """
 
-def chrome(lang,depth,body,hero=""):
+def chrome(lang,depth,body,hero="",path=""):
     c=COPY[lang]; up="../"*depth; other="ja" if lang=="en" else "en"
+    other_href=f"{up}{path.replace(f'{lang}/',f'{other}/',1)}" if path else f"{up}{other}/"
     return f"""<header><div class="shell"><div class="topbar">
 <a class="brand" href="{up}{lang}/">pgextwin</a>
 <nav><a href="{up}{lang}/">{c['home']}</a><a href="{up}{lang}/cli.html">{c['cli']}</a><a href="{up}{lang}/docs/index.html">{c['docs']}</a><a href="{up}{lang}/not-included.html">{c['noninc']}</a><a href="{up}{lang}/in-progress.html">{c['inprog']}</a></nav>
-<span class="spacer"></span><nav><a href="{up}{other}/">{c['other']}</a></nav>
+<span class="spacer"></span><nav><a href="{other_href}">{c['other']}</a></nav>
 </div>{hero}</div></header>
 <main><div class="shell">
 {body}
@@ -193,7 +204,7 @@ def chrome(lang,depth,body,hero=""):
 </html>
 """
 
-def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labels=None,limitations=None,summaries_v2=None):
+def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labels=None,limitations=None,summaries_v2=None,providers=None):
     c=COPY[lang]
     majors=sorted({m for r in p["routes"] for m in (r["pgMajors"] or [])})
     versions=sorted({(r.get("release") or {}).get("version","") for r in p["routes"]})
@@ -238,13 +249,29 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
 <span title="{esc(c['reviewed_title'])}">{c['last_reviewed']}: {esc(reviewed)}</span>
 <a href="{esc(m['officialUrl'])}">{c['official']}</a></div>"""
     limit_note=f'<p>{esc(limit[lang])}</p>' if limit else ""
-    pg=majors[-1] if majors else 17
-    route=max(p["routes"],key=lambda r:len(r["pgMajors"] or []))
+    route_origins=set(); central_majors=set(); external_majors=set()
+    for r in p["routes"]:
+        ro=(providers or {}).get(r["providerId"],{}).get("origin",origin)
+        bucket="central" if ro=="central" else "external"
+        route_origins.add(bucket)
+        for m_pg in (r["pgMajors"] or []):
+            if bucket=="central": central_majors.add(m_pg)
+            else: external_majors.add(m_pg)
+    if not route_origins:
+        route_origins.add(origin)
+    origins_attr=" ".join(sorted(route_origins))
+    central_majors_sorted=sorted(central_majors)
+    external_majors_sorted=sorted(external_majors)
+    matching_routes=[r for r in p["routes"] if ("central" if (providers or {}).get(r["providerId"],{}).get("origin",origin)=="central" else "external")==origin] or p["routes"]
+    matching_majors=sorted({m_pg for r in matching_routes for m_pg in (r["pgMajors"] or [])})
+    pg=matching_majors[-1] if matching_majors else (majors[-1] if majors else 17)
+    pg_routes=[r for r in sorted(matching_routes, key=lambda r: r["priority"]) if pg in (r["pgMajors"] or [])]
+    route=pg_routes[0] if pg_routes else sorted(matching_routes, key=lambda r: r["priority"])[0]
     ver=route["release"]["version"]; rev=route["release"].get("packagingRevision",1)
     if origin=="central":
         cmds=(f"pgextwin download {p['name']} --origin central --pg {pg} --arch x64 --output {p['name']}_pg{pg}\n"
               f"pgextwin verify {p['name']}_pg{pg}\n"
-              f'pgextwin install {p["name"]} --version {ver} --revision {rev} --pg-config "C:\\Program Files\\PostgreSQL\\{pg}\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\{p["name"]}-pg{pg}')
+              f'pgextwin install {p["name"]} --version {ver} --revision {rev} --pg-config "C:\\Program Files\\PostgreSQL\\{pg}\\bin\\pg_config.exe"')
         cmd_label=c["cmd_central"]
     else:
         standalone=any(r["providerId"] in ("pgbouncer-pgbouncer","postgresql-interfaces-psqlodbc") for r in p["routes"])
@@ -255,7 +282,7 @@ def pkg_block(lang,p,origin,ja_summaries=None,meta=None,categories=None,cat_labe
             cmds=(f"pgextwin download {p['name']} --origin external --pg {pg} --arch x64 --output {p['name']}_pg{pg}\n"
                   f"pgextwin verify {p['name']}_pg{pg}")
         cmd_label=c["cmd_external"]
-    return f"""<details class="pkg" id="pkg-{esc(p['name'])}" data-name="{esc(p['name'])}" data-origin="{origin}" data-pg="{' '.join(map(str,majors))}" data-categories="{' '.join(cats)}" data-search="{search}">
+    return f"""<details class="pkg" id="pkg-{esc(p['name'])}" data-name="{esc(p['name'])}" data-origin="{origin}" data-origins="{origins_attr}" data-pg="{' '.join(map(str,majors))}" data-pg-central="{' '.join(map(str,central_majors_sorted))}" data-pg-external="{' '.join(map(str,external_majors_sorted))}" data-categories="{' '.join(cats)}" data-search="{search}">
 <summary>{esc(p.get('displayName',p['name']))} <span class="meta">{esc(p['name'])} · {c['version']} {esc(', '.join(versions))} · {c['pg']} {', '.join(map(str,majors))} · {esc(', '.join(licenses))}</span></summary>
 {meta_line}
 <p>{esc(summary)}</p>{limit_note}
@@ -309,6 +336,30 @@ def build():
     ver,url,sha=cli_info()
     out={}
     out["site/assets/styles.css"]=CSS; out["site/assets/filter.js"]=JS
+    out["site/index.html"]=f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(COPY["en"]["title"])}</title>
+<meta name="description" content="{esc(COPY["en"]["desc"])}">
+<link rel="canonical" href="{BASE}en/">
+<link rel="alternate" hreflang="en" href="{BASE}en/">
+<link rel="alternate" hreflang="ja" href="{BASE}ja/">
+<link rel="alternate" hreflang="x-default" href="{BASE}en/">
+<link rel="stylesheet" href="assets/styles.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA}');</script>
+<meta http-equiv="refresh" content="0; url=en/">
+</head>
+<body>
+<header><div class="shell"><div class="topbar"><a class="brand" href="en/">pgextwin</a></div>
+<div class="hero"><h1>pgextwin</h1><p class="lead">PostgreSQL 15–19 Extensions for Windows x64 / Windows x64 向け PostgreSQL 15–19 拡張機能</p>
+<a class="btn" href="en/">English</a><a class="btn alt" href="ja/">日本語</a></div></div></header>
+<main><div class="shell"><section><p>Redirecting to <a href="en/">pgextwin (English)</a>. 日本語版は <a href="ja/">pgextwin (日本語)</a> をご覧ください。</p></section></div></main>
+</body>
+</html>
+"""
     urls=["en/","ja/"]
     for lang in ("en","ja"):
         c=COPY[lang]
@@ -316,15 +367,15 @@ def build():
         f_search=flt.get(f"search_placeholder_{lang}",c["search"])
         f_cat_label=flt.get(f"label_{lang}",c["filter_category"])
         f_all_cat=flt.get(f"all_{lang}",c["all_categories"])
-        f_count_tpl=flt.get(f"count_{lang}","{count} extensions" if lang=="en" else "{count} 件の拡張機能")
+        f_count_tpl=c["count_breakdown"]
         f_empty=flt.get(f"empty_{lang}","No matching extensions found." if lang=="en" else "条件に一致する拡張機能が見つかりませんでした。")
         hero=f"""<div class="hero"><h1>{esc(c['headline'])}</h1><p class="lead">{esc(c['lead'])}</p>
 <a class="btn" href="{url}">{c['dl']} (CLI {ver})</a><a class="btn alt" href="docs/quickstart.html">{c['quick']}</a><a class="btn alt" href="docs/index.html">{c['docs']}</a></div>"""
         cards="".join(f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t,d in c["features"])
         steps="".join(f"<li>{esc(s)}</li>" for s in c["steps"])
         audience=f"""<div class="cards">
-<div class="card"><h3>{c['users']}</h3><p>{esc(c['users_d'])}</p><p><a href="cli.html">CLI</a> · <a href="docs/quickstart.html">{c['quick']}</a> · <a href="docs/install.html">install</a> · <a href="not-included.html">{c['noninc']}</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p></div>
-<div class="card"><h3>{c['devs']}</h3><p>{esc(c['devs_d'])}</p><p><a href="https://github.com/pgextwin/build">build</a> · <a href="docs/architecture-overview.html">architecture</a> · <a href="docs/reference-catalog-feed.html">catalog feed</a> · <a href="docs/recipes.html">recipes</a> · <a href="docs/api-json-automation.html">API / JSON</a></p></div>
+<div class="card"><h3>{c['users']}</h3><p>{esc(c['users_d'])}</p><p><a href="cli.html">CLI</a> · <a href="docs/quickstart.html">{c['quick']}</a> · <a href="docs/install.html">{c['link_install']}</a> · <a href="not-included.html">{c['noninc']}</a> · <a href="https://github.com/pgextwin/catalog/discussions">Discussions</a></p></div>
+<div class="card"><h3>{c['devs']}</h3><p>{esc(c['devs_d'])}</p><p><a href="https://github.com/pgextwin/build">{c['link_build']}</a> · <a href="docs/architecture-overview.html">{c['link_arch']}</a> · <a href="docs/reference-catalog-feed.html">{c['link_feed']}</a> · <a href="docs/recipes.html">{c['link_recipes']}</a> · <a href="docs/api-json-automation.html">{c['link_api']}</a></p></div>
 </div>"""
         body=f"""{audience}<div class="cards">{cards}</div>
 <section><h2>{c['quick']} (CLI {ver})</h2><ol>{steps}</ol>
@@ -332,7 +383,7 @@ def build():
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
 pgextwin verify vector_pg17
-pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\vector-pg17</pre>
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe"</pre>
 <p>{c['sha']}: <code class="sha">{sha}</code></p></section>
 <section><h2>{c['central']}</h2><p>{esc(c['central_intro'])}</p>
 <p>{esc(c['dates_note'])}</p>
@@ -340,16 +391,16 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
 <select id="pkg-category" aria-label="{esc(f_cat_label)}"><option value="">{esc(f_all_cat)}</option>{''.join(f'<option value="{x["id"]}" title="{esc(x.get("description",{}).get(lang,""))}">{esc(x["label"][lang])}</option>' for x in cat_options)}</select>
 <select id="pkg-origin" aria-label="{c['all_origins']}"><option value="">{c['all_origins']}</option><option value="central">{c['origin_central']}</option><option value="external">{c['origin_external']}</option></select>
 <select id="pkg-pg" aria-label="{c['all_pg']}"><option value="">{c['all_pg']}</option>{''.join(f'<option value="{m}">PostgreSQL {m}</option>' for m in reg['supportedPgMajors'])}</select></div>
-<p id="pkg-count" class="meta" data-template="{esc(f_count_tpl)}">{esc(f_count_tpl.replace('{count}',str(len(central)+len(external))))}</p>
+<p id="pkg-count" class="meta" data-template="{esc(f_count_tpl)}">{esc(f_count_tpl.replace('{count}',str(len(central)+len(external))).replace('{central}',str(len(central))).replace('{external}',str(len(external))))}</p>
 <p id="pkg-empty" style="display:none">{esc(f_empty)}</p>
-{''.join(pkg_block(lang,p,'central',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2) for p in central)}
+{''.join(pkg_block(lang,p,'central',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2,providers) for p in central)}
 </section>
 <section><h2>{c['external']}</h2><p>{esc(c['external_intro'])}</p>
-{''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2) for p in external)}
+{''.join(pkg_block(lang,p,'external',ja_summaries,pkg_meta,categories,cat_labels,limitations,summaries_v2,providers) for p in external)}
 </section>
 <section><h2>{c['noninc']}</h2><p>{esc(c['noninc_intro'])} <a href="not-included.html">{c['noninc']} (21)</a></p></section>
 """
-        out[f"site/{lang}/index.html"]=head(lang,c["title"],c["desc"],f"{lang}/",1)+chrome(lang,1,body,hero)
+        out[f"site/{lang}/index.html"]=head(lang,c["title"],c["desc"],f"{lang}/",1)+chrome(lang,1,body,hero,f"{lang}/")
         # CLI page
         body=f"""<section><h1>pgextwin CLI {ver}</h1><p>{esc(c['lead'])}</p>
 <p><a class="btn" href="{url}">{c['dl']} (CLI {ver})</a></p>
@@ -359,10 +410,10 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
 pgextwin list --origin central --pg 17 --arch x64
 pgextwin download vector --origin central --pg 17 --arch x64 --output vector_pg17
 pgextwin verify vector_pg17
-pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\vector-pg17
-pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe" --proof-dir C:\\pgextwin-proofs\\vector-pg17 --apply</pre>
-<p><a href="docs/quickstart.html">{c['quick']}</a> · <a href="docs/install.html">install</a> · <a href="docs/cli-reference.html">CLI reference</a> · <a href="docs/index.html">{c['docs']}</a></p></section>"""
-        out[f"site/{lang}/cli.html"]=head(lang,f"pgextwin CLI {ver}",c["desc"],f"{lang}/cli.html",1)+chrome(lang,1,body)
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe"
+pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Files\\PostgreSQL\\17\\bin\\pg_config.exe" --apply</pre>
+<p><a href="docs/quickstart.html">{c['quick']}</a> · <a href="docs/install.html">{c['link_install']}</a> · <a href="docs/cli-reference.html">{c['link_cliref']}</a> · <a href="docs/index.html">{c['docs']}</a></p></section>"""
+        out[f"site/{lang}/cli.html"]=head(lang,f"pgextwin CLI {ver}",c["desc"],f"{lang}/cli.html",1)+chrome(lang,1,body,path=f"{lang}/cli.html")
         urls.append(f"{lang}/cli.html")
         # non-included + watch
         def non_card(i):
@@ -378,18 +429,18 @@ pgextwin install vector --version 1.0.0 --revision 1 --pg-config "C:\\Program Fi
             groups.append(f"""<section id="cat-{esc(nc['id'])}" data-noninc-category="{esc(nc['id'])}"><h2>{esc(nc['label'][lang])} ({len(grp)})</h2><p>{esc(nc['description'][lang])}</p>{''.join(non_card(i) for i in grp)}</section>""")
         body=f"""<section><h1>{c['noninc']} ({len(non)})</h1><p>{esc(c['noninc_intro'])}</p></section>
 {''.join(groups)}
-<section><h2>{c['watch']}</h2>{witems}</section>"""
-        out[f"site/{lang}/not-included.html"]=head(lang,f"{c['noninc']} — pgextwin",c["noninc_intro"],f"{lang}/not-included.html",1)+chrome(lang,1,body)
+<section><h2>{c['watch']} ({len(watch)})</h2><p>{esc(c['watch_intro'])}</p>{witems}</section>"""
+        out[f"site/{lang}/not-included.html"]=head(lang,f"{c['noninc']} — pgextwin",c["noninc_intro"],f"{lang}/not-included.html",1)+chrome(lang,1,body,path=f"{lang}/not-included.html")
         urls.append(f"{lang}/not-included.html")
         inprog=[i for i in non if i.get("category")=="in-progress"]
         body=f"""<section><h1>{c['inprog']} ({len(inprog)})</h1><p>{esc(c['inprog_intro'])}</p>{''.join(non_card(i) for i in inprog)}</section>"""
-        out[f"site/{lang}/in-progress.html"]=head(lang,f"{c['inprog']} — pgextwin",c["inprog_intro"],f"{lang}/in-progress.html",1)+chrome(lang,1,body)
+        out[f"site/{lang}/in-progress.html"]=head(lang,f"{c['inprog']} — pgextwin",c["inprog_intro"],f"{lang}/in-progress.html",1)+chrome(lang,1,body,path=f"{lang}/in-progress.html")
         urls.append(f"{lang}/in-progress.html")
         # docs html
         for md in sorted((ROOT/f"site/{lang}/docs").glob("*.md")):
             title,content=md_to_html(md.read_text(encoding="utf-8"))
             body=f'<article class="doc">{content}</article>'
-            out[f"site/{lang}/docs/{md.stem}.html"]=head(lang,f"{title} — pgextwin",c["desc"],f"{lang}/docs/{md.stem}.html",2)+chrome(lang,2,body)
+            out[f"site/{lang}/docs/{md.stem}.html"]=head(lang,f"{title} — pgextwin",c["desc"],f"{lang}/docs/{md.stem}.html",2)+chrome(lang,2,body,path=f"{lang}/docs/{md.stem}.html")
             urls.append(f"{lang}/docs/{md.stem}.html")
     sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for u in sorted(set(urls)):

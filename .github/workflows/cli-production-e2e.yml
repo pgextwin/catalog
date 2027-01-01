@@ -4,9 +4,29 @@ on:
   workflow_dispatch:
     inputs:
       download_all:
-        description: Also run download --all (322 assets)
+        description: 'Run full download --all and verify (374 official-first assets: 348 central + 26 external/standalone, excluding 4 pg_show_plans PG15-18 overlaps)'
         type: boolean
-        default: false
+        default: true
+      cli_version:
+        description: Published pgextwin CLI version to test (e.g. 1.0.0)
+        type: string
+        default: '1.0.0'
+      versioned_package:
+        description: 'Optional package name for versioned download E2E (requires versioned_version and versioned_revision together)'
+        type: string
+        default: ''
+      versioned_pg:
+        description: 'PG major for versioned_package check (e.g. 19)'
+        type: string
+        default: '19'
+      versioned_version:
+        description: 'Exact version for versioned_package check (required when versioned download is requested, e.g. 1.9.0)'
+        type: string
+        default: ''
+      versioned_revision:
+        description: 'Exact packaging revision for versioned_package check (required when versioned download is requested, e.g. 1)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -23,26 +43,91 @@ jobs:
         shell: pwsh
         env:
           DOWNLOAD_ALL: ${{ inputs.download_all }}
+          CLI_VERSION: ${{ inputs.cli_version }}
+          VERSIONED_PACKAGE: ${{ inputs.versioned_package }}
+          VERSIONED_PG: ${{ inputs.versioned_pg }}
+          VERSIONED_VERSION: ${{ inputs.versioned_version }}
+          VERSIONED_REVISION: ${{ inputs.versioned_revision }}
         run: |
           $ErrorActionPreference = 'Stop'
+          $expectedTotal = 374
+          $expectedCentral = 348
+          $expectedExternal = 26
+          $cliVer = $env:CLI_VERSION.Trim()
+          if ($cliVer -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw "invalid cli_version: $cliVer" }
+
           $dir = Join-Path $env:RUNNER_TEMP 'pgextwin-e2e'
           New-Item -ItemType Directory -Path $dir -Force | Out-Null
-          Invoke-WebRequest 'https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe' -OutFile (Join-Path $dir 'pgextwin.exe')
+          Invoke-WebRequest "https://github.com/pgextwin/catalog/releases/download/cli-v$cliVer/pgextwin.exe" -OutFile (Join-Path $dir 'pgextwin.exe')
           $exe = Join-Path $dir 'pgextwin.exe'
           $ver = (& $exe --version).Trim()
-          if ($ver -cne '1.0.0') { throw "version $ver" }
-          & $exe list --json | Set-Content (Join-Path $dir 'list.json') -Encoding utf8NoBOM
+          if ($ver -cne $cliVer) { throw "version $ver (expected $cliVer)" }
+
+          $listPath = Join-Path $dir 'list.json'
+          & $exe list --origin all --pg all --arch all --json | Set-Content $listPath -Encoding utf8NoBOM
           if ($LASTEXITCODE -ne 0) { throw 'list failed' }
+          $list = Get-Content $listPath -Raw | ConvertFrom-Json
+          if ($list.status -cne 'ok' -or [int]$list.count -ne $expectedTotal) {
+            throw "list count mismatch: status=$($list.status) count=$($list.count) expected=$expectedTotal"
+          }
+          $listCentral = @($list.items | Where-Object { $_.origin -ceq 'central' }).Count
+          $listExternal = @($list.items | Where-Object { $_.origin -cne 'central' }).Count
+          if ($listCentral -ne $expectedCentral -or $listExternal -ne $expectedExternal) {
+            throw "list origin split mismatch: central=$listCentral external=$listExternal expected=$expectedCentral/$expectedExternal"
+          }
+
           $dl = Join-Path $dir 'download'
           & $exe download hypopg --pg 18 --output $dl --json
           if ($LASTEXITCODE -ne 0) { throw 'download failed' }
           & $exe verify $dl --json
           if ($LASTEXITCODE -ne 0) { throw 'verify failed' }
+
           if ($env:DOWNLOAD_ALL -eq 'true') {
             $all = Join-Path $dir 'download-all'
-            & $exe download --all --origin all --pg all --arch all --output $all --json
+            $dlAllPath = Join-Path $dir 'download-all.json'
+            & $exe download --all --origin all --pg all --arch all --output $all --json | Set-Content $dlAllPath -Encoding utf8NoBOM
             if ($LASTEXITCODE -ne 0) { throw 'download --all failed' }
-            & $exe verify $all --json
+            $dlAll = Get-Content $dlAllPath -Raw | ConvertFrom-Json
+            if ($dlAll.status -cne 'ok' -or [int]$dlAll.count -ne $expectedTotal) {
+              throw "download --all count mismatch: status=$($dlAll.status) count=$($dlAll.count) expected=$expectedTotal"
+            }
+            $verAllPath = Join-Path $dir 'verify-all.json'
+            & $exe verify $all --json | Set-Content $verAllPath -Encoding utf8NoBOM
             if ($LASTEXITCODE -ne 0) { throw 'verify download-all failed' }
+            $verAll = Get-Content $verAllPath -Raw | ConvertFrom-Json
+            if ($verAll.status -cne 'ok' -or [int]$verAll.count -ne $expectedTotal) {
+              throw "verify download-all count mismatch: status=$($verAll.status) count=$($verAll.count) expected=$expectedTotal"
+            }
           }
+
+          $hasVersionedPkg = -not [string]::IsNullOrWhiteSpace($env:VERSIONED_PACKAGE)
+          $hasVersionedVer = -not [string]::IsNullOrWhiteSpace($env:VERSIONED_VERSION)
+          $hasVersionedRev = -not [string]::IsNullOrWhiteSpace($env:VERSIONED_REVISION)
+          if ($hasVersionedPkg -or $hasVersionedVer -or $hasVersionedRev) {
+            if (-not ($hasVersionedPkg -and $hasVersionedVer -and $hasVersionedRev)) {
+              throw 'incomplete versioned download inputs: versioned_package, versioned_version, and versioned_revision are all required together'
+            }
+            $vdl = Join-Path $dir 'download-versioned'
+            $vdlPath = Join-Path $dir 'download-versioned.json'
+            $vArgs = @(
+              'download', $env:VERSIONED_PACKAGE.Trim(),
+              '--pg', $env:VERSIONED_PG.Trim(),
+              '--arch', 'x64',
+              '--version', $env:VERSIONED_VERSION.Trim(),
+              '--revision', $env:VERSIONED_REVISION.Trim(),
+              '--output', $vdl,
+              '--json'
+            )
+            & $exe @vArgs | Set-Content $vdlPath -Encoding utf8NoBOM
+            if ($LASTEXITCODE -ne 0) { throw 'versioned download failed' }
+            $vRes = Get-Content $vdlPath -Raw | ConvertFrom-Json
+            if ($vRes.status -cne 'ok' -or [int]$vRes.count -ne 1 -or
+                $vRes.items[0].version -cne $env:VERSIONED_VERSION.Trim() -or
+                [int]$vRes.items[0].packagingRevision -ne [int]$env:VERSIONED_REVISION.Trim()) {
+              throw "versioned download mismatch: status=$($vRes.status) count=$($vRes.count) version=$($vRes.items[0].version) revision=$($vRes.items[0].packagingRevision)"
+            }
+            & $exe verify $vdl --json
+            if ($LASTEXITCODE -ne 0) { throw 'verify download-versioned failed' }
+          }
+
           Write-Output 'CLI_PRODUCTION_E2E=PASS'

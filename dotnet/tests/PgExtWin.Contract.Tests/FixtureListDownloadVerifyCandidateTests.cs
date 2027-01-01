@@ -787,8 +787,117 @@ wal2json|19
     }
 #endif
 
+    internal static async Task RunExactDownloadAsync(Action<bool,string> check)
+    {
+        var (catalog, assets) = CreateFixture();
+        var parent = Directory.CreateTempSubdirectory("pgextwin-exact-contract-").FullName;
+        try
+        {
+            var transport = new FixtureTransport(assets);
+            using var dl = new PinnedBrowserDownloader(FixtureBuildId, transport);
+            Task<(V1Item[] Items, string Output)> Fetch(string folder, params string[] args) =>
+                V1Program.DownloadSelectedAsync(V1Program.Parse(["download", ..args, "--output", Path.Combine(parent,folder)]),
+                    catalog, dl, CancellationToken.None);
+            var ext = catalog.Items.Single(r => r.PgMajor == 18);
+            var found = await Fetch("exact", ext.Name, "--version", "2.2", "--revision", "1", "--pg", "18", "--arch", "x64");
+            check(found.Items.SequenceEqual([ext]) && transport.Requests.SequenceEqual([ext.DownloadUrl]),
+                  "named exact external slot fetched only its signed URL");
+            check(CheckSavedFixtureComponents(found.Output,catalog,check).SequenceEqual([ext]),
+                  "saved exact asset bytes and receipt bind the listed slot");
+
+            var latest = await Fetch("latest",ext.Name,"--pg","19");
+            check(latest.Items.SequenceEqual(catalog.Items.Where(r => r.PgMajor == 19)) &&
+                  latest.Items.Single().Version == "2.3", "unqualified named latest selection is unchanged");
+            var bulk = await Fetch("all", "--all", "--origin","all","--pg","all","--arch","all");
+            check(CheckSavedFixtureComponents(bulk.Output,catalog,check).SequenceEqual(catalog.Items) &&
+                  bulk.Items.Length == 6, "all published PG majors and standalone survive latest bulk download");
+
+            var before = Directory.GetFileSystemEntries(parent).Order().ToArray();
+            var requestCount = transport.Requests.Count;
+            foreach (var (pg,arch,version,revision,output) in new[] {
+                ("19","x64","2.2","1","wrongpg"), ("18","x64","2.3","1","wrongversion"),
+                ("18","x86","2.2","1","wrongarch"), ("18","x64","2.2","2","exact") })
+            {
+                bool refused=false;
+                try { _=await Fetch(output,ext.Name,"--pg",pg,"--arch",arch,"--version",version,"--revision",revision); }
+                catch(V1Error e) when(e.Exit==3 && e.Code=="no_match") { refused=true; }
+                check(refused && transport.Requests.Count == requestCount &&
+                      Directory.GetFileSystemEntries(parent).Order().SequenceEqual(before),
+                      "mismatch creates no download, receipt or temporary output and does not overwrite");
+            }
+            check(CheckSavedFixtureComponents(found.Output,catalog,check).SequenceEqual([ext]),
+                  "pre-existing successful output preserved byte-for-byte after mismatch");
+            foreach(var tail in new string[][] { ["--version","2.2"], ["--revision","1"],
+                    ["--version","2.2","--revision","01"], ["--version","2.2","--revision","0"] })
+            {
+                bool refused=false;
+                try { _=V1Program.Parse(["download",ext.Name,"--pg","18",..tail]); }
+                catch(V1Error e) when(e.Exit==2) { refused=true; }
+                check(refused,"invalid or incomplete exact selector rejected by public parser");
+            }
+            var component=ext with { Aliases=[new("example_component","7.1")] };
+            var withAlias=catalog with { Items=[component] };
+            V1Item[] Alias(string v) => V1Program.Choose(V1Program.Parse(["download","example_component",
+                "--pg","18","--version",v,"--revision","1"]),withAlias);
+            check(Alias("7.1").SequenceEqual([component]) && Alias(ext.Version).Length==0,
+                  "component uses its own signed version, not an inferred bundle version");
+            var tool=catalog.Items.Single(r=>r.Origin=="standalone");
+            var msiBytes=MsiAndArchitectureTests.MakeSignatureFixture(9);
+            var x86=tool with { Architecture="x86", AssetKind="msi", AssetName="tool_example.msi",
+                DownloadUrl="https://github.com/example/tools/releases/download/v1.0/tool_example.msi",
+                Bytes=msiBytes.Length, Sha256=Digest(msiBytes), ZipProfile=null, PackagingRevision=2 };
+            assets.Add(x86.DownloadUrl,msiBytes);
+            catalog=catalog with { Items=[..catalog.Items,x86] };
+            var msi=await Fetch("msi",x86.Name,"--arch","x86","--version","1.0","--revision","2");
+            check(msi.Items.SequenceEqual([x86]) && File.ReadAllBytes(Path.Combine(msi.Output,x86.RelativePath))
+                  .SequenceEqual(msiBytes), "exact non-installable standalone x86 MSI is downloaded without execution");
+            using var msiReceipt=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(msi.Output,"DOWNLOAD-INFO.json")));
+            V1Program.VerifyReceiptRow(msiReceipt.RootElement.GetProperty("packages")[0],x86);
+            check(true,"standalone receipt retains canonical signed asset identity and revision");
+        }
+        finally { Directory.Delete(parent,recursive:true); }
+    }
+
+    // Optional, offline selector exercise using compile_feed.py output, not a trusted feed
+    // and never used by the executable. No package is requested or saved by this check.
+    internal static (int Rows,int Aliases) CheckExactRoster(string path)
+    {
+        var (seed,_) = CreateFixture();
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+        var root=doc.RootElement;
+        var items=root.GetProperty("items").EnumerateArray().Select(r=>seed.Items[0] with {
+            Name=r.GetProperty("name").GetString()!, Origin=r.GetProperty("origin").GetString()!,
+            PgMajor=r.GetProperty("pgMajor").ValueKind==JsonValueKind.Null?null:r.GetProperty("pgMajor").GetInt32(),
+            Architecture=r.GetProperty("architecture").GetString()!, Version=r.GetProperty("version").GetString()!,
+            PackagingRevision=r.GetProperty("packagingRevision").GetInt32(), AssetName=r.GetProperty("assetName").GetString()!,
+            Aliases=r.GetProperty("aliases").EnumerateArray().Select(a=>new V1Alias(a.GetProperty("name").GetString()!,
+                a.GetProperty("version").GetString()!)).ToArray()
+        }).ToArray();
+        var catalog=seed with { Items=items, Majors=root.GetProperty("supportedPgMajors").EnumerateArray().Select(v=>v.GetInt32()).ToArray() };
+        if(items.Length==0 || !V1Program.Choose(V1Program.Parse(["download","--all","--origin","all","--pg","all","--arch","all"]),
+            catalog).SequenceEqual(items)) throw new InvalidDataException("Latest roster differs");
+        int aliases=0;
+        foreach(var row in items)
+        {
+            string[] pg=row.PgMajor is int major ? ["--pg",major.ToString(CultureInfo.InvariantCulture)] : [];
+            foreach(var name in row.Aliases.Prepend(new(row.Name,row.Version)))
+            {
+                var args=new[]{"download",name.Name,"--version",name.Version,"--revision",
+                    row.PackagingRevision.ToString(CultureInfo.InvariantCulture),"--arch",row.Architecture}.Concat(pg).ToArray();
+                if(!V1Program.Choose(V1Program.Parse(args),catalog).SequenceEqual([row]))
+                    throw new InvalidDataException("Exact roster differs");
+                args[5]=(row.PackagingRevision+1).ToString(CultureInfo.InvariantCulture);
+                if(V1Program.Choose(V1Program.Parse(args),catalog).Length!=0)
+                    throw new InvalidDataException("Unlisted revision selected");
+                if(name.Name!=row.Name) aliases++;
+            }
+        }
+        return (items.Length,aliases);
+    }
+
     public static async Task RunAsync(Action<bool,string> check)
     {
+        await RunExactDownloadAsync(check);
         var (catalog,assets)=CreateFixture();
         V1Feed.CheckCanonicalMappings(catalog.Items);
         var selected=V1Program.Choose(V1Program.Parse(["download","route_example","--pg","19"]),catalog);

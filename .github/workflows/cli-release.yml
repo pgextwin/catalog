@@ -1,4 +1,4 @@
-name: Publish CLI v1.0.0 Release
+name: Publish CLI v1.1.0 Release
 
 on:
   workflow_dispatch:
@@ -55,7 +55,7 @@ jobs:
           "TRUST_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "TRUST_ROOT_SHA256=$sha" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Write-Output "TRUST_ROOT_SHA256=$sha"
-      - name: Publish Windows x64 Native AOT pgextwin.exe 1.0.0
+      - name: Publish Windows x64 Native AOT pgextwin.exe 1.1.0
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -81,7 +81,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'CLI publish failed.' }
           $exe = Join-Path $dir 'pgextwin.exe'
           $ver = (& $exe --version).Trim()
-          if ($LASTEXITCODE -ne 0 -or $ver -cne '1.0.0') { throw "Unexpected --version output: $ver" }
+          if ($LASTEXITCODE -ne 0 -or $ver -cne '1.1.0') { throw "Unexpected --version output: $ver" }
           $installHelp = & $exe install --help
           if ($LASTEXITCODE -ne 0 -or -not ($installHelp -match 'pgextwin install')) { throw 'Install-enabled CLI help missing.' }
           python tools/registry-v1/smoke_cli.py $exe
@@ -106,34 +106,34 @@ jobs:
           $exeBytes = (Get-Item -LiteralPath $exe).Length
           $spdx = [ordered]@{
             spdxVersion = 'SPDX-2.3'; dataLicense = 'CC0-1.0'; SPDXID = 'SPDXRef-DOCUMENT'
-            name = 'pgextwin-1.0.0-win-x64'
-            documentNamespace = "https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin-1.0.0-win-x64.spdx.json"
+            name = 'pgextwin-1.1.0-win-x64'
+            documentNamespace = "https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin-1.1.0-win-x64.spdx.json"
             creationInfo = [ordered]@{ created = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); creators = @('Tool: pgextwin cli-release workflow') }
             packages = @([ordered]@{
-              name = 'pgextwin'; SPDXID = 'SPDXRef-Package-pgextwin'; versionInfo = '1.0.0'
-              downloadLocation = 'https://github.com/pgextwin/catalog/releases/download/cli-v1.0.0/pgextwin.exe'
+              name = 'pgextwin'; SPDXID = 'SPDXRef-Package-pgextwin'; versionInfo = '1.1.0'
+              downloadLocation = 'https://github.com/pgextwin/catalog/releases/download/cli-v1.1.0/pgextwin.exe'
               filesAnalyzed = $false
               checksums = @([ordered]@{ algorithm = 'SHA256'; checksumValue = $exeSha })
             })
           }
-          $spdx | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dir 'pgextwin-1.0.0-win-x64.spdx.json') -Encoding utf8NoBOM
-          $names = @('pgextwin.exe','pgextwin-1.0.0-win-x64.spdx.json','THIRD-PARTY-NOTICES.md','DOTNET-THIRD-PARTY-NOTICES.txt') | Where-Object { Test-Path (Join-Path $dir $_) }
+          $spdx | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dir 'pgextwin-1.1.0-win-x64.spdx.json') -Encoding utf8NoBOM
+          $names = @('pgextwin.exe','pgextwin-1.1.0-win-x64.spdx.json','THIRD-PARTY-NOTICES.md','DOTNET-THIRD-PARTY-NOTICES.txt') | Where-Object { Test-Path (Join-Path $dir $_) }
           $lines = foreach ($n in $names) { "$((Get-FileHash -LiteralPath (Join-Path $dir $n) -Algorithm SHA256).Hash.ToLowerInvariant())  $n" }
           $lines | Set-Content -LiteralPath (Join-Path $dir 'SHA256SUMS.txt') -Encoding utf8NoBOM
           $assets = @($names + 'SHA256SUMS.txt') | ForEach-Object { Join-Path $dir $_ }
-          Write-Output "CLI_CANDIDATE_BUILD=PASS VERSION=1.0.0 BYTES=$exeBytes SHA256=$exeSha TRUST_ROOT_SHA256=$env:TRUST_ROOT_SHA256"
+          Write-Output "CLI_CANDIDATE_BUILD=PASS VERSION=1.1.0 BYTES=$exeBytes SHA256=$exeSha TRUST_ROOT_SHA256=$env:TRUST_ROOT_SHA256"
       - name: Retain built Release candidate without publication
         if: inputs.build_only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: cli-v1.0.0-install-enabled-${{ github.run_id }}
+          name: cli-v1.1.0-install-enabled-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/cli-release/pgextwin.exe
             ${{ runner.temp }}/cli-release/*.spdx.json
             ${{ runner.temp }}/cli-release/*NOTICES*
             ${{ runner.temp }}/cli-release/SHA256SUMS.txt
           if-no-files-found: error
-      - name: Publish cli-v1.0.0
+      - name: Publish cli-v1.1.0
         if: ${{ !inputs.build_only }}
         shell: pwsh
         run: |
@@ -142,23 +142,23 @@ jobs:
           $exe = Join-Path $dir 'pgextwin.exe'
           $exeSha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           $exeBytes = (Get-Item -LiteralPath $exe).Length
-          $names = @('pgextwin.exe','pgextwin-1.0.0-win-x64.spdx.json','THIRD-PARTY-NOTICES.md','DOTNET-THIRD-PARTY-NOTICES.txt') | Where-Object { Test-Path (Join-Path $dir $_) }
+          $names = @('pgextwin.exe','pgextwin-1.1.0-win-x64.spdx.json','THIRD-PARTY-NOTICES.md','DOTNET-THIRD-PARTY-NOTICES.txt') | Where-Object { Test-Path (Join-Path $dir $_) }
           $assets = @($names + 'SHA256SUMS.txt') | ForEach-Object { Join-Path $dir $_ }
-          gh release view cli-v1.0.0 --repo pgextwin/catalog *> $null
+          gh release view cli-v1.1.0 --repo pgextwin/catalog *> $null
           if ($LASTEXITCODE -eq 0) {
-            if ('${{ inputs.replace_existing }}' -cne 'true') { throw 'cli-v1.0.0 release already exists; refusing to overwrite.' }
-            # Owner-approved 2026-12-28: replace the cli-v1.0.0 tag/assets in
-            # place and keep shipping as 1.0.0 (pre-announcement).
-            gh release upload cli-v1.0.0 --repo pgextwin/catalog --clobber @assets
+            if ('${{ inputs.replace_existing }}' -cne 'true') { throw 'cli-v1.1.0 release already exists; refusing to overwrite.' }
+            # replace_existing is only for correcting a just-published
+            # cli-v1.1.0 release in place.
+            gh release upload cli-v1.1.0 --repo pgextwin/catalog --clobber @assets
             if ($LASTEXITCODE -ne 0) { throw 'release asset replacement failed.' }
-            gh api -X PATCH repos/pgextwin/catalog/git/refs/tags/cli-v1.0.0 -f sha=$env:GITHUB_SHA -F force=true *> $null
-            if ($LASTEXITCODE -ne 0) { throw 'cli-v1.0.0 tag move failed.' }
-            gh release edit cli-v1.0.0 --repo pgextwin/catalog --draft=false --latest=true --notes-file docs/releases/cli-v1.0.0.md
+            gh api -X PATCH repos/pgextwin/catalog/git/refs/tags/cli-v1.1.0 -f sha=$env:GITHUB_SHA -F force=true *> $null
+            if ($LASTEXITCODE -ne 0) { throw 'cli-v1.1.0 tag move failed.' }
+            gh release edit cli-v1.1.0 --repo pgextwin/catalog --draft=false --latest=true --notes-file docs/releases/cli-v1.1.0.md
             if ($LASTEXITCODE -ne 0) { throw 'release publish failed.' }
           } else {
-            gh release create cli-v1.0.0 --repo pgextwin/catalog --draft --target $env:GITHUB_SHA --title 'pgextwin CLI v1.0.0' --notes-file docs/releases/cli-v1.0.0.md @assets
+            gh release create cli-v1.1.0 --repo pgextwin/catalog --draft --target $env:GITHUB_SHA --title 'pgextwin CLI v1.1.0' --notes-file docs/releases/cli-v1.1.0.md @assets
             if ($LASTEXITCODE -ne 0) { throw 'release create failed.' }
-            gh release edit cli-v1.0.0 --repo pgextwin/catalog --draft=false --latest=true
+            gh release edit cli-v1.1.0 --repo pgextwin/catalog --draft=false --latest=true
             if ($LASTEXITCODE -ne 0) { throw 'release publish failed.' }
           }
-          Write-Output "CLI_RELEASE=PASS VERSION=1.0.0 BYTES=$exeBytes SHA256=$exeSha TRUST_ROOT_SHA256=$env:TRUST_ROOT_SHA256"
+          Write-Output "CLI_RELEASE=PASS VERSION=1.1.0 BYTES=$exeBytes SHA256=$exeSha TRUST_ROOT_SHA256=$env:TRUST_ROOT_SHA256"
